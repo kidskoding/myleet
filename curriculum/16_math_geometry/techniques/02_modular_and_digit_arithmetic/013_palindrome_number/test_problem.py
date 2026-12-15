@@ -11,3 +11,8 @@ def test_is_palindrome_negative():
 
 def test_is_palindrome_trailing_zero():
     assert is_palindrome(10) is False
+
+
+def test_is_palindrome_zero_and_single_digit():
+    assert is_palindrome(0) is True
+    assert is_palindrome(7) is True

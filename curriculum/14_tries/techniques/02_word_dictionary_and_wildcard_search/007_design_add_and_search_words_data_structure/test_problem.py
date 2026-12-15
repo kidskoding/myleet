@@ -23,3 +23,16 @@ def test_word_dictionary_all_wildcards():
     word_dictionary.add_word("ab")
     assert word_dictionary.search("..") is True
     assert word_dictionary.search("...") is False
+
+
+def test_large_many_wildcard_searches():
+    to_letters = str.maketrans("0123456789", "abcdefghij")
+    word_dictionary = WordDictionary()
+    words = [f"{i:05d}".translate(to_letters) for i in range(0, 20_000, 2)]
+    for word in words:
+        word_dictionary.add_word(word)
+    found = 0
+    for word in words:
+        found += word_dictionary.search(word[:3] + "." + word[4])
+        found += word_dictionary.search(word[:3] + "." + chr(ord(word[4]) + 1))
+    assert found == len(words)

@@ -16,3 +16,8 @@ def test_spiral_order_single_column():
 
 def test_spiral_order_empty():
     assert spiral_order([]) == []
+
+
+def test_spiral_order_wide_rectangle():
+    matrix = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]
+    assert spiral_order(matrix) == [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7]

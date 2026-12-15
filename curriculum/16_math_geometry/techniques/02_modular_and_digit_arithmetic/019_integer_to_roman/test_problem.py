@@ -11,3 +11,8 @@ def test_int_to_roman_normal():
 
 def test_int_to_roman_subtractive():
     assert int_to_roman(1994) == "MCMXCIV"
+
+
+def test_int_to_roman_bounds():
+    assert int_to_roman(1) == "I"
+    assert int_to_roman(3999) == "MMMCMXCIX"

@@ -11,3 +11,8 @@ def test_trailing_zeroes_one():
 
 def test_trailing_zeroes_many():
     assert trailing_zeroes(30) == 7
+
+
+def test_trailing_zeroes_zero_and_largest():
+    assert trailing_zeroes(0) == 0
+    assert trailing_zeroes(10_000) == 2499
