@@ -21,3 +21,9 @@ def test_max_star_sum_skips_negative_neighbors():
 
 def test_max_star_sum_limited_by_k():
     assert max_star_sum([0, 4, 5, 6], [[0, 1], [0, 2], [0, 3]], 2) == 11
+
+
+def test_large_one_big_star():
+    n = 100000
+    edges = [[0, i] for i in range(1, n)]
+    assert max_star_sum([1] * n, edges, n - 1) == n

@@ -19,3 +19,10 @@ def test_min_sum_square_diff_enough_ops_to_zero():
 
 def test_min_sum_square_diff_single():
     assert min_sum_square_diff([10], [1], 3, 2) == 16
+
+
+def test_large_huge_budget_spread_evenly():
+    n = 100_000
+    nums1 = [100_000, 0] * (n // 2)
+    nums2 = [0, 100_000] * (n // 2)
+    assert min_sum_square_diff(nums1, nums2, 10**9, 10**9) == n * 80_000**2

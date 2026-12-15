@@ -42,3 +42,15 @@ def test_first_unique_repeated_queries_stable():
     fu = FirstUnique([1, 2])
     assert fu.show_first_unique() == 1
     assert fu.show_first_unique() == 1
+
+
+def test_large_each_new_value_shadows_the_last():
+    fu = FirstUnique(list(range(1, 50_001)) * 2)
+    assert fu.show_first_unique() == -1
+    shown = []
+    for j in range(16_000):
+        fu.add(10**6 + j)
+        if j:
+            fu.add(10**6 + j - 1)
+        shown.append(fu.show_first_unique())
+    assert shown == [10**6 + j for j in range(16_000)]

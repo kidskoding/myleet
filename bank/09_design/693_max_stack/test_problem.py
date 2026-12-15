@@ -52,3 +52,17 @@ def test_max_stack_negative_values():
     assert stack.top() == -8
     assert stack.pop_max() == -5
     assert stack.pop() == -8
+
+
+def test_large_pop_max_until_empty():
+    n = 60_000
+    stack = MaxStack()
+    for i in range(n):
+        stack.push((i * 7_919) % n)
+    peeked = []
+    popped = []
+    for _ in range(n):
+        peeked.append(stack.peek_max())
+        popped.append(stack.pop_max())
+    assert peeked == list(range(n - 1, -1, -1))
+    assert popped == peeked

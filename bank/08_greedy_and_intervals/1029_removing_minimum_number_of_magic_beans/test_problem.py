@@ -19,3 +19,7 @@ def test_minimum_removal_all_equal():
 
 def test_minimum_removal_empty_small_bag():
     assert minimum_removal([1, 100]) == 1
+
+
+def test_large_one_to_a_hundred_thousand():
+    assert minimum_removal(list(range(1, 100001))) == 2500000000

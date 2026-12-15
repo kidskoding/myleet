@@ -19,3 +19,8 @@ def test_maximum_or_shift_smaller_element_wins():
 
 def test_maximum_or_duplicates_keep_other_copy():
     assert maximum_or([5, 5], 1) == 15
+
+
+def test_large_cycling_bits():
+    nums = [1 << (i % 30) for i in range(100000)]
+    assert maximum_or(nums, 1) == (1 << 31) - 1

@@ -23,3 +23,8 @@ def test_number_of_sequence_two_edge_runs():
 
 def test_number_of_sequence_one_inner_run():
     assert number_of_sequence(7, [0, 6]) == 16
+
+
+def test_large_one_long_inner_gap():
+    n = 100_000
+    assert number_of_sequence(n, [0, n - 1]) == pow(2, n - 3, 10**9 + 7)

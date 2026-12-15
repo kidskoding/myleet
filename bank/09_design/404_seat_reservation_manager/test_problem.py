@@ -33,3 +33,12 @@ def test_seat_manager_unreserve_returns_smallest():
 def test_seat_manager_sequential():
     m = SeatManager(3)
     assert [m.reserve() for _ in range(3)] == [1, 2, 3]
+
+
+def test_large_reserve_release_and_reserve_again():
+    n = 100_000
+    m = SeatManager(n)
+    assert [m.reserve() for _ in range(60_000)] == list(range(1, 60_001))
+    for seat in range(60_000, 20_000, -2):
+        m.unreserve(seat)
+    assert [m.reserve() for _ in range(20_000)] == list(range(20_002, 60_001, 2))

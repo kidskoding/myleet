@@ -31,3 +31,12 @@ def test_find_sum_pairs_duplicates_multiply():
     pairs.add(1, 10)
     assert pairs.count(5) == 4
     assert pairs.count(15) == 2
+
+
+def test_large_counts_after_many_adds():
+    pairs = FindSumPairs(list(range(1, 1_001)), list(range(1, 100_001)))
+    counts = []
+    for j in range(500):
+        pairs.add(49_999 + j, 100_000)
+        counts.append(pairs.count(51_000))
+    assert counts == [999 - j for j in range(500)]

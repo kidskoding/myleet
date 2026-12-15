@@ -19,3 +19,8 @@ def test_halve_array_two_equal():
 
 def test_halve_array_reuse_largest():
     assert halve_array([10, 1]) == 2
+
+
+def test_large_all_ones():
+    n = 50000
+    assert halve_array([1] * n) == n

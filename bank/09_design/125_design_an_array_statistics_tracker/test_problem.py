@@ -63,3 +63,31 @@ def test_statistics_tracker_mode_changes_after_removal():
     assert tracker.get_mode() == 3
     tracker.remove_first_added_number()
     assert tracker.get_mode() == 9
+
+
+def test_large_pairs_added_then_removed():
+    m = 24_000
+    tracker = StatisticsTracker()
+    medians = []
+    means = []
+    modes = []
+    expected_means = []
+    total = 0
+    for j in range(m):
+        tracker.add_number(j // 2 + 1)
+        total += j // 2 + 1
+        medians.append(tracker.get_median())
+        means.append(tracker.get_mean())
+        modes.append(tracker.get_mode())
+        expected_means.append(total // (j + 1))
+    assert medians == [(j + 1) // 2 // 2 + 1 for j in range(m)]
+    assert means == expected_means
+    assert modes == [1] * m
+    modes = []
+    medians = []
+    for r in range(m - 2):
+        tracker.remove_first_added_number()
+        modes.append(tracker.get_mode())
+        medians.append(tracker.get_median())
+    assert modes == [(r + 4) // 2 for r in range(m - 2)]
+    assert medians == [(r + 1 + (m - 1 - r) // 2) // 2 + 1 for r in range(m - 2)]

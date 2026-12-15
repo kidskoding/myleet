@@ -23,3 +23,9 @@ def test_is_possible_divide_k_one():
 
 def test_is_possible_divide_gap():
     assert is_possible_divide([1, 3], 2) is False
+
+
+def test_large_long_run():
+    nums = list(range(99999, -1, -1))
+    assert is_possible_divide(nums, 4) is True
+    assert is_possible_divide(nums + [5, 6, 7, 9], 4) is False

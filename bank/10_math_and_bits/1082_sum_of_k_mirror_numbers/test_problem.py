@@ -19,3 +19,7 @@ def test_k_mirror_first_only():
 
 def test_k_mirror_base_nine():
     assert k_mirror(9, 10) == 509
+
+
+def test_large_twenty_base_five_mirrors():
+    assert k_mirror(5, 20) == 1000828708

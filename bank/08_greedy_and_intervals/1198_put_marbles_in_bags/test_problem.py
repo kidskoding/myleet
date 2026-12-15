@@ -19,3 +19,9 @@ def test_put_marbles_all_bags():
 
 def test_put_marbles_three_bags():
     assert put_marbles([1, 4, 2, 5, 2], 3) == 3
+
+
+def test_large_rising_weights():
+    n, k = 100000, 1000
+    splits = k - 1
+    assert put_marbles(list(range(1, n + 1)), k) == splits * (2 * n - 4) - 2 * splits * (splits - 1)

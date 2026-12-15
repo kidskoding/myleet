@@ -24,3 +24,7 @@ def test_triangle_number_degenerate_excluded():
 
 def test_triangle_number_all_equal():
     assert triangle_number([5, 5, 5, 5]) == 4
+
+
+def test_large_thousand_equal_sides():
+    assert triangle_number([5] * 1000) == 1000 * 999 * 998 // 6

@@ -23,3 +23,8 @@ def test_unique_xor_triplets_seven():
 
 def test_unique_xor_triplets_power_of_two_length():
     assert unique_xor_triplets([8, 1, 2, 3, 4, 5, 6, 7]) == 16
+
+
+def test_large_full_permutation():
+    n = 100_000
+    assert unique_xor_triplets(list(range(n, 0, -1))) == 1 << n.bit_length()

@@ -19,3 +19,9 @@ def test_max_profit_assignment_shared_job():
 
 def test_max_profit_assignment_same_difficulty():
     assert max_profit_assignment([2, 2], [5, 9], [2, 1]) == 9
+
+
+def test_large_matching_jobs_and_workers():
+    n = 40000
+    jobs = list(range(n, 0, -1))
+    assert max_profit_assignment(jobs, jobs, list(range(1, n + 1))) == n * (n + 1) // 2

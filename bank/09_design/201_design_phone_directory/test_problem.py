@@ -38,3 +38,15 @@ def test_phone_directory_release_of_free_number_is_noop():
     directory.release(0)
     assert {directory.get(), directory.get()} == {0, 1}
     assert directory.get() == -1
+
+
+def test_large_hand_out_release_and_reuse():
+    n = 10_000
+    for _ in range(3):
+        directory = PhoneDirectory(n)
+        assert sorted(directory.get() for _ in range(n)) == list(range(n))
+        assert directory.get() == -1
+        for _ in range(n // 2 - 2):
+            directory.release(n - 1)
+            assert directory.get() == n - 1
+        assert directory.check(0) is False

@@ -19,3 +19,9 @@ def test_find_max_val_loose_restriction():
 
 def test_find_max_val_restriction_on_last_pulls_back():
     assert find_max_val(4, [[3, 1]], [5, 5, 5]) == 6
+
+
+def test_large_many_loose_restrictions():
+    n = 100000
+    restrictions = [[i, 0 if i == n // 2 else 10**6] for i in range(1, n)]
+    assert find_max_val(n, restrictions, [1] * (n - 1)) == n - 1 - n // 2

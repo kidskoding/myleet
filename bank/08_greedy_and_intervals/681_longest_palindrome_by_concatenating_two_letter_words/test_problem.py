@@ -23,3 +23,8 @@ def test_longest_palindrome_repeated_doubles():
 
 def test_longest_palindrome_unbalanced_reverse_pairs():
     assert longest_palindrome(["ab", "ba", "ab", "ba", "ab"]) == 8
+
+
+def test_large_many_mirrored_pairs():
+    words = ["ab"] * 50000 + ["ba"] * 49999 + ["gg"]
+    assert longest_palindrome(words) == 4 * 49999 + 2

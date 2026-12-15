@@ -23,3 +23,8 @@ def test_maximum_beauty_complete_all_when_full_is_big():
 
 def test_maximum_beauty_single_garden_partial_only():
     assert maximum_beauty([1], 2, 10, 5, 3) == 9
+
+
+def test_large_half_the_gardens_completed():
+    n = 100000
+    assert maximum_beauty([1] * n, n, 3, 1, 1) == n // 2 + 1

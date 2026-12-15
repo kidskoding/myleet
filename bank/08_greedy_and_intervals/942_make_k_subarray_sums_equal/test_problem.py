@@ -23,3 +23,8 @@ def test_make_sub_k_sum_equal_single_element():
 
 def test_make_sub_k_sum_equal_three_groups():
     assert make_sub_k_sum_equal([1, 5, 9, 3, 5, 6], 3) == 5
+
+
+def test_large_single_group():
+    n = 100000
+    assert make_sub_k_sum_equal(list(range(n - 1, -1, -1)), 1) == 2500000000

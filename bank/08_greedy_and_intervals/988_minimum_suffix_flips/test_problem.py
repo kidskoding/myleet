@@ -19,3 +19,7 @@ def test_min_flips_single_one():
 
 def test_min_flips_leading_zero():
     assert min_flips("0101") == 3
+
+
+def test_large_alternating_bits():
+    assert min_flips("01" * 50000) == 99999

@@ -19,3 +19,7 @@ def test_maximum_points_zero_energy():
 
 def test_maximum_points_absorb_others():
     assert maximum_points([3, 1, 4], 2) == 9
+
+
+def test_large_energy_to_spare():
+    assert maximum_points([1, 10**9], 10**9) == 2 * 10**9

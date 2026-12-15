@@ -23,3 +23,9 @@ def test_transform_str_single_char():
 
 def test_transform_str_all_question_marks():
     assert transform_str("0110", ["????"]) == [True]
+
+
+def test_large_long_unknown_targets():
+    s = "10" * 25000
+    strs = ["?" * 50000, "1" + "?" * 49999, "11" + "?" * 49998]
+    assert transform_str(s, strs) == [True, True, False]

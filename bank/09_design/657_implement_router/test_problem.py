@@ -50,3 +50,15 @@ def test_router_counts_inclusive_range():
     assert router.get_count(6, 1, 100) == 0
     router.forward_packet()
     assert router.get_count(7, 10, 10) == 0
+
+
+def test_large_counts_over_a_sliding_memory():
+    router = Router(30_000)
+    got = []
+    expected = []
+    for i in range(50_000):
+        t = 10_000 + i
+        assert router.add_packet(i + 1, i % 10 + 1, t) is True
+        got.append(router.get_count(i % 10 + 1, t - 5_000, t))
+        expected.append((t - max(t - 5_000, 10_000)) // 10 + 1)
+    assert got == expected

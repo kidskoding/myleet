@@ -19,3 +19,8 @@ def test_count_alternating_subarrays_all_same():
 
 def test_count_alternating_subarrays_two_runs():
     assert count_alternating_subarrays([0, 1, 0, 0, 1]) == 9
+
+
+def test_large_fully_alternating():
+    n = 100_000
+    assert count_alternating_subarrays([0, 1] * (n // 2)) == n * (n + 1) // 2

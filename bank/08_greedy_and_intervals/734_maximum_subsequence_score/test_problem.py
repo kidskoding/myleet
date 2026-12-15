@@ -19,3 +19,8 @@ def test_max_score_zero_sums():
 
 def test_max_score_skip_low_minimum():
     assert max_score([3, 1, 2], [1, 5, 4], 2) == 12
+
+
+def test_large_rising_multipliers():
+    n, k = 100000, 50000
+    assert max_score([1] * n, list(range(1, n + 1)), k) == k * (n - k + 1)

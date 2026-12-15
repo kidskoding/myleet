@@ -19,3 +19,9 @@ def test_previous_permutation_with_one_swap_duplicates():
 
 def test_previous_permutation_with_one_swap_two_elements():
     assert previous_permutation_with_one_swap([2, 1]) == [1, 2]
+
+
+def test_large_descending():
+    n = 10000
+    expected = list(range(n, 2, -1)) + [1, 2]
+    assert previous_permutation_with_one_swap(list(range(n, 0, -1))) == expected

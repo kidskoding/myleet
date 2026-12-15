@@ -19,3 +19,8 @@ def test_minimum_effort_single():
 
 def test_minimum_effort_order_matters():
     assert minimum_effort([[5, 5], [1, 10]]) == 10
+
+
+def test_large_identical_tasks():
+    n = 100000
+    assert minimum_effort([[1, 2]] * n) == n + 1

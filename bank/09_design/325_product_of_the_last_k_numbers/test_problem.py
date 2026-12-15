@@ -47,3 +47,21 @@ def test_product_of_numbers_ones():
     for num in [1, 1, 1, 9]:
         p.add(num)
     assert p.get_product(4) == 9
+
+
+def test_large_long_windows():
+    n = 40_000
+    p = ProductOfNumbers()
+    for i in range(n):
+        p.add(0 if i == 1_000 else 2 if i % 2_000 == 1_999 else 1)
+    got = []
+    expected = []
+    for j in range(n):
+        if j % 10 == 0:
+            k = n - 1_000 + j % 1_000
+            expected.append(0)
+        else:
+            k = n - 1_001 - j % 2_000
+            expected.append(2 ** (n // 2_000 - (n - k) // 2_000))
+        got.append(p.get_product(k))
+    assert got == expected

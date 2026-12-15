@@ -19,3 +19,8 @@ def test_max_boxes_in_warehouse_single_room():
 
 def test_max_boxes_in_warehouse_tall_middle_unreachable():
     assert max_boxes_in_warehouse([5, 1, 1], [1, 5, 1]) == 2
+
+
+def test_large_rising_warehouse():
+    n = 100000
+    assert max_boxes_in_warehouse(list(range(1, n + 1)), list(range(1, n + 1))) == n

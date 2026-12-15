@@ -23,3 +23,8 @@ def test_max_area_vertical_base():
 
 def test_max_area_large_coordinates():
     assert max_area([[1, 1], [1, 1000000], [1000000, 1]]) == 999998000001
+
+
+def test_large_two_long_edges():
+    coords = [[i, 1] for i in range(1, 50001)] + [[1, j] for j in range(2, 50002)]
+    assert max_area(coords) == 50000 * 49999

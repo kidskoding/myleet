@@ -23,3 +23,10 @@ def test_make_anti_palindrome_middle_block_needs_swaps():
 
 def test_make_anti_palindrome_already_sorted_works():
     assert make_anti_palindrome("dcba") == "abcd"
+
+
+def test_large_clash_at_the_middle():
+    m = 50000
+    tail = sorted(chr(ord("c") + i % 24) for i in range(m - 1))
+    s = "a" * (m - 1) + "bb" + "".join(tail)
+    assert make_anti_palindrome(s[::-1]) == "a" * (m - 1) + "bcb" + "".join(tail[1:])

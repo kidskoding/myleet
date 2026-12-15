@@ -19,3 +19,8 @@ def test_minimum_replacement_ends_with_one():
 
 def test_minimum_replacement_cascading_bounds():
     assert minimum_replacement([12, 9, 7, 6, 17, 19, 21]) == 6
+
+
+def test_large_big_values_before_a_one():
+    n = 100000
+    assert minimum_replacement([10**9] * (n - 1) + [1]) == (n - 1) * (10**9 - 1)

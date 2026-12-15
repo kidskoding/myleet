@@ -19,3 +19,7 @@ def test_min_set_size_all_distinct():
 
 def test_min_set_size_one_dominant():
     assert min_set_size([1000, 1000, 3, 7]) == 1
+
+
+def test_large_all_distinct():
+    assert min_set_size(list(range(100000))) == 50000
