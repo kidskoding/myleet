@@ -15,6 +15,7 @@ import {
   setNight,
   setTheme,
   THEME_KEY,
+  dropPastInterviews,
   updatePrefs,
 } from "./prefs";
 
@@ -113,6 +114,28 @@ describe("interviews", () => {
     updatePrefs({ plan: { interviewDate: null } });
     expect(readPrefs().plan.interviews).toEqual([{ date: "2099-03-02", company: "stripe" }]);
     expect(readPrefs().plan.interviewDate).toBe("2099-03-02");
+  });
+
+  it("moves on to the next interview once the first one passes", () => {
+    updatePrefs({ plan: { interviews: [{ date: "2000-01-10", company: "meta" }, { date: "2099-02-13", company: "stripe" }] } });
+    // Saved as the list's next date when written; reading it again finds the one still ahead.
+    localStorage.setItem("myleet-prefs", JSON.stringify({ ...readPrefs(), plan: { ...readPrefs().plan, interviewDate: "2000-01-10" } }));
+    expect(readPrefs().plan.interviewDate).toBe("2099-02-13");
+  });
+
+  it("keeps the latest date once every interview has passed", () => {
+    updatePrefs({ plan: { interviews: [{ date: "2000-01-10", company: "meta" }, { date: "2000-02-01", company: "stripe" }] } });
+    expect(readPrefs().plan.interviewDate).toBe("2000-02-01");
+  });
+
+  it("drops only the interviews that have passed when you keep practicing without a date", () => {
+    updatePrefs({ plan: { interviews: [{ date: "2000-01-10", company: "meta" }, { date: "2000-02-01", company: "google" }, { date: "2099-02-13", company: "stripe" }] } });
+    dropPastInterviews();
+    expect(readPrefs().plan.interviews).toEqual([{ date: "2099-02-13", company: "stripe" }]);
+    updatePrefs({ plan: { interviews: [{ date: "2000-01-10", company: "meta" }, { date: "2000-02-01", company: "google" }] } });
+    dropPastInterviews();
+    expect(readPrefs().plan.interviews).toEqual([]);
+    expect(readPrefs().plan.interviewDate).toBeNull();
   });
 });
 

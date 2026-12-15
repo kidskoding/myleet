@@ -2,7 +2,7 @@ import { createMemo, createSignal, Match, onCleanup, onMount, Show, Switch } fro
 import { takePending } from "../../lib/access";
 import { signedIn } from "../../lib/account";
 import { loadCatalog } from "../../lib/catalog";
-import { onPrefsChange, planSettings, readPrefs, updatePrefs } from "../../lib/prefs";
+import { dropPastInterviews, onPrefsChange, planSettings, readPrefs, updatePrefs } from "../../lib/prefs";
 import { readEvents } from "../../lib/progress";
 import { DEFAULT_WINDOWS, fmtM, isoDay, minuteOf } from "../../lib/schedule";
 import { loadTrainer } from "../../lib/trainer";
@@ -155,7 +155,7 @@ export default function PlanApp() {
       case "roadmap":
         return s.startRoadmap(value);
       case "clear_date":
-        return void updatePrefs({ plan: { interviewDate: null } });
+        return void dropPastInterviews();
     }
   }
 
