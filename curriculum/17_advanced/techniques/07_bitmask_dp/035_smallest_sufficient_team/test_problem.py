@@ -24,3 +24,9 @@ def test_smallest_sufficient_team_one_person_covers_all():
     people = [["java", "nodejs"], ["java"]]
     result = smallest_sufficient_team(req_skills, people)
     assert result == [0]
+
+
+def test_smallest_sufficient_team_widest_person_is_not_in_the_best_team():
+    req_skills = ["a", "b", "c", "d", "e", "f"]
+    people = [["a", "b", "c", "d"], ["a", "b", "e"], ["c", "d", "f"]]
+    assert sorted(smallest_sufficient_team(req_skills, people)) == [1, 2]

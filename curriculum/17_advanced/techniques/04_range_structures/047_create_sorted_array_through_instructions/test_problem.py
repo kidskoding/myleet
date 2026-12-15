@@ -15,3 +15,10 @@ def test_create_sorted_array_duplicates():
 
 def test_create_sorted_array_single():
     assert create_sorted_array([1]) == 0
+
+
+def test_large_climb_then_descend():
+    half = 20_000
+    instructions = list(range(1, half + 1)) + list(range(half, 0, -1))
+    expected = sum(min(value - 1, 2 * (half - value)) for value in range(1, half + 1))
+    assert create_sorted_array(instructions) == expected % (10**9 + 7)

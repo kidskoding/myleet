@@ -1,3 +1,5 @@
+import random
+
 from solution import mst_cost
 
 
@@ -17,3 +19,16 @@ def test_mst_cost_single_node():
 def test_mst_cost_cycle_extra():
     edges = [[0, 1, 1], [1, 2, 1], [2, 0, 1], [0, 3, 5]]
     assert mst_cost(4, edges) == 7
+
+
+def test_large_random_tree_under_heavy_extras():
+    n = 10_000
+    rng = random.Random(45)
+    tree_weights = list(range(1, n))
+    rng.shuffle(tree_weights)
+    edges = [[v, rng.randrange(v), tree_weights[v - 1]] for v in range(1, n)]
+    for _ in range(n):
+        u, v = rng.sample(range(n), 2)
+        edges.append([u, v, n + rng.randint(1, n)])
+    rng.shuffle(edges)
+    assert mst_cost(n, edges) == sum(tree_weights)

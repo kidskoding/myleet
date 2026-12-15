@@ -11,3 +11,13 @@ def test_max_number_uses_all_digits():
 
 def test_max_number_interleaves():
     assert max_number([3, 9], [8, 9], 3) == [9, 8, 9]
+
+
+def test_max_number_all_from_one_array():
+    assert max_number([5, 9, 1], [3], 2) == [9, 3]
+
+
+def test_large_hundred_digits_each():
+    nums1 = [9] * 30 + [0] * 70
+    nums2 = [8] * 30 + [1] * 70
+    assert max_number(nums1, nums2, 100) == [9] * 30 + [8] * 30 + [1] * 40

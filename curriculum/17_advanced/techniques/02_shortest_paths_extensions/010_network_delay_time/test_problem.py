@@ -7,3 +7,7 @@ def test_network_delay_time_reaches_all():
 
 def test_network_delay_time_unreachable():
     assert network_delay_time([[1, 2, 1]], 2, 2) == -1
+
+
+def test_network_delay_time_zero_weight_edges():
+    assert network_delay_time([[1, 2, 0], [2, 3, 0]], 3, 1) == 0

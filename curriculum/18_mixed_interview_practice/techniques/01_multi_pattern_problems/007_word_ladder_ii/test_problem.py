@@ -17,3 +17,19 @@ def test_find_ladders_normal_case():
 
 def test_find_ladders_no_path():
     assert find_ladders("hit", "cog", ["hot", "dot", "dog", "lot", "log"]) == []
+
+
+def test_large_dense_word_graph():
+    letters = "abcdefgh"
+    word_list = [x + y + z for x in letters for y in letters for z in letters]
+    result = find_ladders("aaa", "hhh", word_list)
+    expected = {
+        ("aaa", "haa", "hha", "hhh"),
+        ("aaa", "haa", "hah", "hhh"),
+        ("aaa", "aha", "hha", "hhh"),
+        ("aaa", "aha", "ahh", "hhh"),
+        ("aaa", "aah", "hah", "hhh"),
+        ("aaa", "aah", "ahh", "hhh"),
+    }
+    assert len(result) == len(expected)
+    assert {tuple(path) for path in result} == expected

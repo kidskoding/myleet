@@ -28,3 +28,12 @@ def test_min_camera_cover_one_camera():
 
 def test_min_camera_cover_two_cameras():
     assert min_camera_cover(build_tree([0, 0, None, 0, None, 0, None, None, 0])) == 2
+
+
+def test_min_camera_cover_single_node():
+    assert min_camera_cover(build_tree([0])) == 1
+
+
+def test_large_perfect_tree():
+    root = build_tree([0] * (2**13 - 1))
+    assert min_camera_cover(root) == 2**11 + 2**8 + 2**5 + 2**2 + 1

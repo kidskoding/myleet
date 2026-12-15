@@ -28,3 +28,25 @@ def test_rob_skips_children():
 
 def test_rob_takes_children_instead():
     assert rob(build_tree([3, 4, 5, 1, 3, None, 1])) == 9
+
+
+def test_rob_single_node():
+    assert rob(build_tree([4])) == 4
+
+
+def test_large_alternating_fork_and_stem_levels():
+    root = TreeNode(1)
+    level = [root]
+    odd_level_nodes = 0
+    for depth in range(1, 24):
+        next_level = []
+        for node in level:
+            node.left = TreeNode(1)
+            next_level.append(node.left)
+            if depth % 2:
+                node.right = TreeNode(1)
+                next_level.append(node.right)
+        level = next_level
+        if depth % 2:
+            odd_level_nodes += len(level)
+    assert rob(root) == odd_level_nodes

@@ -11,3 +11,7 @@ def test_num_of_ways_two():
 
 def test_num_of_ways_seven():
     assert num_of_ways(7) == 106494
+
+
+def test_large_five_thousand_rows():
+    assert num_of_ways(5000) == 30228214
