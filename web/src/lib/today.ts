@@ -4,10 +4,11 @@ import { RUNG_DAYS } from "./ui/ladder";
 import { addDays, localDay } from "./streak";
 import type { State, TodayEntry } from "./types";
 
-export function greeting(now: Date, name?: string | null): string {
+/** Late at night "Welcome back" stands in for a time of day, but only for someone who has been here before. */
+export function greeting(now: Date, name?: string | null, returning = true): string {
   const h = now.getHours();
   const who = name ? `, ${name}` : "";
-  if (h >= 23 || h < 4) return `Welcome back${who}!`;
+  if (h >= 23 || h < 4) return returning ? `Welcome back${who}!` : `Hello${who}!`;
   if (h < 12) return `Good morning${who}!`;
   if (h < 17) return `Good afternoon${who}!`;
   return `Good evening${who}!`;

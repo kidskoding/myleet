@@ -31,6 +31,10 @@ describe("copy", () => {
     expect(greeting(new Date(2026, 10, 14, 9), "Ani")).toBe("Good morning, Ani!");
     expect(greeting(new Date(2026, 10, 14, 19))).toBe("Good evening!");
     expect(greeting(new Date(2026, 10, 14, 23, 30), "Ani")).toBe("Welcome back, Ani!");
+    // Someone here for the first time isn't welcomed back.
+    expect(greeting(new Date(2026, 10, 14, 1, 30), null, false)).toBe("Hello!");
+    expect(greeting(new Date(2026, 10, 14, 23, 30), "Ani", false)).toBe("Hello, Ani!");
+    expect(greeting(new Date(2026, 10, 14, 9), null, false)).toBe("Good morning!");
   });
   it("says why each row is on the list", () => {
     expect(reasonTag({ kind: "review", reason: null, overdue_days: 1 }, true)).toEqual(["due", "Review, due yesterday"]);
