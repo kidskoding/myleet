@@ -26,3 +26,12 @@ def test_are_sentences_similar_two_identical_without_pairs():
 
 def test_are_sentences_similar_two_unrelated_words():
     assert are_sentences_similar_two(["x"], ["y"], [["x", "z"]]) is False
+
+
+def test_large_star_of_synonyms():
+    m = 20_000
+    words = [f"w{i}" for i in range(m)]
+    pairs = [["hub", word] for word in words]
+    sentence1 = words[: m // 2]
+    sentence2 = words[m // 2 :]
+    assert are_sentences_similar_two(sentence1, sentence2, pairs) is True

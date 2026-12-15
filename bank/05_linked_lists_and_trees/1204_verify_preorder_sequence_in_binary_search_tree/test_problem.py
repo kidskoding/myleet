@@ -27,3 +27,8 @@ def test_verify_preorder_violates_ancestor_bound():
 
 def test_verify_preorder_deep_valid():
     assert verify_preorder([8, 5, 1, 7, 10, 12]) is True
+
+
+def test_large_long_left_spine():
+    n = 100_000
+    assert verify_preorder(list(range(n, 0, -1))) is True

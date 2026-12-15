@@ -19,3 +19,16 @@ def test_minimum_cost_already_equal():
 
 def test_minimum_cost_indirect_beats_direct():
     assert minimum_cost("a", "c", ["a", "a", "b"], ["c", "b", "c"], [10, 1, 1]) == 2
+
+
+def test_large_long_string_through_a_letter_chain():
+    letters = "abcdefghijklmnopqrstuvwxyz"
+    original = list(letters[:-1])
+    changed = list(letters[1:])
+    cost = [1] * 25
+    for i in range(5_000 - 25):
+        original.append(letters[(i * 7 + 3) % 26])
+        changed.append(letters[(i * 11 + 5) % 26])
+        cost.append(10**6)
+    n = 100_000
+    assert minimum_cost("a" * n, "z" * n, original, changed, cost) == 25 * n

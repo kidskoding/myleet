@@ -23,3 +23,9 @@ def test_count_visited_nodes_two_components():
 
 def test_count_visited_nodes_branching_tails():
     assert count_visited_nodes([1, 2, 1, 0, 0, 4]) == [3, 2, 2, 4, 4, 5]
+
+
+def test_large_cycle_with_pendants():
+    cycle = 50_000
+    edges = [(i + 1) % cycle for i in range(cycle)] + list(range(cycle))
+    assert count_visited_nodes(edges) == [cycle] * cycle + [cycle + 1] * cycle

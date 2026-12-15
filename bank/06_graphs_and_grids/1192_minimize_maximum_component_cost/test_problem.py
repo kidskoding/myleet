@@ -15,3 +15,12 @@ def test_min_cost_single_component():
 
 def test_min_cost_already_sparse():
     assert min_cost(2, [[0, 1, 7]], 1) == 7
+
+
+def test_large_shuffled_weighted_path():
+    import random
+
+    n, k = 50_000, 1_000
+    edges = [[i, i + 1, i + 1] for i in range(n - 1)]
+    random.Random(1192).shuffle(edges)
+    assert min_cost(n, edges, k) == n - k

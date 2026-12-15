@@ -23,3 +23,9 @@ def test_count_pairs_two_chains():
 
 def test_count_pairs_large_isolated_nodes():
     assert count_pairs(10**5, []) == 10**5 * (10**5 - 1) // 2
+
+
+def test_large_one_big_star():
+    n, hub = 100_000, 30_000
+    edges = [[0, i] for i in range(1, hub)]
+    assert count_pairs(n, edges) == n * (n - 1) // 2 - hub * (hub - 1) // 2

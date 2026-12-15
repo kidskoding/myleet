@@ -19,3 +19,10 @@ def test_see_people_increasing_row():
 
 def test_see_people_equal_heights():
     assert see_people([[2, 2, 2]]) == [[1, 1, 0]]
+
+
+def test_large_wide_grid_falling_right_and_down():
+    m, n = 50, 4_000
+    heights = [[2 * (m + n) - i - j for j in range(n)] for i in range(m)]
+    expected = [[(j < n - 1) + (i < m - 1) for j in range(n)] for i in range(m)]
+    assert see_people(heights) == expected

@@ -31,3 +31,10 @@ def test_has_valid_path_single_pair_row():
 
 def test_has_valid_path_two_by_three():
     assert has_valid_path([["(", "(", ")"], [")", "(", ")"]]) is True
+
+
+def test_large_alternating_grid_broken_just_before_the_end():
+    m, n = 100, 99
+    grid = [["(" if (r + c) % 2 == 0 else ")" for c in range(n)] for r in range(m)]
+    grid[m - 2][n - 1] = grid[m - 1][n - 2] = ")"
+    assert has_valid_path(grid) is False

@@ -21,3 +21,9 @@ def test_minimum_diameter_after_merge_large_tree_dominates():
 def test_minimum_diameter_after_merge_two_paths():
     path = [[0, 1], [1, 2], [2, 3]]
     assert minimum_diameter_after_merge(path, path) == 5
+
+
+def test_large_two_long_paths():
+    path1 = [[i, i + 1] for i in range(16_000)]
+    path2 = [[i + 1, i] for i in range(15_999)]
+    assert minimum_diameter_after_merge(path1, path2) == 16_001

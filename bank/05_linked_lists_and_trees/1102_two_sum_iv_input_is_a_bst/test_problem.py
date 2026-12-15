@@ -20,3 +20,17 @@ def test_find_target_leaves():
 
 def test_find_target_negative_values():
     assert find_target(build_tree_from_level_order([0, -1, 2, -3, None, None, 4]), -4) is True
+
+
+def test_large_balanced_bst_without_a_pair():
+    from tree_node import TreeNode
+
+    def build(lo: int, hi: int) -> TreeNode | None:
+        if lo > hi:
+            return None
+        mid = (lo + hi) // 2
+        return TreeNode(2 * mid, build(lo, mid - 1), build(mid + 1, hi))
+
+    n = 50_000
+    root = build(0, n - 1)
+    assert find_target(root, 2 * n - 1) is False

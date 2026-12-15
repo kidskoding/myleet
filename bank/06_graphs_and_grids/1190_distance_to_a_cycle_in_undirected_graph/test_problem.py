@@ -25,3 +25,18 @@ def test_distance_to_cycle_triangle_with_tail():
 
 def test_distance_to_cycle_pure_cycle():
     assert distance_to_cycle(3, [[0, 1], [1, 2], [2, 0]]) == [0, 0, 0]
+
+
+def test_large_triangle_with_many_short_legs():
+    legs, length = 600, 100
+    edges = [[0, 1], [1, 2], [2, 0]]
+    expected = [0, 0, 0]
+    node = 3
+    for leg in range(legs):
+        prev = leg % 3
+        for step in range(1, length + 1):
+            edges.append([prev, node])
+            expected.append(step)
+            prev = node
+            node += 1
+    assert distance_to_cycle(node, edges) == expected

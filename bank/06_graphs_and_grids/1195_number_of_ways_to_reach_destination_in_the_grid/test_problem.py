@@ -20,3 +20,7 @@ def test_number_of_ways_diagonal_one_step():
 
 def test_number_of_ways_diagonal_two_steps():
     assert number_of_ways(3, 3, 2, [1, 1], [2, 2]) == 2
+
+
+def test_large_huge_grid_many_moves():
+    assert number_of_ways(10**9, 10**9 - 7, 30_000, [1, 1], [2, 3]) == 175588225

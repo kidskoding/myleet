@@ -19,3 +19,10 @@ def test_maximum_points_all_zero_coins():
 
 def test_maximum_points_star():
     assert maximum_points([[0, 1], [0, 2], [0, 3]], [1, 20, 20, 20], 5) == 41
+
+
+def test_large_chain_where_only_the_bottom_halves():
+    n = 200
+    edges = [[i, i + 1] for i in range(n - 1)]
+    coins = [10_000] * (n // 2) + [0] * (n // 2)
+    assert maximum_points(edges, coins, 5) == (n // 2) * 9_995
