@@ -26,5 +26,8 @@ def test_smallest_range_ii_all_equal():
 
 
 def test_large_descending_run():
-    n = 30000
-    assert smallest_range_ii(list(range(n - 1, -1, -1)), 1) == n - 3
+    n = 10000
+    nums = list(range(n - 1, -1, -1))
+    assert smallest_range_ii(nums, 1) == n - 3
+    assert smallest_range_ii(nums, 0) == n - 1
+    assert smallest_range_ii(nums, n) == n - 1

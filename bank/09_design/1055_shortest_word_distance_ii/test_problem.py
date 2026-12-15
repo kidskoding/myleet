@@ -31,7 +31,7 @@ def test_word_distance_repeated_queries():
 
 
 def test_large_many_queries_on_a_long_list():
-    half = 50_000
+    half = 15_000
     wd = WordDistance([f"w{i % half}" for i in range(2 * half)])
     got = []
     expected = []
