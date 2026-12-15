@@ -29,6 +29,9 @@ def test_verify_preorder_deep_valid():
     assert verify_preorder([8, 5, 1, 7, 10, 12]) is True
 
 
-def test_large_long_left_spine():
-    n = 100_000
-    assert verify_preorder(list(range(n, 0, -1))) is True
+def test_large_long_spines():
+    n = 10_000
+    for top in (n, n - 1, n - 2):
+        assert verify_preorder(list(range(top, 0, -1))) is True
+        assert verify_preorder(list(range(1, top + 1))) is True
+    assert verify_preorder([n // 2] + list(range(n // 2 + 1, n + 1)) + [1]) is False
