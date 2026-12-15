@@ -18,6 +18,8 @@ def test_sum_even_after_queries_all_odd():
 
 
 def test_large_each_query_breaks_one_even():
-    n = 50_000
+    n = 10_000
     queries = [[1, i] for i in range(n)]
-    assert sum_even_after_queries([2] * n, queries) == [2 * (n - i - 1) for i in range(n)]
+    for start in (2, 4, 6):
+        expected = [start * (n - i - 1) for i in range(n)]
+        assert sum_even_after_queries([start] * n, queries) == expected

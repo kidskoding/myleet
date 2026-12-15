@@ -22,6 +22,6 @@ def test_find_shortest_sub_array_competing_values():
 
 
 def test_large_one_value_repeats_near_the_end():
-    n = 100_000
+    n = 50_000
     nums = list(range(n - 1)) + [n - 4]
     assert find_shortest_sub_array(nums) == 4

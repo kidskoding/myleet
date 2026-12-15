@@ -26,5 +26,5 @@ def test_ways_to_make_fair_alternating_values():
 
 
 def test_large_all_equal_odd_length():
-    n = 100_001
+    n = 99_999
     assert ways_to_make_fair([1] * n) == n

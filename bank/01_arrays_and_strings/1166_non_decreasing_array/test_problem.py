@@ -25,9 +25,10 @@ def test_check_possibility_negative_values():
     assert check_possibility([-1, 4, 2, 3]) is True
 
 
-def test_large_drop_at_the_end():
-    nums = list(range(-50_000, 50_000))
-    nums[-1] = -100_000
-    assert check_possibility(nums) is True
-    nums[-3] = -100_000
-    assert check_possibility(nums) is False
+def test_large_drop_near_the_end():
+    for shift in range(10):
+        nums = list(range(-5_000 + shift, 5_000 + shift))
+        nums[-1] = -100_000
+        assert check_possibility(nums) is True
+        nums[-3] = -100_000
+        assert check_possibility(nums) is False

@@ -23,6 +23,6 @@ def test_task_scheduler_ii_back_to_back():
 
 
 def test_large_first_task_repeats_at_the_end():
-    n = 100_000
+    n = 99_998
     tasks = list(range(1, n + 1)) + [1]
-    assert task_scheduler_ii(tasks, n + 5) == n + 7
+    assert task_scheduler_ii(tasks, n + 1) == n + 3

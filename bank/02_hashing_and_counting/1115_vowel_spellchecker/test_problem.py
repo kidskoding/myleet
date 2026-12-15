@@ -29,15 +29,16 @@ def test_spellchecker_no_match():
 
 def test_large_every_query_needs_the_vowel_rule():
     consonants = "bcdfghjklmnpqrstvwxz"
-    n = 10_000
+    n = 5_000
 
     def word(i: int) -> str:
         letters = []
-        for _ in range(4):
+        for _ in range(3):
             i, r = divmod(i, 20)
             letters.append(consonants[r] + "a")
         return "".join(letters)
 
     wordlist = [word(i) for i in range(n)]
-    queries = [w.replace("a", "E").upper() for w in reversed(wordlist)]
-    assert spellchecker(wordlist, queries) == wordlist[::-1]
+    for vowel in "eiou" * 4:
+        queries = [w.replace("a", vowel).upper() for w in reversed(wordlist)]
+        assert spellchecker(wordlist, queries) == wordlist[::-1]

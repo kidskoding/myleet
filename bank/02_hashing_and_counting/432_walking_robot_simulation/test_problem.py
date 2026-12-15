@@ -27,6 +27,7 @@ def test_robot_sim_wall_directly_ahead():
 
 
 def test_large_many_obstacles_off_the_path():
-    obstacles = [[x, y] for x in range(1, 11) for y in range(-5_000, 5_000)]
-    obstacles[-1] = [0, 25_000]
-    assert robot_sim([9] * 10_000, obstacles) == 24_999 * 24_999
+    obstacles = [[x, y] for x in (1, 2) for y in range(-2_500, 2_500)]
+    for top in (30_000, 29_999):
+        obstacles[-1] = [0, top]
+        assert robot_sim([9] * 10_000, obstacles) == (top - 1) * (top - 1)

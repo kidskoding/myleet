@@ -26,6 +26,6 @@ def test_minimum_levels_first_level_wins():
 
 
 def test_large_losses_first():
-    a = 50_000
+    a = 49_998
     assert minimum_levels([0] * a + [1] * a) == -1
     assert minimum_levels([0] * a + [1] * (a + 3)) == 2 * a + 2

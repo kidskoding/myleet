@@ -27,7 +27,7 @@ def test_longest_arithmetic_odd_gap_cannot_bridge():
 
 def test_large_two_breaks_in_long_run():
     n = 99_999
-    nums = list(range(n))
-    nums[n // 3] = -5
-    nums[2 * n // 3] = -7
+    nums = list(range(1, n + 1))
+    nums[n // 3] = 100_000
+    nums[2 * n // 3] = 99_000
     assert longest_arithmetic(nums) == 2 * n // 3

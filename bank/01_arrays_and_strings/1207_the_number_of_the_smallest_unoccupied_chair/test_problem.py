@@ -18,6 +18,7 @@ def test_smallest_chair_target_first():
 
 
 def test_large_everyone_stays():
-    n = 50_000
-    times = [[a, 100_000] for a in range(n, 0, -1)]
-    assert smallest_chair(times, 0) == n - 1
+    n = 10_000
+    for leave in range(100_000, 99_994, -1):
+        times = [[a, leave] for a in range(n, 0, -1)]
+        assert smallest_chair(times, 0) == n - 1

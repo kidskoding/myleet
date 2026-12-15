@@ -24,4 +24,4 @@ def test_find_winning_player_first_player_strongest():
 
 def test_large_strongest_last_huge_k():
     n = 100_000
-    assert find_winning_player(list(range(n)), 10**9) == n - 1
+    assert find_winning_player(list(range(1, n + 1)), 10**9) == n - 1
