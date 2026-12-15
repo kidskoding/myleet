@@ -63,7 +63,8 @@ export function toPlanned(s: Pick<PlanSession, "start_ms" | "title" | "minutes" 
 
 /** The part of a plan reminders read, saved whenever Today or Plan re-plans. */
 export interface RemindPlan {
-  days: { date: string; sessions: PlannedSession[] }[];
+  /** `off` is a day the learner took off, which gets no reminder at all. */
+  days: { date: string; off?: boolean; sessions: PlannedSession[] }[];
   interviews: { date: string; name: string | null }[];
 }
 
@@ -76,7 +77,7 @@ export const REMIND_DAYS = 7;
 
 export function remindPlan(p: Plan, mockLead: number): RemindPlan {
   return {
-    days: p.days.slice(0, REMIND_DAYS).map((d) => ({ date: d.date, sessions: d.sessions.map((s) => toPlanned(s, mockLead)) })),
+    days: p.days.slice(0, REMIND_DAYS).map((d) => ({ date: d.date, off: d.off, sessions: d.sessions.map((s) => toPlanned(s, mockLead)) })),
     interviews: (p.interviews ?? []).map((i) => ({ date: i.date, name: i.name ?? null })),
   };
 }
@@ -150,42 +151,40 @@ export interface ScheduleOptions {
 }
 
 /**
- * The next week of reminders. With a plan: one `lead` minutes before each session (a
- * mock's own lead wins). Without one: one a day at `time`. Never inside quiet hours,
- * never already past, and none today once today's work is done.
+ * The next week of reminders: one `lead` minutes before each planned session (a mock's
+ * own lead wins), and one at `time` on a day with nothing planned. A day off gets none.
+ * Never inside quiet hours, never already past, and none today once today's work is done.
  */
 export function reminderSchedule(now: Date, plan: RemindPlan | null, o: ScheduleOptions): ReminderItem[] {
   const today = localDay(now);
   const t = o.today?.day === today ? o.today : null;
-  const doneToday = o.solvedToday && t?.left === 0;
-  const out: ReminderItem[] = [];
-  const days = (plan?.days ?? []).filter((d) => d.date >= today);
+  const planned = new Map((plan?.days ?? []).map((d) => [d.date, d]));
   const interviews = plan?.interviews ?? [];
-  if (days.some((d) => d.sessions.length)) {
-    for (const d of days) {
-      if (d.date === today && doneToday) continue;
-      for (const s of d.sessions) {
-        const at = s.start_ms - (s.lead ?? o.lead) * 60_000;
-        if (at < now.getTime() || inQuiet(new Date(at), o.quietFrom, o.quietTo)) continue;
-        out.push(sessionItem(s, at, d.date, interviews));
-      }
-    }
-    return out.sort((a, b) => a.at_ms - b.at_ms);
-  }
   const [h = 19, m = 0] = o.time.split(":").map(Number);
+  const out: ReminderItem[] = [];
+  const keep = (at: number) => at >= now.getTime() && !inQuiet(new Date(at), o.quietFrom, o.quietTo);
   for (let i = 0; i < REMIND_DAYS; i++) {
-    const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, h, m);
-    const day = localDay(at);
-    if (at.getTime() < now.getTime() || inQuiet(at, o.quietFrom, o.quietTo)) continue;
-    if (i === 0 && o.solvedToday) continue;
+    const daily = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, h, m);
+    const day = localDay(daily);
+    const p = planned.get(day);
+    if (p?.off) continue;
+    if (p?.sessions.length) {
+      if (i === 0 && o.solvedToday && t?.left === 0) continue;
+      for (const s of p.sessions) {
+        const at = s.start_ms - (s.lead ?? o.lead) * 60_000;
+        if (keep(at)) out.push(sessionItem(s, at, day, interviews));
+      }
+      continue;
+    }
+    if (!keep(daily.getTime()) || (i === 0 && o.solvedToday)) continue;
     const exam = interviewLine(day, interviews);
     if (i === 0 && t && t.due > 0) {
-      out.push({ at_ms: at.getTime(), title: `${count(t.due, "review is", "reviews are")} due today`, body: [`About ${fmtM(t.mins)}`, exam].filter(Boolean).join(". "), url: "/app" });
+      out.push({ at_ms: daily.getTime(), title: `${count(t.due, "review is", "reviews are")} due today`, body: [`About ${fmtM(t.mins)}`, exam].filter(Boolean).join(". "), url: "/app" });
     } else {
-      out.push({ at_ms: at.getTime(), title: "Your next problem is ready", body: exam ?? "One problem a day keeps what you've solved from fading", url: "/app" });
+      out.push({ at_ms: daily.getTime(), title: "Your next problem is ready", body: exam ?? "One problem a day keeps what you've solved from fading", url: "/app" });
     }
   }
-  return out;
+  return out.sort((a, b) => a.at_ms - b.at_ms);
 }
 
 /** Shows a reminder from the page, for browsers without push. */

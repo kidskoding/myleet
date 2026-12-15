@@ -2452,6 +2452,28 @@ async fn put_push(req: &mut Request, app: &App) -> Result<Response> {
     let now = now_ms();
     let times = push::clean_times(&body.times, now);
     let next = times.first().copied();
+    let id = session::sha256_hex(body.endpoint.as_bytes());
+    let known = app
+        .db()?
+        .prepare("SELECT 1 AS one FROM push_subscriptions WHERE id = ?1")
+        .bind(&[text(&id)])?
+        .first::<serde_json::Value>(None)
+        .await?
+        .is_some();
+    if !known {
+        // A new device with nothing to send has nothing worth storing.
+        if times.is_empty() {
+            return no_content(&[]);
+        }
+        let ip = req
+            .headers()
+            .get("CF-Connecting-IP")?
+            .unwrap_or_else(|| "unknown".to_string());
+        let limit = [(magic::rate_key("push", &ip, now / 1000), push::PER_IP_LIMIT)];
+        if !rate_limit(app, &limit).await? {
+            return json_error("too many devices; try again later", 429);
+        }
+    }
     // Skips the write when nothing changed (D1 bills rows written), but still touches a
     // day-old row so a device in use is never forgotten.
     app.db()?
@@ -2464,7 +2486,7 @@ async fn put_push(req: &mut Request, app: &App) -> Result<Response> {
                OR push_subscriptions.updated_at < ?6",
         )
         .bind(&[
-            text(&session::sha256_hex(body.endpoint.as_bytes())),
+            text(&id),
             text(&body.endpoint),
             text(&serde_json::to_string(&times)?),
             next.map_or(JsValue::NULL, num),
