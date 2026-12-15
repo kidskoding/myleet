@@ -28,6 +28,7 @@ import {
   EXTRA_NEW_FOR_LONG_DAY,
   fitBudget,
   greeting,
+  plannedToday,
   readBudget,
   readSkipped,
   reasonTag,
@@ -35,6 +36,7 @@ import {
   writeBudget,
   writeSkipped,
   type Budget,
+  UNSEEN,
 } from "../lib/today";
 import { setupCard } from "../lib/setup";
 import { loadTrainer, type TrainerApi } from "../lib/trainer";
@@ -410,6 +412,8 @@ function milestoneNote(states: Record<string, State>, now: Date): string | null 
 }
 
 let ctx: Ctx | undefined;
+/** The plan note Today is showing, so its dismiss button dismisses that note and no other. */
+let shownNote: PlanNote | null = null;
 
 async function load(): Promise<Ctx> {
   const [t, cat, real] = await Promise.all([loadTrainer(), loadCatalog(), readEvents()]);
@@ -549,6 +553,7 @@ function paint(c: Ctx): void {
         }
       : null;
   const note = [...(short ? [short] : []), ...(c.plan?.notes ?? [])].find((n) => n.kind !== "date_passed" && !noteDismissed(n));
+  shownNote = note ?? null;
   const noteHtml = note ? replanNote(note, { marks: marks(c), dismiss: true, link: html`<a class="btn btn-ghost btn-sm" href="${ROUTES.plan}">See the plan</a>` }) : html``;
 
   // Plan status: the on-track line, this week's check-in and the catch-up note. Each is empty without data.
@@ -674,23 +679,13 @@ function sessionTimes(c: Ctx, left: Set<string>): string {
   return ` in your ${list} ${times.length === 1 ? "session" : "sessions"}`;
 }
 
-const PLAN_KINDS = new Set<PlanItem["kind"]>(["review", "new", "drill"]);
-
-/** Today's planned problems as queue entries, in plan order and minus what's done; null when today has none planned. */
 function planQueue(c: Ctx, entries: TodayEntry[], states: Record<string, State>, done: Set<string>): TodayEntry[] | null {
-  const day = c.plan?.days[0];
-  if (!day || day.date !== localDay(c.now)) return null;
-  const items = day.sessions.flatMap((s) => s.items).filter((i) => i.problem && PLAN_KINDS.has(i.kind));
-  if (!items.length) return null;
+  const items = plannedToday(c.plan, localDay(c.now));
+  if (!items) return null;
   const byId = new Map(entries.map((e) => [e.problem, e]));
-  const out: TodayEntry[] = [];
-  for (const i of items) {
-    const id = i.problem as string;
-    if (done.has(id) || out.some((e) => e.problem === id)) continue;
-    const state = states[id] ?? { status: "unseen", rung: -1, due_ms: null, last_ms: null, first_ms: null, attempts: 0, clean_passes: 0, fails: 0, hint_attempts: 0, best_secs: null };
-    out.push(byId.get(id) ?? { problem: id, index: 0, kind: i.kind === "new" ? "new" : "review", reason: null, overdue_days: 0, state });
-  }
-  return out;
+  return items
+    .filter((i) => !done.has(i.problem))
+    .map((i) => byId.get(i.problem) ?? { problem: i.problem, index: 0, kind: i.kind, reason: null, overdue_days: 0, state: states[i.problem] ?? UNSEEN });
 }
 
 function queueFirst(entries: TodayEntry[], skipped: Set<string>): string | null {
@@ -864,9 +859,8 @@ document.addEventListener("click", async (e) => {
     void refresh();
     return;
   }
-  if (t.closest("[data-note-dismiss]") && ctx?.plan) {
-    const n = (ctx.plan.notes ?? []).find((x) => x.kind !== "date_passed" && !noteDismissed(x));
-    if (n) dismissNote(n);
+  if (t.closest("[data-note-dismiss]")) {
+    if (shownNote) dismissNote(shownNote);
     void refresh();
     return;
   }

@@ -9,7 +9,7 @@ import { planSettings, readPrefs } from "../prefs";
 import { planDayHref, problemHref, ROUTES, skillHref } from "../routes";
 import { nextReason, planChange, resultNote, type ResultKind } from "../sheet-note";
 import { addDays, localDay } from "../streak";
-import { EXTRA_NEW_FOR_LONG_DAY, readBudget, readSkipped } from "../today";
+import { EXTRA_NEW_FOR_LONG_DAY, plannedToday, readBudget, readSkipped, UNSEEN } from "../today";
 import type { TrainerApi } from "../trainer";
 import type { Plan, TodayEntry } from "../types";
 import { html, render } from "./html";
@@ -85,13 +85,22 @@ export function snapshotPlan(c: Ctx): Plan | null {
   }
 }
 
-/** Today's queue, the way Today builds it, minus what's done or skipped. */
-function queue(c: Ctx, now: Date, extraNew: number, doneIds: Set<string>): TodayEntry[] {
+/** Today's queue, the way Today builds it, minus what's done or skipped. With problems planned
+ * for today, Today shows the plan's list in its order, so Next follows that list too. */
+function queue(c: Ctx, now: Date, extraNew: number, doneIds: Set<string>, plan: Plan | null): TodayEntry[] {
   const skipped = new Set(readSkipped(now));
   const bonus = readBudget(now) === "120" ? EXTRA_NEW_FOR_LONG_DAY : 0;
-  return c.trainer
-    .today(c.events, { newPerDay: readPrefs().newPerDay + bonus + extraNew })
-    .filter((e) => e.kind !== "practice" && e.problem !== c.problem && !doneIds.has(e.problem) && !skipped.has(e.problem));
+  const entries = c.trainer.today(c.events, { newPerDay: readPrefs().newPerDay + bonus + extraNew });
+  const keep = (id: string) => id !== c.problem && !doneIds.has(id) && !skipped.has(id);
+  const planned = extraNew ? null : plannedToday(plan, localDay(now));
+  if (planned) {
+    const byId = new Map(entries.map((e) => [e.problem, e]));
+    const states = c.trainer.states(c.events);
+    return planned
+      .filter((i) => keep(i.problem))
+      .map((i) => byId.get(i.problem) ?? { problem: i.problem, index: 0, kind: i.kind, reason: null, overdue_days: 0, state: states[i.problem] ?? UNSEEN });
+  }
+  return entries.filter((e) => e.kind !== "practice" && keep(e.problem));
 }
 
 /** The personal pieces of the result sheet. Every piece is null when there's no data for it. */
@@ -159,7 +168,7 @@ export async function resultExtras(c: Ctx & { snapshot: Plan | null; attempt: Re
   } catch {
     // No weak-spot line.
   }
-  const next = queue(c, now, 0, doneIds)[0];
+  const next = queue(c, now, 0, doneIds, plan)[0];
   const nm = next ? byId.get(next.problem) : undefined;
   if (next && nm) {
     const nTech = techTitle(next.problem);
@@ -180,7 +189,7 @@ export async function resultExtras(c: Ctx & { snapshot: Plan | null; attempt: Re
     };
     return out;
   }
-  const extra = queue(c, now, 1, doneIds).find((e) => e.kind === "new");
+  const extra = queue(c, now, 1, doneIds, plan).find((e) => e.kind === "new");
   const em = extra ? byId.get(extra.problem) : undefined;
   const clean = done.filter((d) => d.finish === "clean").length;
   const minutes = done.reduce((n, d) => n + (d.elapsedMs ?? 0), 0) / 60_000;
