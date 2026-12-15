@@ -6,6 +6,8 @@ title = "xAI"
 group = "AI & Startups"
 focus = "Live coding focuses on data-structure design and simulation"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "08_heaps", "13_intervals", "18_mixed_interview_practice"]
+related = ["spacex"]
+related_note = "SpaceX bought xAI in 2026, so the SpaceX set is good practice too"
 
 [[entries]]
 title = "Design In-Memory File System"
