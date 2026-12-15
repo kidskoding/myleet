@@ -7,3 +7,7 @@ def test_count_good_substrings_one():
 
 def test_count_good_substrings_several():
     assert count_good_substrings("aababcabc") == 4
+
+
+def test_count_good_substrings_shorter_than_three():
+    assert count_good_substrings("ab") == 0

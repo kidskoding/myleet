@@ -23,3 +23,7 @@ def test_is_valid_unmatched_closing_false():
 
 def test_is_valid_unclosed_opening_false():
     assert is_valid("(()") is False
+
+
+def test_is_valid_interleaved_false():
+    assert is_valid("([)]") is False

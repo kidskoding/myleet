@@ -11,3 +11,13 @@ def test_contains_nearby_duplicate_outside_k():
 
 def test_contains_nearby_duplicate_adjacent():
     assert contains_nearby_duplicate([1, 0, 1, 1], 1) is True
+
+
+def test_contains_nearby_duplicate_k_zero():
+    assert contains_nearby_duplicate([1, 1], 0) is False
+
+
+def test_large_every_repeat_just_out_of_reach():
+    n, k = 200_000, 50_000
+    nums = [i % (k + 1) for i in range(n)]
+    assert contains_nearby_duplicate(nums, k) is False

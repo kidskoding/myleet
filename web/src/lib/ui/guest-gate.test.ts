@@ -25,6 +25,11 @@ describe("resultsLine", () => {
     expect(resultsLine([{ topic: "w", level: "start here" }], name)).toContain("sliding window is where we'll begin");
     expect(resultsLine([{ topic: "a", level: "strong" }], name)).toContain("most often in interviews");
   });
+  it("names spotted topics when nothing is strong yet", () => {
+    const spotted = [{ topic: "a", level: "spotted" as const }, { topic: "w", level: "spotted" as const }];
+    expect(resultsLine(spotted, name)).toBe("You recognized arrays and hashing and sliding window right away, so your plan starts by having you code them");
+    expect(resultsLine([...spotted, { topic: "p", level: "start here" }], name)).toBe("You recognized arrays and hashing and sliding window right away, and two pointers is where we'll begin");
+  });
 });
 
 describe("guest Progress gate", () => {

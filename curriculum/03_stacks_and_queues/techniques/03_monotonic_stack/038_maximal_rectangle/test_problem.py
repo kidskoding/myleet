@@ -18,3 +18,7 @@ def test_maximal_rectangle_all_zero():
 
 def test_maximal_rectangle_single_one():
     assert maximal_rectangle([["1"]]) == 1
+
+
+def test_maximal_rectangle_single_row():
+    assert maximal_rectangle([["1", "1", "0", "1", "1", "1"]]) == 3

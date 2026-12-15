@@ -7,3 +7,11 @@ def test_count_subarrays_normal():
 
 def test_count_subarrays_all_equal():
     assert count_subarrays([1, 1, 1, 1], 1, 1) == 10
+
+
+def test_large_two_segments_split_by_an_out_of_range_value():
+    m = 19_999
+    first = [3] * m + [1] + [3] * m + [5] + [3] * m
+    second = [3] * m + [5] + [1] + [3] * m
+    nums = first + [9] + second
+    assert count_subarrays(nums, 1, 5) == 2 * (m + 1) ** 2

@@ -11,3 +11,11 @@ def test_find_peak_grid_three_by_three():
 
 def test_find_peak_grid_single_cell():
     assert find_peak_grid([[1]]) == [0, 0]
+
+
+def test_find_peak_grid_single_row():
+    assert find_peak_grid([[1, 3, 2]]) == [0, 1]
+
+
+def test_find_peak_grid_single_column():
+    assert find_peak_grid([[1], [5], [2], [3]]) in ([1, 0], [3, 0])

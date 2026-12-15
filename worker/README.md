@@ -440,6 +440,35 @@ day is plenty for the feed.
 - Sync runs when the app opens and when the tab comes back, never while it is
   closed (no `events.watch` push channel or cron).
 
+### Reminders (web push)
+
+Practice reminders reach a device while myleet is closed. The device works out when
+its next reminders are and what they say, and uploads only the times. At each time
+the cron sends an empty push, and the service worker shows the words it saved on the
+device. The server never holds reminder text or anything about the learner, so a
+guest can turn reminders on too.
+
+| Endpoint            | What it does                                                                       |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| `GET /api/push/key` | `{"key": "<base64url>"}`: the public key for `pushManager.subscribe`               |
+| `PUT /api/push`     | Body `{"endpoint": "...", "times": [<unix ms>, ...]}`. Replaces the device's times |
+| `DELETE /api/push`  | Body `{"endpoint": "..."}`. Forgets the device                                     |
+
+- The endpoint must be `https://` on a known push service (FCM, Mozilla, Apple or
+  Windows), so an upload can't make the Worker call anything else. Anything else is
+  `400`.
+- Times more than 8 days ahead or already past are dropped, and at most 40 are kept.
+  A device that stops visiting stops getting reminders a week later.
+- A device the server hasn't seen is stored only when it has times to send, and each
+  IP can add 30 new devices an hour (`429` after that). Updates to a known device
+  aren't counted.
+- The VAPID key pair is made the first time it's needed and kept in the `push_keys`
+  table, so there's no secret to set. Signed tokens are cached in KV for 6 hours.
+- The `*/5 * * * *` cron sends whatever is due, one push per device even if several
+  times passed, and drops a time more than 30 minutes late. A `404` or `410` from the
+  push service deletes the device. A device with nothing queued that hasn't uploaded
+  in 30 days is deleted.
+
 ### Daily email digest (designed, not built)
 
 Not implemented; this is the shape when it is:
@@ -467,6 +496,9 @@ Not implemented; this is the shape when it is:
 - **KV writes (1,000 a day).** Each newly cached statement is one write and each
   magic-link request is two (the rate-limit counters). Cached statements are read,
   not written.
+- **Cron.** Reminders run every 5 minutes and the LeetCode poll every 3 hours, as two
+  expressions so each gets its own invocation and its own 50 subrequests. A reminder
+  run sends at most 40 pushes. A run with nothing due is one indexed D1 read.
 - **CPU (10 ms per request).** No password hashing; tokens are SHA-256. The largest
   cost is validating a large progress upload.
 

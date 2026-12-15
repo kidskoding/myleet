@@ -11,3 +11,9 @@ def test_max_frequency_limited():
 
 def test_max_frequency_no_moves_help():
     assert max_frequency([3, 9, 6], 2) == 1
+
+
+def test_large_many_copies_of_each_value():
+    nums = [v for _ in range(1_000) for v in range(100, 0, -1)]
+    # Raising the 13 values just under the top by 1..13 costs 1000 * (1 + ... + 13) = 91_000.
+    assert max_frequency(nums, 91_000) == 14_000

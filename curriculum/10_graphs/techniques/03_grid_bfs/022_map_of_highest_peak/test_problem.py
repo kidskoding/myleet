@@ -6,10 +6,6 @@ def test_highest_peak_normal_case():
 
 
 def test_highest_peak_all_water():
-    assert highest_peak([[0, 0], [0, 0]]) == [[0, 0], [0, 0]]
-
-
-def test_highest_peak_every_cell_is_water():
     assert highest_peak([[1, 1], [1, 1]]) == [[0, 0], [0, 0]]
 
 

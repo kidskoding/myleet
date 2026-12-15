@@ -19,3 +19,8 @@ def test_search_rotated_ii_single_found():
 
 def test_search_rotated_ii_all_same_missing():
     assert search_rotated_ii([1, 1, 1, 1], 2) is False
+
+
+def test_search_rotated_ii_ends_and_middle_equal():
+    assert search_rotated_ii([1, 0, 1, 1, 1], 0) is True
+    assert search_rotated_ii([1, 1, 1, 0, 1], 0) is True

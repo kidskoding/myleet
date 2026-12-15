@@ -7,3 +7,9 @@ def test_num_subarrays_with_sum_normal():
 
 def test_num_subarrays_with_sum_all_zeros():
     assert num_subarrays_with_sum([0, 0, 0, 0, 0], 0) == 15
+
+
+def test_large_two_ones_far_apart():
+    m = 25_000
+    nums = [0] * m + [1] + [0] * m + [1] + [0] * m
+    assert num_subarrays_with_sum(nums, 1) == 2 * (m + 1) ** 2

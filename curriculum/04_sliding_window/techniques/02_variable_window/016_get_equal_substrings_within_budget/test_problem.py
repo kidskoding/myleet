@@ -11,3 +11,8 @@ def test_equal_substring_tight_budget():
 
 def test_equal_substring_zero_budget():
     assert equal_substring("abcd", "acde", 0) == 1
+
+
+def test_large_alternating_costs():
+    n = 100_000
+    assert equal_substring("a" * n, "ab" * (n // 2), 25_000) == 50_001

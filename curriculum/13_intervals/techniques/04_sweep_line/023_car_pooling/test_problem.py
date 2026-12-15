@@ -6,7 +6,7 @@ def test_car_pooling_empty_trips():
 
 
 def test_car_pooling_fits_capacity():
-    assert car_pooling([[2, 1, 5], [3, 3, 7]], 4) is True
+    assert car_pooling([[2, 1, 5], [3, 3, 7]], 5) is True
 
 
 def test_car_pooling_exceeds_capacity():

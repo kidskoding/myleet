@@ -8,7 +8,7 @@ def test_open_lock_normal_case():
 
 
 def test_open_lock_start_is_deadend():
-    assert open_lock(["8888"], "0009") == -1
+    assert open_lock(["0000"], "0009") == -1
 
 
 def test_open_lock_target_is_start():

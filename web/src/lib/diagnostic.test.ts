@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { ItemProgress } from "./attempts";
-import { CODING_MAX, excerpt, findings, findingText, summaryLine, countsLine, gradeAnswer, gradeCoding, nextCoding, OPTIONS, placementItems, QUESTIONS, questions, QUICK_MS, topicById, topicProblems, type DiagnosticState, type Grade } from "./diagnostic";
+import { CODING_MAX, excerpt, findings, findingText, summaryLine, countsLine, gradeAnswer, gradeCoding, nextCoding, OPTIONS, placementItems, QUESTIONS, questions, QUICK_MS, topicById, topicProblems, type DiagnosticState, type Finding, type Grade } from "./diagnostic";
 import { ROOT } from "./test-util";
 import { createTrainer } from "./trainer";
 import type { Catalog } from "./types";
@@ -265,3 +265,13 @@ describe("countsLine", () => {
     expect(countsLine({ strong: 0, spotted: 0, shaky: 2, start: 3 })).toBe("2 patterns shaky and 3 to start on");
   });
 });
+
+describe("summaryLine", () => {
+  it("says more topics only after a coded problem", () => {
+    const asked: Finding = { source: "answered", grade: "clean" };
+    const coded: Finding = { source: "coded", grade: "clean", mins: 3 };
+    expect(summaryLine([asked, asked])).toBe("Your pattern answers cover 2 topics");
+    expect(summaryLine([coded, asked])).toBe("You coded your problem cleanly. The pattern questions covered 1 more topic");
+  });
+});
+
