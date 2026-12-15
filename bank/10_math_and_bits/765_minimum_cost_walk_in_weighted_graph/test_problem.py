@@ -19,3 +19,13 @@ def test_minimum_cost_zero_weight_edge():
 
 def test_minimum_cost_separate_components():
     assert minimum_cost(4, [[0, 1, 6], [2, 3, 3]], [[0, 1], [2, 3], [1, 2]]) == [6, 3, -1]
+
+
+def test_large_star_with_many_queries():
+    n = 50_000
+    full = (1 << 20) - 1
+    edges = [[0, i, full] for i in range(1, n)]
+    edges[6][2] = 6
+    edges[7][2] = 12
+    queries = [[i, i + 1] for i in range(n - 1)]
+    assert minimum_cost(n, edges, queries) == [4] * (n - 1)

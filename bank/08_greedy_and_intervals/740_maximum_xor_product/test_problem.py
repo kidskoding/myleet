@@ -19,3 +19,8 @@ def test_maximum_xor_product_no_free_bits():
 
 def test_maximum_xor_product_both_zero():
     assert maximum_xor_product(0, 0, 3) == 49
+
+
+def test_large_fifty_bits():
+    assert maximum_xor_product(0, 0, 50) == ((1 << 50) - 1) ** 2 % (10**9 + 7)
+    assert maximum_xor_product(1 << 50, 1 << 50, 50) == ((1 << 51) - 1) ** 2 % (10**9 + 7)

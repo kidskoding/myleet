@@ -19,3 +19,8 @@ def test_maximum_white_tiles_carpet_covers_all():
 
 def test_maximum_white_tiles_short_carpet():
     assert maximum_white_tiles([[1, 5], [10, 15]], 1) == 1
+
+
+def test_large_many_short_tiles():
+    tiles = [[3 * i + 1, 3 * i + 2] for i in range(49999, -1, -1)]
+    assert maximum_white_tiles(tiles, 3000) == 2000

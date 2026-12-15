@@ -40,3 +40,14 @@ def test_task_manager_task_id_reused_after_removal():
     manager.add(9, 5, 3)
     assert manager.exec_top() == 9
     assert manager.exec_top() == -1
+
+
+def test_large_execute_every_task():
+    n = 50_000
+    manager = TaskManager([[t, t, t % 1_000] for t in range(1, n + 1)])
+    for t in range(7, n + 1, 7):
+        manager.edit(t, 5_000)
+    executed = [manager.exec_top() for _ in range(n)]
+    rest = [t for p in range(999, -1, -1) for t in range(n - (n - p) % 1_000, 0, -1_000) if t % 7]
+    assert executed == list(range(n - n % 7, 0, -7)) + rest
+    assert manager.exec_top() == -1

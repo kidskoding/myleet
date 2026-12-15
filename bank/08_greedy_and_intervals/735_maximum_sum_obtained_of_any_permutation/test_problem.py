@@ -19,3 +19,10 @@ def test_max_sum_range_query_single_index_repeated():
 
 def test_max_sum_range_query_modulo():
     assert max_sum_range_query([100000, 100000], [[0, 1]] * 10000) == 999999993
+
+
+def test_large_nested_suffix_requests():
+    n = 100000
+    requests = [[i, n - 1] for i in range(n)]
+    expected = n * (n + 1) * (2 * n + 1) // 6 % (10**9 + 7)
+    assert max_sum_range_query(list(range(n, 0, -1)), requests) == expected

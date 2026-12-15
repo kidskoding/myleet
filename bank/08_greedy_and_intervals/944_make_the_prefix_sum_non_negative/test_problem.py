@@ -23,3 +23,8 @@ def test_make_pref_sum_non_negative_move_earlier_bigger_negative():
 
 def test_make_pref_sum_non_negative_several_moves():
     assert make_pref_sum_non_negative([-3, -2, -1, 10]) == 3
+
+
+def test_large_long_run_of_debts():
+    m = 40000
+    assert make_pref_sum_non_negative([1] * m + [-2] * m + [m]) == m // 2

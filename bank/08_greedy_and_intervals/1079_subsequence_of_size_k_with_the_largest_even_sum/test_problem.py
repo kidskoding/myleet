@@ -27,3 +27,9 @@ def test_largest_even_sum_two_odds():
 
 def test_largest_even_sum_all_odd_odd_k():
     assert largest_even_sum([7, 5, 3], 3) == -1
+
+
+def test_large_one_to_a_hundred_thousand():
+    nums = list(range(1, 100001))
+    assert largest_even_sum(nums, 3) == 299996
+    assert largest_even_sum(nums, 49999) == 3749974998

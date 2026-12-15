@@ -19,3 +19,9 @@ def test_maximize_greatness_single():
 
 def test_maximize_greatness_pairs():
     assert maximize_greatness([1, 1, 2, 2]) == 2
+
+
+def test_large_many_values():
+    n = 100000
+    assert maximize_greatness(list(range(n - 1, -1, -1))) == n - 1
+    assert maximize_greatness([1] * (n // 2) + [0] * (n // 2)) == n // 2

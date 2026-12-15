@@ -19,3 +19,8 @@ def test_max_boxes_in_warehouse_nothing_fits():
 
 def test_max_boxes_in_warehouse_more_boxes_than_rooms():
     assert max_boxes_in_warehouse([1, 1, 1, 1], [2, 2]) == 2
+
+
+def test_large_narrowing_warehouse():
+    n = 100000
+    assert max_boxes_in_warehouse(list(range(n, 0, -1)), list(range(n, 0, -1))) == n

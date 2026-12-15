@@ -19,3 +19,8 @@ def test_max_distance_negatives():
 
 def test_max_distance_later_array_holds_minimum():
     assert max_distance([[3, 4], [5, 6], [-2, 0]]) == 8
+
+
+def test_large_many_short_arrays():
+    m = 100000
+    assert max_distance([[i, i + 1] for i in range(m)]) == m

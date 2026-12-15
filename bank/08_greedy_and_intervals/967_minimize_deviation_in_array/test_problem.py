@@ -23,3 +23,8 @@ def test_minimum_deviation_already_equal():
 
 def test_minimum_deviation_powers_of_two():
     assert minimum_deviation([1, 1024]) == 0
+
+
+def test_large_many_halvings():
+    assert minimum_deviation([2 * i + 1 for i in range(50000)]) == 99997
+    assert minimum_deviation([(2 * i + 1) << 14 for i in range(5000)]) == 4999

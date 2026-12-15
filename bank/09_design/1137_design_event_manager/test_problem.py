@@ -47,3 +47,14 @@ def test_event_manager_update_to_same_priority():
     assert manager.poll_highest() == 6
     assert manager.poll_highest() == 8
     assert manager.poll_highest() == -1
+
+
+def test_large_poll_every_event():
+    n = 30_000
+    manager = EventManager([[i, i % 1_000] for i in range(n)])
+    for i in range(0, n, 7):
+        manager.update_priority(i, 5_000)
+    polled = [manager.poll_highest() for _ in range(n)]
+    rest = [p + 1_000 * j for p in range(999, -1, -1) for j in range(n // 1_000) if (p + 1_000 * j) % 7]
+    assert polled == list(range(0, n, 7)) + rest
+    assert manager.poll_highest() == -1

@@ -19,3 +19,8 @@ def test_beautiful_towers_single():
 
 def test_beautiful_towers_increasing():
     assert maximum_sum_of_heights([1, 2, 3, 4]) == 10
+
+
+def test_large_rising_heights():
+    n = 100000
+    assert maximum_sum_of_heights(list(range(1, n + 1))) == n * (n + 1) // 2

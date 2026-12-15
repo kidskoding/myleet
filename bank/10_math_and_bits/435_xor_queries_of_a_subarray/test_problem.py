@@ -19,3 +19,13 @@ def test_xor_queries_no_queries():
 
 def test_xor_queries_duplicates_cancel():
     assert xor_queries([7, 7, 7, 7], [[0, 1], [0, 2], [1, 3]]) == [0, 7, 7]
+
+
+def test_large_wide_queries_over_consecutive_values():
+    def xor_up_to(x: int) -> int:
+        return [x, 1, x + 1, 0][x % 4] if x >= 0 else 0
+
+    n = 100_000
+    queries = [[i % 100, n - 1 - i % 97] for i in range(n)]
+    expected = [xor_up_to(r) ^ xor_up_to(left - 1) for left, r in queries]
+    assert xor_queries(list(range(n)), queries) == expected

@@ -23,3 +23,8 @@ def test_eaten_apples_single_batch_limited_by_count():
 
 def test_eaten_apples_prefers_batch_rotting_first():
     assert eaten_apples([2, 1], [10, 1]) == 3
+
+
+def test_large_two_apples_a_day_long_shelf_life():
+    n = 30000
+    assert eaten_apples([2] * n, [n] * n) == 2 * n - 1

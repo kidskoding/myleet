@@ -29,3 +29,8 @@ def test_possible_to_stamp_tall_stamps_cover_columns():
 
 def test_possible_to_stamp_gap_narrower_than_stamp():
     assert possible_to_stamp([[0, 0, 1, 0, 0]], 1, 2) is True
+
+
+def test_large_empty_grid_big_stamp():
+    grid = [[0] * 400 for _ in range(300)]
+    assert possible_to_stamp(grid, 150, 200) is True

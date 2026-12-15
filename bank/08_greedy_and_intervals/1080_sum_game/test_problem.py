@@ -27,3 +27,8 @@ def test_sum_game_even_marks_gap_too_big():
 
 def test_sum_game_no_moves_unequal():
     assert sum_game("1200") is True
+
+
+def test_large_all_question_marks():
+    assert sum_game("?" * 100000) is False
+    assert sum_game("?" * 50000 + "0" * 50000) is True

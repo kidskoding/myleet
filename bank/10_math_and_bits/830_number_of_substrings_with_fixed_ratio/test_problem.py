@@ -23,3 +23,8 @@ def test_fixed_ratio_balanced_blocks():
 
 def test_fixed_ratio_alternating():
     assert fixed_ratio("010101", 1, 1) == 9
+
+
+def test_large_alternating_bits_equal_ratio():
+    n = 100_000
+    assert fixed_ratio("01" * (n // 2), 1, 1) == (n // 2) ** 2

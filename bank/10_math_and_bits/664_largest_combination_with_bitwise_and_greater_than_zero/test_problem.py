@@ -19,3 +19,9 @@ def test_largest_combination_disjoint_bits():
 
 def test_largest_combination_high_bit():
     assert largest_combination([10**7, 10**7, 1]) == 2
+
+
+def test_large_one_bit_per_number():
+    n = 50_000
+    nums = [1 << (i % 24) for i in range(n)]
+    assert largest_combination(nums) == n // 24 + 1

@@ -20,3 +20,10 @@ def test_can_make_pali_queries_rearrangement_only():
 
 def test_can_make_pali_queries_odd_letters_need_replacements():
     assert can_make_pali_queries("abcdef", [[0, 5, 2], [0, 5, 3], [0, 4, 2]]) == [False, True, True]
+
+
+def test_large_many_queries_on_a_long_string():
+    alphabet = "abcdefghijklmnopqrstuvwxyz"
+    s = alphabet * 3_846
+    queries = [[i % 26, len(s) - 1, i % 7] for i in range(100_000)]
+    assert can_make_pali_queries(s, queries) == [(i % 26) // 2 <= i % 7 for i in range(100_000)]

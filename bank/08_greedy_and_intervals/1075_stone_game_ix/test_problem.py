@@ -27,3 +27,9 @@ def test_stone_game_ix_odd_zeros_lopsided():
 
 def test_stone_game_ix_odd_zeros_balanced():
     assert stone_game_ix([1, 2, 3]) is False
+
+
+def test_large_many_stones():
+    assert stone_game_ix([0] * 1001 + [1] * 10000 + [2] * 7000) is True
+    assert stone_game_ix([0] * 1000 + [1] * 10000 + [2] * 10000) is True
+    assert stone_game_ix([0] * 1001 + [1] * 5000 + [2] * 5002) is False

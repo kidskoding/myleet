@@ -44,3 +44,16 @@ def test_count_intervals_huge_range():
     intervals = CountIntervals()
     intervals.add(1, 10**9)
     assert intervals.count() == 10**9
+
+
+def test_large_many_disjoint_intervals():
+    n = 25_000
+    intervals = CountIntervals()
+    counts = []
+    for j in range(n):
+        i = (j * 7_919) % n
+        intervals.add(10 * i + 1, 10 * i + 5)
+        counts.append(intervals.count())
+    assert counts == [5 * (j + 1) for j in range(n)]
+    intervals.add(1, 10**9)
+    assert intervals.count() == 10**9

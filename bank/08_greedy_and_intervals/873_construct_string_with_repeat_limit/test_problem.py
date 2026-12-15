@@ -19,3 +19,7 @@ def test_repeat_limited_string_limit_one():
 
 def test_repeat_limited_string_sorted_descending_when_unconstrained():
     assert repeat_limited_string("abcabc", 6) == "ccbbaa"
+
+
+def test_large_two_letters_alternating():
+    assert repeat_limited_string("z" * 50000 + "a" * 50000, 1) == "za" * 50000

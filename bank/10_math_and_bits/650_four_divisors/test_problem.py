@@ -19,3 +19,7 @@ def test_sum_four_divisors_prime_cube():
 
 def test_sum_four_divisors_square_with_five_divisors():
     assert sum_four_divisors([16]) == 0
+
+
+def test_large_ten_thousand_values_near_the_limit():
+    assert sum_four_divisors(list(range(90_001, 100_001))) == 251384194

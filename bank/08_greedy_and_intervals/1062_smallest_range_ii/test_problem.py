@@ -23,3 +23,8 @@ def test_smallest_range_ii_unsorted_input():
 
 def test_smallest_range_ii_all_equal():
     assert smallest_range_ii([2, 2, 2], 4) == 0
+
+
+def test_large_descending_run():
+    n = 30000
+    assert smallest_range_ii(list(range(n - 1, -1, -1)), 1) == n - 3

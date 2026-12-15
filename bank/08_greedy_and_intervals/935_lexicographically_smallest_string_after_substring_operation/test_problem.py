@@ -23,3 +23,9 @@ def test_smallest_string_single_a():
 
 def test_smallest_string_single_letter():
     assert smallest_string("b") == "a"
+
+
+def test_large_long_strings():
+    n = 100000
+    assert smallest_string("b" * n) == "a" * n
+    assert smallest_string("a" * (n // 2) + "c" * (n // 2)) == "a" * (n // 2) + "b" * (n // 2)
