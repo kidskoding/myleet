@@ -18,4 +18,5 @@ export interface Replies {
 export type Response =
   | { id: number; ok: true; value: unknown }
   | { id: number; ok: false; error: string }
+  | { id: number; running: string }
   | { id: -1; progress: LoadStage };

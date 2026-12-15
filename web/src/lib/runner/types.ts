@@ -17,6 +17,8 @@ export interface RunResult {
   /** Every non-passing test hit NotImplementedError: the starter is untouched. */
   notStarted: boolean;
   timedOut: boolean;
+  /** The test that was running when time ran out; null unless timed out and known. */
+  stoppedIn: string | null;
   error: string | null;
   /** pytest's stdout and stderr, interleaved. */
   output: string;

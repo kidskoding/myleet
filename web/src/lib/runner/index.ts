@@ -38,6 +38,8 @@ export class TestRunner {
   private worker: Worker | undefined;
   private ready: Promise<void> | undefined;
   private pending = new Map<number, Pending>();
+  /** The test each run is in, so a timeout can name it. */
+  private running = new Map<number, string>();
   private nextId = 0;
   private bootStart = 0;
   private readonly timeoutMs: number;
@@ -64,8 +66,16 @@ export class TestRunner {
     const start = performance.now();
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timedOut = new Promise<"timeout">((res) => (timer = setTimeout(() => res("timeout"), this.timeoutMs)));
-    const result = await Promise.race([this.send({ type: "run", input }), timedOut]);
-    clearTimeout(timer);
+    const id = this.nextId++;
+    let result: RunResult | "timeout";
+    let stoppedIn: string | null;
+    try {
+      result = await Promise.race([this.send({ type: "run", input }, id), timedOut]);
+    } finally {
+      clearTimeout(timer);
+      stoppedIn = this.running.get(id) ?? null;
+      this.running.delete(id);
+    }
     if (result === "timeout") {
       this.restart();
       void this.load();
@@ -75,6 +85,7 @@ export class TestRunner {
         total: 0,
         notStarted: false,
         timedOut: true,
+        stoppedIn,
         error: null,
         output: "",
         durationMs: performance.now() - start,
@@ -118,6 +129,10 @@ export class TestRunner {
         this.opts.onProgress?.({ stage: m.progress, elapsedMs: performance.now() - this.bootStart });
         return;
       }
+      if ("running" in m) {
+        this.running.set(m.id, m.running);
+        return;
+      }
       const p = this.pending.get(m.id);
       this.pending.delete(m.id);
       if (m.ok) p?.resolve(m.value);
@@ -130,9 +145,8 @@ export class TestRunner {
     return w;
   }
 
-  private send<K extends Request["type"]>(body: Extract<Body, { type: K }>): Promise<Replies[K]> {
+  private send<K extends Request["type"]>(body: Extract<Body, { type: K }>, id = this.nextId++): Promise<Replies[K]> {
     this.worker ??= this.spawn();
-    const id = this.nextId++;
     const worker = this.worker;
     return new Promise<Replies[K]>((resolve, reject) => {
       this.pending.set(id, { resolve: resolve as (v: unknown) => void, reject });

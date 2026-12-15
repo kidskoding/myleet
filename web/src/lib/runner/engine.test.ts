@@ -59,6 +59,17 @@ describe("pyodide runner", () => {
     expect(right.passed).toBe(right.total);
   });
 
+  it("reports each test name as it starts, in order", () => {
+    const p = problem("circular-array-loop");
+    const seen: string[] = [];
+    const r = runTests(py, p.test, p.solution ?? "", (name) => seen.push(name));
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen).toEqual(r.tests.map((t) => t.name));
+    expect(seen.every((n) => n.startsWith("test_"))).toBe(true);
+    runTests(py, p.test, p.solution ?? "");
+    expect(seen).toHaveLength(r.tests.length);
+  });
+
   it("surfaces a syntax error in the output, like the CLI", () => {
     const p = problem("two-sum");
     const r = runTests(py, p.test, "def two_sum(:\n");

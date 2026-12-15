@@ -104,14 +104,21 @@ export function renderResults(
   o: { ranAt: number; submit: boolean; cases: CaseRow[]; onJump(line: number): void; onNext(): void; allPass: boolean },
 ): HTMLElement {
   if (r.timedOut) {
+    const slow = r.stoppedIn?.startsWith("test_large") ?? false;
     return h(
       "div",
       {},
       h(
         "div",
         { class: "tsum bad", role: "alert" },
-        h("span", { class: "big" }, `Stopped after ${Math.round(r.durationMs / 1000)} s`),
-        h("span", { class: "muted" }, "The tests never finished. Usually an infinite loop: check what makes your while condition false"),
+        h("span", { class: "big" }, slow ? "Too slow for a large input" : `Stopped after ${Math.round(r.durationMs / 1000)} s`),
+        h(
+          "span",
+          { class: "muted" },
+          slow
+            ? `Your code didn't finish ${r.stoppedIn}, which uses a big input. Look for an approach with a better time complexity`
+            : `${r.stoppedIn ?? "The tests"} never finished. Usually an infinite loop: check what makes your while condition false`,
+        ),
       ),
       h("pre", { class: "trace" }, "TimeoutError: the test run went past the time limit, so Python was stopped and restarted"),
     );

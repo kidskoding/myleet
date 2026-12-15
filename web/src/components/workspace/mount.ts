@@ -595,7 +595,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     showTestsTab("tests");
     if (green && submit) void import("../../lib/first-solve").then((m) => m.firstSolvePrompt());
     const failing = r.tests.filter((t) => t.outcome !== "passed").map((t) => t.name);
-    announce(r.timedOut ? "Stopped after the time limit. Python was restarted" : green ? `All ${r.total} passed` : `${r.passed} of ${r.total} passed. Failing: ${failing.slice(0, 3).join(", ")}`);
+    announce(r.timedOut ? (r.stoppedIn?.startsWith("test_large") ? `Too slow for the large input in ${r.stoppedIn}. Python was restarted` : `Stopped after the time limit${r.stoppedIn ? ` during ${r.stoppedIn}` : ""}. Python was restarted`) : green ? `All ${r.total} passed` : `${r.passed} of ${r.total} passed. Failing: ${failing.slice(0, 3).join(", ")}`);
   }
 
   async function run(submit: boolean) {
