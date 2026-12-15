@@ -21,7 +21,9 @@ def test_matrix_sum_queries_cols_only():
     assert matrix_sum_queries(2, [[1, 0, 3], [1, 1, 4]]) == 14
 
 
-def test_large_half_the_rows_then_half_the_columns():
-    n, half = 10**5, 25_000
-    queries = [[0, i, 1] for i in range(half)] + [[1, j, 2] for j in range(half)]
-    assert matrix_sum_queries(n, queries) == 2 * n * half + half * (n - half)
+def test_large_every_row_then_half_the_columns():
+    n, half = 10_000, 5_000
+    queries = [[0, i, rep + 1] for rep in range(3) for i in range(n)]
+    queries += [[1, j, rep + 4] for rep in range(4) for j in range(half)]
+    assert len(queries) == 5 * 10**4
+    assert matrix_sum_queries(n, queries) == 7 * n * half + 3 * n * (n - half)

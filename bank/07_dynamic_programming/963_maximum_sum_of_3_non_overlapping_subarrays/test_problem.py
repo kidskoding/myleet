@@ -22,8 +22,8 @@ def test_max_sum_of_three_subarrays_peaks_spread_out():
 
 
 def test_large_three_hidden_peaks():
-    n, k = 30_000, 100
+    n, k = 20_000, 100
     nums = [1] * n
-    for start in (5_000, 15_000, 27_000):
+    for start in (4_000, 9_000, 18_000):
         nums[start : start + k] = [5] * k
-    assert max_sum_of_three_subarrays(nums, k) == [5_000, 15_000, 27_000]
+    assert max_sum_of_three_subarrays(nums, k) == [4_000, 9_000, 18_000]

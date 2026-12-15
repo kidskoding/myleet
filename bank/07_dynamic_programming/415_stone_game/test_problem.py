@@ -22,4 +22,4 @@ def test_stone_game_longer():
 
 
 def test_large_two_hundred_piles():
-    assert stone_game(list(range(1, 200)) + [1001]) is True
+    assert stone_game(list(range(1, 200)) + [499]) is True

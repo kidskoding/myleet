@@ -27,5 +27,5 @@ def test_count_paths_cycle_of_values():
 
 def test_large_diagonal_ramp():
     size = 100
-    grid = [[r + c for c in range(size)] for r in range(size)]
+    grid = [[r + c + 1 for c in range(size)] for r in range(size)]
     assert count_paths(grid) == 512360004

@@ -27,4 +27,4 @@ def test_count_subarrays_repeating_pattern():
 
 def test_large_fully_increasing():
     n = 100_000
-    assert count_subarrays(list(range(n))) == n * (n + 1) // 2
+    assert count_subarrays(list(range(1, n + 1))) == n * (n + 1) // 2

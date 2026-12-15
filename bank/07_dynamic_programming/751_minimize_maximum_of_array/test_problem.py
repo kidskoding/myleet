@@ -22,5 +22,5 @@ def test_minimize_array_value_large_values():
 
 
 def test_large_everything_at_the_end():
-    n = 150_000
-    assert minimize_array_value([0] * (n - 1) + [10**9]) == 6_667
+    n = 100_000
+    assert minimize_array_value([0] * (n - 1) + [10**9]) == 10_000

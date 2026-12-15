@@ -27,5 +27,5 @@ def test_max_two_events_skip_middle():
 
 def test_large_disjoint_events():
     n = 50_000
-    events = [[2 * i + 1, 2 * i + 1, i] for i in range(n)]
-    assert max_two_events(events) == 2 * n - 3
+    events = [[2 * i + 1, 2 * i + 1, i + 1] for i in range(n)]
+    assert max_two_events(events) == 2 * n - 1

@@ -23,5 +23,5 @@ def test_max_score_best_not_adjacent():
 
 def test_large_increasing_grid():
     n = 300
-    grid = [[r * n + c for c in range(n)] for r in range(n)]
+    grid = [[r * n + c + 1 for c in range(n)] for r in range(n)]
     assert max_score(grid) == n * n - 1
