@@ -23,3 +23,9 @@ def test_count_prefix_suffix_pairs_prefix_only():
 
 def test_count_prefix_suffix_pairs_long_overlap():
     assert count_prefix_suffix_pairs(["a" * 1000, "a" * 2000, "b"]) == 1
+
+
+def test_large_alternating_short_words():
+    m = 25_000
+    words = ["a", "aba"] * m
+    assert count_prefix_suffix_pairs(words) == m * (m - 1) // 2 + m * m

@@ -19,3 +19,9 @@ def test_count_unguarded_everything_seen():
 
 def test_count_unguarded_walls_block_all_lines():
     assert count_unguarded(3, 3, [[0, 0]], [[0, 1], [1, 0]]) == 6
+
+
+def test_large_row_of_guards():
+    n = 50_000
+    guards = [[0, c] for c in range(0, n, 2)]
+    assert count_unguarded(2, n, guards, [[1, 1]]) == n // 2 - 1

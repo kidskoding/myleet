@@ -23,3 +23,9 @@ def test_count_divisible_substrings_same_value_letters():
 
 def test_count_divisible_substrings_mixed():
     assert count_divisible_substrings("azbycx") == 12
+
+
+def test_large_every_substring_counts():
+    n = 2_000
+    for letter in "abcdefghijklmnopqrstuvwxyz" * 2 + "abcdefgh":
+        assert count_divisible_substrings(letter * n) == n * (n + 1) // 2

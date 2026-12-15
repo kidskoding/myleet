@@ -19,3 +19,8 @@ def test_maximum_sum_single():
 
 def test_maximum_sum_ties():
     assert maximum_sum([9, 18, 27]) == 45
+
+
+def test_large_one_to_one_hundred_thousand():
+    # Digit sum 45 is only 99999; digit sum 44 has 99998 and 99989.
+    assert maximum_sum(list(range(1, 100_001))) == 99_998 + 99_989

@@ -24,3 +24,10 @@ def test_calculate_score_jumps_before_start():
 
 def test_calculate_score_revisits_an_add():
     assert calculate_score(["add", "jump"], [1, -1]) == 1
+
+
+def test_large_long_run_then_jump_back():
+    n = 100_000
+    instructions = ["add"] * (n - 1) + ["jump"]
+    values = [1] * (n - 1) + [-(n - 1)]
+    assert calculate_score(instructions, values) == n - 1

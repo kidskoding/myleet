@@ -23,3 +23,9 @@ def test_count_pairs_largest_values():
 
 def test_count_pairs_single_item():
     assert count_pairs([4]) == 0
+
+
+def test_large_ones_and_threes():
+    m = 14_000
+    deliciousness = [1, 3] * m
+    assert count_pairs(deliciousness) == m * (m - 1) // 2 + m * m

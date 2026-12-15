@@ -23,3 +23,9 @@ def test_find_winners_example_two():
 
 def test_find_winners_single_match():
     assert find_winners([[1, 2]]) == [[1], [2]]
+
+
+def test_large_chain_of_matches():
+    n = 100_000
+    matches = [[i, i + 1] for i in range(1, n)]
+    assert find_winners(matches) == [[1], list(range(2, n + 1))]

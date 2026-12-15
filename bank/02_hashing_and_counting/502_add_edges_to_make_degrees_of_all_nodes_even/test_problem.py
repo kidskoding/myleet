@@ -23,3 +23,12 @@ def test_is_possible_adjacent_odd_pair_with_free_third_node():
 
 def test_is_possible_adjacent_odd_pair_with_no_free_node():
     assert is_possible(4, [[1, 2], [1, 3], [1, 4], [2, 3], [2, 4]]) is False
+
+
+def test_large_only_the_last_node_is_free():
+    n = 49_999
+    edges = [[1, 2]]
+    for c in range(3, n):
+        edges.append([1, c])
+        edges.append([2, c])
+    assert is_possible(n, edges) is True

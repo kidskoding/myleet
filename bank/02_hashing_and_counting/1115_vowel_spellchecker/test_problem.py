@@ -25,3 +25,20 @@ def test_spellchecker_vowel_swap():
 
 def test_spellchecker_no_match():
     assert spellchecker(["abc"], ["abcd", "xyz", "bc"]) == ["", "", ""]
+
+
+def test_large_every_query_needs_the_vowel_rule():
+    consonants = "bcdfghjklmnpqrstvwxz"
+    n = 5_000
+
+    def word(i: int) -> str:
+        letters = []
+        for _ in range(3):
+            i, r = divmod(i, 20)
+            letters.append(consonants[r] + "a")
+        return "".join(letters)
+
+    wordlist = [word(i) for i in range(n)]
+    for vowel in "eiou" * 4:
+        queries = [w.replace("a", vowel).upper() for w in reversed(wordlist)]
+        assert spellchecker(wordlist, queries) == wordlist[::-1]

@@ -19,3 +19,11 @@ def test_vowel_strings_point_queries():
 
 def test_vowel_strings_vowel_start_only():
     assert vowel_strings(["ab", "ba", "aba"], [[0, 1], [0, 2]]) == [0, 1]
+
+
+def test_large_many_long_ranges():
+    n = 50_000
+    q = 25_000
+    words = ["a", "b"] * (n // 2)
+    queries = [[i, n - 1] for i in range(q)]
+    assert vowel_strings(words, queries) == [(n - i) // 2 for i in range(q)]

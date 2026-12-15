@@ -23,3 +23,10 @@ def test_count_matching_subarrays_overlapping_matches():
 
 def test_count_matching_subarrays_pattern_with_self_overlap():
     assert count_matching_subarrays([1, 2, 1, 2, 1, 2, 1], [1, -1, 1]) == 2
+
+
+def test_large_flat_array_long_pattern():
+    n = 200_001
+    m = 100_000
+    assert count_matching_subarrays([7] * n, [0] * m) == (n - 1) - m + 1
+    assert count_matching_subarrays([7] * n, [0] * (m - 1) + [1]) == 0

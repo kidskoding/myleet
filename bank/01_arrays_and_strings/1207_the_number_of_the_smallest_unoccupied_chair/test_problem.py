@@ -15,3 +15,10 @@ def test_smallest_chair_reuse():
 
 def test_smallest_chair_target_first():
     assert smallest_chair([[4, 5], [1, 3], [2, 4]], 0) == 0
+
+
+def test_large_everyone_stays():
+    n = 10_000
+    for leave in range(100_000, 99_994, -1):
+        times = [[a, leave] for a in range(n, 0, -1)]
+        assert smallest_chair(times, 0) == n - 1

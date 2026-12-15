@@ -19,3 +19,8 @@ def test_number_of_arrays_single_diff():
 
 def test_number_of_arrays_flat_bounds():
     assert number_of_arrays([0, 0], 5, 5) == 1
+
+
+def test_large_wide_bounds():
+    differences = [3, -3] * 50_000
+    assert number_of_arrays(differences, -100_000, 100_000) == 200_001 - 3

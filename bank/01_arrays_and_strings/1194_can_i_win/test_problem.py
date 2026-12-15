@@ -19,3 +19,7 @@ def test_can_i_win_impossible_sum():
 
 def test_can_i_win_small_win():
     assert can_i_win(4, 6) is True
+
+
+def test_large_sixteen_numbers_first_player_loses():
+    assert can_i_win(16, 90) is False

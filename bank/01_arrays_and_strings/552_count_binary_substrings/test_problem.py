@@ -19,3 +19,8 @@ def test_count_binary_substrings_one_boundary():
 
 def test_count_binary_substrings_growing_runs():
     assert count_binary_substrings("0110001111") == 6
+
+
+def test_large_two_long_runs():
+    n = 50_000
+    assert count_binary_substrings("0" * n + "1" * n) == n

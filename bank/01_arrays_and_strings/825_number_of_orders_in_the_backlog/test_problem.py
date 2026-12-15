@@ -24,3 +24,9 @@ def test_get_number_of_backlog_orders_no_overlap():
 
 def test_get_number_of_backlog_orders_partial_fill():
     assert get_number_of_backlog_orders([[10, 5, 1], [12, 2, 0], [9, 1, 0]]) == 4
+
+
+def test_large_sells_eat_the_best_buys():
+    m = 50_000
+    orders = [[p, 2, 0] for p in range(1, m + 1)] + [[1, 1, 1]] * m
+    assert get_number_of_backlog_orders(orders) == m

@@ -15,3 +15,7 @@ def test_minimum_time_large_need():
 
 def test_minimum_time_fast_bus():
     assert minimum_time([1], 100) == 100
+
+
+def test_large_slow_buses_many_trips():
+    assert minimum_time([10**7] * 1_000, 10**7) == 10**11

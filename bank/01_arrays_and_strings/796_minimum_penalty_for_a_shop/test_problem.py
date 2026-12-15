@@ -23,3 +23,8 @@ def test_best_closing_time_single_y():
 
 def test_best_closing_time_tie_takes_earliest():
     assert best_closing_time("YNYN") == 1
+
+
+def test_large_busy_stretch_in_the_middle():
+    for a in range(16_666, 16_662, -1):
+        assert best_closing_time("N" * a + "Y" * (2 * a) + "N" * (3 * a)) == 3 * a

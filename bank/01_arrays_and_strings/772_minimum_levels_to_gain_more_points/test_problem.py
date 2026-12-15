@@ -23,3 +23,9 @@ def test_minimum_levels_bob_needs_last_level():
 
 def test_minimum_levels_first_level_wins():
     assert minimum_levels([1, 0]) == 1
+
+
+def test_large_losses_first():
+    a = 49_998
+    assert minimum_levels([0] * a + [1] * a) == -1
+    assert minimum_levels([0] * a + [1] * (a + 3)) == 2 * a + 2

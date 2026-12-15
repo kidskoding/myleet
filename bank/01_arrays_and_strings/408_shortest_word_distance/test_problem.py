@@ -22,3 +22,10 @@ def test_shortest_distance_later_pair_is_closer():
 
 def test_shortest_distance_order_does_not_matter():
     assert shortest_distance(WORDS, "practice", "coding") == shortest_distance(WORDS, "coding", "practice")
+
+
+def test_large_two_long_blocks():
+    words = ["a", "x"] * 7_496 + ["x"] * 7 + ["b", "y"] * 7_496
+    assert shortest_distance(words, "a", "b") == 9
+    assert shortest_distance(words, "b", "a") == 9
+    assert shortest_distance(words, "x", "y") == 2

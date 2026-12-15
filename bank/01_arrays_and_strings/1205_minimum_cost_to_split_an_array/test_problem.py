@@ -15,3 +15,9 @@ def test_min_cost_example_three():
 
 def test_min_cost_single():
     assert min_cost([0], 1) == 1
+
+
+def test_large_distinct_and_all_equal():
+    n = 300
+    assert min_cost(list(range(n)), 7) == 7
+    assert min_cost([0] * n, 1_000) == 1_000 + n

@@ -19,3 +19,10 @@ def test_longest_common_prefix_identical_single_digit():
 
 def test_longest_common_prefix_best_pair_among_many():
     assert longest_common_prefix([5655359, 77], [56554, 778]) == 4
+
+
+def test_large_one_shared_seven_digit_prefix():
+    n = 30_000
+    arr1 = [10**7 + 10 * i for i in range(n)]
+    arr2 = [2 * 10**7 + i for i in range(n - 1)] + [10_123_457]
+    assert longest_common_prefix(arr1, arr2) == 7

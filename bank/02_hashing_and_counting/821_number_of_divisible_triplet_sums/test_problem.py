@@ -23,3 +23,9 @@ def test_divisible_triplet_count_divisor_one():
 
 def test_divisible_triplet_count_large_values():
     assert divisible_triplet_count([1000000000, 999999999, 1, 2, 7], 7) == 2
+
+
+def test_large_all_multiples():
+    n = 1_000
+    nums = [7 * (i + 1) for i in range(n)]
+    assert divisible_triplet_count(nums, 7) == n * (n - 1) * (n - 2) // 6

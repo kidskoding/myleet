@@ -23,3 +23,12 @@ def test_check_array_tail_left_over():
 
 def test_check_array_whole_array_window():
     assert check_array([4, 4, 4], 3) is True
+
+
+def test_large_half_length_window():
+    n = 100_000
+    k = n // 2
+    nums = [min(i + 1, k, n - i) for i in range(n)]
+    assert check_array(nums, k) is True
+    nums[-1] += 1
+    assert check_array(nums, k) is False

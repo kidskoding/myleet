@@ -20,3 +20,10 @@ def test_find_pairs_negatives():
 
 def test_find_pairs_single():
     assert find_pairs([1], 0) == 0
+
+
+def test_large_every_value_twice():
+    m = 5_000
+    for offset in range(4):
+        nums = list(range(offset, offset + 2 * m, 2)) * 2
+        assert find_pairs(nums, 2) == m - 1

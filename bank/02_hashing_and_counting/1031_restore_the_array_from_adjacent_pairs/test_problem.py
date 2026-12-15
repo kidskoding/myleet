@@ -24,3 +24,11 @@ def test_restore_array_shuffled_long_chain():
 
 def test_restore_array_with_zero():
     check([[0, 7], [9, 0]], [7, 0, 9])
+
+
+def test_large_shuffled_chain():
+    n = 50_000
+    nums = [(i * 7_919) % 100_003 - 50_000 for i in range(n + 1)]
+    pairs = [[nums[i], nums[i + 1]] if i % 2 else [nums[i + 1], nums[i]] for i in range(n)]
+    pairs = [pairs[(j * 7_717) % n] for j in range(n)]
+    check(pairs, nums)

@@ -19,3 +19,8 @@ def test_array_nesting_single():
 
 def test_array_nesting_two_swap():
     assert array_nesting([1, 0]) == 2
+
+
+def test_large_one_full_cycle():
+    n = 100_000
+    assert array_nesting([(i + 1) % n for i in range(n)]) == n
