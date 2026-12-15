@@ -11,3 +11,7 @@ def test_num_tile_possibilities_longer():
 
 def test_num_tile_possibilities_single_tile():
     assert num_tile_possibilities("V") == 1
+
+
+def test_num_tile_possibilities_all_same():
+    assert num_tile_possibilities("AAAA") == 4

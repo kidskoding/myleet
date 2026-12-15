@@ -11,3 +11,9 @@ def test_is_possible_two_runs():
 
 def test_is_possible_too_short():
     assert is_possible([1, 2, 3, 4, 4, 5]) is False
+
+
+def test_large_many_parallel_runs():
+    k = 25_000
+    nums = [v for v in range(1, 5) for _ in range(k)]
+    assert is_possible(nums) is True

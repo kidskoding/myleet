@@ -11,3 +11,7 @@ def test_bag_of_tokens_score_cannot_play_any():
 
 def test_bag_of_tokens_score_single_affordable_token():
     assert bag_of_tokens_score([100], 200) == 1
+
+
+def test_bag_of_tokens_score_no_tokens():
+    assert bag_of_tokens_score([], 85) == 0

@@ -15,3 +15,8 @@ def test_partition_normal():
 
 def test_partition_no_palindromic_split_needed():
     assert partition("") == [[]]
+
+
+def test_large_no_palindromes_longer_than_one():
+    s = "abc" * 10
+    assert partition(s) == [list(s)]

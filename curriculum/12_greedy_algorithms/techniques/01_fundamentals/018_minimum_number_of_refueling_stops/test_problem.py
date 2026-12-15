@@ -11,3 +11,7 @@ def test_min_refuel_stops_no_stations_needed():
 
 def test_min_refuel_stops_unreachable():
     assert min_refuel_stops(100, 1, [[10, 100]]) == -1
+
+
+def test_min_refuel_stops_arrives_with_empty_tank():
+    assert min_refuel_stops(100, 50, [[50, 50]]) == 1

@@ -11,3 +11,7 @@ def test_min_deletions_normal():
 
 def test_min_deletions_longer():
     assert min_deletions("ceabaacb") == 2
+
+
+def test_min_deletions_all_frequencies_one():
+    assert min_deletions("abcdef") == 5

@@ -11,3 +11,7 @@ def test_min_add_to_make_valid_all_open():
 
 def test_min_add_to_make_valid_already_valid():
     assert min_add_to_make_valid("()") == 0
+
+
+def test_min_add_to_make_valid_closes_before_opens():
+    assert min_add_to_make_valid(")))(((") == 6

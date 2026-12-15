@@ -11,3 +11,7 @@ def test_max_unique_split_short():
 
 def test_max_unique_split_all_same():
     assert max_unique_split("aa") == 1
+
+
+def test_max_unique_split_single_char():
+    assert max_unique_split("a") == 1

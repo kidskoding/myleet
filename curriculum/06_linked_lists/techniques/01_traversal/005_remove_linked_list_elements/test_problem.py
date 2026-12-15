@@ -26,3 +26,7 @@ def test_remove_elements_removes_matches():
 
 def test_remove_elements_all_match():
     assert remove_elements(build_list([7, 7, 7]), 7) is None
+
+
+def test_remove_elements_empty():
+    assert remove_elements(None, 1) is None

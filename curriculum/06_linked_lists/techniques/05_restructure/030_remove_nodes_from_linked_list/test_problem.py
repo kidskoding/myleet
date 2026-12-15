@@ -25,3 +25,7 @@ def test_remove_nodes_normal():
 
 def test_remove_nodes_all_equal_are_kept():
     assert to_list(remove_nodes(build_list([1, 1, 1, 1]))) == [1, 1, 1, 1]
+
+
+def test_remove_nodes_strictly_increasing_keeps_only_last():
+    assert to_list(remove_nodes(build_list([1, 2, 3, 4]))) == [4]

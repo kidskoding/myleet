@@ -11,3 +11,7 @@ def test_get_permutation_ninth_of_four():
 
 def test_get_permutation_first():
     assert get_permutation(3, 1) == "123"
+
+
+def test_get_permutation_last():
+    assert get_permutation(4, 24) == "4321"
