@@ -1,6 +1,6 @@
 // The diagnostic's "Which interview is it for?" card: a company from the same search as Mock
-// and an optional date. Saves as you go (lib/target), so the company problem and the plan
-// aim at it. Mounted into the intro by scripts/diagnostic.ts.
+// and an optional date. Saves as you go (lib/target), so the warm-up topics, the company
+// problem and the plan aim at it. Mounted into the intro by scripts/diagnostic.ts.
 import { createSignal, Show } from "solid-js";
 import { render } from "solid-js/web";
 import { companySlug } from "../../lib/catalog";
@@ -36,7 +36,7 @@ function Target(p: { companies: Company[]; onChange: (t: Goal) => void }) {
       <h2 id="dt-h">
         Which interview is it for? <span class="dtarget-opt">Optional</span>
       </h2>
-      <p>One of your problems comes from that company's practice set, and your plan paces itself to the date</p>
+      <p>Your warm-up questions and one coding problem lean on that company's practice set, and your plan paces itself to the date</p>
       <div class="dtarget-row">
         <div class="field">
           <span class="label" id="dt-co">Company</span>

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { ItemProgress } from "./attempts";
-import { CODING_MAX, excerpt, findings, findingText, summaryLine, gradeAnswer, gradeCoding, nextCoding, OPTIONS, placementItems, QUESTIONS, questions, QUICK_MS, topicById, type DiagnosticState, type Grade } from "./diagnostic";
+import { CODING_MAX, excerpt, findings, findingText, summaryLine, gradeAnswer, gradeCoding, nextCoding, OPTIONS, placementItems, QUESTIONS, questions, QUICK_MS, topicById, topicProblems, type DiagnosticState, type Grade } from "./diagnostic";
 import { ROOT } from "./test-util";
 import { createTrainer } from "./trainer";
 import type { Catalog } from "./types";
@@ -200,5 +200,46 @@ describe("finding text", () => {
     expect(line.startsWith("You coded")).toBe(true);
     expect(line).toContain("pattern questions covered");
     expect(line.endsWith(".")).toBe(false);
+  });
+});
+
+describe("questions for a target company", () => {
+  const index = new Map(c.problems.map((p, i) => [p.id, i]));
+  /** A made-up company set: `n` problems from each named topic. */
+  const set = (mix: Record<string, number>) => ({
+    id: "000_test",
+    title: "Test Co",
+    group: "Big Tech" as const,
+    focus: "",
+    entries: Object.entries(mix).flatMap(([topic, n]) =>
+      topicProblems(c, topicById(topic)!, ["easy", "medium", "hard"]).slice(0, n).map((p) => ({ title: p.title, url: p.url, problem: index.get(p.id) ?? null })),
+    ),
+  });
+  const extras = (seed: number, pl?: ReturnType<typeof set>) => questions(c, seed, pl).map((q) => q.topic).filter((t) => ["dp", "intervals", "heaps", "stack"].includes(t));
+
+  it("ask the two topics the company's set uses most", () => {
+    const pl = set({ dp: 6, intervals: 3, heaps: 1 });
+    for (let seed = 0; seed < 20; seed++) expect(extras(seed, pl).sort()).toEqual(["dp", "intervals"]);
+  });
+
+  it("break a tie with the seed, so runs still vary", () => {
+    const pl = set({ heaps: 4 });
+    const seen = new Set(Array.from({ length: 20 }, (_, seed) => extras(seed, pl).sort().join()));
+    for (const s of seen) expect(s).toContain("heaps");
+    expect(seen.size).toBeGreaterThan(1);
+  });
+
+  it("stay exactly as before with no company, or a set that uses none of these topics", () => {
+    const pl = set({ hashing: 5 });
+    for (let seed = 0; seed < 10; seed++) {
+      expect(questions(c, seed, null)).toEqual(questions(c, seed));
+      expect(questions(c, seed, pl)).toEqual(questions(c, seed));
+    }
+  });
+
+  it("keep the core six topics", () => {
+    const core = ["hashing", "two-pointers", "sliding-window", "binary-search", "trees", "graphs"];
+    const topics = questions(c, 4, set({ stack: 5 })).map((q) => q.topic);
+    for (const t of core) expect(topics).toContain(t);
   });
 });
