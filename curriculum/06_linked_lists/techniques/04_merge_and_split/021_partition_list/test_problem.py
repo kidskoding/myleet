@@ -28,3 +28,7 @@ def test_partition_splits_around_x():
 def test_partition_all_less():
     head = build_list([1, 2])
     assert to_list(partition(head, 3)) == [1, 2]
+
+
+def test_partition_empty():
+    assert partition(None, 0) is None

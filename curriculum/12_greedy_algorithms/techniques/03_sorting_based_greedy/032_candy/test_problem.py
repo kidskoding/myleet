@@ -19,3 +19,8 @@ def test_candy_single_child():
 
 def test_candy_empty():
     assert candy([]) == 0
+
+
+def test_large_strictly_decreasing():
+    n = 20_000
+    assert candy(list(range(n, 0, -1))) == n * (n + 1) // 2

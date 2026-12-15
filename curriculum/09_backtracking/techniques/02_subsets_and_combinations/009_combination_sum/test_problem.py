@@ -11,3 +11,7 @@ def test_combination_sum_normal():
 
 def test_combination_sum_no_solution():
     assert combination_sum([5], 3) == []
+
+
+def test_combination_sum_reuses_one_candidate():
+    assert combination_sum([2], 6) == [[2, 2, 2]]

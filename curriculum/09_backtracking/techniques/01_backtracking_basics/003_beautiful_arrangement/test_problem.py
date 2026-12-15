@@ -11,3 +11,7 @@ def test_count_arrangement_normal():
 
 def test_count_arrangement_larger():
     assert count_arrangement(4) == 8
+
+
+def test_large_twelve():
+    assert count_arrangement(12) == 4010

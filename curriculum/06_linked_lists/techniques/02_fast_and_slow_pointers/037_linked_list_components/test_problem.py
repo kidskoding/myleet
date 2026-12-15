@@ -25,3 +25,17 @@ def test_num_components_all_selected():
 
 def test_num_components_none_selected():
     assert num_components(build_list([1, 2, 3]), []) == 0
+
+
+def test_large_long_runs_split_every_thousand_values():
+    n = 120_000
+    nodes = [ListNode(value) for value in range(n)]
+    for a, b in zip(nodes, nodes[1:]):
+        a.next = b
+    nums = [value for value in range(n - 1, -1, -1) if value % 1000 != 999]
+    try:
+        assert num_components(nodes[0], nums) == n // 1000
+    finally:
+        # Pyodide frees a long chain recursively and crashes, so cut every link first.
+        for node in nodes:
+            node.next = None

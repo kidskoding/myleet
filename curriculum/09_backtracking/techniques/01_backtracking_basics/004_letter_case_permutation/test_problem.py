@@ -11,3 +11,7 @@ def test_letter_case_permutation_single_letter():
 
 def test_letter_case_permutation_no_letters():
     assert letter_case_permutation("12") == ["12"]
+
+
+def test_letter_case_permutation_uppercase_input():
+    assert sorted(letter_case_permutation("C")) == ["C", "c"]

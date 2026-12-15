@@ -11,3 +11,7 @@ def test_minimum_jumps_unreachable():
 
 def test_minimum_jumps_backwards_helps():
     assert minimum_jumps([1, 6, 2, 14, 5, 17, 4], 16, 9, 7) == 2
+
+
+def test_minimum_jumps_already_home():
+    assert minimum_jumps([5, 7], 3, 2, 0) == 0

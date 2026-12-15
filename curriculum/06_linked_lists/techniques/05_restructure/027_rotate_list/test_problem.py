@@ -31,3 +31,13 @@ def test_rotate_right_wraps_around():
 
 def test_rotate_right_empty():
     assert rotate_right(None, 3) is None
+
+
+def test_rotate_right_single_node():
+    assert to_list(rotate_right(build_list([1]), 99)) == [1]
+
+
+def test_large_k_far_beyond_the_length():
+    values = [i % 201 - 100 for i in range(500)]
+    head = build_list(values)
+    assert to_list(rotate_right(head, 1_999_999_999)) == values[1:] + values[:1]

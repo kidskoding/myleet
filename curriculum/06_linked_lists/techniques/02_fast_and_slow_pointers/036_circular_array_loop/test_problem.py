@@ -15,3 +15,8 @@ def test_circular_array_loop_mixed_directions():
 
 def test_circular_array_loop_single_element():
     assert not circular_array_loop([1])
+
+
+def test_large_long_forward_runs_that_never_close():
+    n = 30_000
+    assert not circular_array_loop([1] * (n - 1) + [-1])

@@ -1,3 +1,5 @@
+import random
+
 from solution import erase_overlap_intervals
 
 
@@ -15,3 +17,10 @@ def test_erase_overlap_intervals_single():
 
 def test_erase_overlap_intervals_empty():
     assert erase_overlap_intervals([]) == 0
+
+
+def test_large_overlapping_chain():
+    n = 50_000
+    intervals = [[i, i + 2] for i in range(n)]
+    random.Random(5).shuffle(intervals)
+    assert erase_overlap_intervals(intervals) == n // 2

@@ -11,3 +11,8 @@ def test_connect_sticks_four():
 
 def test_connect_sticks_single():
     assert connect_sticks([5]) == 0
+
+
+def test_large_equal_sticks():
+    n = 1 << 16
+    assert connect_sticks([1] * n) == n * 16

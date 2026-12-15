@@ -11,3 +11,7 @@ def test_remove_duplicate_letters_already_unique():
 
 def test_remove_duplicate_letters_simple_repeat():
     assert remove_duplicate_letters("bcabc") == "abc"
+
+
+def test_remove_duplicate_letters_all_same():
+    assert remove_duplicate_letters("aaaa") == "a"

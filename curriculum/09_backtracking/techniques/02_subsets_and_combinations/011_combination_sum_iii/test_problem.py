@@ -11,3 +11,7 @@ def test_combination_sum3_normal():
 
 def test_combination_sum3_no_solution():
     assert combination_sum3(9, 1) == []
+
+
+def test_combination_sum3_uses_every_digit():
+    assert combination_sum3(9, 45) == [[1, 2, 3, 4, 5, 6, 7, 8, 9]]

@@ -37,3 +37,23 @@ def test_all_one_multiple_keys_same_count():
     obj.inc("y")
     assert obj.get_max_key() in {"x", "y"}
     assert obj.get_min_key() in {"x", "y"}
+
+
+def test_large_many_keys_with_moving_extremes():
+    obj = AllOne()
+    for i in range(20_000):
+        obj.inc(f"key{i}")
+        obj.inc(f"key{i}")
+    obj.inc("cold")
+    for _ in range(3):
+        obj.inc("hot")
+    for _ in range(10_000):
+        obj.inc("hot")
+        assert obj.get_max_key() == "hot"
+        assert obj.get_min_key() == "cold"
+    for _ in range(10_000):
+        obj.dec("hot")
+        assert obj.get_max_key() == "hot"
+        assert obj.get_min_key() == "cold"
+    obj.dec("cold")
+    assert obj.get_min_key().startswith("key")
