@@ -18,4 +18,11 @@ describe("renderMarkdown", () => {
     expect(renderMarkdown("1 <= n <= 10^4")).toContain("10<sup>4</sup>");
     expect(renderMarkdown("`10^4`")).toContain("<code>10^4</code>");
   });
+
+  it("marks a bold-only paragraph as a label and leaves bold inside a sentence alone", () => {
+    expect(renderMarkdown("**Example 1:**")).toContain('<p class="stmt-label"><strong>Example 1:</strong></p>');
+    const html = renderMarkdown("Return the **fewest** number of coins.");
+    expect(html).toContain("<p>Return the <strong>fewest</strong> number of coins.</p>");
+    expect(renderMarkdown("**Explanation:** 11 = 5 + 5 + 1")).not.toContain("stmt-label");
+  });
 });
