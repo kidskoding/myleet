@@ -18,7 +18,7 @@ def test_count_smaller_duplicates_and_negatives():
 
 
 def test_large_descending_then_ascending():
-    half = 20_000
-    nums = list(range(half, 0, -1)) + list(range(1, half + 1))
-    expected = [2 * (value - 1) for value in range(half, 0, -1)] + [0] * half
+    low, high = -9_999, 10_000
+    nums = list(range(high, low - 1, -1)) + list(range(low, high + 1))
+    expected = [2 * (value - low) for value in range(high, low - 1, -1)] + [0] * (high - low + 1)
     assert count_smaller(nums) == expected

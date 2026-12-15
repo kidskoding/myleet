@@ -15,6 +15,6 @@ def test_minimum_effort_path_single_cell():
 
 def test_large_flat_field_with_raised_goal():
     size = 20
-    heights = [[0] * size for _ in range(size)]
-    heights[-1][-1] = 50
+    heights = [[1] * size for _ in range(size)]
+    heights[-1][-1] = 51
     assert minimum_effort_path(heights) == 50

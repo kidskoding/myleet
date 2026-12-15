@@ -10,5 +10,6 @@ def test_single_number_iii_two_elements():
 
 
 def test_large_many_pairs():
-    nums = list(range(1, 100_000)) * 2 + [-5, 100_000]
-    assert sorted(single_number_iii(nums)) == [-5, 100_000]
+    for pair in ([-5, 100_000], [-(2**31), 2**31 - 1]):
+        nums = list(range(1, 15_000)) * 2 + pair
+        assert sorted(single_number_iii(nums)) == pair

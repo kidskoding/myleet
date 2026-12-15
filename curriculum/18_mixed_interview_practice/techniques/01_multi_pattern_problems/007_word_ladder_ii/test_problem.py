@@ -21,7 +21,8 @@ def test_find_ladders_no_path():
 
 def test_large_dense_word_graph():
     letters = "abcdefgh"
-    word_list = [x + y + z for x in letters for y in letters for z in letters]
+    word_list = [x + y + z for x in letters for y in letters for z in letters if x + y not in ("bb", "bc")]
+    assert len(word_list) == 496
     result = find_ladders("aaa", "hhh", word_list)
     expected = {
         ("aaa", "haa", "hha", "hhh"),

@@ -35,18 +35,19 @@ def test_rob_single_node():
 
 
 def test_large_alternating_fork_and_stem_levels():
-    root = TreeNode(1)
-    level = [root]
-    odd_level_nodes = 0
-    for depth in range(1, 24):
-        next_level = []
-        for node in level:
-            node.left = TreeNode(1)
-            next_level.append(node.left)
+    for value in (1, 10_000):
+        root = TreeNode(value)
+        level = [root]
+        odd_level_nodes = 0
+        for depth in range(1, 22):
+            next_level = []
+            for node in level:
+                node.left = TreeNode(value)
+                next_level.append(node.left)
+                if depth % 2:
+                    node.right = TreeNode(value)
+                    next_level.append(node.right)
+            level = next_level
             if depth % 2:
-                node.right = TreeNode(1)
-                next_level.append(node.right)
-        level = next_level
-        if depth % 2:
-            odd_level_nodes += len(level)
-    assert rob(root) == odd_level_nodes
+                odd_level_nodes += len(level)
+        assert rob(root) == value * odd_level_nodes

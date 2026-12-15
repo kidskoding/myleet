@@ -16,5 +16,6 @@ def test_min_area_rect_empty():
 
 
 def test_large_full_grid():
-    points = [[3 * x, 2 * y + 5] for x in range(30) for y in range(28)]
-    assert min_area_rect(points) == 6
+    for cols, rows, dx, dy in ((25, 20, 3, 2), (20, 25, 7, 1_000)):
+        points = [[dx * x, dy * y + 5] for x in range(cols) for y in range(rows)]
+        assert min_area_rect(points) == dx * dy

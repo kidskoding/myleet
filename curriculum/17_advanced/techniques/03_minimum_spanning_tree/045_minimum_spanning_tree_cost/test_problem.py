@@ -22,13 +22,13 @@ def test_mst_cost_cycle_extra():
 
 
 def test_large_random_tree_under_heavy_extras():
-    n = 10_000
-    rng = random.Random(45)
-    tree_weights = list(range(1, n))
-    rng.shuffle(tree_weights)
-    edges = [[v, rng.randrange(v), tree_weights[v - 1]] for v in range(1, n)]
-    for _ in range(n):
-        u, v = rng.sample(range(n), 2)
-        edges.append([u, v, n + rng.randint(1, n)])
-    rng.shuffle(edges)
-    assert mst_cost(n, edges) == sum(tree_weights)
+    for n, seed in ((8_000, 45), (7_500, 54)):
+        rng = random.Random(seed)
+        tree_weights = list(range(1, n))
+        rng.shuffle(tree_weights)
+        edges = [[v, rng.randrange(v), tree_weights[v - 1]] for v in range(1, n)]
+        for _ in range(10_000 - len(edges)):
+            u, v = rng.sample(range(n), 2)
+            edges.append([u, v, n + rng.randint(1, n)])
+        rng.shuffle(edges)
+        assert mst_cost(n, edges) == sum(tree_weights)
