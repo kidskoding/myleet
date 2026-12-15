@@ -71,16 +71,30 @@ pub fn pick<'a>(
         .iter()
         .map(|p| weight(c, p, states.get(&p.id), recent.contains(p.id.as_str())))
         .collect();
+    // Once the learner has started a technique, the draw stays inside the ones they've started
+    // and only reaches further when those run out.
+    let started: HashSet<(usize, usize)> = problems
+        .iter()
+        .filter(|p| {
+            states
+                .get(&p.id)
+                .is_some_and(|st| st.status != Status::Unseen)
+        })
+        .map(|p| (p.module, p.technique))
+        .collect();
+    let in_started = |i: usize| {
+        started.is_empty() || started.contains(&(problems[i].module, problems[i].technique))
+    };
     let mut taken = vec![false; problems.len()];
     let mut used_tech = HashSet::new();
     let mut out = Vec::new();
     while out.len() < n {
-        let Some(i) = sample(
-            &weights,
-            |i| !taken[i] && !used_tech.contains(&(problems[i].module, problems[i].technique)),
-            rng,
-        )
-        .or_else(|| sample(&weights, |i| !taken[i], rng)) else {
+        let fresh = |i: usize| !used_tech.contains(&(problems[i].module, problems[i].technique));
+        let Some(i) = sample(&weights, |i| !taken[i] && in_started(i) && fresh(i), rng)
+            .or_else(|| sample(&weights, |i| !taken[i] && in_started(i), rng))
+            .or_else(|| sample(&weights, |i| !taken[i] && fresh(i), rng))
+            .or_else(|| sample(&weights, |i| !taken[i], rng))
+        else {
             break;
         };
         taken[i] = true;
@@ -247,6 +261,41 @@ mod tests {
         }
         let n = |id: &str| counts.get(id).copied().unwrap_or(0);
         assert!(n("p-one") > n("p-two") * 3, "counts = {counts:?}");
+    }
+
+    #[test]
+    fn pick_stays_in_started_techniques() {
+        let c = good_catalog();
+        let started = c.problem("p-one").unwrap();
+        let states = HashMap::from([(
+            started.id.clone(),
+            State {
+                status: Status::Learning,
+                ..State::default()
+            },
+        )]);
+        let tech = (started.module, started.technique);
+        let in_tech = c
+            .curriculum()
+            .filter(|p| (p.module, p.technique) == tech)
+            .count();
+        for seed in 0..50 {
+            let got = pick(&c, &states, &[], in_tech, day(19), &mut Rng::new(seed));
+            for p in got {
+                assert_eq!(
+                    (p.module, p.technique),
+                    tech,
+                    "{} is outside the started technique",
+                    p.id
+                );
+            }
+        }
+        let all = pick(&c, &states, &[], 10, day(19), &mut Rng::new(1));
+        assert_eq!(
+            all.len(),
+            4,
+            "falls back to the rest once started ones run out"
+        );
     }
 
     #[test]
