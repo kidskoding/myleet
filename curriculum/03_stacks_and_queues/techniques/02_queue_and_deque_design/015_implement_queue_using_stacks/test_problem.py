@@ -34,3 +34,17 @@ def test_my_queue_multiple_push_pop_cycles():
     assert queue.pop() == 3
     assert queue.pop() == 4
     assert queue.empty() is True
+
+
+def test_large_many_pops_after_many_pushes():
+    n = 50_000
+    queue = MyQueue()
+    for i in range(n):
+        queue.push(i)
+    for i in range(n):
+        assert queue.peek() == i
+        assert queue.pop() == i
+        queue.push(n + i)
+    for i in range(n):
+        assert queue.pop() == n + i
+    assert queue.empty() is True

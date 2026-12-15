@@ -22,6 +22,7 @@ sha2 = "0.11.0"
 aes-gcm = { version = "0.11.1", default-features = false, features = ["aes", "alloc"] }
 base64 = "0.22.1"
 jiff = "0.2.45"
+p256 = { version = "0.14.0", default-features = false, features = ["ecdsa", "arithmetic"] }
 
 # The runtime glue only builds for wasm32, so `cargo test` stays native and fast.
 [target.'cfg(target_arch = "wasm32")'.dependencies]

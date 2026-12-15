@@ -15,3 +15,11 @@ def test_max_profit_normal():
 
 def test_max_profit_no_profit():
     assert max_profit([7, 6, 4, 3, 1]) == 0
+
+
+def test_large_lowest_and_highest_far_apart():
+    n = 200_000
+    prices = [9_000 - i % 1_000 for i in range(n)]
+    prices[n // 4] = 1
+    prices[3 * n // 4] = 10_000
+    assert max_profit(prices) == 9_999

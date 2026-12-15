@@ -264,7 +264,7 @@ export function summaryLine(fs: Finding[]): string {
   const asked = fs.length - coded.length;
   const clean = coded.filter((f) => f.grade === "clean").length;
   const code = !coded.length ? "" : clean === coded.length ? `You coded ${coded.length === 1 ? "your problem" : `all ${coded.length} problems`} cleanly` : `You coded ${coded.length} problem${coded.length === 1 ? "" : "s"}, and ${clean} went cleanly`;
-  const rest = asked ? `${code ? "The pattern questions covered" : "Your pattern answers cover"} ${asked} more topic${asked === 1 ? "" : "s"}` : "";
+  const rest = asked ? `${code ? "The pattern questions covered" : "Your pattern answers cover"} ${asked}${code ? " more" : ""} topic${asked === 1 ? "" : "s"}` : "";
   return [code, rest].filter(Boolean).join(". ");
 }
 

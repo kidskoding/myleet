@@ -15,3 +15,11 @@ def test_find_median_sorted_arrays_one_empty():
 
 def test_find_median_sorted_arrays_both_single():
     assert find_median_sorted_arrays([2], [3]) == 2.5
+
+
+def test_find_median_sorted_arrays_first_empty_even_total():
+    assert find_median_sorted_arrays([], [2, 3]) == 2.5
+
+
+def test_find_median_sorted_arrays_interleaved_negatives():
+    assert find_median_sorted_arrays([-5, 3, 6], [-2, 7]) == 3.0

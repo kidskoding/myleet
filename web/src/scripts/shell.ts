@@ -4,7 +4,8 @@ import { navigate } from "astro:transitions/client";
 import { AUTH_ERRORS, cachedMe, fetchMe, initials, takeReturn, type Me } from "../lib/account";
 import { afterSignIn, needsSetup, signinHref } from "../lib/gate";
 import { applyFontPrefs, applyMotionPref, applyTheme, readPrefs, readTheme } from "../lib/prefs";
-import { lastReminder, nextSessionReminder, reminderDelay, reminderSupport, sendReminder, type PlannedSession } from "../lib/reminders";
+import { disablePush, enablePush, pushOn, pushSupported, syncPush } from "../lib/push";
+import { readRemindPlan, reminderSchedule, reminderSupport, showReminder } from "../lib/reminders";
 import { ROUTES } from "../lib/routes";
 import { localDay, readStreak, STREAK_MILESTONES, streakNow } from "../lib/streak";
 import { html } from "../lib/ui/html";
@@ -237,60 +238,55 @@ addEventListener("beforeinstallprompt", (e) => {
 });
 
 let reminderTimer: ReturnType<typeof setTimeout> | undefined;
-const SESSION_SENT = "myleet:session-reminded";
+let reminderRun = 0;
+const PUSH_TRIED = "myleet:push-tried";
 
-/** Today's planned sessions, written by Today and Plan whenever they re-plan. */
-function plannedToday(): PlannedSession[] | null {
+function todayQueue(): { day: string; due: number; mins: number; left?: number } | null {
   try {
-    const v = JSON.parse(localStorage.getItem("myleet:sessions") ?? "null") as { day: string; sessions: PlannedSession[] } | null;
-    return v && v.day === localDay() && v.sessions.length ? v.sessions : null;
+    return JSON.parse(localStorage.getItem("myleet:today") ?? "null") as { day: string; due: number; mins: number; left?: number } | null;
   } catch {
     return null;
   }
 }
 
-function sentSessions(): number[] {
+/** Subscribes a device that has reminders on but no push yet, once a day at most. */
+async function ensurePush(): Promise<void> {
+  if (pushOn() || !pushSupported()) return;
   try {
-    return JSON.parse(localStorage.getItem(SESSION_SENT) ?? "[]") as number[];
+    if (localStorage.getItem(PUSH_TRIED) === localDay()) return;
+    localStorage.setItem(PUSH_TRIED, localDay());
   } catch {
-    return [];
-  }
-}
-
-function scheduleReminder(): void {
-  clearTimeout(reminderTimer);
-  const p = readPrefs();
-  if (!p.reminders.on || reminderSupport() !== "granted") return;
-  const sessions = plannedToday();
-  if (sessions) {
-    const r = nextSessionReminder(new Date(), sessions, { lead: p.reminders.lead, quietFrom: p.reminders.quietFrom, quietTo: p.reminders.quietTo, sent: sentSessions() });
-    if (!r) return;
-    reminderTimer = setTimeout(() => {
-      try {
-        localStorage.setItem(SESSION_SENT, JSON.stringify([...sentSessions().filter((t) => t > Date.now() - 86_400_000), r.key]));
-      } catch {
-        // Might remind twice; harmless.
-      }
-      void sendReminder(r.body).then(scheduleReminder);
-    }, r.delay);
     return;
   }
-  const delay = reminderDelay(new Date(), p.reminders.time, streakNow(readStreak()).solvedToday, lastReminder());
-  if (delay === null) return;
-  reminderTimer = setTimeout(() => {
-    if (streakNow(readStreak()).solvedToday) return;
-    void sendReminder(todayLine());
-  }, delay);
+  await enablePush();
 }
 
-function todayLine(): string {
-  try {
-    const t = JSON.parse(localStorage.getItem("myleet:today") ?? "null") as { day: string; due: number; mins: number } | null;
-    if (t && t.day === localDay() && t.due > 0) return `${t.due} ${t.due === 1 ? "review is" : "reviews are"} due today. About ${t.mins} min`;
-  } catch {
-    // Fall back to the plain line.
+/**
+ * Works out the next week of reminders and hands them to push. Without push (no
+ * support, offline, or the server refused), the next one shows from this tab instead.
+ */
+async function scheduleReminder(): Promise<void> {
+  clearTimeout(reminderTimer);
+  const run = ++reminderRun;
+  const p = readPrefs();
+  if (!p.reminders.on || reminderSupport() !== "granted") {
+    if (pushOn()) await disablePush();
+    return;
   }
-  return "One problem keeps your streak going today";
+  await ensurePush();
+  const items = reminderSchedule(new Date(), readRemindPlan(), {
+    lead: p.reminders.lead,
+    time: p.reminders.time,
+    quietFrom: p.reminders.quietFrom,
+    quietTo: p.reminders.quietTo,
+    solvedToday: streakNow(readStreak()).solvedToday,
+    today: todayQueue(),
+  });
+  if ((await syncPush(items)) || run !== reminderRun) return;
+  const next = items[0];
+  // Timers past a day are unreliable; the 10-minute refresh picks it up later.
+  if (!next || next.at_ms - Date.now() > 86_400_000) return;
+  reminderTimer = setTimeout(() => void showReminder(next).then(scheduleReminder), Math.max(0, next.at_ms - Date.now()));
 }
 
 /** Pages that would sit half empty before setup; a new or reset account goes to onboarding instead, as after sign-up. */
@@ -379,8 +375,9 @@ addEventListener("myleet:streak", paintStreak);
 addEventListener("myleet:prefs", () => {
   applyMotionPref();
   applyFontPrefs();
-  scheduleReminder();
+  void scheduleReminder();
 });
+addEventListener("myleet:reminders", () => void scheduleReminder());
 addEventListener("myleet:progress", () => {
   // Pages that write progress already run the trainer; refresh the streak from it.
   void Promise.all([import("../lib/trainer"), import("../lib/progress"), import("../lib/streak")]).then(
@@ -395,7 +392,6 @@ void bootAccount();
 // The palette loads on idle so the first Cmd/Ctrl+K opens at once and catches what you type.
 (window.requestIdleCallback ?? ((fn: () => void) => setTimeout(fn, 2000)))(() => void import("./palette"));
 void registerServiceWorker();
-scheduleReminder();
-// Today and Plan rewrite the day's sessions as they re-plan; pick them up.
-setInterval(() => (paintStreak(), scheduleReminder()), 10 * 60_000);
+void scheduleReminder();
+setInterval(() => (paintStreak(), void scheduleReminder()), 10 * 60_000);
 

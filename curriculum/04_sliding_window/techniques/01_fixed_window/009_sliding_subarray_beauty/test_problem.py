@@ -11,3 +11,14 @@ def test_get_subarray_beauty_first_smallest():
 
 def test_get_subarray_beauty_all_negative():
     assert get_subarray_beauty([-1, -2, -3, -4, -5], 2, 2) == [-1, -2, -3, -4]
+
+
+def test_get_subarray_beauty_no_negatives():
+    assert get_subarray_beauty([1, 2, 3], 2, 1) == [0, 0]
+
+
+def test_large_every_window_holds_each_value_equally():
+    copies = 250
+    k = 101 * copies
+    nums = [(i * 37) % 101 - 50 for i in range(2 * k)]
+    assert get_subarray_beauty(nums, k, 25 * copies + 1) == [-25] * (k + 1)

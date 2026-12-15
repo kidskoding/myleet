@@ -8,4 +8,4 @@ def test_min_cost_normal_case():
 
 
 def test_min_cost_no_changes_needed():
-    assert min_cost([[1, 1], [1, 1]]) == 0
+    assert min_cost([[1, 3], [1, 1]]) == 0

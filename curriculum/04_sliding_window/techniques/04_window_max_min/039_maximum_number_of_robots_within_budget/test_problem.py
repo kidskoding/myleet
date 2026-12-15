@@ -7,3 +7,10 @@ def test_maximum_robots_normal():
 
 def test_maximum_robots_budget_too_small():
     assert maximum_robots([11, 12, 19], [10, 8, 7], 19) == 0
+
+
+def test_large_window_avoids_the_slow_chargers():
+    n, size = 50_000, 20_000
+    charge_times = [100_000 if i % 25_000 == 0 else 1 for i in range(n)]
+    running_costs = [1] * n
+    assert maximum_robots(charge_times, running_costs, size * size + 1) == size

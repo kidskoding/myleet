@@ -10,7 +10,7 @@ def test_two_sum_single_pair_at_ends():
 
 
 def test_two_sum_negative_numbers():
-    assert two_sum([-3, -1, 0, 2, 4], 1) == [2, 4]
+    assert two_sum([-3, -1, 0, 2, 5], 1) == [2, 4]
 
 
 def test_two_sum_equal_values():

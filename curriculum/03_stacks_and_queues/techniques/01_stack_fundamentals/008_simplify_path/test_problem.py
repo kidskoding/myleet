@@ -15,3 +15,7 @@ def test_simplify_path_double_slash():
 
 def test_simplify_path_dots():
     assert simplify_path("/a/./b/../../c/") == "/c"
+
+
+def test_simplify_path_three_dots_is_a_directory_name():
+    assert simplify_path("/.../a/../b/c/../d/./") == "/.../b/d"

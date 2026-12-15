@@ -15,3 +15,11 @@ def test_h_index_no_citations():
 
 def test_h_index_single_well_cited_paper():
     assert h_index([100]) == 1
+
+
+def test_h_index_all_zero():
+    assert h_index([0, 0, 0]) == 0
+
+
+def test_h_index_every_paper_well_cited():
+    assert h_index([5, 6, 7]) == 3

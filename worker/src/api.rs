@@ -17,6 +17,7 @@ use crate::gcal;
 use crate::leetcode::{self, Outcome};
 use crate::magic;
 use crate::oauth::{self, Failure, Profile, Provider};
+use crate::push;
 use crate::reports::{self, CompanyCount, ProblemCount};
 use crate::session::{self, CAL_FIND_COOKIE, CAL_STATE_COOKIE, SESSION_COOKIE, STATE_COOKIE};
 use crate::statement::{self, Cached};
@@ -144,6 +145,9 @@ async fn route(req: &mut Request, app: &App, origin: Option<&str>) -> Result<Res
         (Method::Get, "/api/reports") => get_reports(req, app).await,
         (Method::Get, "/api/reports/company") => get_company_reports(req, app).await,
         (Method::Post, "/api/reports") => post_report(req, app).await,
+        (Method::Get, "/api/push/key") => push_key(app).await,
+        (Method::Put, "/api/push") => put_push(req, app).await,
+        (Method::Delete, "/api/push") => delete_push(req, app).await,
         _ => json_error("not found", 404),
     }
 }
@@ -490,13 +494,23 @@ struct DueRow {
 /// Every few hours: reads connected learners' public profiles and keeps their recent
 /// solves, so the next visit picks up work done while myleet was closed.
 #[event(scheduled)]
-async fn scheduled(_e: ScheduledEvent, env: Env, _ctx: ScheduleContext) {
+async fn scheduled(e: ScheduledEvent, env: Env, _ctx: ScheduleContext) {
     let site = env
         .var("SITE_ORIGIN")
         .map(|v| v.to_string())
         .unwrap_or_default();
-    if let Err(e) = poll_leetcode(&App { env, site }).await {
-        console_error!("leetcode poll: {e}");
+    let app = App { env, site };
+    let cron = e.cron();
+    if cron == push::CRON {
+        if let Err(e) = send_reminders(&app).await {
+            console_error!("reminders: {e}");
+        }
+    } else if cron == leetcode::POLL_CRON {
+        if let Err(e) = poll_leetcode(&app).await {
+            console_error!("leetcode poll: {e}");
+        }
+    } else {
+        console_warn!("no job for cron {cron}");
     }
 }
 
@@ -2381,4 +2395,232 @@ async fn gcal_disconnect(req: &Request, app: &App) -> Result<Response> {
     let c = signed_in!(req, app);
     gcal_unlink(app, &app.db()?, &c.user_id).await?;
     no_content(&[])
+}
+
+#[derive(Deserialize)]
+struct PushKeyRow {
+    private_key: String,
+    public_key: String,
+}
+
+/// The VAPID key pair, made and stored the first time anything needs it.
+async fn vapid_keys(app: &App) -> Result<PushKeyRow> {
+    const SELECT: &str = "SELECT private_key, public_key FROM push_keys WHERE id = 1";
+    let db = app.db()?;
+    if let Some(row) = db.prepare(SELECT).first::<PushKeyRow>(None).await? {
+        return Ok(row);
+    }
+    let key = loop {
+        let mut bytes = [0u8; 32];
+        getrandom::fill(&mut bytes).map_err(|e| worker::Error::RustError(e.to_string()))?;
+        if let Some(k) = push::key_from_bytes(&bytes) {
+            break k;
+        }
+    };
+    // Two first requests at once both get here; the first insert wins and both read it.
+    db.prepare(
+        "INSERT OR IGNORE INTO push_keys (id, private_key, public_key, created_at) VALUES (1, ?1, ?2, ?3)",
+    )
+    .bind(&[
+        text(&push::private_b64(&key)),
+        text(&push::public_b64(&key)),
+        num(now_ms()),
+    ])?
+    .run()
+    .await?;
+    db.prepare(SELECT)
+        .first::<PushKeyRow>(None)
+        .await?
+        .ok_or_else(|| worker::Error::RustError("push key missing".into()))
+}
+
+async fn push_key(app: &App) -> Result<Response> {
+    let keys = vapid_keys(app).await?;
+    json(&serde_json::json!({ "key": keys.public_key }), 200)
+}
+
+/// A device's next reminder times. Guests can subscribe too: the endpoint is the
+/// device's identity, and nothing about the learner is stored with it.
+async fn put_push(req: &mut Request, app: &App) -> Result<Response> {
+    let body: push::Upload = match read_json(req, SMALL_BODY_BYTES).await? {
+        Ok(b) => b,
+        Err(res) => return Ok(res),
+    };
+    if !push::valid_endpoint(&body.endpoint) {
+        return json_error("unknown push service", 400);
+    }
+    let now = now_ms();
+    let times = push::clean_times(&body.times, now);
+    let next = times.first().copied();
+    let id = session::sha256_hex(body.endpoint.as_bytes());
+    let known = app
+        .db()?
+        .prepare("SELECT 1 AS one FROM push_subscriptions WHERE id = ?1")
+        .bind(&[text(&id)])?
+        .first::<serde_json::Value>(None)
+        .await?
+        .is_some();
+    if !known {
+        // A new device with nothing to send has nothing worth storing.
+        if times.is_empty() {
+            return no_content(&[]);
+        }
+        let ip = req
+            .headers()
+            .get("CF-Connecting-IP")?
+            .unwrap_or_else(|| "unknown".to_string());
+        let limit = [(magic::rate_key("push", &ip, now / 1000), push::PER_IP_LIMIT)];
+        if !rate_limit(app, &limit).await? {
+            return json_error("too many devices; try again later", 429);
+        }
+    }
+    // Skips the write when nothing changed (D1 bills rows written), but still touches a
+    // day-old row so a device in use is never forgotten.
+    app.db()?
+        .prepare(
+            "INSERT INTO push_subscriptions (id, endpoint, times_json, next_at, created_at, updated_at) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?5) \
+             ON CONFLICT (id) DO UPDATE SET times_json = excluded.times_json, \
+               next_at = excluded.next_at, updated_at = excluded.updated_at \
+             WHERE push_subscriptions.times_json != excluded.times_json \
+               OR push_subscriptions.updated_at < ?6",
+        )
+        .bind(&[
+            text(&id),
+            text(&body.endpoint),
+            text(&serde_json::to_string(&times)?),
+            next.map_or(JsValue::NULL, num),
+            num(now),
+            num(now.saturating_sub(24 * 3_600_000)),
+        ])?
+        .run()
+        .await?;
+    no_content(&[])
+}
+
+async fn delete_push(req: &mut Request, app: &App) -> Result<Response> {
+    let body: push::Endpoint = match read_json(req, SMALL_BODY_BYTES).await? {
+        Ok(b) => b,
+        Err(res) => return Ok(res),
+    };
+    app.db()?
+        .prepare("DELETE FROM push_subscriptions WHERE id = ?1")
+        .bind(&[text(&session::sha256_hex(body.endpoint.as_bytes()))])?
+        .run()
+        .await?;
+    no_content(&[])
+}
+
+#[derive(Deserialize)]
+struct PushRow {
+    id: String,
+    endpoint: String,
+    times_json: String,
+}
+
+/// A VAPID token for one push service, reused from KV while it's fresh so most runs
+/// sign nothing.
+async fn vapid_token(
+    app: &App,
+    keys: &PushKeyRow,
+    signer: &mut Option<p256::ecdsa::SigningKey>,
+    audience: &str,
+    now: u64,
+) -> Result<String> {
+    let kv = app.env.kv("STATEMENTS")?;
+    let cache = push::jwt_cache_key(audience);
+    if let Some(jwt) = kv.get(&cache).text().await? {
+        return Ok(jwt);
+    }
+    if signer.is_none() {
+        *signer = push::key_from_b64(&keys.private_key);
+    }
+    let Some(key) = signer.as_ref() else {
+        return Err(worker::Error::RustError("push key unreadable".into()));
+    };
+    let jwt = push::vapid_jwt(key, audience, now / 1000 + push::JWT_SECS, &app.site);
+    if let Err(e) = kv
+        .put(&cache, jwt.clone())?
+        .expiration_ttl(push::JWT_CACHE_SECS)
+        .execute()
+        .await
+    {
+        console_warn!("vapid token cache write failed: {e}");
+    }
+    Ok(jwt)
+}
+
+/// Sends the reminders that are due: an empty push each, which wakes the service
+/// worker to show the words it keeps on the device.
+async fn send_reminders(app: &App) -> Result<()> {
+    let db = app.db()?;
+    let now = now_ms();
+    db.prepare("DELETE FROM push_subscriptions WHERE next_at IS NULL AND updated_at < ?1")
+        .bind(&[num(now.saturating_sub(push::FORGET_MS))])?
+        .run()
+        .await?;
+    let rows: Vec<PushRow> = db
+        .prepare(
+            "SELECT id, endpoint, times_json FROM push_subscriptions \
+             WHERE next_at <= ?1 ORDER BY next_at LIMIT ?2",
+        )
+        .bind(&[num(now + push::EARLY_MS), num(push::SEND_BATCH.into())])?
+        .all()
+        .await?
+        .results()?;
+    if rows.is_empty() {
+        return Ok(());
+    }
+    let keys = vapid_keys(app).await?;
+    let mut signer = None;
+    let mut tokens: std::collections::HashMap<String, String> = Default::default();
+    let mut writes = Vec::with_capacity(rows.len());
+    for r in rows {
+        let times: Vec<u64> = serde_json::from_str(&r.times_json).unwrap_or_default();
+        let (send, rest) = push::take_due(&times, now);
+        let mut gone = false;
+        if send && let Some(aud) = push::audience(&r.endpoint) {
+            let jwt = match tokens.get(&aud) {
+                Some(t) => t.clone(),
+                None => {
+                    let t = vapid_token(app, &keys, &mut signer, &aud, now).await?;
+                    tokens.insert(aud, t.clone());
+                    t
+                }
+            };
+            let headers = Headers::new();
+            headers.set(
+                "Authorization",
+                &push::authorization(&jwt, &keys.public_key),
+            )?;
+            headers.set("TTL", &push::TTL_SECS.to_string())?;
+            headers.set("Urgency", "normal")?;
+            // A newer reminder replaces one still waiting on an offline device.
+            headers.set("Topic", "reminder")?;
+            // The endpoint is a device's address, so it never goes in a log.
+            match call(&r.endpoint, Method::Post, headers, Some(String::new())).await {
+                Ok((status, _)) => match push::sent(status) {
+                    push::Sent::Ok => {}
+                    push::Sent::Gone => gone = true,
+                    push::Sent::Failed => console_warn!("reminder push returned {status}"),
+                },
+                Err(e) => console_warn!("reminder push failed: {e}"),
+            }
+        }
+        writes.push(if gone {
+            db.prepare("DELETE FROM push_subscriptions WHERE id = ?1")
+                .bind(&[text(&r.id)])?
+        } else {
+            // Skipped if the device uploaded new times while this run was sending.
+            db.prepare("UPDATE push_subscriptions SET times_json = ?2, next_at = ?3 WHERE id = ?1 AND times_json = ?4")
+                .bind(&[
+                    text(&r.id),
+                    text(&serde_json::to_string(&rest)?),
+                    rest.first().copied().map_or(JsValue::NULL, num),
+                    text(&r.times_json),
+                ])?
+        });
+    }
+    db.batch(writes).await?;
+    Ok(())
 }

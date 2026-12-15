@@ -11,6 +11,9 @@ pub const TTL_SECS: u64 = 3_600;
 /// the free plan allows 50. shortcut: past ~300 connected learners a full lap takes over
 /// a day; then run the cron hourly or fan out through a queue.
 pub const POLL_BATCH: u32 = 40;
+/// The cron expression in wrangler.toml that runs the poll. Reminders have their own,
+/// so each run stays inside one invocation's subrequest limit.
+pub const POLL_CRON: &str = "0 */3 * * *";
 /// How long the cron keeps a solve waiting for the learner's next visit.
 pub const KEEP_SECS: i64 = 30 * 86_400;
 /// The learners to read next: connected ones, longest since their last check first.

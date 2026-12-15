@@ -15,3 +15,12 @@ def test_max_vowels_spread_out():
 
 def test_max_vowels_no_vowels():
     assert max_vowels("bcdfg", 2) == 0
+
+
+def test_max_vowels_best_window_at_the_end():
+    assert max_vowels("bcdaeiou", 4) == 4
+
+
+def test_large_vowel_block_in_the_middle():
+    s = "z" * 30_000 + "aeiou" * 8_000 + "zu" * 15_000
+    assert max_vowels(s, 50_000) == 45_000

@@ -15,3 +15,13 @@ def test_min_window_no_matching_characters():
 
 def test_min_window_exact_match():
     assert min_window("a", "a") == "a"
+
+
+def test_min_window_repeated_characters_in_t():
+    assert min_window("aaflslflsldkalskaaa", "aaa") == "aaa"
+
+
+def test_large_tight_window_after_a_loose_one():
+    tight = "B" + "D" * 20_000 + "C" + "D" * 10 + "A"
+    s = "A" + "D" * 50_000 + tight + "D" * 29_000
+    assert min_window(s, "ABC") == tight

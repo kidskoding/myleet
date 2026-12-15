@@ -15,3 +15,8 @@ def test_total_fruit_normal():
 
 def test_total_fruit_normal_two():
     assert total_fruit([1, 2, 3, 2, 2]) == 4
+
+
+def test_large_two_long_runs_share_one_type():
+    fruits = [0, 1] * 25_000 + [2, 1] * 25_000
+    assert total_fruit(fruits) == 50_001

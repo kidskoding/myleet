@@ -11,3 +11,14 @@ def test_find_max_average_normal():
 
 def test_find_max_average_k_equals_one():
     assert find_max_average([0, 4, 0, 3, 2], 1) == 4.0
+
+
+def test_find_max_average_all_negative():
+    assert find_max_average([-1, -12, -5, -6, -50, -3], 2) == -5.5
+
+
+def test_large_best_window_at_the_end():
+    n, k = 200_000, 100_000
+    head = [-10_000 + i % 5 for i in range(n - k)]
+    tail = [10_000 - i % 3 for i in range(k)]
+    assert find_max_average(head + tail, k) == sum(tail) / k

@@ -119,14 +119,32 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(cacheFirst(req, CDN));
 });
 
+// Reminder pushes carry no words: the page saves the next week's reminders in this
+// cache (lib/push.ts), and the one due now is shown. The server only knows the times.
+async function showReminder() {
+  let item = null;
+  try {
+    const res = await (await caches.open("myleet-reminders")).match("/reminders.json");
+    const items = res ? await res.json() : [];
+    const now = Date.now();
+    for (const i of items) if (i.at_ms <= now + 10 * 60000 && i.at_ms >= now - 60 * 60000) item = i;
+  } catch {}
+  const opts = { icon: "/icons/icon-192.png", badge: "/icons/icon-mono.png", tag: "myleet-daily", data: { url: (item && item.url) || "/app" } };
+  if (item) return self.registration.showNotification(item.title, { ...opts, body: item.body });
+  return self.registration.showNotification("Time to practice", { ...opts, body: "Your next problem is ready in myleet" });
+}
+
+self.addEventListener("push", (e) => e.waitUntil(showReminder()));
+
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
+  const path = (e.notification.data && e.notification.data.url) || "/app";
   e.waitUntil(
     (async () => {
       const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       const open = all.find((c) => new URL(c.url).origin === location.origin);
       if (open) return open.focus();
-      return self.clients.openWindow("/app");
+      return self.clients.openWindow(path);
     })(),
   );
 });
