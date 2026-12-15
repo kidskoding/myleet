@@ -11,3 +11,7 @@ def test_add_strings_with_carry():
 
 def test_add_strings_zeros():
     assert add_strings("0", "0") == "0"
+
+
+def test_add_strings_carry_adds_a_digit():
+    assert add_strings("999", "1") == "1000"

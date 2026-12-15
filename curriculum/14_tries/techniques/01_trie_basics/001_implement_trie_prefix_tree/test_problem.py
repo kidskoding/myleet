@@ -24,3 +24,15 @@ def test_trie_multiple_words_share_prefix():
     assert trie.search("ca") is False
     assert trie.starts_with("ca") is True
     assert trie.starts_with("ca t") is False
+
+
+def test_large_many_prefix_queries():
+    n = 20_000
+    words = ["".join(chr(97 + int(d)) for d in f"{i:05d}") for i in range(n)]
+    trie = Trie()
+    for word in words:
+        trie.insert(word)
+    assert sum(trie.starts_with("c" + word[1:4]) for word in words) == 0
+    assert sum(trie.starts_with(word[:3]) for word in words[::10]) == n // 10
+    assert trie.search(words[-1]) is True
+    assert trie.search(words[-1][:4]) is False

@@ -7,3 +7,7 @@ def test_nth_ugly_number_tenth():
 
 def test_nth_ugly_number_first():
     assert nth_ugly_number(1) == 1
+
+
+def test_large_largest_n():
+    assert nth_ugly_number(1690) == 2123366400

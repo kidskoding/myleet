@@ -11,3 +11,9 @@ def test_convert_to_title_double_letter():
 
 def test_convert_to_title_z():
     assert convert_to_title(26) == "Z"
+
+
+def test_convert_to_title_z_boundaries():
+    assert convert_to_title(52) == "AZ"
+    assert convert_to_title(701) == "ZY"
+    assert convert_to_title(2147483647) == "FXSHRXW"

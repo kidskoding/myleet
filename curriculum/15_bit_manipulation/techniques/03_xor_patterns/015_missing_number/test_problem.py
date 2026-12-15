@@ -19,3 +19,9 @@ def test_missing_number_single_element_missing():
 
 def test_missing_number_empty():
     assert missing_number([]) == 0
+
+
+def test_large_missing_near_the_end():
+    n = 100_000
+    nums = [x for x in range(n, -1, -1) if x != n - 1]
+    assert missing_number(nums) == n - 1

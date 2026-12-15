@@ -15,3 +15,7 @@ def test_range_bitwise_and_includes_zero():
 
 def test_range_bitwise_and_wide_range():
     assert range_bitwise_and(1, 2147483647) == 0
+
+
+def test_large_wide_range_with_shared_high_bit():
+    assert range_bitwise_and(2**30, 2**31 - 1) == 2**30

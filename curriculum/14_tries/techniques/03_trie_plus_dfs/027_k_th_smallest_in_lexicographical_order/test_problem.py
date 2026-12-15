@@ -18,3 +18,10 @@ def test_find_kth_number_small_n():
 
 def test_find_kth_number_larger():
     assert find_kth_number(100, 10) == 17
+
+
+def test_large_n_one_billion():
+    n = 10**9
+    assert find_kth_number(n, 10) == n
+    assert find_kth_number(n, 111_111_113) == 2
+    assert find_kth_number(n, n) == 999_999_999

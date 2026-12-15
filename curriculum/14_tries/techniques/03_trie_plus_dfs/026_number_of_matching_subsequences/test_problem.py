@@ -19,3 +19,11 @@ def test_num_matching_subseq_all_match():
 
 def test_num_matching_subseq_empty_words():
     assert num_matching_subseq("abc", []) == 0
+
+
+def test_large_long_string_many_words():
+    s = "ab" * 150_000
+    to_letters = str.maketrans("01", "ab")
+    words = [format(i, "013b").translate(to_letters) for i in range(5_000)]
+    words = [word + "c" if i % 10 else word for i, word in enumerate(words)]
+    assert num_matching_subseq(s, words) == 500

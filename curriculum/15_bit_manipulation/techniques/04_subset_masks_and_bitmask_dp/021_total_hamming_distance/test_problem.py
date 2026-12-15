@@ -11,3 +11,8 @@ def test_total_hamming_distance_single_element():
 
 def test_total_hamming_distance_identical_values():
     assert total_hamming_distance([7, 7, 7]) == 0
+
+
+def test_large_every_15_bit_value():
+    nums = list(range(1 << 15))
+    assert total_hamming_distance(nums) == 15 * 4**14

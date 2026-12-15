@@ -19,3 +19,7 @@ def test_min_extra_char_full_cover():
 
 def test_min_extra_char_overlapping_choices():
     assert min_extra_char("aaaa", ["a", "aa", "aaa"]) == 0
+
+
+def test_large_many_overlapping_splits():
+    assert min_extra_char("a" * 49 + "b", ["a", "aa", "aaa"]) == 1

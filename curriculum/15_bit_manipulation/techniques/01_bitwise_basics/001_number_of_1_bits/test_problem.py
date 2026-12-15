@@ -15,3 +15,7 @@ def test_hamming_weight_normal():
 
 def test_hamming_weight_all_ones_byte():
     assert hamming_weight(255) == 8
+
+
+def test_hamming_weight_largest_input():
+    assert hamming_weight(2**31 - 1) == 31

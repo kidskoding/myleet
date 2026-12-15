@@ -23,3 +23,7 @@ def test_fraction_to_decimal_zero_numerator():
 
 def test_fraction_to_decimal_long_repeat():
     assert fraction_to_decimal(1, 6) == "0.1(6)"
+
+
+def test_fraction_to_decimal_int_min_over_negative_one():
+    assert fraction_to_decimal(-2147483648, -1) == "2147483648"

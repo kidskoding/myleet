@@ -17,3 +17,12 @@ def test_palindrome_pairs_empty_string_pairs_with_palindromes():
     result = palindrome_pairs(words)
     expected_pairs = {(0, 1), (1, 0)}
     assert {tuple(pair) for pair in result} == expected_pairs
+
+
+def test_large_many_words_few_pairs():
+    to_letters = str.maketrans("0123456789", "abcdefghij")
+    words = ["k" + f"{i:05d}".translate(to_letters) for i in range(15_000)]
+    n = len(words)
+    words += ["lls", "s", "sssll"]
+    result = palindrome_pairs(words)
+    assert {tuple(pair) for pair in result} == {(n, n + 2), (n + 1, n)}
