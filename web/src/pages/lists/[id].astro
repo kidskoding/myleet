@@ -24,6 +24,8 @@ const c = buildCatalog();
 const slug = listSlug(l.id);
 const n = l.sections.reduce((k, s) => k + s.entries.length, 0);
 let rank = 0;
+// Build-time rows, without progress: the page's no-script content and the island's first paint.
+const sections = l.sections.map((s) => ({ title: s.title, rows: s.entries.map((e) => setRow(c, e, ++rank, undefined, undefined, 0, (id) => listProblemHref(id, slug)).value).join("") }));
 ---
 
 <Base title={l.title} nav="learn" description={`The ${l.title} in ${l.sections.length} sections, ${n} problems you can solve and review here, in the list's own order`}>
@@ -36,15 +38,20 @@ let rank = 0;
       <TrackCta detail="Your account shows how much of this list is ready and keeps your place in it" />
     </div>
     <div class="list-body">
-      <ListApp client:only="solid-js" slug={slug}>
+      <ListApp client:only="solid-js" slug={slug} title={l.title} sections={sections}>
         <div slot="fallback">
+          <div class="panel readiness list-progress" aria-hidden="true">
+            <div class="when-in">
+              <div class="skel" style="height:40px;width:40%;margin-top:12px"></div>
+              <div class="skel" style="height:8px;margin-top:12px"></div>
+            </div>
+            <div class="skel" style="height:36px;width:240px;margin-top:var(--space-4)"></div>
+          </div>
           {
-            l.sections.map((s) => (
+            sections.map((s) => (
               <section class="list-sec">
                 <div class="set-tools"><h2>{s.title}</h2></div>
-                <ol class="panel set queue show-all">
-                  <Fragment set:html={s.entries.map((e) => setRow(c, e, ++rank, undefined, undefined, 0, (id) => listProblemHref(id, slug)).value).join("")} />
-                </ol>
+                <ol class="panel set queue show-all" aria-label={`${l.title}, ${s.title}`} set:html={s.rows} />
               </section>
             ))
           }
