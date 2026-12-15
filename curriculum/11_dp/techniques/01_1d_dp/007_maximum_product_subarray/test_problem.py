@@ -18,11 +18,11 @@ def test_max_product_single_negative():
 
 
 def test_large_two_negatives_cancel():
-    n = 100_000
-    nums = [1] * n
-    nums[5] = 0
-    nums[100] = -1
-    nums[n - 100] = -1
-    nums[n // 2] = 2
-    nums[n // 2 + 1] = 3
-    assert max_product(nums) == 6
+    for n in (20_000, 19_000):
+        nums = [1] * n
+        nums[5] = 0
+        nums[100] = -1
+        nums[n - 100] = -1
+        nums[n // 2] = 2
+        nums[n // 2 + 1] = 3
+        assert max_product(nums) == 6

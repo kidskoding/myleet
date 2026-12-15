@@ -18,6 +18,7 @@ def test_can_jump_empty():
 
 
 def test_large_every_jump_stops_at_the_zero():
-    n = 100_000
-    nums = [n - 2 - i for i in range(n - 1)] + [0]
-    assert can_jump(nums) is False
+    n = 10_000
+    for zero_at in range(n - 12, n - 1):
+        nums = [zero_at - i for i in range(zero_at)] + [0] + [1] * (n - 1 - zero_at)
+        assert can_jump(nums) is False

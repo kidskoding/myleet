@@ -10,7 +10,7 @@ def test_furthest_building_uses_ladders_on_big_gaps():
 
 
 def test_large_ladders_on_the_big_climbs():
-    heights = [0, 1000, 1001] * 33_332 + [0]
+    heights = [1, 1001, 1002] * 33_332 + [1]
     ladders = 5_000
     reached = 30_000
     bricks = (reached - ladders) * 1000 + reached

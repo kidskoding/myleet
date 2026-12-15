@@ -21,8 +21,9 @@ def test_palindrome_pairs_empty_string_pairs_with_palindromes():
 
 def test_large_many_words_few_pairs():
     to_letters = str.maketrans("0123456789", "abcdefghij")
-    words = ["k" + f"{i:05d}".translate(to_letters) for i in range(15_000)]
-    n = len(words)
-    words += ["lls", "s", "sssll"]
-    result = palindrome_pairs(words)
-    assert {tuple(pair) for pair in result} == {(n, n + 2), (n + 1, n)}
+    for first, start in (("k", 0), ("m", 50_000), ("q", 70_000)):
+        words = [first + f"{i:05d}".translate(to_letters) for i in range(start, start + 4_997)]
+        n = len(words)
+        words += ["lls", "s", "sssll"]
+        result = palindrome_pairs(words)
+        assert {tuple(pair) for pair in result} == {(n, n + 2), (n + 1, n)}

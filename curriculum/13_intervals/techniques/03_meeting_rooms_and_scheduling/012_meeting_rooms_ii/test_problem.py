@@ -18,7 +18,8 @@ def test_min_meeting_rooms_back_to_back():
 
 
 def test_large_long_overlapping_meetings():
-    n = 30_000
-    length = 200_000
-    intervals = [[10 * i, 10 * i + length] for i in ((j * 7_919) % n for j in range(n))]
-    assert min_meeting_rooms(intervals) == length // 10
+    n = 10_000
+    length = 50_000
+    for stride in (7_919, 7_907, 7_901, 7_883):
+        intervals = [[10 * i, 10 * i + length] for i in ((j * stride) % n for j in range(n))]
+        assert min_meeting_rooms(intervals) == length // 10

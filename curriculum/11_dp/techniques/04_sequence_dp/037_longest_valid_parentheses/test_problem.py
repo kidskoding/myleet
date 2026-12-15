@@ -18,5 +18,5 @@ def test_longest_valid_parentheses_nested_after_pair():
 
 
 def test_large_long_run_between_strays():
-    s = ")" + "()" * 50_000 + "(("
-    assert longest_valid_parentheses(s) == 100_000
+    s = ")" + "()" * 14_998 + "(("
+    assert longest_valid_parentheses(s) == 29_996

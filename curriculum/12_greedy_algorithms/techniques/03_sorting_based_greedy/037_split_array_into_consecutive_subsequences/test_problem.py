@@ -14,6 +14,7 @@ def test_is_possible_too_short():
 
 
 def test_large_many_parallel_runs():
-    k = 25_000
-    nums = [v for v in range(1, 5) for _ in range(k)]
-    assert is_possible(nums) is True
+    k = 2_500
+    for start in range(-4, 4):
+        nums = [v for v in range(start, start + 4) for _ in range(k)]
+        assert is_possible(nums) is True

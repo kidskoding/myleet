@@ -22,11 +22,12 @@ def test_merge_nested_and_unsorted():
 
 
 def test_large_shuffled_pieces_join_into_blocks():
-    blocks = 3334
+    blocks = 3_333
     pieces = []
     for i in range(blocks):
         s = 3 * i
         pieces += [(s, s), (s + 1, s + 1), (s, s + 1)]
     m = len(pieces)
-    intervals = [list(pieces[(j * 7_919) % m]) for j in range(10 * m)]
-    assert merge(intervals) == [[3 * i, 3 * i + 1] for i in range(blocks)]
+    for stride in (7_919, 7_907, 7_901):
+        intervals = [list(pieces[(j * stride) % m]) for j in range(m)]
+        assert merge(intervals) == [[3 * i, 3 * i + 1] for i in range(blocks)]

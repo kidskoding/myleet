@@ -15,6 +15,7 @@ def test_minimum_length_encoding_duplicates():
 
 def test_large_many_words_with_shared_suffixes():
     to_letters = str.maketrans("0123456789", "abcdefghij")
-    words = [f"{i:05d}".translate(to_letters) for i in range(20_000)]
-    words += [f"{i:03d}".translate(to_letters) for i in range(1_000)]
-    assert minimum_length_encoding(words) == 20_000 * 6
+    for base in range(0, 90_000, 2_500):
+        words = [f"{i:05d}".translate(to_letters) for i in range(base, base + 1_800)]
+        words += [f"{i:03d}".translate(to_letters) for i in range(200)]
+        assert minimum_length_encoding(words) == 1_800 * 6

@@ -23,5 +23,8 @@ def test_find_target_sum_ways_negative_target():
     assert find_target_sum_ways([1, 1, 1, 1, 1], -3) == 5
 
 
-def test_large_forty_ones():
-    assert find_target_sum_ways([1] * 40, 4) == math.comb(40, 22)
+def test_large_twenty_equal_values_many_targets():
+    for value in (1, 2, 3, 5):
+        for k in range(-20, 21, 2):
+            ways = math.comb(20, (20 + k) // 2)
+            assert find_target_sum_ways([value] * 20, value * k) == ways

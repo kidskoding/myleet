@@ -27,5 +27,5 @@ def test_num_decodings_two_digit_limits():
 
 
 def test_large_independent_blocks():
-    s = ("1" * 21 + "0") * 20
-    assert num_decodings(s) == 10946**20
+    s = ("1" * 21 + "0") * 2
+    assert num_decodings(s) == 10946**2

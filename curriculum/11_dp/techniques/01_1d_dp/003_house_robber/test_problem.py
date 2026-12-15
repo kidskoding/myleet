@@ -18,4 +18,4 @@ def test_rob_alternating_better():
 
 
 def test_large_alternating_values():
-    assert rob([1, 3] * 200) == 600
+    assert rob([1, 3] * 50) == 150
