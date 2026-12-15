@@ -23,3 +23,7 @@ def test_max_tastiness_free_fruits():
 
 def test_max_tastiness_coupon_on_the_right_fruit():
     assert max_tastiness([9, 9, 9], [1, 2, 3], 13, 1) == 5
+
+
+def test_large_thirty_identical_fruits():
+    assert max_tastiness([2] * 30, [1] * 30, 20, 4) == 12

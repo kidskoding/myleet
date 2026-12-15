@@ -19,3 +19,8 @@ def test_minimum_difference_equal_values():
 
 def test_minimum_difference_must_split_evenly():
     assert minimum_difference([1, 1, 1, 100]) == 99
+
+
+def test_large_thirty_numbers():
+    assert minimum_difference(list(range(1, 31))) == 1
+    assert minimum_difference(list(range(2, 62, 2))) == 2

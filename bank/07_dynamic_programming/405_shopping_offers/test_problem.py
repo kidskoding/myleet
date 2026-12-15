@@ -24,3 +24,8 @@ def test_shopping_offers_cannot_overshoot():
 
 def test_shopping_offers_repeat_offer():
     assert shopping_offers([5, 5], [[1, 1, 3]], [3, 3]) == 9
+
+
+def test_large_many_single_item_offers():
+    special = [[1, 0, 0, 1], [0, 1, 0, 1], [0, 0, 1, 1]]
+    assert shopping_offers([2, 2, 2], special, [10, 10, 10]) == 30

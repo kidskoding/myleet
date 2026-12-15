@@ -23,3 +23,9 @@ def test_max_two_events_adjacent_days():
 
 def test_max_two_events_skip_middle():
     assert max_two_events([[1, 2, 3], [3, 4, 2], [5, 6, 4]]) == 7
+
+
+def test_large_disjoint_events():
+    n = 50_000
+    events = [[2 * i + 1, 2 * i + 1, i] for i in range(n)]
+    assert max_two_events(events) == 2 * n - 3

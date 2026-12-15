@@ -27,3 +27,10 @@ def test_num_ways_two_posts_three_colors():
 
 def test_num_ways_four_posts_three_colors():
     assert num_ways(4, 3) == 66
+
+
+def test_large_fifty_posts_two_colors():
+    a, b = 1, 1
+    for _ in range(50):
+        a, b = b, a + b
+    assert num_ways(50, 2) == 2 * a

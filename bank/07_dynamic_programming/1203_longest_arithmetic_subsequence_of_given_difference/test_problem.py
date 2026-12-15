@@ -19,3 +19,9 @@ def test_longest_subsequence_single():
 
 def test_longest_subsequence_negative_diff():
     assert longest_subsequence([7, 5, 3, 1], -2) == 4
+
+
+def test_large_long_ramp():
+    n = 100000
+    assert longest_subsequence(list(range(n)), 1) == n
+    assert longest_subsequence(list(range(n)), -1) == 1

@@ -19,3 +19,8 @@ def test_subarray_bitwise_ors_all_equal():
 
 def test_subarray_bitwise_ors_mixed():
     assert subarray_bitwise_ors([3, 0, 4, 1]) == 6
+
+
+def test_large_cycling_bits():
+    arr = [1 << (i % 30) for i in range(30_000)]
+    assert subarray_bitwise_ors(arr) == 30 * 29 + 1

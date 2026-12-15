@@ -1,3 +1,5 @@
+from math import comb
+
 from solution import paths_with_max_score
 
 
@@ -23,3 +25,11 @@ def test_paths_with_max_score_only_diagonal():
 
 def test_paths_with_max_score_larger_board():
     assert paths_with_max_score(["E3283", "47715", "31479", "X1X32", "721XS"]) == [40, 1]
+
+
+def test_large_fifty_by_fifty_all_ones():
+    n = 50
+    rows = [["1"] * n for _ in range(n)]
+    rows[0][0], rows[-1][-1] = "E", "S"
+    board = ["".join(row) for row in rows]
+    assert paths_with_max_score(board) == [2 * n - 3, comb(2 * n - 2, n - 1) % (10**9 + 7)]

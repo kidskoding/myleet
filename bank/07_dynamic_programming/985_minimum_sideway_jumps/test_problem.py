@@ -19,3 +19,9 @@ def test_min_side_jumps_no_obstacles():
 
 def test_min_side_jumps_single_block():
     assert min_side_jumps([0, 2, 0]) == 1
+
+
+def test_large_one_block_on_a_long_open_road():
+    obstacles = [0] * 300
+    obstacles[150] = 2
+    assert min_side_jumps(obstacles) == 1

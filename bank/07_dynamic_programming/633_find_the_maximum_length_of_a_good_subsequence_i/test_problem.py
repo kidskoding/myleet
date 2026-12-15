@@ -23,3 +23,7 @@ def test_maximum_length_single():
 
 def test_maximum_length_one_change():
     assert maximum_length([1, 2, 1, 2, 1, 2, 3, 3], 1) == 5
+
+
+def test_large_eighty_cycling_values():
+    assert maximum_length([(i * 7) % 5 for i in range(80)], 4) == 20

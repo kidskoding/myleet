@@ -27,3 +27,11 @@ def test_max_subarray_sum_remove_single_barrier():
 
 def test_max_subarray_sum_with_zeros():
     assert max_subarray_sum([0, -3, 0, 4, -3, 2]) == 6
+
+
+def test_large_many_distinct_negatives():
+    m, big = 12_000, 10**6
+    nums = [big]
+    for i in range(1, m + 1):
+        nums += [-i, big]
+    assert max_subarray_sum(nums) == (m + 1) * big - m * (m + 1) // 2 + m

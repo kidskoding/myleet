@@ -19,3 +19,8 @@ def test_max_profit_single_day():
 
 def test_max_profit_picks_best_two_of_three_runs():
     assert max_profit([1, 2, 4, 2, 5, 7, 2, 4, 9, 0]) == 13
+
+
+def test_large_two_long_runs():
+    run = list(range(50_000))
+    assert max_profit(run + run) == 2 * 49_999

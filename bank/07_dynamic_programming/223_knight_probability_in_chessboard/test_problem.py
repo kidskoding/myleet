@@ -24,3 +24,7 @@ def test_knight_probability_one_move_from_corner():
 
 def test_knight_probability_large_board_stays_on():
     assert knight_probability(8, 1, 3, 3) == pytest.approx(1.0)
+
+
+def test_large_twenty_moves_near_the_edge():
+    assert knight_probability(25, 20, 12, 3) == pytest.approx(0.3922540215730387)

@@ -23,3 +23,7 @@ def test_good_binary_strings_mixed_groups():
 
 def test_good_binary_strings_large_is_reduced():
     assert good_binary_strings(1, 60, 1, 1) == (2**61 - 2) % (10**9 + 7)
+
+
+def test_large_every_length_up_to_max():
+    assert good_binary_strings(1, 100_000, 1, 1) == (pow(2, 100_001, 10**9 + 7) - 2) % (10**9 + 7)

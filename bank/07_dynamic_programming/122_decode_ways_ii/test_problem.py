@@ -25,3 +25,10 @@ def test_num_decodings_double_star_and_star_zero():
 def test_num_decodings_plain_digits():
     assert num_decodings("12") == 2
     assert num_decodings("3*") == 9
+
+
+def test_large_long_run_of_ones():
+    a, b = 1, 1
+    for _ in range(500):
+        a, b = b, (a + b) % (10**9 + 7)
+    assert num_decodings("1" * 500) == a

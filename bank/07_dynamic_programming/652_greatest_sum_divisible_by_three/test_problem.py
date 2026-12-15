@@ -23,3 +23,7 @@ def test_max_sum_div_three_drop_two_small():
 
 def test_max_sum_div_three_two_ones():
     assert max_sum_div_three([1, 1]) == 0
+
+
+def test_large_three_hundred_one_ones():
+    assert max_sum_div_three([1] * 300 + [2]) == 300

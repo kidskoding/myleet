@@ -23,3 +23,7 @@ def test_length_of_longest_subsequence_each_used_once():
 
 def test_length_of_longest_subsequence_prefers_more_items():
     assert length_of_longest_subsequence([6, 1, 2, 3], 6) == 3
+
+
+def test_large_fifty_small_numbers():
+    assert length_of_longest_subsequence([1] * 25 + [2] * 25, 30) == 27

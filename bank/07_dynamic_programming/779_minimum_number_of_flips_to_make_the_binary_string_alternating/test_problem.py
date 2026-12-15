@@ -23,3 +23,7 @@ def test_min_flips_odd_length_rotation_only():
 
 def test_min_flips_all_same_even():
     assert min_flips("0000") == 2
+
+
+def test_large_one_bad_pair():
+    assert min_flips("11" + "01" * 49_999) == 1

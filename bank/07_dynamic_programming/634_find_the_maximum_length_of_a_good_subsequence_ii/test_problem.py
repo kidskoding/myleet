@@ -23,3 +23,7 @@ def test_maximum_length_one_change():
 
 def test_maximum_length_large_input():
     assert maximum_length([i % 3 for i in range(3000)], 0) == 1000
+
+
+def test_large_fifty_blocks_forty_changes():
+    assert maximum_length([i // 100 for i in range(5_000)], 40) == 4_100

@@ -23,3 +23,8 @@ def test_max_non_decreasing_length_must_switch_back_and_forth():
 
 def test_max_non_decreasing_length_both_decreasing_but_overlapping():
     assert max_non_decreasing_length([5, 4, 3], [6, 5, 4]) == 2
+
+
+def test_large_first_array_increasing():
+    n = 100_000
+    assert max_non_decreasing_length(list(range(n)), [0] * n) == n

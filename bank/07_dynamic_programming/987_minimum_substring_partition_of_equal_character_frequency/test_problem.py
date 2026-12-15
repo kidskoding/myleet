@@ -19,3 +19,7 @@ def test_minimum_substrings_in_partition_whole_balanced():
 
 def test_minimum_substrings_in_partition_split_needed():
     assert minimum_substrings_in_partition("aab") == 2
+
+
+def test_large_whole_string_balanced():
+    assert minimum_substrings_in_partition("ab" * 40) == 1

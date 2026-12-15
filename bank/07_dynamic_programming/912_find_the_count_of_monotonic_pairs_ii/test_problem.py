@@ -1,3 +1,5 @@
+from math import comb
+
 from solution import count_of_pairs
 
 
@@ -23,3 +25,7 @@ def test_count_of_pairs_decreasing():
 
 def test_count_of_pairs_steep_rise_has_no_answer():
     assert count_of_pairs([1, 5, 1]) == 0
+
+
+def test_large_constant_array():
+    assert count_of_pairs([100] * 200) == comb(300, 200) % (10**9 + 7)

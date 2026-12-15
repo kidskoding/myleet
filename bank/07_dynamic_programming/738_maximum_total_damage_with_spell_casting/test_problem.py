@@ -23,3 +23,9 @@ def test_maximum_total_damage_consecutive_run():
 
 def test_maximum_total_damage_large_values():
     assert maximum_total_damage([10**9, 1, 10**9]) == 2 * 10**9 + 1
+
+
+def test_large_consecutive_powers():
+    n = 50_000
+    picks = range(n, 0, -3)
+    assert maximum_total_damage(list(range(1, n + 1))) == sum(picks)

@@ -23,3 +23,7 @@ def test_can_cross_growing_jumps():
 
 def test_can_cross_needs_slowdown():
     assert can_cross([0, 1, 3, 4, 5, 7, 9, 10, 12]) is True
+
+
+def test_large_long_run_then_a_gap():
+    assert can_cross(list(range(500)) + [1_000_000]) is False

@@ -25,3 +25,7 @@ def test_min_cost_single_unpainted_house():
 
 def test_min_cost_too_many_neighborhoods_needed():
     assert min_cost([0, 0], [[1, 1], [1, 1]], 2, 2, 3) == -1
+
+
+def test_large_twenty_houses_ten_neighborhoods():
+    assert min_cost([0] * 20, [[1, 2, 3]] * 20, 20, 3, 10) == 25

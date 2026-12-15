@@ -23,3 +23,7 @@ def test_words_typing_one_char_screen():
 
 def test_words_typing_full_sentence_per_row():
     assert words_typing(["a", "b"], 3, 3) == 3
+
+
+def test_large_one_letter_word_big_screen():
+    assert words_typing(["a"], 20_000, 20_000) == 20_000 * 10_000

@@ -23,3 +23,8 @@ def test_longest_arith_seq_length_zero_difference():
 
 def test_longest_arith_seq_length_interleaved():
     assert longest_arith_seq_length([1, 5, 2, 9, 3, 13, 4]) == 4
+
+
+def test_large_thousand_values():
+    run = list(range(500))
+    assert longest_arith_seq_length(run + run) == 500

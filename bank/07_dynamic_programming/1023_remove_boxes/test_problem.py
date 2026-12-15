@@ -23,3 +23,7 @@ def test_remove_boxes_all_distinct():
 
 def test_remove_boxes_interleaved():
     assert remove_boxes([1, 2, 1, 2, 1]) == 11
+
+
+def test_large_twelve_alternating_pairs():
+    assert remove_boxes([1, 2] * 12) == 12 * 13

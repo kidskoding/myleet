@@ -19,3 +19,8 @@ def test_smallest_subsequence_all_same():
 
 def test_smallest_subsequence_reverse_sorted():
     assert smallest_subsequence("edcba") == "edcba"
+
+
+def test_large_alphabet_repeated():
+    alphabet = "abcdefghijklmnopqrstuvwxyz"
+    assert smallest_subsequence(alphabet * 38) == alphabet

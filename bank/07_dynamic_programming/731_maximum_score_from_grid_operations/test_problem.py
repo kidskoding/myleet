@@ -21,3 +21,7 @@ def test_maximum_score_two_by_two():
 
 def test_maximum_score_all_zero():
     assert maximum_score([[0, 0, 0], [0, 0, 0], [0, 0, 0]]) == 0
+
+
+def test_large_all_ones_thirty_by_thirty():
+    assert maximum_score([[1] * 30 for _ in range(30)]) == 600

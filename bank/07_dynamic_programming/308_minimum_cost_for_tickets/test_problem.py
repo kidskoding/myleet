@@ -19,3 +19,7 @@ def test_mincost_tickets_week_pass_cheaper_than_day():
 
 def test_mincost_tickets_full_month():
     assert mincost_tickets(list(range(1, 31)), [2, 7, 15]) == 15
+
+
+def test_large_every_day_of_the_year():
+    assert mincost_tickets(list(range(1, 366)), [2, 7, 15]) == 187

@@ -23,3 +23,8 @@ def test_is_scramble_rotation_by_one_split():
 
 def test_is_scramble_same_letters_not_reachable():
     assert is_scramble("abcd", "bdac") is False
+
+
+def test_large_thirty_letters_not_reachable():
+    s1 = "abcdefghijklmnopqrstuvwxyzabcd"
+    assert is_scramble(s1, "bdac" + s1[4:]) is False

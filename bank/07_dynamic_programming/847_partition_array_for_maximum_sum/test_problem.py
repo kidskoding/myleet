@@ -19,3 +19,7 @@ def test_max_sum_after_partitioning_whole_array_block():
 
 def test_max_sum_after_partitioning_blocks_of_one():
     assert max_sum_after_partitioning([4, 0, 2], 1) == 6
+
+
+def test_large_increasing_sixty():
+    assert max_sum_after_partitioning(list(range(1, 61)), 3) == 9 * sum(range(1, 21))

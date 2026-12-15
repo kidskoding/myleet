@@ -19,3 +19,7 @@ def test_max_score_sightseeing_pair_far_apart_wins():
 
 def test_max_score_sightseeing_pair_increasing():
     assert max_score_sightseeing_pair([1, 3, 5]) == 7
+
+
+def test_large_repeating_ramp():
+    assert max_score_sightseeing_pair(list(range(1, 1001)) * 50) == 1998

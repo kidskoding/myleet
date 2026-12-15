@@ -23,3 +23,7 @@ def test_strange_printer_interleaved():
 
 def test_strange_printer_alternating():
     assert strange_printer("abab") == 3
+
+
+def test_large_hundred_alternating_letters():
+    assert strange_printer("ab" * 50) == 51

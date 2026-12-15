@@ -19,3 +19,8 @@ def test_longest_subarray_strictly_decreasing():
 
 def test_longest_subarray_already_sorted():
     assert longest_subarray([1, 2, 3, 4]) == 4
+
+
+def test_large_one_dip_in_a_long_ramp():
+    nums = list(range(50000)) + [0] + list(range(50000, 99999))
+    assert longest_subarray(nums) == 100000

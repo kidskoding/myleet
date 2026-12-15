@@ -19,3 +19,9 @@ def test_longest_str_chain_single():
 
 def test_longest_str_chain_branching():
     assert longest_str_chain(["a", "ab", "ac", "abc", "bd"]) == 3
+
+
+def test_large_every_subset_of_eleven_letters():
+    letters = "abcdefghijk"
+    words = ["".join(c for i, c in enumerate(letters) if mask >> i & 1) for mask in range(1, 1 << 11)]
+    assert longest_str_chain(words) == 11

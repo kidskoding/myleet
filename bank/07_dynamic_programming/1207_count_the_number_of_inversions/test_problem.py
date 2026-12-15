@@ -15,3 +15,8 @@ def test_number_of_permutations_impossible():
 
 def test_number_of_permutations_zero_inversions():
     assert number_of_permutations(3, [[2, 0]]) == 1
+
+
+def test_large_twelve_elements():
+    assert number_of_permutations(12, [[11, 2]]) == 65
+    assert number_of_permutations(12, [[11, 66]]) == 1

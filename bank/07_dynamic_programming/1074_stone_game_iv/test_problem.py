@@ -23,3 +23,7 @@ def test_winner_square_game_seven():
 
 def test_winner_square_game_seventeen():
     assert winner_square_game(17) is False
+
+
+def test_large_losing_position_at_one_fifty():
+    assert winner_square_game(150) is False

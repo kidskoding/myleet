@@ -28,3 +28,8 @@ def test_min_cost_good_caption_two_blocks():
 
 def test_min_cost_good_caption_tie_prefers_smaller():
     assert min_cost_good_caption("dcbaabcd") == "bbbbbccc"
+
+
+def test_large_already_good_caption():
+    caption = "aaabbbccc" * 34
+    assert min_cost_good_caption(caption) == caption

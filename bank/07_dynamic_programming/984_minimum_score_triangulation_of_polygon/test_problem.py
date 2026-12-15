@@ -19,3 +19,7 @@ def test_min_score_triangulation_all_ones():
 
 def test_min_score_triangulation_equal_values():
     assert min_score_triangulation([2, 2, 2, 2, 2]) == 24
+
+
+def test_large_fifty_unit_vertices():
+    assert min_score_triangulation([1] * 50) == 48
