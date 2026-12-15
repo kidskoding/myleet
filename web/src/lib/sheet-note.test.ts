@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { caseName, nextReason, planChange, resultNote, type NextFacts, type ResultFacts } from "./sheet-note";
+import { caseName, nextReason, planChange, resultNote, spacingNote, type NextFacts, type ResultFacts } from "./sheet-note";
 import type { Plan } from "./types";
 
 const now = new Date(2026, 10, 15, 9);
@@ -98,5 +98,17 @@ describe("planChange", () => {
     expect(planChange(plan([[], [r], [r]]), plan([[], [r], []]), null)).toBe("One less review needed this week");
     expect(planChange(plan([[], [r]]), plan([[], [r]]), null)).toBeNull();
     expect(planChange(null, plan([[]]), null)).toBeNull();
+  });
+});
+
+describe("spacingNote", () => {
+  it("says nothing when the gap is the usual one", () => {
+    expect(spacingNote(1, "Sliding Window")).toBeNull();
+  });
+  it("names the topic when the learner keeps it", () => {
+    expect(spacingNote(1.5, "Sliding Window")).toBe("You've been keeping your sliding window reviews clean, so this one waits longer than the usual gap");
+  });
+  it("names the topic when it slips", () => {
+    expect(spacingNote(0.5, "Two Pointers")).toBe("Your two pointers reviews have been slipping, so this one comes back sooner than the usual gap");
   });
 });

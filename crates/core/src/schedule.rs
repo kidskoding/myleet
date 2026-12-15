@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
@@ -7,6 +7,85 @@ use jiff::{SignedDuration, Timestamp, ToSpan};
 use crate::progress::{Event, kind, mode};
 
 pub const RUNGS: [i64; 5] = [1, 3, 7, 14, 30];
+
+/// Reviews per topic that `Recall` keeps; older ones stop counting.
+const TOPIC_WINDOW: usize = 10;
+/// Reviews across every topic that `Recall` keeps, for topics with too little history.
+const ALL_WINDOW: usize = 20;
+/// A topic needs this many reviews before its own rate sets the gaps.
+const TOPIC_MIN: usize = 4;
+/// With fewer reviews than this in total, every gap stays at its base length.
+const ALL_MIN: usize = 6;
+
+/// How well the learner keeps each topic between reviews, from their own reviews: the
+/// last few finishes of problems they had already finished on an earlier day.
+#[derive(Debug, Clone, Default)]
+pub struct Recall {
+    by_topic: HashMap<usize, VecDeque<bool>>,
+    all: VecDeque<bool>,
+}
+
+fn push(q: &mut VecDeque<bool>, clean: bool, cap: usize) {
+    q.push_back(clean);
+    if q.len() > cap {
+        q.pop_front();
+    }
+}
+
+fn rate(q: &VecDeque<bool>) -> f64 {
+    q.iter().filter(|c| **c).count() as f64 / q.len() as f64
+}
+
+/// The gap multiplier for a share of clean reviews: topics the learner keeps wait
+/// longer, topics they forget come back sooner.
+fn scale_for(rate: f64) -> f64 {
+    if rate >= 0.9 {
+        1.5
+    } else if rate >= 0.7 {
+        1.0
+    } else if rate >= 0.5 {
+        0.75
+    } else {
+        0.5
+    }
+}
+
+impl Recall {
+    /// Records one review: `clean` is a pass with no hints, peeks or restarts, inside the target.
+    pub fn record(&mut self, topic: Option<usize>, clean: bool) {
+        if let Some(t) = topic {
+            push(self.by_topic.entry(t).or_default(), clean, TOPIC_WINDOW);
+        }
+        push(&mut self.all, clean, ALL_WINDOW);
+    }
+
+    /// Reviews counted for a topic so far (at most the window).
+    pub fn reviews(&self, topic: Option<usize>) -> usize {
+        topic
+            .and_then(|t| self.by_topic.get(&t))
+            .map_or(0, VecDeque::len)
+    }
+
+    /// Multiplies the base gaps for problems in `topic`: the topic's own rate once it
+    /// has enough reviews, otherwise the rate across every topic, otherwise 1.
+    pub fn scale(&self, topic: Option<usize>) -> f64 {
+        match topic.and_then(|t| self.by_topic.get(&t)) {
+            Some(q) if q.len() >= TOPIC_MIN => scale_for(rate(q)),
+            _ if self.all.len() >= ALL_MIN => scale_for(rate(&self.all)),
+            _ => 1.0,
+        }
+    }
+}
+
+/// Days until the next review on `rung`, stretched or shrunk by `scale`. The first rung
+/// is always one day, so a new or missed problem still comes back tomorrow.
+pub fn interval_days(rung: i32, scale: f64) -> i64 {
+    let base = RUNGS[rung.clamp(0, RUNGS.len() as i32 - 1) as usize];
+    if rung <= 0 {
+        return base;
+    }
+    ((base as f64 * scale).round() as i64).max(1)
+}
 
 /// How well a problem has stuck, by ladder rung, for review copy that talks mastery rather than intervals.
 pub fn mastery_stage(rung: i32) -> &'static str {
@@ -51,6 +130,8 @@ pub struct State {
     pub fails: u32,
     pub hint_attempts: u32,
     pub best_elapsed: SignedDuration,
+    /// The multiplier `Recall` gave the gap to `due` (1 when it was the base gap).
+    pub scale: f64,
 }
 
 impl Default for State {
@@ -66,6 +147,7 @@ impl Default for State {
             fails: 0,
             hint_attempts: 0,
             best_elapsed: SignedDuration::ZERO,
+            scale: 1.0,
         }
     }
 }
@@ -205,11 +287,24 @@ pub fn status_for(rung: i32) -> Status {
     }
 }
 
+/// Replays every finished attempt into review states. `topic` names the module a
+/// problem belongs to, so gaps follow how well the learner keeps that topic.
 pub fn compute(
     events: &[Event],
     target: impl Fn(&str) -> SignedDuration,
+    topic: impl Fn(&str) -> Option<usize>,
     tz: &TimeZone,
 ) -> HashMap<String, State> {
+    compute_with_recall(events, target, topic, tz).0
+}
+
+/// `compute`, plus the `Recall` built from the same replay, for projecting later gaps.
+pub fn compute_with_recall(
+    events: &[Event],
+    target: impl Fn(&str) -> SignedDuration,
+    topic: impl Fn(&str) -> Option<usize>,
+    tz: &TimeZone,
+) -> (HashMap<String, State>, Recall) {
     let all = attempts(events, target);
     let mut states: HashMap<String, State> = HashMap::new();
     for a in &all {
@@ -219,19 +314,39 @@ pub fn compute(
     let mut finished: Vec<&Attempt> = all.iter().filter(|a| a.outcome != Outcome::None).collect();
     finished.extend(imported.iter());
     finished.sort_by_key(|a| a.end);
+    let mut recall = Recall::default();
     for a in finished {
         let st = states.remove(&a.problem).unwrap_or_default();
+        let t = topic(&a.problem);
         let next = if a.mode == mode::LEETCODE {
             // Only a first touch: practice already on the ladder is never reset by an import.
-            if st.rung < 0 { apply(st, a, tz) } else { st }
+            if st.rung < 0 {
+                apply(st, a, tz, 1.0)
+            } else {
+                st
+            }
         } else if a.mode == mode::DRILL {
             soft_touch(st, a)
         } else {
-            apply(st, a, tz)
+            let review = is_review(&st, a, tz);
+            let next = apply(st, a, tz, recall.scale(t));
+            if review {
+                recall.record(t, a.clean);
+            }
+            next
         };
         states.insert(a.problem.clone(), next);
     }
-    states
+    (states, recall)
+}
+
+/// A finish of a problem the learner had already finished on an earlier day: the
+/// moment that shows whether it stuck.
+pub fn is_review(st: &State, a: &Attempt, tz: &TimeZone) -> bool {
+    match (st.last_finished, a.end) {
+        (Some(last), Some(end)) if st.rung >= 0 => local_day(end, tz) > local_day(last, tz),
+        _ => false,
+    }
 }
 
 fn record(st: &mut State, a: &Attempt) {
@@ -262,8 +377,9 @@ pub fn soft_touch(mut st: State, a: &Attempt) -> State {
 }
 
 /// First finish lands on 1d, a clean pass on a later day climbs one rung, a clean pass
-/// on the same day changes nothing, anything else drops to 1d.
-pub fn apply(mut st: State, a: &Attempt, tz: &TimeZone) -> State {
+/// on the same day changes nothing, anything else drops to 1d. `scale` stretches or
+/// shrinks the gap to the next review (see `Recall::scale`).
+pub fn apply(mut st: State, a: &Attempt, tz: &TimeZone, scale: f64) -> State {
     let end = a.end.expect("finished attempts have an end");
     let later_day = st
         .last_finished
@@ -278,7 +394,8 @@ pub fn apply(mut st: State, a: &Attempt, tz: &TimeZone) -> State {
     }
     record(&mut st, a);
     st.status = status_for(st.rung);
-    st.due = Some(midnight_after(end, RUNGS[st.rung as usize], tz));
+    st.scale = if st.rung > 0 { scale } else { 1.0 };
+    st.due = Some(midnight_after(end, interval_days(st.rung, scale), tz));
     st
 }
 
@@ -377,7 +494,7 @@ mod tests {
     }
 
     fn state(events: &[Event]) -> State {
-        compute(events, target, &chicago())
+        compute(events, target, |_| None, &chicago())
             .remove("p")
             .unwrap_or_default()
     }
@@ -586,13 +703,171 @@ mod tests {
             restarts: 0,
             mode: mode::PRACTICE.into(),
         };
-        let next = apply(st, &a, &chicago());
+        let next = apply(st, &a, &chicago(), 1.0);
         assert_eq!(
             (next.rung, next.status, next.due, next.best_elapsed),
             (2, Status::Reviewing, Some(local_midnight(12)), mins(4))
         );
-        let fresh = apply(State::default(), &a, &chicago());
+        let fresh = apply(State::default(), &a, &chicago(), 1.0);
         assert_eq!((fresh.rung, fresh.first_finished), (0, a.end));
+    }
+
+    /// The same events, moved onto problem `id`.
+    fn on(id: &str, evs: Vec<Event>) -> Vec<Event> {
+        evs.into_iter()
+            .map(|mut e| {
+                e.problem = id.into();
+                e
+            })
+            .collect()
+    }
+
+    fn hinted_pass(start: Timestamp) -> Vec<Event> {
+        attempt(start, vec![hint(mins(2)), run(mins(5)), pass(mins(10))])
+    }
+
+    /// Problems q0..q{n-1} each finished on day 1 and reviewed on day 3, cleanly or not.
+    fn reviews(n: usize, clean: bool) -> Vec<Event> {
+        reviews_of("q", n, clean)
+    }
+
+    fn reviews_of(prefix: &str, n: usize, clean: bool) -> Vec<Event> {
+        (0..n)
+            .flat_map(|i| {
+                let id = format!("{prefix}{i}");
+                let review = if clean {
+                    clean_pass(at(3, 10, i as i8))
+                } else {
+                    hinted_pass(at(3, 10, i as i8))
+                };
+                [on(&id, clean_pass(at(1, 10, i as i8))), on(&id, review)].concat()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn interval_days_scales_every_rung_but_the_first() {
+        assert_eq!(interval_days(0, 0.5), 1);
+        assert_eq!(interval_days(0, 1.5), 1);
+        assert_eq!(interval_days(1, 1.0), 3);
+        assert_eq!(interval_days(2, 1.5), 11);
+        assert_eq!(interval_days(2, 0.5), 4);
+        assert_eq!(interval_days(4, 1.5), 45);
+        assert_eq!(interval_days(1, 0.1), 1);
+    }
+
+    #[test]
+    fn recall_needs_enough_reviews_before_it_moves_gaps() {
+        let mut r = Recall::default();
+        for _ in 0..3 {
+            r.record(Some(1), true);
+        }
+        // Three clean reviews in one topic, five in total: too little to go on.
+        assert_eq!(r.scale(Some(1)), 1.0);
+        r.record(Some(1), true);
+        assert_eq!(r.scale(Some(1)), 1.5);
+        // A topic with no reviews borrows the overall rate once there are enough.
+        assert_eq!(r.scale(Some(2)), 1.0);
+        r.record(Some(3), true);
+        r.record(Some(3), true);
+        assert_eq!(r.scale(Some(2)), 1.5);
+        assert_eq!(r.reviews(Some(1)), 4);
+    }
+
+    #[test]
+    fn recall_rates_map_to_gap_multipliers() {
+        let scale = |clean: usize, missed: usize| {
+            let mut r = Recall::default();
+            (0..clean).for_each(|_| r.record(Some(0), true));
+            (0..missed).for_each(|_| r.record(Some(0), false));
+            r.scale(Some(0))
+        };
+        assert_eq!(scale(9, 1), 1.5);
+        assert_eq!(scale(8, 2), 1.0);
+        assert_eq!(scale(6, 4), 0.75);
+        assert_eq!(scale(2, 4), 0.5);
+        // Only the last ten reviews in a topic count, so a topic can recover.
+        let mut r = Recall::default();
+        (0..10).for_each(|_| r.record(Some(0), false));
+        (0..10).for_each(|_| r.record(Some(0), true));
+        assert_eq!(r.scale(Some(0)), 1.5);
+    }
+
+    #[test]
+    fn gaps_stretch_for_topics_the_learner_keeps() {
+        // Six clean reviews, then p climbs from 1d to 3d on day 5: 3 days stretched to 5.
+        let evs = [
+            reviews(6, true),
+            clean_pass(at(4, 10, 0)),
+            clean_pass(at(5, 10, 0)),
+        ]
+        .concat();
+        let st = state(&evs);
+        assert_eq!((st.rung, st.scale), (1, 1.5));
+        assert_eq!(st.due, Some(local_midnight(10)));
+    }
+
+    #[test]
+    fn gaps_shrink_for_topics_the_learner_forgets() {
+        let evs = [
+            reviews(6, false),
+            clean_pass(at(4, 10, 0)),
+            clean_pass(at(5, 10, 0)),
+        ]
+        .concat();
+        let st = state(&evs);
+        assert_eq!((st.rung, st.scale), (1, 0.5));
+        assert_eq!(st.due, Some(local_midnight(7)));
+    }
+
+    #[test]
+    fn first_finishes_and_misses_still_come_back_tomorrow() {
+        let evs = [reviews(6, true), hinted_pass(at(4, 10, 0))].concat();
+        let st = state(&evs);
+        assert_eq!((st.rung, st.scale), (0, 1.0));
+        assert_eq!(st.due, Some(local_midnight(5)));
+    }
+
+    #[test]
+    fn same_day_repeats_and_drills_are_not_reviews() {
+        // Finishing the same problem twice in a day says nothing about memory.
+        let evs = [
+            (0..6)
+                .flat_map(|i| {
+                    let id = format!("q{i}");
+                    [
+                        on(&id, clean_pass(at(1, 10, i))),
+                        on(&id, hinted_pass(at(1, 11, i))),
+                    ]
+                    .concat()
+                })
+                .collect::<Vec<_>>(),
+            clean_pass(at(4, 10, 0)),
+            clean_pass(at(5, 10, 0)),
+        ]
+        .concat();
+        let st = state(&evs);
+        assert_eq!((st.rung, st.scale), (1, 1.0));
+        assert_eq!(st.due, Some(local_midnight(8)));
+    }
+
+    #[test]
+    fn topics_keep_their_own_gaps() {
+        // Problems starting with q are topic 1, everything else topic 0.
+        let topic = |id: &str| Some(usize::from(id.starts_with('q')));
+        let evs = [
+            reviews_of("c", 4, true),
+            reviews(4, false),
+            on("a", clean_pass(at(4, 10, 0))),
+            on("a", clean_pass(at(5, 10, 0))),
+            on("q9", clean_pass(at(4, 11, 0))),
+            on("q9", clean_pass(at(5, 11, 0))),
+        ]
+        .concat();
+        let (states, recall) = compute_with_recall(&evs, target, topic, &chicago());
+        assert_eq!(states["a"].scale, 1.5);
+        assert_eq!(states["q9"].scale, 0.5);
+        assert_eq!((recall.reviews(Some(0)), recall.reviews(Some(1))), (5, 5));
     }
 
     #[test]

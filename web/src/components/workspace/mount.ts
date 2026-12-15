@@ -46,6 +46,7 @@ import type { TrainerApi } from "../../lib/trainer";
 import type { Mode, Plan, ProblemFiles, ProblemMeta, State } from "../../lib/types";
 import type { ResultAttempt, ResultExtras } from "../../lib/ui/workspace-personal";
 import { markCompanies } from "../../lib/ui/emphasis";
+import { spacingNote } from "../../lib/sheet-note";
 import { signupHref } from "../../lib/access";
 import { companyPracticeContext, type PracticeContext } from "../../lib/practice-context";
 import { ROUTES } from "../../lib/routes";
@@ -783,6 +784,8 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     } else {
       title = `Clean pass in ${clock}`;
       body = `No hints, under ${Math.round(targetMs / 60_000)} minutes. It levels up to ${levelName}, so the next review is ${dueText ?? "on schedule"}`;
+      const spacing = spacingNote(after?.scale ?? 1, data.moduleTitle);
+      if (spacing) body += `. ${spacing}`;
     }
     const mastered = to >= 4 && from < 4 && green;
     let extras: ResultExtras | null = null;

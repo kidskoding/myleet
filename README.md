@@ -96,6 +96,9 @@ gave up), and every page reads its suggestions from that history
 
 - Every problem you finish sits on one of **five review levels**. It comes back after 1, 3, 7, 14 and then 30 days,
   and it counts as **mastered at level 4**, the 14-day level
+- Those gaps then **fit you, topic by topic**. If 9 of your last 10 reviews in a topic were clean, its gaps grow by
+  half (7 days becomes 11). If fewer than 5 were, they are cut in half (7 days becomes 4), so the topic comes back
+  sooner. Level 1 always stays at 1 day
 - A level moves up only on a **clean pass**: every test passes, no hint or solution was opened first, the timer was
   never restarted, and you finished inside the **25-minute target**. A second clean pass on the same day leaves the
   level alone. Anything else sends the problem **back to level 1**
@@ -165,6 +168,9 @@ keeps a **steady routine** of new patterns and reviews
 ```text
 Level 1 (1 day) → Level 2 (3 days) → Level 3 (7 days) → Level 4 (14 days, mastered) → Level 5 (30 days)
 ```
+
+Those are the standard gaps. Each topic's gaps then stretch or shrink with how many of your last 10 reviews in it were
+clean, as described on the How it works page.
 
 A missed review **stays due without losing its level**, and it waits at the top of Today until you get to it. The full
 rules, with a worked example, are on the [How it works](https://myleet.anirudhkonidala.workers.dev/how-it-works)

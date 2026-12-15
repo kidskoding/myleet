@@ -318,7 +318,7 @@ mod tests {
                 SignedDuration::from_mins(mins)
             })
         };
-        let mut states = crate::schedule::compute(&events, target, &chicago());
+        let mut states = crate::schedule::compute(&events, target, |_| None, &chicago());
         states.insert(
             "removed-problem".into(),
             State {

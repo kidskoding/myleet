@@ -435,10 +435,10 @@ mod tests {
         let t = |_: &str| jiff::SignedDuration::from_mins(30);
         let day = crate::testutil::day(1);
         let solve = event(day, kind::LEETCODE_SOLVED, "two-sum", BTreeMap::new());
-        let st = &schedule::compute(std::slice::from_ref(&solve), t, &tz)["two-sum"];
+        let st = &schedule::compute(std::slice::from_ref(&solve), t, |_| None, &tz)["two-sum"];
         assert_eq!((st.rung, st.clean_passes, st.attempts), (0, 0, 1));
         let _ = &c;
         let gone = [solve, disconnect_event(crate::testutil::day(2))];
-        assert!(!schedule::compute(&gone, t, &tz).contains_key("two-sum"));
+        assert!(!schedule::compute(&gone, t, |_| None, &tz).contains_key("two-sum"));
     }
 }

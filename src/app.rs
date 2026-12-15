@@ -165,6 +165,10 @@ impl App {
         SignedDuration::try_from(target).unwrap_or(SignedDuration::ZERO)
     }
 
+    fn topic(&self, id: &str) -> Option<usize> {
+        self.catalog.problem(id).map(|p| p.module)
+    }
+
     pub fn states(&self) -> &HashMap<String, State> {
         &self.states
     }
@@ -174,7 +178,12 @@ impl App {
     }
 
     fn compute_states(&self) -> HashMap<String, State> {
-        schedule::compute(&self.events, |id| self.target(id), &self.tz)
+        schedule::compute(
+            &self.events,
+            |id| self.target(id),
+            |id| self.topic(id),
+            &self.tz,
+        )
     }
 
     fn mark_applied(&mut self) {
@@ -223,8 +232,22 @@ impl App {
             rung: -1,
             ..State::default()
         });
+        // How well this topic has stuck so far, from every attempt before this one.
+        let before: Vec<Event> = self
+            .events
+            .iter()
+            .filter(|ev| ev.attempt != first.id)
+            .cloned()
+            .collect();
+        let (_, recall) = schedule::compute_with_recall(
+            &before,
+            |id| self.target(id),
+            |id| self.topic(id),
+            &self.tz,
+        );
+        let scale = recall.scale(self.topic(&problem));
         self.states
-            .insert(problem, schedule::apply(st, first, &self.tz));
+            .insert(problem, schedule::apply(st, first, &self.tz, scale));
         match &self.state_path {
             Some(path) => savestate::write(path, &self.catalog, &self.states, &self.tz)
                 .map_err(|err| err.to_string()),

@@ -1308,7 +1308,9 @@ fn build(
 
     let target = |id: &str| c.problem(id).map_or(SignedDuration::ZERO, target_of);
     let attempts = schedule::attempts(events, target);
-    let states: HashMap<String, State> = schedule::compute(events, target, tz);
+    let module_of = |id: &str| c.problem(id).map(|p| p.module);
+    let (states, recall): (HashMap<String, State>, _) =
+        schedule::compute_with_recall(events, target, module_of, tz);
     let report = skills::assess(c, events, &states, now, tz);
     let mut pace = pace_of(c, &attempts, tz);
     pace.review_minutes = crate::habits::review_minutes(c, events);
@@ -2258,7 +2260,9 @@ fn build(
                         if day > st.last {
                             st.rung = (st.rung + 1).min(RUNGS.len() as i32 - 1);
                         }
-                        st.due = add_days(day, RUNGS[st.rung as usize]);
+                        let topic = Some(c.problems()[pi].module);
+                        st.due =
+                            add_days(day, schedule::interval_days(st.rung, recall.scale(topic)));
                         st.last = day;
                         passes_since += 1;
                     }
@@ -2781,7 +2785,7 @@ fn notes(
         .filter_map(|a| a.end)
         .max()
         .map(|t| local_day(t, tz));
-    let states = schedule::compute(events, target, tz);
+    let states = schedule::compute(events, target, |id| c.problem(id).map(|p| p.module), tz);
     // Due today counts too, so the away note's number matches Today's review count.
     let overdue: HashSet<&str> = states
         .iter()

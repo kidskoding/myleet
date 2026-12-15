@@ -67,6 +67,7 @@ fn state_json(st: &State) -> Value {
         "fails": st.fails,
         "hint_attempts": st.hint_attempts,
         "best_secs": st.best_elapsed.as_secs(),
+        "scale": st.scale,
     })
 }
 
@@ -134,6 +135,10 @@ impl Trainer {
         SignedDuration::try_from(target).unwrap_or(SignedDuration::ZERO)
     }
 
+    fn topic(&self, id: &str) -> Option<usize> {
+        self.catalog.problem(id).map(|p| p.module)
+    }
+
     fn history(&self, jsonl: &str) -> (Vec<Event>, Vec<Attempt>) {
         let evs = events(jsonl);
         let atts = schedule::attempts(&evs, |id| self.target(id));
@@ -141,7 +146,7 @@ impl Trainer {
     }
 
     fn compute(&self, evs: &[Event], tz: &TimeZone) -> HashMap<String, State> {
-        schedule::compute(evs, |id| self.target(id), tz)
+        schedule::compute(evs, |id| self.target(id), |id| self.topic(id), tz)
     }
 
     fn module_of_id(&self, id: &str) -> Result<&Module, String> {
