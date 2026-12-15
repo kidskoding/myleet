@@ -345,8 +345,31 @@ async function bootAccount(): Promise<void> {
   void import("./account-sync").then((m) => m.startAccountSync(me));
 }
 
+/** A returning guest with solves from an earlier day: once a day, say what an account would keep. */
+async function keepNudge(): Promise<void> {
+  const [{ signedIn }, { parseEvents }, { readEvents }, k] = await Promise.all([import("../lib/account"), import("../lib/attempts"), import("../lib/progress"), import("../lib/keep-nudge")]);
+  if (signedIn() || [ROUTES.signin, ROUTES.diagnostic].some((r) => location.pathname.startsWith(r))) return;
+  const today = localDay();
+  let last: string | null = null;
+  try {
+    last = localStorage.getItem(k.KEEP_KEY);
+  } catch {
+    return;
+  }
+  const text = k.keepNudge(parseEvents(await readEvents()), today, last);
+  if (!text) return;
+  try {
+    localStorage.setItem(k.KEEP_KEY, today);
+  } catch {
+    return;
+  }
+  const { signupHref } = await import("../lib/access");
+  toast(text, { ms: 12_000, action: { label: "Sign up for free", run: () => location.assign(signupHref("signup")) } });
+}
+
 function onPage(): void {
   if (routeToSetup(cachedMe())) return;
+  if (!cachedMe()) setTimeout(() => void keepNudge(), 2500);
   paintNav();
   paintSigninLinks();
   paintStreak();
