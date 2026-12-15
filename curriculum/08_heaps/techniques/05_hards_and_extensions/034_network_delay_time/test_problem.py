@@ -7,3 +7,7 @@ def test_network_delay_time_reaches_all():
 
 def test_network_delay_time_unreachable():
     assert network_delay_time([[1, 2, 1]], 2, 2) == -1
+
+
+def test_network_delay_time_more_hops_can_be_faster():
+    assert network_delay_time([[1, 2, 10], [1, 3, 1], [3, 2, 1]], 3, 1) == 2

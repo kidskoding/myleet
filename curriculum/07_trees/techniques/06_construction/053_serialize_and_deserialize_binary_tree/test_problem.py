@@ -21,3 +21,11 @@ def test_serialize_round_trips():
 
 def test_serialize_round_trips_empty_tree():
     assert deserialize_binary_tree(serialize_binary_tree(None)) is None
+
+
+def test_serialize_round_trips_negative_and_multi_digit_values():
+    root = TreeNode(-10, left=TreeNode(1000, right=TreeNode(-7)), right=TreeNode(25))
+    restored = deserialize_binary_tree(serialize_binary_tree(root))
+
+    assert preorder_traversal(restored) == [-10, 1000, -7, 25]
+    assert inorder_traversal(restored) == [1000, -7, -10, 25]

@@ -14,3 +14,7 @@ def test_max_path_sum_skips_negative_root():
 
 def test_max_path_sum_single_negative_node():
     assert max_path_sum(TreeNode(-3)) == -3
+
+
+def test_max_path_sum_all_negative_picks_largest_node():
+    assert max_path_sum(build_tree_from_level_order([-2, -1, -3])) == -1

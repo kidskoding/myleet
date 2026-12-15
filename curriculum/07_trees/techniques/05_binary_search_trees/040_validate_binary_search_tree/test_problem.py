@@ -16,3 +16,8 @@ def test_validate_bst_left_child_too_large():
 
 def test_validate_bst_empty():
     assert validate_bst(None) is True
+
+
+def test_validate_bst_duplicates_are_invalid():
+    assert validate_bst(build_tree_from_level_order([2, 2, 2])) is False
+    assert validate_bst(build_tree_from_level_order([1, None, 1])) is False

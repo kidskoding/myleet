@@ -11,3 +11,9 @@ def test_count_components_no_edges():
 
 def test_count_components_single_node():
     assert count_components(1, []) == 1
+
+
+def test_large_many_star_components():
+    n, hubs = 40_000, 100
+    edges = [[i, i % hubs] for i in range(hubs, n)]
+    assert count_components(n, edges) == hubs

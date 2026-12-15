@@ -16,3 +16,7 @@ def test_postorder_traversal_sample_tree():
 
 def test_postorder_traversal_empty():
     assert postorder_traversal(None) == []
+
+
+def test_postorder_traversal_single_node():
+    assert postorder_traversal(TreeNode(1)) == [1]

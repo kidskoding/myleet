@@ -14,3 +14,10 @@ def test_kth_largest_stream_empty_initial():
     kth = KthLargest(1, [])
     assert kth.add(-3) == -3
     assert kth.add(-2) == -2
+
+
+def test_large_many_adds_on_a_big_stream():
+    nums = [v for _ in range(5) for v in range(9_999, -10_001, -1)]
+    kth = KthLargest(len(nums), nums)
+    for j in range(100_000):
+        assert kth.add(10_000) == -10_000 + (j + 1) // 5

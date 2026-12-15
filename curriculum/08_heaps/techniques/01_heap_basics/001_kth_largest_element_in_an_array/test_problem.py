@@ -11,3 +11,7 @@ def test_kth_largest_element_with_duplicates():
 
 def test_kth_largest_element_single():
     assert kth_largest_element([1], 1) == 1
+
+
+def test_kth_largest_element_negatives_k_equals_length():
+    assert kth_largest_element([-1, -5, -3], 3) == -5

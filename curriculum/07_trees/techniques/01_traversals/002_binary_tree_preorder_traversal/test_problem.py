@@ -16,3 +16,7 @@ def test_preorder_traversal_sample_tree():
 
 def test_preorder_traversal_empty():
     assert preorder_traversal(None) == []
+
+
+def test_preorder_traversal_single_node():
+    assert preorder_traversal(TreeNode(1)) == [1]

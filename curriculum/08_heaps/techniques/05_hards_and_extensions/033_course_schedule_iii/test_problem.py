@@ -12,3 +12,8 @@ def test_schedule_course_single():
 
 def test_schedule_course_none_fit():
     assert schedule_course([[3, 2], [4, 3]]) == 0
+
+
+def test_large_shared_deadline_keeps_the_shortest_courses():
+    courses = [[i % 50 + 1, 10_000] for i in range(50_000)]
+    assert schedule_course(courses) == 4 * 1_000

@@ -14,3 +14,14 @@ def test_max_area_of_island_normal_case():
 
 def test_max_area_of_island_no_land():
     assert max_area_of_island([[0, 0], [0, 0]]) == 0
+
+
+def test_large_comb_shaped_island():
+    rows, cols = 140, 100
+    grid = [[0] * cols for _ in range(rows)]
+    grid[0] = [1] * cols
+    for c in range(0, cols, 2):
+        for r in range(1, rows - 1):
+            grid[r][c] = 1
+    grid[rows - 1][1] = 1
+    assert max_area_of_island(grid) == cols + (cols // 2) * (rows - 2)

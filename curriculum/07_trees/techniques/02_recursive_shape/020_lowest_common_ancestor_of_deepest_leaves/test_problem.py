@@ -10,3 +10,8 @@ def test_lca_deepest_leaves_normal():
 
 def test_lca_deepest_leaves_single_node():
     assert lca_deepest_leaves(TreeNode(1)).val == 1
+
+
+def test_lca_deepest_leaves_single_deepest_leaf():
+    root = build_tree_from_level_order([0, 1, 3, None, 2])
+    assert lca_deepest_leaves(root).val == 2

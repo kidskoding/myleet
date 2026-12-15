@@ -11,3 +11,7 @@ def test_is_bipartite_false():
 
 def test_is_bipartite_no_edges():
     assert is_bipartite([[], []]) is True
+
+
+def test_is_bipartite_odd_cycle_in_second_component():
+    assert is_bipartite([[1], [0], [3, 4], [2, 4], [2, 3]]) is False
