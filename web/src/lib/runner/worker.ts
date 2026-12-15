@@ -35,6 +35,12 @@ async function handle(m: Request): Promise<unknown> {
       const target = foreign ? await loadForeign(foreign.lang, code, foreign.pyStarter, foreign.indent) : undefined;
       return runTests(p, test, code, (name) => post({ id: m.id, running: name }), target);
     }
+    case "build": {
+      const { code, foreign } = m.input;
+      // The run that follows finds this build in the compiler's cache.
+      if (foreign) await loadForeign(foreign.lang, code, foreign.pyStarter, foreign.indent, (p) => post({ id: m.id, building: p }));
+      return null;
+    }
     case "complete":
       return complete(p, m.pos);
     case "hover":

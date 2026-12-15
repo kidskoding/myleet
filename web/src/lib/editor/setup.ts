@@ -1,10 +1,12 @@
 // Builds the CodeMirror 6 editor for the learner's solution: the language, the token theme,
 // brackets, multi-cursor, smart indent, folding, search/replace, failing-test markers, and
 // optional Vim and minimap (loaded on demand, so they cost nothing when off). Python also
-// gets jedi smarts and ruff lint; JavaScript and TypeScript get CodeMirror's own completion.
+// gets jedi smarts and ruff lint; JavaScript and TypeScript get CodeMirror's own completion, and C++
+// gets highlighting.
 
 import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap, startCompletion } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
+import { cpp } from "@codemirror/lang-cpp";
 import { javascript } from "@codemirror/lang-javascript";
 import { python } from "@codemirror/lang-python";
 import {
@@ -135,7 +137,7 @@ export function createEditor(o: EditorOptions): CodeEditor {
           ]
         : autocompletion({ icons: false, activateOnTypingDelay: 60 });
 
-  const syntax = (l: Lang): Extension => (l === "python" ? [python(), dedentAfterExit, builtins] : javascript({ typescript: l === "typescript" }));
+  const syntax = (l: Lang): Extension => (l === "python" ? [python(), dedentAfterExit, builtins] : l === "cpp" ? cpp() : javascript({ typescript: l === "typescript" }));
   const lint = (): Extension => (lang === "python" && lintExt ? lintExt : []);
   const label = (l: Lang) => EditorView.contentAttributes.of({ "aria-label": `Code editor, ${LANGS[l].label}` });
 

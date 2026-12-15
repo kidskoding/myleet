@@ -3,7 +3,7 @@
 // learner's own custom cases under the suite.
 
 import type { Failure } from "../../lib/editor/failure";
-import { stoppedOnLargeInput, type RunResult } from "../../lib/runner/types";
+import { stoppedOnLargeInput, type BuildProgress, type RunResult } from "../../lib/runner/types";
 import { icon } from "./icons";
 import { h } from "./ui";
 
@@ -65,17 +65,35 @@ export function testNames(test: string): string[] {
   return [...test.matchAll(/^def (test_\w+)\s*\(/gm)].map((m) => m[1]!);
 }
 
+const testCount = (names: string[]) => (names.length ? `${names.length} tests` : "");
+
 export function runningRows(names: string[]): HTMLElement {
   return h(
     "div",
     {},
-    h("div", { class: "tsum", role: "status" }, h("span", { class: "big" }, "Running"), h("span", { class: "muted" }, names.length ? `${names.length} tests` : "")),
+    h("div", { class: "tsum", role: "status" }, h("span", { class: "big" }, "Running"), h("span", { class: "muted" }, testCount(names))),
     h(
       "ul",
       { class: "tests" },
       names.map((n) => h("li", {}, h("details", { class: "trow", "data-s": "run" }, h("summary", {}, h("span", { class: "st" }), h("span", { class: "tname" }, n), h("span", { class: "tms" }))))),
     ),
   );
+}
+
+/** A compiled language's build before the tests start: the compiler's first download, then the build. */
+export function buildStage(rows: HTMLElement, label: string, p: BuildProgress | null): void {
+  const mb = (n: number) => Math.round(n / 1e6);
+  const note = p && p.total && p.done < p.total ? `Getting the ${label} compiler, ${mb(p.done)} of ${mb(p.total)} MB. This happens once` : "Building your code";
+  setStage(rows, "Compiling", note);
+}
+
+export function runStage(rows: HTMLElement, names: string[]): void {
+  setStage(rows, "Running", testCount(names));
+}
+
+function setStage(rows: HTMLElement, big: string, note: string): void {
+  rows.querySelector(".tsum .big")!.textContent = big;
+  rows.querySelector(".tsum .muted")!.textContent = note;
 }
 
 export function agoText(ranAt: number, now = Date.now()): string {

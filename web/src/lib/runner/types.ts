@@ -48,6 +48,12 @@ export interface RunInput {
 
 export type LoadStage = "pyodide" | "pytest" | "ready";
 
+/** A compiled language's build: bytes of the compiler fetched so far, the first time it loads. */
+export interface BuildProgress {
+  done: number;
+  total: number;
+}
+
 export interface LoadProgress {
   stage: LoadStage;
   elapsedMs: number;

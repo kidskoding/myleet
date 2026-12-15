@@ -16,6 +16,7 @@
     "@catppuccin/palette": "1.8.0",
     "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/commands": "^6.11.1",
+    "@codemirror/lang-cpp": "^6.0.3",
     "@codemirror/lang-javascript": "^6.2.5",
     "@codemirror/lang-python": "^6.2.1",
     "@codemirror/language": "^6.13.1",
@@ -41,6 +42,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "@yowasp/clang": "22.0.0-git20695-13",
     "fake-indexeddb": "^6.2.8",
     "pyodide": "314.0.7",
     "vitest": "^5.1.0"
