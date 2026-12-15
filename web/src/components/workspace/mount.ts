@@ -40,8 +40,10 @@ import {
   type TimerState,
 } from "../../lib/editor/timer";
 import { fetchProblem, loadCatalog } from "../../lib/catalog";
+import { draftId, LANG_ORDER, LANGS, pythonOnly, starterFor, type Lang } from "../../lib/langs";
+import { readPrefs, updatePrefs } from "../../lib/prefs";
 import { appendEvent, loadDraft, readEvents, saveDraft, type Draft } from "../../lib/progress";
-import { getRunner, PYODIDE_URL, stoppedOnLargeInput, type RunResult } from "../../lib/runner";
+import { getRunner, PYODIDE_URL, stoppedOnLargeInput, type RunInput, type RunResult } from "../../lib/runner";
 import type { TrainerApi } from "../../lib/trainer";
 import type { Mode, Plan, ProblemFiles, ProblemMeta, State } from "../../lib/types";
 import type { ResultAttempt, ResultExtras } from "../../lib/ui/workspace-personal";
@@ -191,6 +193,15 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   let resultOpen = false;
   let vimMode: string | null = null;
   const load: LoadState = { python: "now", pythonPct: 0, mbDone: 0, mbTotal: 12.1, smarts: "wait", lint: "now", error: null };
+  // The learner's language, from their synced setting. A few problems hand the code Python
+  // objects (a callback, an iterator) that only Python can take, so those stay in Python.
+  const onlyPython = pythonOnly(data.starter);
+  let lang: Lang = onlyPython ? "python" : readPrefs().language;
+  // Fixed for the visit, so a draft keeps matching the starter it began from.
+  const indent = settings.tabSize;
+  const starterOf = (l: Lang) => (l === "python" ? data.starter : starterFor(l, data.starter, indent));
+  const codeKey = () => draftId(id, lang);
+  const foreign = (): Pick<RunInput, "foreign"> => (lang === "python" ? {} : { foreign: { lang, pyStarter: data.starter, indent } });
 
   const newAttempt = () =>
     new Attempt(id, mode, {
@@ -229,11 +240,11 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   });
   const ruff = ruffWorker();
 
-  const draft = await loadDraft(id).catch(() => undefined);
+  const draft = await loadDraft(codeKey()).catch(() => undefined);
   const states0 = await Promise.race([trainerP.then((t) => (t ? t.states(events) : {})), new Promise<Record<string, State>>((r) => setTimeout(() => r({}), 600))]);
   const st0 = states0[id];
   const review = !exam && !!st0 && st0.rung >= 0 && st0.due_ms !== null && st0.due_ms <= Date.now();
-  const open = exam ? { code: data.starter, banner: null } : opening(data.starter, draft, review);
+  const open = exam ? { code: starterOf(lang), banner: null } : opening(starterOf(lang), draft, review);
   if (open.banner?.kind === "review" && draft) previousDraft = draft;
   setTag(st0, review);
 
@@ -248,6 +259,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   const editor: CodeEditor = createEditor({
     parent: host,
     doc: open.code,
+    lang,
     settings: effective(),
     smarts,
     ruff,
@@ -289,9 +301,20 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const el = $(root, '[data-st="runtime"]');
     if (load.python === "err") el.textContent = "Python failed to load";
     else if (!pythonReady) el.textContent = navigator.onLine === false ? "Offline, Python not saved yet" : `Python loading ${Math.round(load.pythonPct)}%`;
-    else el.textContent = navigator.onLine === false ? "Offline, cached" : `Python 3.14, Pyodide${load.smarts === "off" ? " · Autocomplete unavailable" : ""}`;
+    else el.textContent = navigator.onLine === false ? "Offline, cached" : `${LANGS[lang].runtime}${lang === "python" && load.smarts === "off" ? " · Autocomplete unavailable" : ""}`;
     const label = root.querySelector<HTMLElement>("[data-run-label]");
     if (label) label.textContent = pythonReady || load.python === "err" ? "Run" : `Run (Python ${Math.round(load.pythonPct)}%)`;
+  }
+  function renderLang() {
+    const info = LANGS[lang];
+    $(root, "[data-file]").textContent = info.file;
+    $(root, '[data-act="lang"]').setAttribute("aria-label", `Language: ${info.label}. Change language`);
+    $(root, '[data-st="lint"]').hidden = lang !== "python";
+    $(root, '.ed-head [data-act="save"]').hidden = lang !== "python";
+    // Python's blocks open with a colon, the others with a brace.
+    const key = $(root, "[data-lang-key]");
+    key.dataset["key"] = key.textContent = lang === "python" ? ":" : "{";
+    renderRuntime();
   }
   function renderTestsStatus() {
     const dot = $(root, "[data-tests-dot]");
@@ -337,6 +360,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   }
   setSaved("saved");
   renderVim();
+  renderLang();
   $(root, '[data-st="spaces"]').textContent = `Spaces: ${settings.tabSize}`;
 
   const bar = $(root, "[data-draft-bar]");
@@ -351,7 +375,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
           class: "btn btn-ghost btn-sm",
           onclick: () => {
             const prev = editor.code();
-            setCode(data.starter);
+            setCode(starterOf(lang));
             bar.hidden = true;
             toast(toastSlot, "Started fresh from the starter code", () => setCode(prev));
           },
@@ -397,11 +421,11 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   async function flushDraft(code = editor.code()) {
     clearTimeout(saveTimer);
     try {
-      await saveDraft(id, code);
+      await saveDraft(codeKey(), code);
       setSaved("saved");
       if (Date.now() - lastHistoryAt > 120_000) {
         lastHistoryAt = Date.now();
-        await addToHistory(id, code);
+        await addToHistory(codeKey(), code);
       }
       return true;
     } catch {
@@ -563,7 +587,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     }
     testsPanel.replaceChildren(runningRows(testNames(f.test)));
     try {
-      return await runner.run({ test: f.test, code });
+      return await runner.run({ test: f.test, code, ...foreign() });
     } catch (e) {
       if (e instanceof Error && e.message === "runner restarted") return null;
       load.python = "err";
@@ -577,7 +601,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   function showResults(r: RunResult, code: string, cases: CaseRow[], submit: boolean) {
     lastRun = r;
     ranAt = Date.now();
-    lastFails = failures(r, code);
+    lastFails = failures(r, code, lang !== "python");
     editor.setFailures(lastFails.filter((f) => f.line !== null).map((f) => ({ line: f.line!, chip: chipText(f) })));
     const green = r.total > 0 && r.passed === r.total;
     testsPanel.replaceChildren(
@@ -595,7 +619,8 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     showTestsTab("tests");
     if (green && submit) void import("../../lib/first-solve").then((m) => m.firstSolvePrompt());
     const failing = r.tests.filter((t) => t.outcome !== "passed").map((t) => t.name);
-    announce(r.timedOut ? (stoppedOnLargeInput(r) ? `Too slow for the large input in ${r.stoppedIn}. Python was restarted` : `Stopped after the time limit${r.stoppedIn ? ` during ${r.stoppedIn}` : ""}. Python was restarted`) : green ? `All ${r.total} passed` : `${r.passed} of ${r.total} passed. Failing: ${failing.slice(0, 3).join(", ")}`);
+    const restarted = r.budgetMs ? "" : ". Python was restarted";
+    announce(r.timedOut ? (stoppedOnLargeInput(r) ? `Too slow for the large input in ${r.stoppedIn}${restarted}` : `Stopped after the time limit${r.stoppedIn ? ` during ${r.stoppedIn}` : ""}. Python was restarted`) : green ? `All ${r.total} passed` : `${r.passed} of ${r.total} passed. Failing: ${failing.slice(0, 3).join(", ")}`);
   }
 
   async function run(submit: boolean) {
@@ -613,7 +638,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const code = editor.code();
     setRunning(true);
     if (!submit && (panes.isPhone() || (!panes.isZen() && root.hasAttribute("data-hide-tests")))) panes.revealTests();
-    void addToHistory(id, code).catch(() => {});
+    void addToHistory(codeKey(), code).catch(() => {});
     const r = await execute(code);
     if (!r) {
       setRunning(false);
@@ -697,7 +722,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const sig = parseSignature(data.starter);
     if (!sig) return [];
     const test = customTest(sig, saved);
-    const mine = readCases(await runner.run({ test, code }), saved.length);
+    const mine = readCases(await runner.run({ test, code, ...foreign() }), saved.length);
     const ref = files?.solution ? readCases(await runner.run({ test, code: files.solution }), saved.length) : [];
     return saved.map((raws, i) => ({
       input: raws.join(", "),
@@ -1043,6 +1068,10 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       return;
     }
     const ref = files?.solution ?? "";
+    if (lang !== "python") {
+      solPanel.replaceChildren(h("div", { class: "sol-head" }, h("span", {}, "Reference solution in Python, read-only")), codeView(ref));
+      return;
+    }
     const seg = h(
       "div",
       { class: "seg", role: "group", "aria-label": "Solution view" },
@@ -1189,6 +1218,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   const customPanel = $(root, "[data-custom]");
   let customValues: string[] | null = null;
   let customOut: HTMLElement | null = null;
+  const customHint = () => h("p", { class: "empty-note wide" }, "Your return and the reference's return show here, side by side");
   // Custom input loads on first use: it isn't needed to start typing.
   const customLib = () => import("../../lib/editor/custom");
   function loadCases(): string[][] {
@@ -1277,7 +1307,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       );
     };
     renderCaseList();
-    customOut = h("div", { class: "cout", "aria-live": "polite" }, h("p", { class: "empty-note wide" }, "Your return and the reference's return show here, side by side"));
+    customOut = h("div", { class: "cout", "aria-live": "polite" }, customHint());
     customPanel.replaceChildren(h("div", { class: "custom" }, h("div", { class: "fields" }, fields, h("div", { class: "cin-acts" }, runBtn, add), caseList), customOut));
   }
   async function runCustom() {
@@ -1293,7 +1323,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     setRunning(true);
     try {
       const test = customTest(sig, [sig.kind === "class" ? [`[${inputs[0]}]`] : inputs]);
-      const mine = readCases(await runner.run({ test, code: editor.code() }), 1)[0];
+      const mine = readCases(await runner.run({ test, code: editor.code(), ...foreign() }), 1)[0];
       const refCode = files?.solution ?? (await filesP)?.solution;
       const ref = refCode ? readCases(await runner.run({ test, code: refCode }), 1)[0] : null;
       const same = !!mine && !!ref && mine.error === null && mine.value === ref.value;
@@ -1354,6 +1384,64 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const close = popover(root, anchor, menu);
   }
 
+  function langMenu(anchor: HTMLElement) {
+    const items = LANG_ORDER.map((l) => {
+      const info = LANGS[l];
+      return h(
+        "button",
+        {
+          role: "menuitemradio",
+          "aria-checked": String(l === lang),
+          disabled: l !== lang && ((!!onlyPython && l !== "python") || running),
+          onclick: () => (close(), void switchLang(l)),
+        },
+        h("span", { class: "tick", html: l === lang ? icon("check", 14, "icon-sm") : "" }),
+        info.label,
+        h("span", { class: "file-ext" }, info.file.slice(info.file.lastIndexOf("."))),
+      );
+    });
+    const note = running
+      ? "You can switch languages once this run finishes"
+      : onlyPython
+        ? "This problem passes your code a Python object, so it only runs in Python"
+        : "Every language runs the same tests, and your choice applies to every problem";
+    const menu = h("div", { class: "menu", role: "menu", "aria-label": "Language" }, items, h("p", { class: "menu-note" }, note));
+    menu.addEventListener("keydown", (e) => {
+      const list = items.filter((b) => !b.disabled);
+      const i = list.indexOf(document.activeElement as HTMLButtonElement);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        list[(i + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length]?.focus();
+      }
+    });
+    const close = popover(root, anchor, menu, { align: "start", focus: items[LANG_ORDER.indexOf(lang)] ?? null });
+  }
+
+  /** Opens this problem in another language: its own draft, or that language's starter. */
+  async function switchLang(next: Lang) {
+    if (next === lang || running || (onlyPython && next !== "python")) return;
+    await flushDraft();
+    lang = next;
+    updatePrefs({ language: next });
+    const d = await loadDraft(codeKey()).catch(() => undefined);
+    const start = starterOf(next);
+    editor.setLang(next);
+    setCode(d && d.code.trim() !== start.trim() ? d.code : start);
+    // The last run graded the other language's code, so its results no longer apply.
+    lastRun = null;
+    lastFails = [];
+    $(root, "[data-console]").textContent = "Nothing printed yet.";
+    testsPanel.replaceChildren();
+    customOut?.replaceChildren(customHint());
+    renderTestsStatus();
+    renderLoad();
+    bar.hidden = true;
+    renderLang();
+    renderSolution();
+    announce(`Now solving in ${LANGS[next].label}`);
+    editor.focus();
+  }
+
   function openSettings(anchor: HTMLElement) {
     const sw = (label: string, key: keyof EditorSettings, disabled = false) => {
       const input = h("input", { type: "checkbox", disabled }) as HTMLInputElement;
@@ -1397,7 +1485,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   $<HTMLInputElement>(root, "[data-run-on-save]").addEventListener("change", (e) => updateSettings({ runOnSave: (e.target as HTMLInputElement).checked }));
 
   async function openDrafts(anchor: HTMLElement) {
-    const list = await draftHistory(id).catch(() => [] as Draft[]);
+    const list = await draftHistory(codeKey()).catch(() => [] as Draft[]);
     const preview = h("pre", {}, list.length ? "" : "Drafts appear here as you work: one every two minutes, and one each time you run the tests");
     let picked: Draft | null = null;
     const restore = h("button", { class: "btn btn-primary btn-sm", disabled: true }, "Restore");
@@ -1433,9 +1521,9 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     if (!ok) return;
     const prevCode = editor.code();
     const prevTimer = timer;
-    await addToHistory(id, prevCode).catch(() => {});
+    await addToHistory(codeKey(), prevCode).catch(() => {});
     if (attempt.opened && !attempt.end) await attempt.restart().catch(() => {});
-    setCode(data.starter);
+    setCode(starterOf(lang));
     timer = restartTimer();
     announcedPhase = "";
     editor.setFailures([]);
@@ -1462,7 +1550,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     timer = stopTimer(timer, Date.now());
     tick();
     if (attempt.id) await saveSnapshot(id, attempt.id, code).catch(() => {});
-    await addToHistory(id, code).catch(() => {});
+    await addToHistory(codeKey(), code).catch(() => {});
     unlocked = true;
     showSolution(files?.solution ? "diff" : "ref");
     announce("Gave up. It goes back to level 1; the reference solution is open");
@@ -1670,6 +1758,8 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
         return;
       case "more":
         return moreMenu(source ?? $(root, '[data-act="more"]'));
+      case "lang":
+        return langMenu(source ?? $(root, '[data-act="lang"]'));
       case "settings":
         return openSettings(source ?? $(root, '[data-act="settings"]'));
       case "drafts":

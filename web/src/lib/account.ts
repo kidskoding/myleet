@@ -1,6 +1,7 @@
 // The Worker's account API (worker/README.md). Every call is same-origin with the
 // session cookie. Without a Worker (astro preview, offline) the app is simply signed out.
 import type { Accent, Flavor, NightFlavor } from "./flavors";
+import { isLang, type Lang } from "./langs";
 import { DEFAULT_PREFS, mergeHistory, readPrefs, validWindows, type Aim, type Goal, type Prefs, type SetupHide } from "./prefs";
 import { mergeLedger, readLedger, writeLedger, type Ledger } from "./plan-progress";
 import type { Availability, GoogleState, Interview, PlanSession } from "./types";
@@ -35,6 +36,8 @@ export interface ServerSettings {
   goal?: Goal | null;
   /** Absent on a Worker that predates "Finish setting up". */
   setup_hidden?: SetupHide[];
+  /** Absent on a Worker that predates other languages, and until first set. */
+  language?: Lang;
   reminders: boolean;
   public_profile: boolean;
   daily_minutes: number;
@@ -310,6 +313,7 @@ export function toServer(p: Prefs): Partial<ServerSettings> {
     ...(p.plan.onboarded ? { onboarded: true } : {}),
     goal: p.plan.goal,
     setup_hidden: p.setupHidden,
+    language: p.language,
     reminders: p.reminders.on,
     public_profile: p.publicProfile,
     daily_minutes: p.plan.dailyMinutes ?? 60,
@@ -331,6 +335,7 @@ export function fromServer(s: ServerSettings, base: Prefs = readPrefs()) {
     publicProfile: s.public_profile,
     leetcodeUsername: s.leetcode_username === undefined ? base.leetcodeUsername : s.leetcode_username,
     setupHidden: s.setup_hidden ?? base.setupHidden,
+    language: isLang(s.language) ? s.language : base.language,
     plan: {
       ...base.plan,
       interviewDate: s.interview_date,
@@ -363,7 +368,8 @@ export function isDefaultServer(s: ServerSettings): boolean {
     !s.public_profile &&
     !s.reminders &&
     (s.availability?.length ?? 0) === 0 &&
-    (s.days_off?.length ?? 0) === 0
+    (s.days_off?.length ?? 0) === 0 &&
+    (isLang(s.language) ? s.language : d.language) === d.language
   );
 }
 

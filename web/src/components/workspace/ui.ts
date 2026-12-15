@@ -41,10 +41,16 @@ export function closePopover(): boolean {
 }
 
 /**
- * Shows `el` anchored under `anchor` (right-aligned to it), inside `host`. One at a time;
- * Esc or a click outside closes it and returns focus to the anchor.
+ * Shows `el` anchored under `anchor` (right-aligned to it, or left-aligned with `align:
+ * "start"`), inside `host`. One at a time; Esc or a click outside closes it and returns
+ * focus to the anchor.
  */
-export function popover(host: HTMLElement, anchor: HTMLElement, el: HTMLElement, opts: { onClose?(): void; focus?: HTMLElement | null } = {}): () => void {
+export function popover(
+  host: HTMLElement,
+  anchor: HTMLElement,
+  el: HTMLElement,
+  opts: { onClose?(): void; focus?: HTMLElement | null; align?: "start" | "end" } = {},
+): () => void {
   openPop?.close(false);
   el.classList.add("popover");
   host.append(el);
@@ -52,7 +58,7 @@ export function popover(host: HTMLElement, anchor: HTMLElement, el: HTMLElement,
     const a = anchor.getBoundingClientRect();
     const hb = host.getBoundingClientRect();
     const w = el.offsetWidth;
-    let left = a.right - hb.left - w;
+    let left = opts.align === "start" ? a.left - hb.left : a.right - hb.left - w;
     left = Math.max(8, Math.min(left, hb.width - w - 8));
     el.style.left = `${left}px`;
     el.style.top = `${a.bottom - hb.top + 6}px`;

@@ -68,6 +68,7 @@ describe("prefs", () => {
     updatePrefs({
       newPerDay: 4,
       setupHidden: ["leetcode"],
+      language: "typescript",
       plan: {
         goal: "coop",
         interviewDate: "2026-12-07",
@@ -92,8 +93,16 @@ describe("prefs", () => {
     // So do the role and what was hidden from "Finish setting up".
     expect(readPrefs().plan.goal).toBe("coop");
     expect(readPrefs().setupHidden).toEqual(["leetcode"]);
+    // And the language they solve in.
+    expect(readPrefs().language).toBe("typescript");
+    // A Worker that predates languages, or one that sends a language this build doesn't know, leaves the device's own.
+    const { language: _, ...older } = server;
+    expect(fromServer(older).language).toBe("typescript");
+    expect(fromServer({ ...server, language: "cobol" as never }).language).toBe("typescript");
     expect(isDefaultServer(server)).toBe(false);
     expect(isDefaultServer({ ...toServer(DEFAULT_PREFS), theme: "system" } as ServerSettings)).toBe(true);
+    // A language picked on another device makes the account not fresh, so this device adopts it.
+    expect(isDefaultServer({ ...toServer(DEFAULT_PREFS), language: "typescript" } as ServerSettings)).toBe(false);
   });
 });
 

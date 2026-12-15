@@ -120,7 +120,13 @@ export function renderResults(
             : `${r.stoppedIn ?? "The tests"} never finished. Usually an infinite loop: check what makes your while condition false`,
         ),
       ),
-      h("pre", { class: "trace" }, "TimeoutError: the test run went past the time limit, so Python was stopped and restarted"),
+      h(
+        "pre",
+        { class: "trace" },
+        r.budgetMs
+          ? `TimeoutError: your code took longer than the ${r.budgetMs} ms this device allows for a large input`
+          : "TimeoutError: the test run went past the time limit, so Python was stopped and restarted",
+      ),
     );
   }
   if (r.error || (r.total === 0 && !r.tests.length)) {

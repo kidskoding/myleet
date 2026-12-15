@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TestResult } from "../runner/types";
-import { capturedOutput, chipText, parseFailure, returnLine, tracebackLine } from "./failure";
+import { capturedOutput, chipText, jsValues, parseFailure, returnLine, tracebackLine } from "./failure";
 
 const code = [
   "def longest_consecutive(nums: list[int]) -> int:",
@@ -81,6 +81,23 @@ describe("failure parsing", () => {
     const f = parseFailure(t, "", code);
     expect(chipText(f)).toBe("returned True for '', '', expected False");
     expect(f.line).toBe(8);
+  });
+
+  it("writes a JavaScript answer's failure in JavaScript", () => {
+    const t = { ...wrong, message: "assert None == True", detail: ">       assert longest_consecutive([None], 'True') == True\nE       AssertionError: assert None == True\nE        +  where None = longest_consecutive([None], 'True')\n\nsolution.py:2: AssertionError" };
+    const f = parseFailure(t, "", "function longestConsecutive(nums) {\n  return null;\n}", true);
+    expect(f).toMatchObject({ got: "null", expected: "true", input: "longestConsecutive([null], 'True')", line: null });
+  });
+
+  it("marks the line a JavaScript error names, not the bridge's", () => {
+    const t = { ...raised, detail: "solution.py:2: in <module>\nE       TypeError: Cannot read properties of undefined (reading 'x') (line 3)" };
+    const f = parseFailure(t, "", "", true);
+    expect(f.line).toBe(3);
+    expect(f.error).toBe("TypeError: Cannot read properties of undefined (reading 'x') (line 3)");
+  });
+
+  it("leaves quoted words alone when it rewrites None, True and False", () => {
+    expect(jsValues(`[None, 'None', "True", False]`)).toBe(`[null, 'None', "True", false]`);
   });
 
   it("reads syntax errors from the import traceback", () => {

@@ -1,9 +1,11 @@
-// Builds the CodeMirror 6 editor for solution.py: Python, the token theme, brackets,
-// multi-cursor, smart indent, folding, search/replace, jedi smarts, ruff lint, failing-test
-// markers, and optional Vim and minimap (loaded on demand, so they cost nothing when off).
+// Builds the CodeMirror 6 editor for the learner's solution: the language, the token theme,
+// brackets, multi-cursor, smart indent, folding, search/replace, failing-test markers, and
+// optional Vim and minimap (loaded on demand, so they cost nothing when off). Python also
+// gets jedi smarts and ruff lint; JavaScript and TypeScript get CodeMirror's own completion.
 
 import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap, startCompletion } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
+import { javascript } from "@codemirror/lang-javascript";
 import { python } from "@codemirror/lang-python";
 import {
   bracketMatching,
@@ -31,10 +33,11 @@ import {
   type DecorationSet,
   type ViewUpdate,
 } from "@codemirror/view";
+import { LANGS, type Lang } from "../langs";
 import { builtinSpans, synHighlighter } from "./highlight";
 import type { LintReport } from "./lint";
 import type { RuffApi } from "./ruff-client";
-import { failingLines, markers, setFailures, type FailMark } from "./markers";
+import { failingLines, markers, setFailures, setLintLines, type FailMark } from "./markers";
 import type { EditorSettings } from "./settings";
 import { closeSmartsPopups, completionSource, kindColumn, showDocsAtCursor, smartsExtensions, type Smarts } from "./smarts";
 import { editorTheme } from "./theme";
@@ -42,6 +45,7 @@ import { editorTheme } from "./theme";
 export interface EditorOptions {
   parent: HTMLElement;
   doc: string;
+  lang: Lang;
   settings: EditorSettings;
   smarts: Smarts;
   ruff: RuffApi;
@@ -59,6 +63,8 @@ export interface CodeEditor {
   view: EditorView;
   code(): string;
   setCode(code: string): void;
+  /** Switches the syntax, completion and lint to another language (the text is set separately). */
+  setLang(lang: Lang): void;
   applySettings(s: EditorSettings): Promise<void>;
   setFailures(marks: FailMark[]): void;
   /** `ruff format`; false (and the text kept) on a syntax error. */
@@ -110,18 +116,28 @@ export function createEditor(o: EditorOptions): CodeEditor {
   const completeC = new Compartment();
   const roC = new Compartment();
   const lazyC = new Compartment();
+  const langC = new Compartment();
+  const lintC = new Compartment();
   let forEachDiagnostic: typeof import("@codemirror/lint").forEachDiagnostic | null = null;
   let settings = o.settings;
   let vimOn = false;
   let miniOn = false;
+  let lang = o.lang;
+  let lintExt: Extension | null = null;
 
   const completion = (on: boolean): Extension =>
-    on && o.smartsAllowed
-      ? [
-          autocompletion({ override: [completionSource(o.smarts)], addToOptions: [kindColumn], icons: false, activateOnTypingDelay: 60 }),
-          smartsExtensions(o.smarts),
-        ]
-      : [];
+    !on || !o.smartsAllowed
+      ? []
+      : lang === "python"
+        ? [
+            autocompletion({ override: [completionSource(o.smarts)], addToOptions: [kindColumn], icons: false, activateOnTypingDelay: 60 }),
+            smartsExtensions(o.smarts),
+          ]
+        : autocompletion({ icons: false, activateOnTypingDelay: 60 });
+
+  const syntax = (l: Lang): Extension => (l === "python" ? [python(), dedentAfterExit, builtins] : javascript({ typescript: l === "typescript" }));
+  const lint = (): Extension => (lang === "python" && lintExt ? lintExt : []);
+  const label = (l: Lang) => EditorView.contentAttributes.of({ "aria-label": `Code editor, ${LANGS[l].label}` });
 
   const tabs = (n: number): Extension => [indentUnit.of(" ".repeat(n)), EditorState.tabSize.of(n)];
 
@@ -137,9 +153,7 @@ export function createEditor(o: EditorOptions): CodeEditor {
       dropCursor(),
       EditorState.allowMultipleSelections.of(true),
       indentOnInput(),
-      dedentAfterExit,
       syntaxHighlighting(synHighlighter),
-      builtins,
       bracketMatching(),
       closeBrackets(),
       codeFolding({ placeholderText: "…" }),
@@ -148,7 +162,8 @@ export function createEditor(o: EditorOptions): CodeEditor {
       highlightActiveLine(),
       // Search and lint arrive a moment after the editor (they never block typing).
       lazyC.of([]),
-      python(),
+      lintC.of([]),
+      langC.of([syntax(lang), label(lang)]),
       completeC.of(completion(settings.autocomplete)),
       tabC.of(tabs(settings.tabSize)),
       wrapC.of(settings.wrap ? EditorView.lineWrapping : []),
@@ -172,7 +187,7 @@ export function createEditor(o: EditorOptions): CodeEditor {
         indentWithTab,
       ]),
       editorTheme,
-      EditorView.contentAttributes.of({ "aria-label": "Code editor, Python", spellcheck: "false", autocapitalize: "off", autocorrect: "off" }),
+      EditorView.contentAttributes.of({ spellcheck: "false", autocapitalize: "off", autocorrect: "off" }),
       EditorView.updateListener.of((u) => {
         if (u.docChanged) o.onChange(u.state.doc.toString());
         if (u.docChanged || u.selectionSet) {
@@ -187,8 +202,9 @@ export function createEditor(o: EditorOptions): CodeEditor {
   const view = new EditorView({ state, parent: o.parent });
   void Promise.all([import("@codemirror/search"), import("@codemirror/lint"), import("./lint")]).then(([s, cmLint, l]) => {
     forEachDiagnostic = cmLint.forEachDiagnostic;
+    lintExt = l.ruffLinter(o.ruff, o.onLint);
     view.dispatch({
-      effects: lazyC.reconfigure([s.search({ top: true }), s.highlightSelectionMatches(), keymap.of(s.searchKeymap), l.ruffLinter(o.ruff, o.onLint)]),
+      effects: [lazyC.reconfigure([s.search({ top: true }), s.highlightSelectionMatches(), keymap.of(s.searchKeymap)]), lintC.reconfigure(lint())],
     });
   });
 
@@ -218,6 +234,19 @@ export function createEditor(o: EditorOptions): CodeEditor {
     setCode(code) {
       view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: code }, selection: { anchor: 0 } });
     },
+    setLang(l) {
+      if (l === lang) return;
+      lang = l;
+      view.dispatch({
+        effects: [
+          langC.reconfigure([syntax(l), label(l)]),
+          completeC.reconfigure(completion(settings.autocomplete)),
+          lintC.reconfigure(lint()),
+          setLintLines.of(new Map()),
+          setFailures.of([]),
+        ],
+      });
+    },
     async applySettings(s) {
       settings = s;
       const effects = [
@@ -240,6 +269,7 @@ export function createEditor(o: EditorOptions): CodeEditor {
       view.dispatch({ effects: setFailures.of(marks) });
     },
     async format() {
+      if (lang !== "python") return false;
       const before = view.state.doc.toString();
       let after: string;
       try {

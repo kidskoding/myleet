@@ -25,6 +25,11 @@ export interface RunResult {
   /** pytest's stdout and stderr, interleaved. */
   output: string;
   durationMs: number;
+  /**
+   * Set when code in another language went over its time budget for a large input. The
+   * runner stops that test itself, so nothing is restarted.
+   */
+  budgetMs?: number;
 }
 
 /** True when a timed-out run stopped in a `test_large_*` test, one only an efficient answer finishes. */

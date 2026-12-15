@@ -136,7 +136,7 @@ const data = JSON.stringify({ meta: problem, starter, moduleTitle, techniqueTitl
     <section class="col right-col" aria-label="Code and tests">
       <div class="pane ed-pane" id="pane-editor" data-pane="editor" aria-label="Editor">
         <div class="pane-head ed-head">
-          <span class="file"><span set:html={icon("file-code-2", 14, "icon-sm")} />solution.py</span>
+          <button class="file" type="button" data-act="lang" aria-haspopup="menu" aria-expanded="false" aria-label="Language: Python. Change language"><span set:html={icon("file-code-2", 14, "icon-sm")} /><span data-file>solution.py</span><span class="chev" set:html={icon("chevron-down", 14, "icon-sm")} /></button>
           <span class="saved" data-saved aria-live="off"></span>
           <div class="tools">
             <span class="mode-tag" data-interview-tag hidden>Interview mode</span>
@@ -195,7 +195,7 @@ const data = JSON.stringify({ meta: problem, starter, moduleTitle, techniqueTitl
     <button class="key" data-key={"\t"} aria-label="Indent">⇥</button>
     <button class="key" data-key="(">(</button>
     <button class="key" data-key="[">[</button>
-    <button class="key" data-key=":">:</button>
+    <button class="key" data-key=":" data-lang-key>:</button>
     <button class="key" data-key="=">=</button>
     <button class="key" data-key={'"'}>"</button>
     <button class="btn btn-secondary" data-act="run">Run</button>
