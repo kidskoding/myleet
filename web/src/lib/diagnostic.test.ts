@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { ItemProgress } from "./attempts";
-import { CODING_MAX, excerpt, findings, findingText, summaryLine, gradeAnswer, gradeCoding, nextCoding, OPTIONS, placementItems, QUESTIONS, questions, QUICK_MS, topicById, topicProblems, type DiagnosticState, type Grade } from "./diagnostic";
+import { CODING_MAX, excerpt, findings, findingText, summaryLine, countsLine, gradeAnswer, gradeCoding, nextCoding, OPTIONS, placementItems, QUESTIONS, questions, QUICK_MS, topicById, topicProblems, type DiagnosticState, type Grade } from "./diagnostic";
 import { ROOT } from "./test-util";
 import { createTrainer } from "./trainer";
 import type { Catalog } from "./types";
@@ -255,5 +255,13 @@ describe("questions for a target company", () => {
     const core = ["hashing", "two-pointers", "sliding-window", "binary-search", "trees", "graphs"];
     const topics = questions(c, 4, set({ stack: 5 })).map((q) => q.topic);
     for (const t of core) expect(topics).toContain(t);
+  });
+});
+
+describe("countsLine", () => {
+  it("names only the verdicts that came up", () => {
+    expect(countsLine({ strong: 2, spotted: 3, shaky: 0, start: 1 })).toBe("2 patterns strong, 3 spotted and 1 to start on");
+    expect(countsLine({ strong: 0, spotted: 1, shaky: 0, start: 0 })).toBe("1 pattern spotted");
+    expect(countsLine({ strong: 0, spotted: 0, shaky: 2, start: 3 })).toBe("2 patterns shaky and 3 to start on");
   });
 });

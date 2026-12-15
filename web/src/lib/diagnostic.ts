@@ -250,6 +250,14 @@ export function findingText(f: Finding, topic: string): string {
   return `You picked the wrong pattern for a ${t} problem`;
 }
 
+/** The verdict counts, e.g. "2 patterns strong, 3 spotted and 1 to start on". A verdict with none is left out. */
+export function countsLine(n: { strong: number; spotted: number; shaky: number; start: number }): string {
+  const parts = ([[n.strong, "strong"], [n.spotted, "spotted"], [n.shaky, "shaky"], [n.start, "to start on"]] as const)
+    .filter(([c]) => c > 0)
+    .map(([c, w], i) => `${i === 0 ? `${c} pattern${c === 1 ? "" : "s"}` : c} ${w}`);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : (parts[0] ?? "");
+}
+
 /** The results headline: what they coded comes first, pattern answers only fill in the rest. */
 export function summaryLine(fs: Finding[]): string {
   const coded = fs.filter((f) => f.source === "coded");

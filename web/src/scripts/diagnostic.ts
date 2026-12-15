@@ -12,6 +12,7 @@ import {
   findingText,
   type Finding,
   summaryLine,
+  countsLine,
   gradeCoding,
   nextCoding,
   placementItems,
@@ -229,13 +230,13 @@ function resultsView(t: TrainerApi, events: string): SafeHtml {
       ? html`<a class="btn btn-primary btn-lg" href="${ROUTES.today}">Go to Today</a>`
       : html`<a class="btn btn-primary btn-lg" href="${ROUTES.onboarding}">Set up your plan</a>`;
   const [strong, spotted, shaky, start] = [count("strong"), count("spotted"), count("shaky"), count("start here")];
-  const counts = `${plural(strong, "pattern")} strong, ${spotted} spotted, ${shaky} shaky and ${start} to start on`;
+  const counts = countsLine({ strong, spotted, shaky, start });
   // The mesh is the result: each verdict's light pool grows with its count.
   const pool = (n: number) => `${Math.round(12 + (22 * n) / Math.max(1, items.length))}%`;
   const split = ([["strong", strong, "Strong"], ["spotted", spotted, "Spotted"], ["shaky", shaky, "Shaky"], ["start", start, "Start here"]] as const).filter(([, n]) => n > 0);
   return html`<section class="dres" aria-labelledby="dr-h">
     <header class="dres-head">
-      <div class="mesh" aria-hidden="true" style="--mesh-1: var(--pass-solid); --mesh-2: var(--due-solid); --mesh-3: var(--ctp-accent); --mesh-a: ${pool(strong + spotted)}; --mesh-b: ${pool(shaky)}; --mesh-c: ${pool(start)}"></div>
+      <div class="mesh" aria-hidden="true" style="--mesh-1: var(--pass-solid); --mesh-2: var(--due-solid); --mesh-3: var(--ctp-accent); --mesh-a: ${pool(strong)}; --mesh-b: ${pool(shaky)}; --mesh-c: ${pool(start)}"></div>
       <div class="dres-sum">
         <h1 id="dr-h" tabindex="-1">Your starting point</h1>
         <p class="sub">${summaryLine(items.flatMap((i) => (fmap[i.problem] ? [fmap[i.problem] as Finding] : [])))}${items.some((i) => fmap[i.problem]) ? ". " : ""}${counts}.${spotted ? " Spotted means you named the pattern but haven't coded it yet." : ""} None of this goes on your review schedule. It only sets what you study first</p>
