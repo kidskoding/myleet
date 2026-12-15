@@ -23,3 +23,9 @@ def test_incremovable_subarray_count_duplicates():
 
 def test_incremovable_subarray_count_prefix_and_suffix_kept():
     assert incremovable_subarray_count([3, 1, 2, 5, 4, 6]) == 6
+
+
+def test_large_two_increasing_halves():
+    m = 50_000
+    nums = list(range(1, m + 1)) * 2
+    assert incremovable_subarray_count(nums) == (m + 1) + m * (m + 1) // 2

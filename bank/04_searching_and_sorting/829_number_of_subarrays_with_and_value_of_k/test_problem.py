@@ -23,3 +23,9 @@ def test_count_subarrays_no_match():
 
 def test_count_subarrays_bits_turn_off():
     assert count_subarrays([7, 7, 3, 3], 3) == 7
+
+
+def test_large_alternating_superset_values():
+    n = 100_000
+    nums = [7, 15] * (n // 2)
+    assert count_subarrays(nums, 7) == n * (n + 1) // 2 - n // 2

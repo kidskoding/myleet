@@ -19,3 +19,8 @@ def test_minimum_moves_single_one_with_changes():
 
 def test_minimum_moves_k_equals_one():
     assert minimum_moves([0, 1, 0], 1, 0) == 0
+
+
+def test_large_gather_every_one():
+    n = 100_000
+    assert minimum_moves([1] * n, n, 0) == n * n // 4

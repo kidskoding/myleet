@@ -23,3 +23,11 @@ def test_lexicographically_smallest_array_chain_connects_far_values():
 
 def test_lexicographically_smallest_array_duplicates():
     assert lexicographically_smallest_array([5, 5, 1, 1], 4) == [1, 1, 5, 5]
+
+
+def test_large_two_descending_groups():
+    m = 50_000
+    low = list(range(1, m + 1))
+    high = list(range(m + 10, 2 * m + 10))
+    nums = high[::-1] + low[::-1]
+    assert lexicographically_smallest_array(nums, 1) == high + low

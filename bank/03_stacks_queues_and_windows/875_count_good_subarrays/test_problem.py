@@ -23,3 +23,8 @@ def test_count_good_subarrays_disjoint_bits():
 
 def test_count_good_subarrays_repeated_dominant_value():
     assert count_good_subarrays([5, 1, 4, 5]) == 9
+
+
+def test_large_alternating_disjoint_bits():
+    n = 34_000
+    assert count_good_subarrays([1, 2] * (n // 2)) == n

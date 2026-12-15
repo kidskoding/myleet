@@ -23,3 +23,9 @@ def test_brightest_position_disjoint_lamps_tie():
 
 def test_brightest_position_stacked_point_lamps():
     assert brightest_position([[5, 0], [5, 0], [0, 10]]) == 5
+
+
+def test_large_lamps_share_one_right_end():
+    n = 100_000
+    lights = [[i, n - i] for i in range(n - 1, -1, -1)]
+    assert brightest_position(lights) == n - 2

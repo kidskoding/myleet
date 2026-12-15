@@ -23,3 +23,10 @@ def test_min_connected_groups_overlapping_input():
 
 def test_min_connected_groups_exact_length_bridge():
     assert min_connected_groups([[1, 2], [4, 5], [9, 9]], 2) == 2
+
+
+def test_large_evenly_spaced_points():
+    n = 50_000
+    m = n // 2
+    intervals = [[3 * i + 1, 3 * i + 1] for i in range(n - 1, -1, -1)]
+    assert min_connected_groups(intervals, 3 * m) == n - m

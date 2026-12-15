@@ -23,3 +23,9 @@ def test_min_swaps_all_ones():
 
 def test_min_swaps_ones_at_both_ends():
     assert min_swaps([1, 0, 0, 0, 1]) == 1
+
+
+def test_large_alternating_block():
+    m = 50_000
+    data = [0] * (2 * m) + [1, 0] * m
+    assert min_swaps(data) == m // 2

@@ -19,3 +19,12 @@ def test_get_results_tail_after_last_obstacle():
 
 def test_get_results_obstacle_after_x_is_ignored():
     assert get_results([[1, 4], [2, 3, 3], [1, 2], [2, 3, 3], [2, 3, 2]]) == [True, False, True]
+
+
+def test_large_evenly_spaced_obstacles():
+    m = 20_000
+    queries = [[1, 2 * i] for i in range(1, m + 1)]
+    for _ in range(20_000):
+        queries.append([2, 2 * m, 2])
+        queries.append([2, 2 * m, 3])
+    assert get_results(queries) == [True, False] * 20_000

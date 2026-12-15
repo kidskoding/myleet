@@ -23,3 +23,8 @@ def test_length_of_longest_substring_two_distinct_window_at_end():
 
 def test_length_of_longest_substring_two_distinct_whole_string():
     assert length_of_longest_substring_two_distinct("ababab") == 6
+
+
+def test_large_two_letters_then_a_third():
+    m = 49_999
+    assert length_of_longest_substring_two_distinct("ab" * m + "c") == 2 * m

@@ -23,3 +23,14 @@ def test_count_days_adjacent_meetings():
 
 def test_count_days_large_range():
     assert count_days(1000000000, [[1, 1]]) == 999999999
+
+
+def test_large_many_long_meetings():
+    m = 30_000
+    length = 10_000
+    meetings = []
+    for i in range(m - 1, -1, -1):
+        start = 2 * i * length + 1
+        meetings.append([start, start + length - 1])
+        meetings.append([start + length // 2, start + length - 1])
+    assert count_days(2 * length * m, meetings) == length * m

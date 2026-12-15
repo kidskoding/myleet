@@ -19,3 +19,11 @@ def test_binary_searchable_numbers_reversed():
 
 def test_binary_searchable_numbers_mixed():
     assert binary_searchable_numbers([2, 1, 3, 5, 4, 6]) == 2
+
+
+def test_large_sorted_with_one_swap():
+    n = 100_000
+    nums = list(range(-100_000, -100_000 + n))
+    mid = n // 2
+    nums[mid], nums[mid + 1] = nums[mid + 1], nums[mid]
+    assert binary_searchable_numbers(nums) == n - 2

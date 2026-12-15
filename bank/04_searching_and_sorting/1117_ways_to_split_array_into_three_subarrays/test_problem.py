@@ -20,3 +20,9 @@ def test_ways_to_split_all_zeros():
 
 def test_ways_to_split_many_zeros():
     assert ways_to_split([0] * 1000) == 498501
+
+
+def test_large_all_ones():
+    n = 100_000
+    expected = sum(max(0, (n - a) // 2 - a + 1) for a in range(1, n + 1))
+    assert ways_to_split([1] * n) == expected % (10**9 + 7)

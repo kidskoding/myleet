@@ -21,3 +21,10 @@ def test_max_side_length_all_zeros():
 def test_max_side_length_corner_block():
     mat = [[1, 1, 1, 1], [1, 0, 0, 0], [1, 0, 0, 0], [1, 0, 0, 0]]
     assert max_side_length(mat, 6) == 3
+
+
+def test_large_zero_block_in_far_corner():
+    size = 300
+    block = 100
+    mat = [[0 if i >= size - block and j >= size - block else 1 for j in range(size)] for i in range(size)]
+    assert max_side_length(mat, 0) == block

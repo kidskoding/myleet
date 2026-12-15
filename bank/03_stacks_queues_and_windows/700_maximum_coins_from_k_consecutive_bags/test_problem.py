@@ -19,3 +19,10 @@ def test_maximum_coins_single_bag():
 
 def test_maximum_coins_best_window_ends_at_segment_end():
     assert maximum_coins([[1, 4, 1], [5, 6, 10]], 3) == 21
+
+
+def test_large_increasing_unit_segments():
+    m = 30_000
+    k = m // 2
+    coins = [[i, i, i] for i in range(m, 0, -1)]
+    assert maximum_coins(coins, k) == sum(range(m - k + 1, m + 1))

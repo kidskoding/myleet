@@ -23,3 +23,12 @@ def test_find_right_interval_negative_values():
 
 def test_find_right_interval_picks_smallest_qualifying_start():
     assert find_right_interval([[1, 2], [5, 6], [3, 4], [2, 9]]) == [3, -1, 1, -1]
+
+
+def test_large_scrambled_chain():
+    n = 30_000
+    perm = [i * 7_919 % n for i in range(n)]
+    index_of = {v: i for i, v in enumerate(perm)}
+    intervals = [[2 * v, 2 * v + 1] for v in perm]
+    expected = [index_of[v + 1] if v + 1 < n else -1 for v in perm]
+    assert find_right_interval(intervals) == expected

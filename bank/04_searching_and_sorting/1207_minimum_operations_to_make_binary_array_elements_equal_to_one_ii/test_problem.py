@@ -19,3 +19,8 @@ def test_min_operations_alternating():
 
 def test_min_operations_single_zero():
     assert min_operations([0]) == 1
+
+
+def test_large_alternating():
+    n = 100_000
+    assert min_operations([0, 1] * (n // 2)) == n

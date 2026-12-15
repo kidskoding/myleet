@@ -26,3 +26,11 @@ def test_minmax_gas_dist_spreading_beats_focusing():
 
 def test_minmax_gas_dist_non_integer_answer():
     assert abs(minmax_gas_dist([0, 10], 2) - 10 / 3) < TOLERANCE
+
+
+def test_large_even_gaps_many_new_stations():
+    count = 2_000
+    gap = 50_000
+    stations = [i * gap for i in range(count)]
+    k = (count - 1) * 499
+    assert abs(minmax_gas_dist(stations, k) - gap / 500) < TOLERANCE

@@ -19,3 +19,9 @@ def test_max_number_of_alloys_zero_budget_uses_stock():
 
 def test_max_number_of_alloys_cannot_make_any():
     assert max_number_of_alloys(1, 1, 4, [[1]], [0], [5]) == 0
+
+
+def test_large_budget_many_machines():
+    n = k = 100
+    composition = [[j + 1] * n for j in range(k)]
+    assert max_number_of_alloys(n, k, 10**8, composition, [0] * n, [1] * n) == 10**6

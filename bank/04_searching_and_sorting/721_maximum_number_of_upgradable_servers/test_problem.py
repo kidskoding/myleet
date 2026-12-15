@@ -19,3 +19,8 @@ def test_max_upgrades_must_sell_half():
 
 def test_max_upgrades_exact_budget():
     assert max_upgrades([3, 2], [2, 10], [1, 1], [3, 0]) == [2, 0]
+
+
+def test_large_must_sell_about_half():
+    n = 100_000
+    assert max_upgrades([100_000] * n, [1] * n, [1] * n, [1] * n) == [50_000] * n

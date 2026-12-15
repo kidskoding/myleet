@@ -19,3 +19,9 @@ def test_max_subarray_length_single():
 
 def test_max_subarray_length_whole_array():
     assert max_subarray_length([1, 1, 2, 2], 2) == 4
+
+
+def test_large_distinct_block_repeated():
+    m = 50_000
+    nums = list(range(1, m + 1)) * 2
+    assert max_subarray_length(nums, 1) == m

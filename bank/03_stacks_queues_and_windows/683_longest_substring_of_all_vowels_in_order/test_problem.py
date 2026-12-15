@@ -23,3 +23,9 @@ def test_longest_beautiful_substring_missing_u():
 
 def test_longest_beautiful_substring_reversed():
     assert longest_beautiful_substring("uoiea") == 0
+
+
+def test_large_one_long_run():
+    m = 20_000
+    word = "".join(v * m for v in "aeiou")
+    assert longest_beautiful_substring(word) == 5 * m

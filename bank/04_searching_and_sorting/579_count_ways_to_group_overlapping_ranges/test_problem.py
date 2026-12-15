@@ -23,3 +23,13 @@ def test_count_ways_disjoint_ranges():
 
 def test_count_ways_many_groups_reduced_mod():
     assert count_ways([[2 * i, 2 * i] for i in range(40)]) == pow(2, 40, 10**9 + 7)
+
+
+def test_large_overlapping_pairs_shuffled():
+    n = 60_000
+    ranges = []
+    for i in range(n // 2):
+        ranges.append([4 * i, 4 * i + 2])
+        ranges.append([4 * i + 1, 4 * i + 3])
+    ranges = [ranges[i * 7_919 % n] for i in range(n)]
+    assert count_ways(ranges) == pow(2, n // 2, 10**9 + 7)

@@ -19,3 +19,10 @@ def test_count_good_one_pair():
 
 def test_count_good_three_equal():
     assert count_good([1, 1, 1], 1) == 3
+
+
+def test_large_equal_values_need_long_window():
+    n = 100_000
+    m = 20_000
+    k = m * (m - 1) // 2
+    assert count_good([4] * n, k) == (n - m + 1) * (n - m + 2) // 2

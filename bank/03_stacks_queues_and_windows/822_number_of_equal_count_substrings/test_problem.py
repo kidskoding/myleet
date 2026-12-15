@@ -19,3 +19,9 @@ def test_equal_count_substrings_count_one():
 
 def test_equal_count_substrings_pairs():
     assert equal_count_substrings("aabb", 2) == 3
+
+
+def test_large_alternating_letters_high_count():
+    n = 30_000
+    count = 7_500
+    assert equal_count_substrings("ab" * (n // 2), count) == n - 2 * count + 1

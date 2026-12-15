@@ -23,3 +23,10 @@ def test_longest_equal_subarray_budget_too_small_to_bridge():
 
 def test_longest_equal_subarray_one_deletion():
     assert longest_equal_subarray([5, 1, 5, 2, 2, 5, 5], 1) == 2
+
+
+def test_large_alternating_values():
+    n = 100_000
+    k = 20_000
+    nums = [1 + i % 2 for i in range(n)]
+    assert longest_equal_subarray(nums, k) == k + 1

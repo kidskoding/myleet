@@ -24,3 +24,10 @@ def test_total_strength_repeated_minimum():
 
 def test_total_strength_modulo():
     assert total_strength([10**9] * 3) == 490
+
+
+def test_large_all_equal():
+    n = 50_000
+    v = 123_456_789
+    expected = v * v * n * (n + 1) * (n + 2) // 6 % (10**9 + 7)
+    assert total_strength([v] * n) == expected

@@ -23,3 +23,9 @@ def test_contains_nearby_almost_duplicate_window_expires():
     assert contains_nearby_almost_duplicate([1, 9, 9, 2], 2, 1) is True
     assert contains_nearby_almost_duplicate([1, 9, 9, 1], 1, 0) is True
     assert contains_nearby_almost_duplicate([1, 9, 8, 1], 2, 0) is False
+
+
+def test_large_wide_window_no_match():
+    n = 100_000
+    nums = [3 * i for i in range(n)]
+    assert contains_nearby_almost_duplicate(nums, n - 1, 2) is False

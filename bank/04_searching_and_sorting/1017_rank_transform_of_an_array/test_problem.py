@@ -20,3 +20,9 @@ def test_array_rank_transform_empty():
 
 def test_array_rank_transform_negatives():
     assert array_rank_transform([-5, 0, -5]) == [1, 2, 1]
+
+
+def test_large_scrambled_permutation():
+    n = 200_000
+    arr = [i * 7_919 % n for i in range(n)]
+    assert array_rank_transform(arr) == [v + 1 for v in arr]

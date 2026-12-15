@@ -23,3 +23,8 @@ def test_min_operations_single():
 
 def test_min_operations_x_too_large():
     assert min_operations([1, 1], 3) == -1
+
+
+def test_large_all_ones():
+    n = 100_000
+    assert min_operations([1] * n, n // 2) == n // 2

@@ -23,3 +23,8 @@ def test_max_operations_odd_count_of_half():
 
 def test_max_operations_extra_duplicates():
     assert max_operations([1, 1, 2, 3, 4, 5], 5) == 2
+
+
+def test_large_partners_at_opposite_ends():
+    n = 100_000
+    assert max_operations(list(range(1, n + 1)), n + 1) == n // 2
