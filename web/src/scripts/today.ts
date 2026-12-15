@@ -13,11 +13,12 @@ import { checkpointResults, doneToday, parseEvents, runProgress, type DoneItem }
 import { loadCatalog, type LoadedCatalog } from "../lib/catalog";
 import { MOCK_LEAD_MIN, mockState } from "../lib/mock-today";
 import { mockHref, readHistory } from "../lib/mock";
-import { addMove, clock, midSentence, minuteOf, moveFor } from "../lib/schedule";
+import { addMove, clock, fmtM, midSentence, minuteOf, moveFor } from "../lib/schedule";
 import { daysUntil, paceRows, shortDate } from "../lib/plan";
 import { dropPastInterviews, nextInterview, planSettings, readPrefs, updatePrefs } from "../lib/prefs";
 import { appendEvent, readEvents } from "../lib/progress";
-import { reminderSupport, requestReminderPermission, toPlanned } from "../lib/reminders";
+import { enablePush, pushSupported } from "../lib/push";
+import { readRemindPlan, reminderSupport, requestReminderPermission, saveRemindPlan } from "../lib/reminders";
 import { planDayHref, problemHref, ROUTES, skillHref } from "../lib/routes";
 import { actionHref, inPlanOn } from "../lib/skills-view";
 import { addDays, localDay, readStreak, recordStats, streakNow } from "../lib/streak";
@@ -530,14 +531,7 @@ function paint(c: Ctx): void {
   } catch {
     c.leetcode = null;
   }
-  if (c.plan) {
-    try {
-      const d0 = c.plan.days[0];
-      localStorage.setItem("myleet:sessions", JSON.stringify({ day: d0?.date, sessions: (d0?.sessions ?? []).map((s) => toPlanned(s, MOCK_LEAD_MIN)) }));
-    } catch {
-      // Reminders fall back to the daily time.
-    }
-  }
+  if (c.plan && !c.sample) saveRemindPlan(c.plan, MOCK_LEAD_MIN);
   const plan = planInfo(c);
   const prep = c.plan?.prep;
   // A topic that won't be ready in time is said here; the Plan page names the time that fixes it.
@@ -594,9 +588,10 @@ function paint(c: Ctx): void {
   const backlogNote = backlog && nReview ? backlogLine(reviews.length, nReview) : "";
 
   try {
-    localStorage.setItem("myleet:today", JSON.stringify({ day: localDay(c.now), due: nReview, mins: mins(work) }));
+    localStorage.setItem("myleet:today", JSON.stringify({ day: localDay(c.now), due: nReview, mins: mins(work), left: work.length }));
+    dispatchEvent(new Event("myleet:reminders"));
   } catch {
-    // Only the reminder text uses this.
+    // Only the reminders use this.
   }
 
   const placement = c.t.placement(c.events);
@@ -717,14 +712,18 @@ function banners(practised: number, days: number, sample: boolean): void {
   if (!nudge && days >= 3 && !prefs.reminders.on && reminderSupport() !== "unsupported" && reminderSupport() !== "denied") {
     const el = showBanner("remind", {
       icon: "bell",
-      body: html`Want a reminder at 7 pm on days you haven't practiced?`,
+      body: readRemindPlan()?.days.some((d) => d.sessions.length)
+        ? html`Want a reminder before each planned session${pushSupported() ? ", even when myleet is closed" : ""}?`
+        : html`Want a reminder at 7 pm on days you haven't practiced?`,
       actions: html`<button class="btn btn-secondary btn-sm" type="button" data-remind-on>Turn on</button><button class="btn btn-ghost btn-sm" type="button" data-remind-no>No thanks</button>`,
     });
     el?.querySelector("[data-remind-on]")?.addEventListener("click", async () => {
       const r = await requestReminderPermission();
       if (r === "granted") {
+        const planned = readRemindPlan()?.days.some((d) => d.sessions.length);
+        await enablePush();
         updatePrefs({ reminders: { on: true, time: "19:00" } });
-        toast("Reminder on: 7 pm on days you haven't practiced. Change it in Settings");
+        toast(planned ? `Reminders on: ${fmtM(readPrefs().reminders.lead)} before each planned session. Change it in Settings` : "Reminder on: 7 pm on days you haven't practiced. Change it in Settings");
       } else toast("The browser blocked notifications. You can allow them in its site settings");
       hideBanner("remind");
       dismiss("remind");

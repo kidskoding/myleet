@@ -5,6 +5,7 @@ import { loadCatalog, type LoadedCatalog } from "../lib/catalog";
 import { drawerLede } from "../lib/plan-copy";
 import { planSettings, readPrefs, updatePrefs } from "../lib/prefs";
 import { readEvents } from "../lib/progress";
+import { enablePush, pushSupported } from "../lib/push";
 import { reminderSupport, requestReminderPermission } from "../lib/reminders";
 import { ROUTES } from "../lib/routes";
 import { fmtM, LEAD_TIMES, SESSION_LENGTHS, windowsSummary } from "../lib/schedule";
@@ -54,7 +55,7 @@ function reminderGroup(): SafeHtml {
   return html`
     <div class="row"><div><label class="lbl" for="rm-lead">Remind me</label><div class="desc">Before each planned session. Never when today's session is already done</div></div>
       <div class="ctl"><select class="input" id="rm-lead" style="width:160px" data-lead>${LEAD_TIMES.map((m) => html`<option value="${m}" ${p.reminders.lead === m ? "selected" : ""}>${fmtM(m)} before</option>`)}</select></div></div>
-    <div class="row"><div><div class="lbl" id="bn-l">Browser notifications</div><div class="desc">"Session at 9 pm: 3 reviews, 1 new. About 1 h." On days with no plan, one reminder at ${hourLabel(p.reminders.time)}</div></div>
+    <div class="row"><div><div class="lbl" id="bn-l">Browser notifications</div><div class="desc">Each one says what's planned, like "Two pointers at 9 pm: 3 reviews and 1 new problem, about 1 h", and ${pushSupported() ? "arrives even when myleet is closed" : "shows while myleet is open in a tab"}. With nothing planned for a day, you get one at ${hourLabel(p.reminders.time)}</div></div>
       <div class="ctl">${status}<label class="switch"><input type="checkbox" data-browser ${p.reminders.on ? "checked" : ""} ${s === "unsupported" ? "disabled" : ""} aria-labelledby="bn-l" /></label></div></div>
     ${note ? html`<div class="row"><div class="note warn" style="grid-column:1/-1">${icon("bell")}<span>${note}</span></div></div>` : ""}
     <div class="row"><div><div class="lbl" id="ca-l">Calendar alarms</div><div class="desc">Adds an alarm to each event in your calendar link. Google Calendar ignores alarms in subscribed calendars, so set notifications for the calendar in Google instead</div></div>
@@ -169,8 +170,9 @@ async function onChange(e: Event): Promise<void> {
   else if (el.matches("[data-browser]")) {
     const on = (el as HTMLInputElement).checked;
     if (on && reminderSupport() === "default") await requestReminderPermission();
+    const pushed = on && reminderSupport() === "granted" && (await enablePush());
     updatePrefs({ reminders: { on } });
-    if (on && reminderSupport() === "granted") toast(`Reminders on: ${readPrefs().reminders.lead} min before each planned session`);
+    if (on && reminderSupport() === "granted") toast(`Reminders on: ${readPrefs().reminders.lead} min before each planned session${pushed ? ", even when myleet is closed" : ""}`);
   }
 }
 
