@@ -199,42 +199,31 @@ function paintOnline(): void {
 addEventListener("online", paintOnline);
 addEventListener("offline", paintOnline);
 
+// A deploy leaves its new worker waiting. Rather than ask for a reload, the next link the
+// learner follows becomes a full page load on the new version, so nothing in progress is lost
+// and no banner follows them from page to page.
 let waitingWorker: ServiceWorker | null = null;
-function paintUpdate(): void {
-  if (!waitingWorker) return;
-  showBanner("update", {
-    icon: "refresh",
-    body: html`<strong>A new version is ready</strong>`,
-    actions: html`<button class="btn btn-secondary btn-sm" type="button" data-sw-reload>Reload</button>`,
-    dismissDays: 0,
-  })
-    ?.querySelector("[data-sw-reload]")
-    ?.addEventListener("click", () => waitingWorker?.postMessage("skip-waiting"));
-}
 
 async function registerServiceWorker(): Promise<void> {
   if (!("serviceWorker" in navigator) || import.meta.env.DEV) return;
   const reg = await navigator.serviceWorker.register("/sw.js");
   const track = (w: ServiceWorker | null) => {
     w?.addEventListener("statechange", () => {
-      if (w.state === "installed" && navigator.serviceWorker.controller) {
-        waitingWorker = w;
-        paintUpdate();
-      }
+      if (w.state === "installed" && navigator.serviceWorker.controller) waitingWorker = w;
     });
   };
-  if (reg.waiting && navigator.serviceWorker.controller) {
-    waitingWorker = reg.waiting;
-    paintUpdate();
-  }
+  if (reg.waiting && navigator.serviceWorker.controller) waitingWorker = reg.waiting;
   reg.addEventListener("updatefound", () => track(reg.installing));
-  let reloading = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (reloading || !waitingWorker) return;
-    reloading = true;
-    location.reload();
-  });
 }
+
+document.addEventListener("astro:before-preparation", (e) => {
+  // A form post has to stay a router navigation: a plain page load would send it as a GET.
+  if (!waitingWorker || e.formData) return;
+  waitingWorker.postMessage("skip-waiting");
+  waitingWorker = null;
+  // A prevented navigation goes to the browser as a normal page load.
+  e.preventDefault();
+});
 
 // Chromium's install prompt, offered from Today, Settings and the palette.
 
@@ -374,7 +363,6 @@ function onPage(): void {
   paintSigninLinks();
   paintStreak();
   paintOnline();
-  paintUpdate();
   closeMenu();
   const bar = $(".topbar");
   if (bar) bar.classList.toggle("is-scrolled", scrollY > 4);
