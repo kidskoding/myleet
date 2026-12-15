@@ -174,9 +174,11 @@ export function compileError(stderr: string): string {
   return `CompileError: ${first.msg}. Keep the names and parameter types from the starter code${note ? ` (line ${note[1]})` : ""}`;
 }
 
-type RunClang = (args: string[], files: CppFiles, opts: Record<string, unknown>) => Promise<CppFiles>;
+type RunClang = (args: string[] | null, files: CppFiles, opts: Record<string, unknown>) => Promise<CppFiles>;
+type Progress = { totalLength: number; doneLength: number };
 let clang: Promise<RunClang> | undefined;
 let clangUrl = CLANG_URL;
+const listeners = new Set<(p: BuildProgress) => void>();
 
 /** Tests load the npm package from disk instead of the CDN. */
 export function useClang(url: string): void {
@@ -184,10 +186,19 @@ export function useClang(url: string): void {
   clang = undefined;
 }
 
-function loadClang(): Promise<RunClang> {
-  clang ??= (import(/* @vite-ignore */ clangUrl) as Promise<{ runClang: RunClang }>).then((m) => m.runClang);
+// clang's own first step drops fetchProgress, so its resources are fetched up front with it.
+function loadClang(onProgress?: (p: BuildProgress) => void): Promise<RunClang> {
+  if (onProgress) listeners.add(onProgress);
+  clang ??= (async () => {
+    const { runClang } = (await import(/* @vite-ignore */ clangUrl)) as { runClang: RunClang };
+    const fetchProgress = ({ totalLength, doneLength }: Progress) => {
+      for (const l of listeners) l({ done: doneLength, total: totalLength });
+    };
+    await runClang(null, {}, { fetchProgress });
+    return runClang;
+  })();
   clang.catch(() => (clang = undefined));
-  return clang;
+  return clang.finally(() => onProgress && listeners.delete(onProgress));
 }
 
 export type Compiled = { module: WebAssembly.Module; error: null } | { module: null; error: string };
@@ -200,7 +211,7 @@ export function compileCpp(code: string, spec: Spec, onProgress?: (p: BuildProgr
   let hit = compiled.get(key);
   if (hit) return hit;
   hit = (async (): Promise<Compiled> => {
-    const run = await loadClang();
+    const run = await loadClang(onProgress);
     const stderr: number[] = [];
     const sink = (bytes: Uint8Array | null) => {
       if (bytes) for (const b of bytes) stderr.push(b);
@@ -211,7 +222,6 @@ export function compileCpp(code: string, spec: Spec, onProgress?: (p: BuildProgr
         stdout: sink,
         stderr: sink,
         decodeASCII: false,
-        fetchProgress: ({ totalLength, doneLength }: { totalLength: number; doneLength: number }) => onProgress?.({ done: doneLength, total: totalLength }),
       });
     } catch (e) {
       if (e instanceof Error && "code" in e) return { module: null, error: compileError(new TextDecoder().decode(new Uint8Array(stderr))) };
