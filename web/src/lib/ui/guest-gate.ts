@@ -17,7 +17,7 @@ export const WELCOME_KEY = "myleet:welcome";
 
 const list = (xs: string[]): string => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
-/** "You're solid on arrays and hashing, and sliding window is where you'll grow fastest. Two pointers is next." */
+/** "You're solid on arrays and hashing, and sliding window is where you'll grow fastest. Two pointers is next" */
 export function resultsLine(items: { topic: string; level: Level }[], name: (topic: string) => string): string {
   const by = (l: Level) => items.filter((i) => i.level === l).map((i) => midSentence(name(i.topic)));
   const strong = by("strong").slice(0, 2);
@@ -31,10 +31,10 @@ export function resultsLine(items: { topic: string; level: Level }[], name: (top
       : "Nothing is locked in yet, which is a fine place to start";
   if (!first) {
     if (!strong.length && spotted.length) return `${a}, so your plan starts by having you code ${spotted.length > 1 ? "them" : "it"}`;
-    return `${a}, so your plan starts with the patterns asked most often in interviews.`;
+    return `${a}, so your plan starts with the patterns asked most often in interviews`;
   }
-  const b = strong.length ? `, and ${first} is where you'll grow fastest.` : `, and ${first} is where we'll begin.`;
-  return `${a}${b}${second ? ` ${second.charAt(0).toUpperCase() + second.slice(1)} is next` : ""}`;
+  const b = strong.length ? `, and ${first} is where you'll grow fastest` : `, and ${first} is where we'll begin`;
+  return `${a}${b}${second ? `. ${second.charAt(0).toUpperCase() + second.slice(1)} is next` : ""}`;
 }
 
 export const signupToToday = (): string => `${signinHref(ROUTES.today)}&mode=signup`;

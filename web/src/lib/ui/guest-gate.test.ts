@@ -28,7 +28,7 @@ describe("resultsLine", () => {
   it("names spotted topics when nothing is strong yet", () => {
     const spotted = [{ topic: "a", level: "spotted" as const }, { topic: "w", level: "spotted" as const }];
     expect(resultsLine(spotted, name)).toBe("You recognized arrays and hashing and sliding window right away, so your plan starts by having you code them");
-    expect(resultsLine([...spotted, { topic: "p", level: "start here" }], name)).toBe("You recognized arrays and hashing and sliding window right away, and two pointers is where we'll begin.");
+    expect(resultsLine([...spotted, { topic: "p", level: "start here" }], name)).toBe("You recognized arrays and hashing and sliding window right away, and two pointers is where we'll begin");
   });
 });
 
