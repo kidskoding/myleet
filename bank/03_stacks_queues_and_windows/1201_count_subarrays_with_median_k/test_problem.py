@@ -15,3 +15,12 @@ def test_count_subarrays_single():
 
 def test_count_subarrays_k_at_end():
     assert count_subarrays([1, 2, 3], 3) == 1
+
+
+def test_large_sorted_permutation():
+    n = 100_000
+    k = n // 3
+    nums = list(range(1, n + 1))
+    left_room, right_room = k - 1, n - k
+    expected = sum(1 for a in range(left_room + 1) for extra in (0, 1) if a + extra <= right_room)
+    assert count_subarrays(nums, k) == expected

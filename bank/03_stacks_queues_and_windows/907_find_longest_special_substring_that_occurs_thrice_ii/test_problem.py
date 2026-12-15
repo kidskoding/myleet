@@ -23,3 +23,8 @@ def test_maximum_length_two_runs_combine():
 
 def test_maximum_length_three_equal_runs():
     assert maximum_length("aabaabaa") == 2
+
+
+def test_large_two_long_runs():
+    m = 50_000
+    assert maximum_length("a" * m + "b" + "a" * (m - 1)) == m - 1

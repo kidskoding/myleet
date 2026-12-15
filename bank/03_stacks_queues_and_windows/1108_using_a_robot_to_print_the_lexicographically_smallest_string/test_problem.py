@@ -23,3 +23,8 @@ def test_robot_with_string_repeated_char():
 
 def test_robot_with_string_held_chars_come_out_reversed():
     assert robot_with_string("bca") == "acb"
+
+
+def test_large_descending_blocks():
+    m = 33_333
+    assert robot_with_string("c" * m + "b" * m + "a" * m) == "a" * m + "b" * m + "c" * m

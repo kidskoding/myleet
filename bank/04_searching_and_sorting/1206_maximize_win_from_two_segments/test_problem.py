@@ -19,3 +19,9 @@ def test_maximize_win_all_covered_by_one():
 
 def test_maximize_win_two_clusters():
     assert maximize_win([1, 1, 1, 100, 100], 0) == 5
+
+
+def test_large_one_prize_per_position():
+    n = 100_000
+    k = n // 4
+    assert maximize_win(list(range(1, n + 1)), k) == 2 * (k + 1)

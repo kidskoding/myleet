@@ -19,3 +19,14 @@ def test_count_fair_pairs_negatives():
 
 def test_count_fair_pairs_all_equal():
     assert count_fair_pairs([2, 2, 2, 2], 4, 4) == 6
+
+
+def test_large_scrambled_range():
+    n = 100_000
+    nums = [i * 7_919 % n for i in range(n)]
+    lower, upper = n // 2, n
+
+    def pairs_at_most(bound: int) -> int:
+        return sum(max(0, min(n - 1, bound - i) - i) for i in range(n))
+
+    assert count_fair_pairs(nums, lower, upper) == pairs_at_most(upper) - pairs_at_most(lower - 1)

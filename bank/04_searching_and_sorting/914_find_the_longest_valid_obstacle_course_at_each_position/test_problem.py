@@ -23,3 +23,10 @@ def test_longest_obstacle_course_all_equal():
 
 def test_longest_obstacle_course_strictly_decreasing():
     assert longest_obstacle_course_at_each_position([5, 4, 3, 2]) == [1, 1, 1, 1]
+
+
+def test_large_increasing_run_twice():
+    m = 50_000
+    obstacles = list(range(1, m + 1)) * 2
+    expected = list(range(1, m + 1)) + list(range(2, m + 2))
+    assert longest_obstacle_course_at_each_position(obstacles) == expected

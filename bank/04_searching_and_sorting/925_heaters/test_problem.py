@@ -23,3 +23,9 @@ def test_find_radius_unsorted_input():
 
 def test_find_radius_large_coordinates():
     assert find_radius([1, 10**9], [1]) == 10**9 - 1
+
+
+def test_large_heater_on_every_odd_position():
+    n = 40_000
+    heaters = [2 * (i * 7_919 % (n // 2)) + 1 for i in range(n // 2)]
+    assert find_radius(list(range(1, n + 1)), heaters) == 1

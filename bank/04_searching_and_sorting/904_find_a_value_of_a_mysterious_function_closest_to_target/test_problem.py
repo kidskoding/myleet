@@ -23,3 +23,9 @@ def test_closest_to_target_single_off():
 
 def test_closest_to_target_needs_range():
     assert closest_to_target([7, 6, 12], 4) == 0
+
+
+def test_large_every_and_stays_odd():
+    n = 100_000
+    arr = [3 + 2 * (i % 7) for i in range(n)]
+    assert closest_to_target(arr, 0) == 1

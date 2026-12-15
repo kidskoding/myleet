@@ -23,3 +23,10 @@ def test_maximum_subarray_sum_duplicate_far_apart():
 
 def test_maximum_subarray_sum_duplicate_leaves_window():
     assert maximum_subarray_sum([9, 9, 1, 2, 9], 3) == 12
+
+
+def test_large_wide_window():
+    n = 99_999
+    k = n // 2
+    nums = list(range(1, n + 1)) + [n]
+    assert maximum_subarray_sum(nums, k) == sum(range(n - k + 1, n + 1))

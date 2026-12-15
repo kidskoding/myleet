@@ -29,3 +29,12 @@ def test_alert_names_sorted_output():
     names = ["zed", "zed", "zed", "amy", "amy", "amy"]
     times = ["08:00", "08:10", "08:20", "09:00", "09:01", "09:02"]
     assert alert_names(names, times) == ["amy", "zed"]
+
+
+def test_large_many_workers_interleaved():
+    m = 33_333
+    quiet = ["00:00", "01:01", "02:02"]
+    busy = ["10:00", "10:30", "11:00"]
+    names = [f"w{i}" for _ in range(3) for i in range(m)]
+    times = [(busy if i % 10 == 0 else quiet)[r] for r in range(3) for i in range(m)]
+    assert alert_names(names, times) == sorted(f"w{i}" for i in range(0, m, 10))

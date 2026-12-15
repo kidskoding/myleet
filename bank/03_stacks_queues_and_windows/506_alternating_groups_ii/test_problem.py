@@ -23,3 +23,9 @@ def test_number_of_alternating_groups_all_same():
 
 def test_number_of_alternating_groups_wraps_around():
     assert number_of_alternating_groups([1, 0, 0, 1, 0], 3) == 3
+
+
+def test_large_fully_alternating_circle():
+    n = 100_000
+    colors = [i % 2 for i in range(n)]
+    assert number_of_alternating_groups(colors, n // 2) == n

@@ -25,3 +25,8 @@ def test_k_sum_duplicate_sums_count_separately():
 
 def test_k_sum_single_element():
     assert k_sum([7], 2) == 0
+
+
+def test_large_many_equal_values():
+    n = 100_000
+    assert k_sum([3] * n, 2_000) == 3 * n - 3

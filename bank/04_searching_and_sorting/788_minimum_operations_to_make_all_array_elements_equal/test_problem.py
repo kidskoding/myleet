@@ -19,3 +19,11 @@ def test_min_operations_duplicates():
 
 def test_min_operations_large_values():
     assert min_operations([1, 1_000_000_000], [1_000_000_000]) == [999_999_999]
+
+
+def test_large_consecutive_values_every_query():
+    n = 50_000
+    nums = [i * 7_919 % n + 1 for i in range(n)]
+    queries = list(range(n, 0, -1))
+    expected = [(q - 1) * q // 2 + (n - q) * (n - q + 1) // 2 for q in queries]
+    assert min_operations(nums, queries) == expected

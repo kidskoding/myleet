@@ -23,3 +23,9 @@ def test_solve_queries_single_element():
 
 def test_solve_queries_pair_far_apart_in_line_close_on_circle():
     assert solve_queries([4, 0, 0, 0, 0, 0, 4, 1], [0, 6]) == [2, 2]
+
+
+def test_large_each_value_opposite_on_circle():
+    n = 100_000
+    nums = list(range(n // 2)) * 2
+    assert solve_queries(nums, list(range(n))) == [n // 2] * n

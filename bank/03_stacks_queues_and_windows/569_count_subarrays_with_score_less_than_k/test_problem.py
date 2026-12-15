@@ -23,3 +23,10 @@ def test_count_subarrays_everything_counts():
 
 def test_count_subarrays_k_one_nothing_counts():
     assert count_subarrays([1, 2, 3], 1) == 0
+
+
+def test_large_ones_with_length_cap():
+    n = 100_000
+    m = 30_000
+    expected = m * (n + 1) - m * (m + 1) // 2
+    assert count_subarrays([1] * n, m * m + 1) == expected

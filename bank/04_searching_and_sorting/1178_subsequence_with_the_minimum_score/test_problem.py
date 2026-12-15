@@ -27,3 +27,10 @@ def test_minimum_score_t_longer_than_s():
 
 def test_minimum_score_extra_character():
     assert minimum_score("abcab", "abxcab") == 1
+
+
+def test_large_one_missing_letter_one_extra_a():
+    m = 25_000
+    s = "a" * (2 * m - 1)
+    t = "a" * m + "b" + "a" * m
+    assert minimum_score(s, t) == 2

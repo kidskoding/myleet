@@ -23,3 +23,9 @@ def test_min_swaps_all_ones():
 
 def test_min_swaps_scattered():
     assert min_swaps([1, 0, 1, 0, 1, 0, 0, 1]) == 1
+
+
+def test_large_alternating_block_on_circle():
+    m = 50_000
+    nums = [1, 0] * m + [0] * (2 * m)
+    assert min_swaps(nums) == m // 2

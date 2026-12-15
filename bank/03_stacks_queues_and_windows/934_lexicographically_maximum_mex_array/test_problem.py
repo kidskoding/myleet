@@ -27,3 +27,8 @@ def test_maximum_mex_tail_without_zero():
 
 def test_maximum_mex_repeated_blocks():
     assert maximum_mex([0, 1, 1, 0, 2, 0]) == [3, 1]
+
+
+def test_large_many_short_segments():
+    m = 100_000
+    assert maximum_mex([0, 1] * m + [5]) == [2] * m + [0]

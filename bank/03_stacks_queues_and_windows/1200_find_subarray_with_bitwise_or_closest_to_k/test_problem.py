@@ -19,3 +19,9 @@ def test_minimum_difference_all_large():
 
 def test_minimum_difference_match_element():
     assert minimum_difference([5, 7, 9], 7) == 0
+
+
+def test_large_every_or_below_k():
+    n = 50_000
+    nums = [1 + i % 8 for i in range(n)]
+    assert minimum_difference(nums, 10**9) == 10**9 - 15

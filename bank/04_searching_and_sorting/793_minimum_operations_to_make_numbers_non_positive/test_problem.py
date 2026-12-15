@@ -23,3 +23,9 @@ def test_min_operations_y_dominates():
 
 def test_min_operations_large_values():
     assert min_operations([1_000_000_000], 1_000_000_000, 1) == 1
+
+
+def test_large_many_operations_needed():
+    n = 1_000
+    big = 10**9
+    assert min_operations([big] * n, 2, 1) == -(-n * big // (n + 1))

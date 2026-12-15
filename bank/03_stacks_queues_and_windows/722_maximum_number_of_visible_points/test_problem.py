@@ -23,3 +23,10 @@ def test_visible_points_zero_angle_same_direction():
 
 def test_visible_points_full_circle():
     assert visible_points([[1, 0], [0, 1], [-1, 0], [0, -1]], 360, [0, 0]) == 4
+
+
+def test_large_two_opposite_crowds():
+    east = [[51 + i % 50, 50] for i in range(20_000)]
+    west = [[i % 50, 50] for i in range(30_000)]
+    here = [[50, 50]] * 10
+    assert visible_points(east + west + here, 179, [50, 50]) == 30_010

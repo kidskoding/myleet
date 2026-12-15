@@ -19,3 +19,9 @@ def test_count_subarrays_all_equal():
 
 def test_count_subarrays_k_one_counts_windows_with_max():
     assert count_subarrays([1, 3, 1, 3, 1], 1) == 12
+
+
+def test_large_all_equal_half_needed():
+    n = 100_000
+    k = n // 2
+    assert count_subarrays([7] * n, k) == (n - k + 1) * (n - k + 2) // 2

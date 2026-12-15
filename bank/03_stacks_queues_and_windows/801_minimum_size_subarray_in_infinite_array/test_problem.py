@@ -23,3 +23,11 @@ def test_min_size_subarray_many_copies_plus_rest():
 
 def test_min_size_subarray_single_element():
     assert min_size_subarray([5], 15) == 3
+
+
+def test_large_long_run_of_ones():
+    n = 100_000
+    big = 100_000
+    nums = [1] * (n - 1) + [big]
+    total = n - 1 + big
+    assert min_size_subarray(nums, 3 * total + n - 1) == 3 * n + n - 1

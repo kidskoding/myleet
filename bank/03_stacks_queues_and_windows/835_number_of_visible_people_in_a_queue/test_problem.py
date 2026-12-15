@@ -19,3 +19,8 @@ def test_can_see_persons_count_increasing():
 
 def test_can_see_persons_count_decreasing():
     assert can_see_persons_count([3, 2, 1]) == [1, 1, 0]
+
+
+def test_large_strictly_decreasing():
+    n = 100_000
+    assert can_see_persons_count(list(range(n, 0, -1))) == [1] * (n - 1) + [0]

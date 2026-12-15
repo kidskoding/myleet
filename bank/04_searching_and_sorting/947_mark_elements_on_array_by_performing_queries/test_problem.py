@@ -23,3 +23,12 @@ def test_unmarked_sum_array_ties_use_smallest_index():
 
 def test_unmarked_sum_array_k_exceeds_remaining():
     assert unmarked_sum_array([4, 3, 2, 1], [[0, 3], [1, 3]]) == [0, 0]
+
+
+def test_large_descending_values_repeat_query():
+    n = 100_000
+    q = 50_000
+    nums = list(range(n, 0, -1))
+    total = n * (n + 1) // 2
+    expected = [total - (t + 1) * (t + 2) // 2 for t in range(1, q + 1)]
+    assert unmarked_sum_array(nums, [[n - 1, 1]] * q) == expected

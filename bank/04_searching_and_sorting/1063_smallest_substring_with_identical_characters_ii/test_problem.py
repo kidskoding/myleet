@@ -27,3 +27,8 @@ def test_min_length_no_ops():
 
 def test_min_length_alternating_needs_odd_pattern():
     assert min_length("1001", 2) == 1
+
+
+def test_large_one_long_run_one_flip():
+    n = 100_000
+    assert min_length("0" * n, 1) == n // 2
