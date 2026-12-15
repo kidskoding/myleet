@@ -62,6 +62,7 @@ myleet/
 │   │       └── NNN_<problem>/          problem.toml, starter.py, test_problem.py, [solution.py]
 ├── bank/                    playlist-only trackable problems (not on the map / Today new)
 ├── playlists/               company sets as TOML; the NNN_ prefix is display order, the slug after it is permanent
+├── lists/                   public study lists (NeetCode 150, Blind 75) as TOML sections; shown under Learn at /lists/<slug>
 ├── mock-interviews/
 ├── tools/evidence/          collects candidate-reported problems from public posts (see its README)
 ├── tools/demo/              seed.py: the local-only demo learner `just dev` signs in as
@@ -133,6 +134,8 @@ Size each technique (each `techniques/NN_<technique>/` folder) to the number of 
 A playlist problem that no module teaches goes in `bank/<NN_topic>/<NNN_slug>/` (same files as a curriculum problem, plus a `solution.py`) so playlists can open it in the trainer. Those problems are playlist-only: not on the map, never offered as new on Today.
 
 Company-specific drilling belongs in `playlists/<company>.toml`. These should be curated practice plans, not claims about exact company interview questions. Each playlist is `playlists/NNN_<company>.toml` with `title`, `group`, `focus`, `review_modules`, and one ordered list of `[[entries]]` (`title`, `url`) with the main high-signal LeetCode-style problems, most asked first; every entry's URL must match a curriculum or playlist-only (`bank/`) problem so it opens on our site; add a missing problem to `bank/` rather than leaving an entry that opens on LeetCode. Each playlist's `focus` is one sentence about live coding rounds only ("Live coding focuses on graphs, trees and heaps"), since that is what the product trains for; never online assessments, behavioral, design, debugging or culture rounds. The set's problems must match it: the first topic named gets the largest share. Cite the sources it is based on in a `# Sources (checked <date>):` comment at the top of the file, preferring United States interview reports and labelling any from other locations with the place. Do not split playlists into warmup/core/stretch tiers. Do not force a fixed problem count; include enough problems to cover the company's core live-coding techniques. Avoid excessive cross-company overlap by repeating only deliberate anchor problems and otherwise choosing different high-signal problems from the same technique family.
+
+Study lists in `lists/NNN_<slug>.toml` are well-known public lists, kept in their authors' order and sections: `title`, `credit`, `source`, `about` (UI copy, no trailing period), then `[[sections]]` with `title` and `[[sections.entries]]` (`title`, `url`). They are not company sets, so they never take a `group` or `focus` and don't show on Companies. Every entry must open a curriculum or `bank/` problem and appear once; cite where the list was checked in a comment at the top. Never change the slug after the prefix.
 
 Playlist `group` is one of Big Tech, AI & Startups, Consumer and Business Tech, Trading Firms, Fortune 500. Bucket by recruiting/interview shape, not industry taxonomy:
 

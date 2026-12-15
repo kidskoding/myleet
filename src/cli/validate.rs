@@ -65,8 +65,12 @@ fn validate<O: Write, E: Write>(
         return 1;
     }
     let curriculum = c.curriculum().count();
+    let lists = match c.lists.len() {
+        1 => "1 study list".to_string(),
+        n => format!("{n} study lists"),
+    };
     out.line(&format!(
-        "{} {curriculum} curriculum problems, {} playlist-only, {} playlists",
+        "{} {curriculum} curriculum problems, {} playlist-only, {} playlists, {lists}",
         out.paint(Tone::Pass, "ok:"),
         ids.len() - curriculum,
         c.playlists.len()
@@ -125,7 +129,7 @@ mod tests {
         let (code, out) = check(root.path(), false);
         assert_eq!(code, 0, "{out}");
         assert!(
-            out.contains("ok: 4 curriculum problems, 1 playlist-only, 2 playlists"),
+            out.contains("ok: 4 curriculum problems, 1 playlist-only, 2 playlists, 1 study list"),
             "{out}"
         );
     }

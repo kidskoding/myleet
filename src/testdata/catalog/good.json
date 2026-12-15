@@ -220,5 +220,36 @@
         }
       ]
     }
+  ],
+  "lists": [
+    {
+      "id": "01_starter",
+      "title": "Starter",
+      "credit": "Someone",
+      "source": "https://example.com/starter",
+      "about": "A small list",
+      "sections": [
+        {
+          "title": "Hashing",
+          "entries": [
+            {
+              "title": "Two Sum",
+              "url": "https://leetcode.com/problems/two-sum/",
+              "problem": 3
+            }
+          ]
+        },
+        {
+          "title": "Design",
+          "entries": [
+            {
+              "title": "Logger Rate Limiter",
+              "url": "https://leetcode.com/problems/logger-rate-limiter/",
+              "problem": 4
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

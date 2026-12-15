@@ -51,6 +51,11 @@ export async function fetchNote(path: string): Promise<string> {
   return (await get(`notes/${path}`)).text();
 }
 
+/** List pages use the list file's id without its `NNN_` order prefix, like company pages. */
+export function listSlug(listId: string): string {
+  return listId.replace(/^\d+_/, "");
+}
+
 /** Company pages use the playlist id without its `NNN_` order prefix. */
 export function companySlug(playlistId: string): string {
   return playlistId.replace(/^\d+_/, "");

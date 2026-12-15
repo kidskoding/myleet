@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { listedCompany } from "../lib/catalog";
 import { buildCatalog } from "../lib/build-catalog";
 import type { PaletteItem } from "../lib/palette-search";
-import { companyHref, moduleHref, noteHref, problemHref } from "../lib/routes";
+import { companyHref, listHref, moduleHref, noteHref, problemHref } from "../lib/routes";
 
 // The palette's search index, built once: titles and links only, a fraction of catalog.json.
 export const GET: APIRoute = () => {
@@ -37,5 +37,9 @@ export const GET: APIRoute = () => {
   }
   for (const pl of c.playlists.filter(listedCompany))
     items.push({ key: `c:${pl.id}`, kind: "company", title: pl.title, hint: pl.group, href: companyHref(pl.id) });
+  for (const l of c.lists ?? []) {
+    const n = l.sections.reduce((k, s) => k + s.entries.length, 0);
+    items.push({ key: `l:${l.id}`, kind: "note", title: l.title, hint: `Study list, ${n} problems`, href: listHref(l.id) });
+  }
   return new Response(JSON.stringify(items), { headers: { "content-type": "application/json" } });
 };

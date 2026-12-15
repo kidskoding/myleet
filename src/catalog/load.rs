@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -7,8 +7,8 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
 use super::{
-    Catalog, DEFAULT_SAY_ALOUD, Difficulty, GROUPS, Module, Note, Playlist, PlaylistEntry, Problem,
-    Technique, slug_of,
+    Catalog, DEFAULT_SAY_ALOUD, Difficulty, GROUPS, ListSection, Module, Note, Playlist,
+    PlaylistEntry, Problem, StudyList, Technique, slug_of,
 };
 use crate::godur;
 
@@ -47,6 +47,23 @@ struct PlaylistFile {
     title: String,
     group: String,
     focus: String,
+    entries: Vec<EntryFile>,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct ListFile {
+    title: String,
+    credit: String,
+    source: String,
+    about: String,
+    sections: Vec<SectionFile>,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct SectionFile {
+    title: String,
     entries: Vec<EntryFile>,
 }
 
@@ -134,6 +151,7 @@ struct Loader<'a> {
     problems: Vec<Problem>,
     by_id: HashMap<String, usize>,
     playlists: Vec<Playlist>,
+    lists: Vec<StudyList>,
 }
 
 impl Loader<'_> {
@@ -277,13 +295,19 @@ impl Loader<'_> {
         self.load_techniques(bank, dir);
     }
 
-    fn load_playlists(&mut self) {
+    /// LeetCode slug to problem index; the first problem with a slug wins.
+    fn by_slug(&self) -> HashMap<String, usize> {
         let mut by_slug: HashMap<String, usize> = HashMap::new();
         for p in &self.problems {
             if !p.url.is_empty() {
                 by_slug.entry(slug_of(&p.url)).or_insert(p.order);
             }
         }
+        by_slug
+    }
+
+    fn load_playlists(&mut self) {
+        let by_slug = self.by_slug();
         let mut out = Vec::new();
         for f in sorted_files(&self.root.join("playlists"), "toml") {
             let pf: PlaylistFile = match decode(&f) {
@@ -346,6 +370,83 @@ impl Loader<'_> {
         });
         self.playlists = out;
     }
+
+    /// Study lists from `lists/`. Every entry must open a problem here, once per list.
+    fn load_lists(&mut self) {
+        let by_slug = self.by_slug();
+        let mut out = Vec::new();
+        for f in sorted_files(&self.root.join("lists"), "toml") {
+            let lf: ListFile = match decode(&f) {
+                Ok(lf) => lf,
+                Err(e) => {
+                    self.report(&f, e);
+                    continue;
+                }
+            };
+            let mut ok = true;
+            if lf.title.is_empty() {
+                self.report(&f, "missing title");
+                ok = false;
+            }
+            if lf.sections.is_empty() {
+                self.report(&f, "no sections");
+                ok = false;
+            }
+            let mut seen = HashSet::new();
+            let mut sections = Vec::new();
+            for sf in lf.sections {
+                if sf.entries.is_empty() {
+                    self.report(&f, format_args!("section {:?} has no entries", sf.title));
+                    ok = false;
+                }
+                let mut entries = Vec::new();
+                for e in sf.entries {
+                    let problem = by_slug.get(&slug_of(&e.url)).copied();
+                    match problem {
+                        None => {
+                            self.report(
+                                &f,
+                                format_args!(
+                                    "{:?} ({}) opens no curriculum or bank problem",
+                                    e.title, e.url
+                                ),
+                            );
+                            ok = false;
+                        }
+                        Some(i) if !seen.insert(i) => {
+                            self.report(&f, format_args!("{:?} is listed twice", e.title));
+                            ok = false;
+                        }
+                        Some(_) => {}
+                    }
+                    entries.push(PlaylistEntry {
+                        problem,
+                        title: e.title,
+                        url: e.url,
+                    });
+                }
+                sections.push(ListSection {
+                    title: sf.title,
+                    entries,
+                });
+            }
+            if ok {
+                out.push(StudyList {
+                    id: f
+                        .file_stem()
+                        .unwrap_or_default()
+                        .to_string_lossy()
+                        .into_owned(),
+                    title: lf.title,
+                    credit: lf.credit,
+                    source: lf.source,
+                    about: lf.about,
+                    sections,
+                });
+            }
+        }
+        self.lists = out;
+    }
 }
 
 fn notes_in(dir: &Path) -> Vec<Note> {
@@ -402,6 +503,7 @@ pub fn load(root: &Path) -> Result<Catalog, LoadError> {
         problems: Vec::new(),
         by_id: HashMap::new(),
         playlists: Vec::new(),
+        lists: Vec::new(),
     };
     for md in modules {
         let mf: ModuleFile = match decode(&md.path.join("module.toml")) {
@@ -426,14 +528,17 @@ pub fn load(root: &Path) -> Result<Catalog, LoadError> {
     l.load_bank(&root.join("bank"));
     let guide = load_guide(&root.join("guide"));
     l.load_playlists();
+    l.load_lists();
     if l.errs.is_empty() {
-        Ok(Catalog::new(
+        let mut c = Catalog::new(
             root.to_path_buf(),
             guide,
             l.modules,
             l.playlists,
             l.problems,
-        ))
+        );
+        c.lists = l.lists;
+        Ok(c)
     } else {
         Err(LoadError(l.errs))
     }
@@ -511,6 +616,8 @@ mod tests {
             "duplicate id \"dup\"",
             "test_problem.py",
             "invalid difficulty \"brutal\"",
+            "\"Not Here\" (https://leetcode.com/problems/not-here/) opens no curriculum or bank problem",
+            "section \"Empty\" has no entries",
         ] {
             assert!(err.contains(want), "missing {want:?} in:\n{err}");
         }
@@ -527,6 +634,31 @@ mod tests {
         );
         assert_eq!(c.problems()[pl.entries[0].problem.unwrap()].id, "two-sum");
         assert!(pl.entries[1].problem.is_none());
+    }
+
+    #[test]
+    fn lists_keep_their_sections_and_order() {
+        let c = good();
+        assert_eq!(c.lists.len(), 1);
+        let l = &c.lists[0];
+        assert_eq!((l.id.as_str(), l.title.as_str()), ("01_starter", "Starter"));
+        let titles: Vec<&str> = l.sections.iter().map(|s| s.title.as_str()).collect();
+        assert_eq!(titles, ["Hashing", "Design"]);
+        let ids: Vec<&str> = l.problems().map(|i| c.problems()[i].id.as_str()).collect();
+        assert_eq!(ids, ["two-sum", "logger-rate-limiter"]);
+    }
+
+    #[test]
+    fn real_lists_open_a_problem_for_every_entry() {
+        let c = load(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap_or_else(|e| panic!("{e}"));
+        let size = |id: &str| {
+            c.lists
+                .iter()
+                .find(|l| l.id == id)
+                .map(|l| l.problems().count())
+        };
+        assert_eq!(size("001_neetcode-150"), Some(150));
+        assert_eq!(size("002_blind-75"), Some(75));
     }
 
     #[test]

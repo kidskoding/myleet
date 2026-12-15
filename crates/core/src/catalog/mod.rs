@@ -7,7 +7,8 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 
 pub use data::{
-    CatalogData, EntryData, ModuleData, NoteData, PlaylistData, ProblemData, TechniqueData,
+    CatalogData, EntryData, ListData, ModuleData, NoteData, PlaylistData, ProblemData, SectionData,
+    TechniqueData,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -132,6 +133,36 @@ pub struct Playlist {
     pub entries: Vec<PlaylistEntry>,
 }
 
+/// One section of a study list, such as "Sliding Window" in the NeetCode 150.
+#[derive(Debug)]
+pub struct ListSection {
+    pub title: String,
+    pub entries: Vec<PlaylistEntry>,
+}
+
+/// A well-known study list (the NeetCode 150, the Blind 75) in its own sections and order.
+/// Unlike a company set, every entry opens a problem here: loading fails on one that doesn't.
+#[derive(Debug)]
+pub struct StudyList {
+    pub id: String,
+    pub title: String,
+    /// Who made the list, for the credit line.
+    pub credit: String,
+    /// Where the list itself lives.
+    pub source: String,
+    pub about: String,
+    pub sections: Vec<ListSection>,
+}
+
+impl StudyList {
+    /// The list's problems in list order.
+    pub fn problems(&self) -> impl Iterator<Item = usize> + '_ {
+        self.sections
+            .iter()
+            .flat_map(|s| s.entries.iter().filter_map(|e| e.problem))
+    }
+}
+
 /// A guide or module note.
 #[derive(Debug)]
 pub struct Note {
@@ -145,6 +176,7 @@ pub struct Catalog {
     pub guide: Vec<Note>,
     pub modules: Vec<Module>,
     pub playlists: Vec<Playlist>,
+    pub lists: Vec<StudyList>,
     problems: Vec<Problem>,
     by_id: HashMap<String, usize>,
 }
@@ -167,6 +199,7 @@ impl Catalog {
             guide,
             modules,
             playlists,
+            lists: Vec::new(),
             problems,
             by_id,
         }

@@ -7,6 +7,7 @@ import Base from "../../layouts/Base.astro";
 import { buildCatalog } from "../../lib/build-catalog";
 import { companySlug } from "../../lib/catalog";
 import { companyLogo } from "../../lib/company-logos";
+import { companyProblemHref } from "../../lib/practice-context";
 import { problemHref, ROUTES } from "../../lib/routes";
 import { icon } from "../../lib/ui/icons";
 import type { Playlist } from "../../lib/types";
@@ -87,7 +88,7 @@ const example = pick !== undefined ? c.problems[pick] : undefined;
         </div>
         <p class="active-technique" data-active-technique hidden aria-live="polite"></p>
         <ol class="panel set queue" aria-label={`${p.title} practice set, most asked first`} data-set>
-          <Fragment set:html={p.entries.map((e, i) => setRow(c, e, i + 1, undefined, undefined, 0, slug).value).join("")} />
+          <Fragment set:html={p.entries.map((e, i) => setRow(c, e, i + 1, undefined, undefined, 0, (id) => companyProblemHref(id, slug)).value).join("")} />
         </ol>
         {n > SET_FOLD && <button type="button" class="btn btn-ghost btn-flush more" data-show-all aria-expanded="false">Show all {n}</button>}
         <p class="set-foot" data-set-foot hidden></p>

@@ -6,7 +6,10 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
-use super::{Catalog, Difficulty, Module, Note, Playlist, PlaylistEntry, Problem, Technique};
+use super::{
+    Catalog, Difficulty, ListSection, Module, Note, Playlist, PlaylistEntry, Problem, StudyList,
+    Technique,
+};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CatalogData {
@@ -14,6 +17,9 @@ pub struct CatalogData {
     pub modules: Vec<ModuleData>,
     pub problems: Vec<ProblemData>,
     pub playlists: Vec<PlaylistData>,
+    /// Study lists such as the NeetCode 150; left out of the file when there are none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub lists: Vec<ListData>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -73,11 +79,43 @@ pub struct PlaylistData {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ListData {
+    pub id: String,
+    pub title: String,
+    pub credit: String,
+    pub source: String,
+    pub about: String,
+    pub sections: Vec<SectionData>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SectionData {
+    pub title: String,
+    pub entries: Vec<EntryData>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct EntryData {
     pub title: String,
     pub url: String,
     /// Index into `problems` when the entry is a tracked problem.
     pub problem: Option<usize>,
+}
+
+fn entry_data(e: &PlaylistEntry) -> EntryData {
+    EntryData {
+        title: e.title.clone(),
+        url: e.url.clone(),
+        problem: e.problem,
+    }
+}
+
+fn entry(e: EntryData) -> PlaylistEntry {
+    PlaylistEntry {
+        title: e.title,
+        url: e.url,
+        problem: e.problem,
+    }
 }
 
 fn rel(root: &Path, path: &Path) -> String {
@@ -160,13 +198,24 @@ impl Catalog {
                     title: pl.title.clone(),
                     group: pl.group.clone(),
                     focus: pl.focus.clone(),
-                    entries: pl
-                        .entries
+                    entries: pl.entries.iter().map(entry_data).collect(),
+                })
+                .collect(),
+            lists: self
+                .lists
+                .iter()
+                .map(|l| ListData {
+                    id: l.id.clone(),
+                    title: l.title.clone(),
+                    credit: l.credit.clone(),
+                    source: l.source.clone(),
+                    about: l.about.clone(),
+                    sections: l
+                        .sections
                         .iter()
-                        .map(|e| EntryData {
-                            title: e.title.clone(),
-                            url: e.url.clone(),
-                            problem: e.problem,
+                        .map(|s| SectionData {
+                            title: s.title.clone(),
+                            entries: s.entries.iter().map(entry_data).collect(),
                         })
                         .collect(),
                 })
@@ -194,6 +243,12 @@ impl Catalog {
         for pl in &d.playlists {
             if pl.entries.iter().any(|e| e.problem.is_some_and(|i| i >= n)) {
                 return bad(format!("playlist {} problem index", pl.id));
+            }
+        }
+        for l in &d.lists {
+            let mut entries = l.sections.iter().flat_map(|s| &s.entries);
+            if entries.any(|e| e.problem.is_some_and(|i| i >= n)) {
+                return bad(format!("list {} problem index", l.id));
             }
         }
         let problems = d
@@ -251,19 +306,32 @@ impl Catalog {
                 title: pl.title,
                 group: pl.group,
                 focus: pl.focus,
-                entries: pl
-                    .entries
+                entries: pl.entries.into_iter().map(entry).collect(),
+            })
+            .collect();
+        let lists = d
+            .lists
+            .into_iter()
+            .map(|l| StudyList {
+                id: l.id,
+                title: l.title,
+                credit: l.credit,
+                source: l.source,
+                about: l.about,
+                sections: l
+                    .sections
                     .into_iter()
-                    .map(|e| PlaylistEntry {
-                        title: e.title,
-                        url: e.url,
-                        problem: e.problem,
+                    .map(|s| ListSection {
+                        title: s.title,
+                        entries: s.entries.into_iter().map(entry).collect(),
                     })
                     .collect(),
             })
             .collect();
         let guide = d.guide.into_iter().map(|n| note(&root, n)).collect();
-        Ok(Catalog::new(root, guide, modules, playlists, problems))
+        let mut c = Catalog::new(root, guide, modules, playlists, problems);
+        c.lists = lists;
+        Ok(c)
     }
 
     pub fn from_json(json: &str, root: PathBuf) -> Result<Catalog, String> {
@@ -284,6 +352,8 @@ mod tests {
         let again = serde_json::to_string_pretty(&c.to_data()).unwrap() + "\n";
         assert_eq!(again, GOOD_JSON);
         assert_eq!(c.problem("two-sum").map(|p| p.order), Some(3));
+        let list = &c.lists[0];
+        assert_eq!(list.problems().collect::<Vec<_>>(), [3, 4]);
     }
 
     #[test]
@@ -293,6 +363,9 @@ mod tests {
         assert!(Catalog::from_data(d, PathBuf::new()).is_err());
         let mut d = good_catalog().to_data();
         d.playlists[0].entries[0].problem = Some(999);
+        assert!(Catalog::from_data(d, PathBuf::new()).is_err());
+        let mut d = good_catalog().to_data();
+        d.lists[0].sections[0].entries[0].problem = Some(999);
         assert!(Catalog::from_data(d, PathBuf::new()).is_err());
     }
 }
