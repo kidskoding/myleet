@@ -21,8 +21,9 @@ def test_maximum_coins_best_window_ends_at_segment_end():
     assert maximum_coins([[1, 4, 1], [5, 6, 10]], 3) == 21
 
 
-def test_large_increasing_unit_segments():
+def test_large_unit_segments_with_one_rich_stretch():
     m = 30_000
     k = m // 2
-    coins = [[i, i, i] for i in range(m, 0, -1)]
-    assert maximum_coins(coins, k) == sum(range(m - k + 1, m + 1))
+    for start in (m // 3, m - k + 1):
+        coins = [[i, i, 1000 if start <= i < start + k else 1] for i in range(m, 0, -1)]
+        assert maximum_coins(coins, k) == 1000 * k

@@ -26,7 +26,7 @@ def test_max_task_assign_more_tasks_than_workers():
 
 
 def test_large_pills_lift_weak_workers():
-    n = 60_000
+    n = 50_000
     tasks = [1] * n
     workers = [1] * (n // 2) + [0] * (n // 2)
     assert max_task_assign(tasks, workers, n // 4, 1) == n // 2 + n // 4

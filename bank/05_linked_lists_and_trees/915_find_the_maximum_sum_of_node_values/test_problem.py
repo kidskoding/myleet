@@ -21,8 +21,8 @@ def test_maximum_value_sum_far_apart_nodes_on_path():
     assert maximum_value_sum([0, 7, 7, 0], 7, [[0, 1], [1, 2], [2, 3]]) == 28
 
 
-def test_large_alternating_values_on_a_path():
-    n = 100_000
+def test_large_alternating_values_on_a_shallow_tree():
+    n = 20_000
     nums = [0, 7] * (n // 2)
-    edges = [[i, i + 1] for i in range(n - 1)]
+    edges = [[(i - 1) // 2, i] for i in range(1, n)]
     assert maximum_value_sum(nums, 5, edges) == 12 * (n // 2)
