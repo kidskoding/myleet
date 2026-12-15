@@ -2,6 +2,7 @@
 // copy is pushed by lib/account.ts when signed in. Theme lives under its own key so the
 // blocking head script can read it before first paint.
 import { DEFAULT_ACCENT, SITE_FLAVOR, flavorTokens, isAccent, type Accent, type Flavor, type NightFlavor } from "./flavors";
+import type { Lang } from "./langs";
 import { localDay } from "./streak";
 import type { Availability, BusyBlock, Difficulty, Interview, PlanMove, PlanSettings } from "./types";
 
@@ -67,6 +68,8 @@ export interface Prefs {
   /** Notes and problem statements: Literata, or JetBrains Mono (<html data-read-font="mono">). */
   readFont: "literata" | "mono";
   editor: EditorPrefs;
+  /** The language the learner solves in. Synced, so every device opens problems in it. */
+  language: Lang;
   newPerDay: number;
   /** Minutes per difficulty. */
   timeTargets: Record<Difficulty, number>;
@@ -93,6 +96,7 @@ export const DEFAULT_PREFS: Prefs = {
   font: "archivo",
   readFont: "literata",
   editor: { keymap: "standard", fontSize: 14, ligatures: true, minimap: false, indent: 4, formatOnSave: true, runOnSave: false },
+  language: "python",
   newPerDay: 3,
   timeTargets: { easy: 15, medium: 25, hard: 40 },
   reminders: { on: false, time: "19:00", lead: 15, quietFrom: "23:00", quietTo: "08:00" },

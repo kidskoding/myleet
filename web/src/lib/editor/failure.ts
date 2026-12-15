@@ -2,6 +2,7 @@
 // the solution.py line to mark, the call, expected vs got, the exception, and the
 // output that test printed.
 
+import { camel } from "../langs/spec";
 import type { RunResult, TestResult } from "../runner/types";
 
 export interface Failure {
@@ -81,11 +82,35 @@ export function returnLine(code: string, name: string): number | null {
   return found;
 }
 
-export function parseFailure(t: TestResult, output: string, code: string): Failure {
+/** Python's `None`, `True` and `False` as JavaScript writes them, leaving quoted text alone. */
+export function jsValues(s: string): string {
+  return s.replace(/('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|\b(None|True|False)\b/g, (m, quoted: string | undefined, word: string | undefined) =>
+    quoted ? m : word === "None" ? "null" : word === "True" ? "true" : "false",
+  );
+}
+
+/**
+ * The same failure for code in another language. The Python traceback only reaches the
+ * bridge, so the line comes from the `(line N)` the bridge adds to a thrown error, and
+ * names and values are written the way that language writes them.
+ */
+function foreignFailure(f: Failure): Failure {
+  const line = f.error ? /\(line (\d+)\)$/.exec(f.error) : null;
+  return {
+    ...f,
+    line: line ? Number(line[1]) : null,
+    fromTraceback: !!line,
+    input: f.input ? jsValues(f.input.replace(/^(\w+)\(/, (_, name: string) => `${camel(name)}(`)) : null,
+    expected: f.expected !== null ? jsValues(f.expected) : null,
+    got: f.got !== null ? jsValues(f.got) : null,
+  };
+}
+
+export function parseFailure(t: TestResult, output: string, code: string, foreign = false): Failure {
   const text = t.detail || t.message;
   const f: Failure = {
     test: t.name,
-    line: tracebackLine(text),
+    line: foreign ? null : tracebackLine(text),
     fromTraceback: true,
     input: null,
     expected: null,
@@ -110,6 +135,7 @@ export function parseFailure(t: TestResult, output: string, code: string): Failu
   }
   const errs = lines.filter((l) => /^E\s+\w*(Error|Exception|Interrupt)\b/.test(l) || /^E\s+\w+Error:/.test(l));
   if (errs.length && f.got === null) f.error = errs[errs.length - 1]!.replace(/^E\s+/, "").trim();
+  if (foreign) return foreignFailure(f);
   if (f.line === null && f.got !== null && f.input) {
     const fn = /^(\w+)\(/.exec(f.input)?.[1];
     const r = fn ? returnLine(code, fn) : null;
@@ -136,8 +162,8 @@ export function chipText(f: Failure, max = 72): string {
 }
 
 /** Failing tests, then the collection error when nothing ran (a syntax error). */
-export function failures(r: RunResult, code: string): Failure[] {
-  return r.tests.filter((t) => t.outcome === "failed" || t.outcome === "error").map((t) => parseFailure(t, r.output, code));
+export function failures(r: RunResult, code: string, foreign = false): Failure[] {
+  return r.tests.filter((t) => t.outcome === "failed" || t.outcome === "error").map((t) => parseFailure(t, r.output, code, foreign));
 }
 
 /** "Expected 0 / Got 1" row text for one test, or null when it is not a wrong answer. */

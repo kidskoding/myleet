@@ -179,6 +179,7 @@ export function runTests(py: PyodideAPI, test: string, code: string, onTest?: (n
   ).length;
   const slow = foreign ? tests.find((t) => t.message.includes("MyleetTooSlow")) : undefined;
   if (slow) {
+    const budget = Number(/over a (\d+) ms budget/.exec(slow.message + slow.detail)?.[1] ?? 0);
     return {
       tests: [],
       passed: 0,
@@ -189,6 +190,7 @@ export function runTests(py: PyodideAPI, test: string, code: string, onTest?: (n
       error: null,
       output: "",
       durationMs: performance.now() - start,
+      ...(budget ? { budgetMs: budget } : {}),
     };
   }
   const untouched = foreign ? foreign.code.trim() === foreign.starter.trim() : notImplemented === failing.length;

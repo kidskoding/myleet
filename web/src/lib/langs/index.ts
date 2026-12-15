@@ -9,6 +9,8 @@ export type Lang = "python" | "javascript" | "typescript";
 export interface LangInfo {
   id: Lang;
   label: string;
+  /** The editor tab's file name. */
+  file: string;
   /** What the editor's status line says runs the code. */
   runtime: string;
   /**
@@ -19,15 +21,15 @@ export interface LangInfo {
 }
 
 export const LANGS: Record<Lang, LangInfo> = {
-  python: { id: "python", label: "Python", runtime: "Python 3.14, Pyodide", budgetMs: null },
-  javascript: { id: "javascript", label: "JavaScript", runtime: "JavaScript, V8", budgetMs: 250 },
-  typescript: { id: "typescript", label: "TypeScript", runtime: "TypeScript, V8", budgetMs: 250 },
+  python: { id: "python", label: "Python", file: "solution.py", runtime: "Python 3.14, Pyodide", budgetMs: null },
+  javascript: { id: "javascript", label: "JavaScript", file: "solution.js", runtime: "JavaScript in your browser", budgetMs: 250 },
+  typescript: { id: "typescript", label: "TypeScript", file: "solution.ts", runtime: "TypeScript in your browser", budgetMs: 250 },
 };
 
 export const LANG_ORDER: Lang[] = ["python", "javascript", "typescript"];
 
 export function isLang(x: unknown): x is Lang {
-  return typeof x === "string" && x in LANGS;
+  return typeof x === "string" && Object.hasOwn(LANGS, x);
 }
 
 /** Why a problem can only be solved in Python, or null when any language works. */

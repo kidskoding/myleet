@@ -1,6 +1,6 @@
-// One mapping from Python syntax to token classes, shared by the server-rendered starter
-// (paint before JS) and CodeMirror, so the swap from static HTML to the editor never
-// shifts or recolours text. Colours live in CSS (`.sk` reads `--syn-keyword`, ...).
+// One mapping from syntax to token classes, shared by the server-rendered starter (paint
+// before JS) and CodeMirror, so the swap from static HTML to the editor never shifts or
+// recolours text. The tags are language-neutral, so JavaScript and TypeScript use it too. Colours live in CSS (`.sk` reads `--syn-keyword`, ...).
 
 import { highlightTree, tagHighlighter, tags as t } from "@lezer/highlight";
 import { parser } from "@lezer/python";
@@ -11,7 +11,7 @@ export const synHighlighter = tagHighlighter([
   { tag: [t.function(t.definition(t.variableName)), t.definition(t.className)], class: "sd" },
   { tag: [t.string, t.special(t.string), t.escape], class: "ss" },
   { tag: t.number, class: "sn" },
-  { tag: t.lineComment, class: "sc" },
+  { tag: [t.lineComment, t.blockComment, t.docComment], class: "sc" },
   {
     tag: [t.arithmeticOperator, t.bitwiseOperator, t.compareOperator, t.definitionOperator, t.updateOperator, t.derefOperator],
     class: "so",

@@ -211,6 +211,16 @@ pub enum SetupHide {
     Leetcode,
 }
 
+/// The language the learner solves in; every problem's tests are Python, and the web app
+/// grades the others through a bridge.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Language {
+    Python,
+    Javascript,
+    Typescript,
+}
+
 /// One line of "Change plan" history; devices union these by `date|kind|text`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -343,6 +353,9 @@ pub struct Extra {
     /// Parts of "Finish setting up" the learner hid.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub setup_hidden: Option<Vec<SetupHide>>,
+    /// The language the learner solves in.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language: Option<Language>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -445,6 +458,7 @@ pub struct SettingsPatch {
     pub focus_topics: Option<Vec<String>>,
     pub aims: Option<Vec<Aim>>,
     pub setup_hidden: Option<Vec<SetupHide>>,
+    pub language: Option<Language>,
 }
 
 impl Settings {
@@ -661,6 +675,9 @@ impl Extra {
                 return Err("focus_topics must be module ids".to_string());
             }
             x.focus_topics = Some(v);
+        }
+        if let Some(v) = p.language {
+            x.language = Some(v);
         }
         if let Some(v) = p.aims.clone() {
             if v.iter().enumerate().any(|(i, a)| v[..i].contains(a)) {
@@ -1118,6 +1135,7 @@ mod tests {
                     "editor_ligatures":false,"editor_minimap":true,"editor_indent":2,
                     "editor_format_on_save":false,"editor_run_on_save":true,
                     "goal":"coop","plan_started_at":"2026-11-01","onboarded":true,"setup_hidden":["leetcode"],
+                    "language":"typescript",
                     "interviews":[{"date":"2026-12-15","company":"meta"},{"date":"2027-01-10","company":null}],
                     "plan_history":[{"date":"2026-11-15","kind":"date","text":"Set the interview for Dec 15"}],
                     "plan_ledger":{"2026-11-14":{"minutes":60,"sessions":2,"at":1763000000000}}}"#,
@@ -1133,6 +1151,8 @@ mod tests {
         assert!(s.apply(patch(r#"{"leetcode_username":"a b"}"#)).is_err());
         assert_eq!(s.extra.goal, Some(Some(Goal::Coop)));
         assert_eq!(s.extra.setup_hidden, Some(vec![SetupHide::Leetcode]));
+        assert_eq!(s.extra.language, Some(Language::Typescript));
+        assert!(serde_json::from_str::<SettingsPatch>(r#"{"language":"cobol"}"#).is_err());
         let cleared = s
             .apply(patch(r#"{"weekend_minutes":null,"goal":null}"#))
             .unwrap();

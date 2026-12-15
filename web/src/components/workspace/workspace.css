@@ -276,7 +276,16 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 .empty-hist { padding: var(--space-6); font-size: var(--text-sm); color: var(--ink-3); max-width: 46ch; }
 .back-row { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); font-size: var(--text-xs); color: var(--ink-3); }
 
-.ed-head .file { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-code); font-size: 0.8125rem; height: 40px; padding: 0 var(--space-2); box-shadow: inset 0 -2px 0 var(--accent); flex: none; }
+.ed-head .file { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-code); font-size: 0.8125rem; height: 40px; padding: 0 var(--space-2); box-shadow: inset 0 -2px 0 var(--accent); flex: none; color: var(--ink); border-radius: var(--radius-sm) var(--radius-sm) 0 0; transition: background-color var(--dur-fast) var(--ease-out); }
+.ed-head .file:hover, .ed-head .file[aria-expanded="true"] { background: var(--hover-wash); }
+.ed-head .file .chev { display: inline-flex; color: var(--ink-3); transition: transform var(--dur-fast) var(--ease-out); }
+.ed-head .file[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.menu [role="menuitemradio"] { display: flex; align-items: center; gap: var(--space-3); padding: 8px var(--space-3); border-radius: var(--radius-sm); text-align: left; color: var(--ink); font-size: var(--text-sm); }
+.menu [role="menuitemradio"]:hover:not(:disabled), .menu [role="menuitemradio"]:focus-visible { background: var(--surface-sunk); outline: none; }
+.menu [role="menuitemradio"]:disabled { color: var(--ink-3); }
+.menu [role="menuitemradio"] .tick { display: inline-flex; width: 14px; color: var(--accent); }
+.menu [role="menuitemradio"] .file-ext { margin-left: auto; font-family: var(--font-code); font-size: var(--text-xs); color: var(--ink-3); }
+.menu .menu-note { padding: 6px var(--space-3) 4px; font-size: var(--text-xs); color: var(--ink-3); max-width: 30ch; }
 .ed-head .saved { font-size: var(--text-xs); color: var(--ink-3); margin-left: var(--space-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .ed-head .tools { margin-left: auto; display: flex; gap: 2px; align-items: center; flex: none; }
 .mode-tag { font-size: var(--text-xs); font-weight: 650; color: var(--ink-2); background: var(--surface-sunk); padding: 3px 8px; border-radius: var(--radius-xs); margin-right: var(--space-2); font-variation-settings: "wdth" var(--wdth-tag); }
