@@ -21,9 +21,10 @@ def test_first_complete_index_last_paint():
     assert first_complete_index([1, 4, 2, 3], [[1, 2], [3, 4]]) == 2
 
 
-def test_large_diagonal_painted_last():
-    n = 350
-    mat = [[r * n + c + 1 for c in range(n)] for r in range(n)]
-    arr = [r * n + c + 1 for r in range(n) for c in range(n) if r != c]
-    arr += [r * n + r + 1 for r in range(n)]
-    assert first_complete_index(arr, mat) == n * n - n
+def test_large_one_cell_per_column_painted_last():
+    m, n = 10, 10_000
+    held = n // m
+    mat = [[r * n + c + 1 for c in range(n)] for r in range(m)]
+    arr = [mat[r][c] for r in range(m) for c in range(n) if c // held != r]
+    arr += [mat[r][c] for r in range(m) for c in range(r * held, (r + 1) * held)]
+    assert first_complete_index(arr, mat) == m * n - n

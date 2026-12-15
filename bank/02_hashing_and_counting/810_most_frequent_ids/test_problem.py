@@ -24,4 +24,4 @@ def test_most_frequent_ids_large_counts():
 def test_large_all_distinct_ids():
     n = 100_000
     freq = [i % 1_000 + 1 for i in range(n)]
-    assert most_frequent_ids(list(range(n)), freq) == [min(i, 999) + 1 for i in range(n)]
+    assert most_frequent_ids(list(range(1, n + 1)), freq) == [min(i, 999) + 1 for i in range(n)]

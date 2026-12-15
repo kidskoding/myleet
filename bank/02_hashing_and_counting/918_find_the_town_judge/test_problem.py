@@ -26,7 +26,7 @@ def test_find_judge_extra_trust_between_others():
 
 
 def test_large_judge_is_the_last_person():
-    n = 10_000
-    trust = [[a, a + k] for a in range(1, n - 9) for k in range(1, 10)]
-    trust += [[a, n] for a in range(1, n)]
-    assert find_judge(n, trust) == n
+    for n in range(1_000, 970, -1):
+        trust = [[a, a + k] for a in range(1, n - 9) for k in range(1, 10)]
+        trust += [[a, n] for a in range(1, n)]
+        assert find_judge(n, trust) == n

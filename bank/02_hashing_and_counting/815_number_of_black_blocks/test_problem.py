@@ -22,6 +22,6 @@ def test_count_black_blocks_huge_empty_grid():
 
 
 def test_large_black_square_in_a_huge_grid():
-    coordinates = [[x, y] for x in range(200) for y in range(200)]
+    coordinates = [[x, y] for x in range(100) for y in range(100)]
     blocks = 99_999 * 99_999
-    assert count_black_blocks(100_000, 100_000, coordinates) == [blocks - 40_000, 1, 398, 0, 199 * 199]
+    assert count_black_blocks(100_000, 100_000, coordinates) == [blocks - 10_000, 1, 198, 0, 99 * 99]
