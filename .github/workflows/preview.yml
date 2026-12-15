@@ -1,0 +1,105 @@
+name: Preview
+
+# Uploads each pull request as a Worker version with its own link and posts the link on
+# the PR. Uploading a version doesn't deploy it: production keeps serving master.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  preview:
+    # GitHub gives fork PRs no secrets, so only branches in this repository get a preview.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Checkout the PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Check the Cloudflare secrets are available
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID aren't visible to PR jobs. They're probably production environment secrets; add them as repository secrets too."
+            exit 1
+          fi
+
+      - name: Install Rust from rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            worker
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install just, wasm-pack and worker-build
+        uses: taiki-e/install-action@v2
+        with:
+          tool: just,wasm-pack,worker-build@0.9.0
+
+      - name: Build the web app
+        run: just web-build
+
+      - name: Install wrangler
+        working-directory: worker
+        run: bun install --frozen-lockfile
+
+      # No migrations here: a PR must never change production's database.
+      - name: Upload a preview version
+        id: upload
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
+        run: |
+          bunx wrangler versions upload --preview-alias "pr-$PR" --message "PR #$PR at ${SHA::7}"
+          read -r url version < <(jq -r 'select(.type == "version-upload") | "\(.preview_alias_url // .preview_url // "") \(.version_id)"' "$WRANGLER_OUTPUT_FILE_PATH") || true
+          if [ -z "$url" ]; then
+            echo "::error::Cloudflare gave no preview link. Turn on Preview URLs for the myleet Worker (Settings, Domains & Routes) and rerun this job."
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Post the link on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.upload.outputs.url }}
+          VERSION: ${{ steps.upload.outputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          marker='<!-- myleet-preview -->'
+          body="$marker
+          **Preview:** $URL
+
+          Built from ${SHA::7} (Worker version \`$VERSION\`). The link always shows this PR's latest push.
+
+          The preview reads production's database and statement cache. The API only accepts changes from the production site, so the preview runs as a guest: signing in and saving to an account won't work there."
+          id=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" \
+            --jq "[.[] | select(.user.login == \"github-actions[bot]\" and (.body | contains(\"$marker\")))][0].id // empty")
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" >/dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -f body="$body" >/dev/null
+          fi
+          printf '%s\n' "$body" >> "$GITHUB_STEP_SUMMARY"
