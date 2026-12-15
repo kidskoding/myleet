@@ -248,7 +248,7 @@ function resultsView(t: TrainerApi, events: string): SafeHtml {
       <h2 class="sec" id="dr-topics">By topic</h2>
       <ul class="topics">${items.map((it, i) => {
         const f = fmap[it.problem];
-        const how = f ? findingText(f, label(it.topic)) : ({ skipped: `you chose "I don't know this yet"`, failed: "missed", hinted: "right, but slow or with help", spotted: "named the pattern quickly", clean: "" }[it.outcome] ?? "");
+        const how = f ? findingText(f, label(it.topic)) : ({ skipped: `you chose "I don't know this yet"`, failed: "missed", hinted: "right, but slow or with help", spotted: "spotted the pattern right away", clean: "" }[it.outcome] ?? "");
         const mi = c.catalog.modules.findIndex((m) => m.id === topicOf(it.topic)?.module);
         return html`<li class="rise" style="--i:${i}">${mi >= 0 ? modChip(mi) : html`<span></span>`}<span class="name">${label(it.topic)}</span><span class="src">${title(it.problem)}${how ? (f ? `. ${how}` : `, ${how}`) : ""}</span>${LEVEL[it.level]}</li>`;
       })}</ul>
