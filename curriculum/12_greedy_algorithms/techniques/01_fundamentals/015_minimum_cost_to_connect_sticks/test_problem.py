@@ -14,5 +14,6 @@ def test_connect_sticks_single():
 
 
 def test_large_equal_sticks():
-    n = 1 << 16
-    assert connect_sticks([1] * n) == n * 16
+    n = 1 << 13
+    for length in range(1, 9):
+        assert connect_sticks([length] * n) == length * n * 13

@@ -21,6 +21,6 @@ def test_erase_overlap_intervals_empty():
 
 def test_large_overlapping_chain():
     n = 50_000
-    intervals = [[i, i + 2] for i in range(n)]
+    intervals = [[i - n, i - n + 2] for i in range(n)]
     random.Random(5).shuffle(intervals)
     assert erase_overlap_intervals(intervals) == n // 2

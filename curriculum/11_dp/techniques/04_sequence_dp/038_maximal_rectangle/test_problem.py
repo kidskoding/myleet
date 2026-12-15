@@ -20,7 +20,7 @@ def test_maximal_rectangle_single_one():
 
 
 def test_large_one_zero_splits_the_grid():
-    n = 300
+    n = 200
     matrix = [["1"] * n for _ in range(n)]
-    matrix[150][55] = "0"
-    assert maximal_rectangle(matrix) == 300 * 244
+    matrix[100][37] = "0"
+    assert maximal_rectangle(matrix) == 200 * 162

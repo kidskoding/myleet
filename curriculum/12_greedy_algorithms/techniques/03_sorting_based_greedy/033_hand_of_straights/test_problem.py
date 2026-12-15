@@ -12,7 +12,9 @@ def test_is_n_straight_hand_wrong_group_size():
 
 
 def test_large_many_pairs():
-    n = 100_000
-    hand = list(range(n))
-    random.Random(13).shuffle(hand)
-    assert is_n_straight_hand(hand, 2) is True
+    n = 10_000
+    rng = random.Random(13)
+    for group_size in (1, 2) * 5:
+        hand = list(range(n))
+        rng.shuffle(hand)
+        assert is_n_straight_hand(hand, group_size) is True

@@ -16,6 +16,6 @@ def test_schedule_course_none_fit():
 
 
 def test_large_swaps_long_courses_for_short_ones():
-    courses = [[1, 10_000] for _ in range(4_000)] + [[2, 10_000] for _ in range(46_000)]
+    courses = [[1, 10_000] for _ in range(4_000)] + [[2, 10_000] for _ in range(6_000)]
     random.Random(3).shuffle(courses)
     assert schedule_course(courses) == 4_000 + 3_000

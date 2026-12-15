@@ -22,6 +22,7 @@ def test_can_attend_meetings_touching_meetings():
 
 
 def test_large_back_to_back_day():
-    n = 30_000
-    intervals = [[20 * i, 20 * i + 20] for i in ((j * 7_919) % n for j in range(n))]
-    assert can_attend_meetings(intervals) is True
+    n = 10_000
+    for stride in (7_919, 7_907, 7_901, 7_883):
+        intervals = [[20 * i, 20 * i + 20] for i in ((j * stride) % n for j in range(n))]
+        assert can_attend_meetings(intervals) is True

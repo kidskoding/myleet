@@ -14,11 +14,11 @@ def test_remove_covered_intervals_same_start():
 
 
 def test_large_half_covered():
-    kept = 15_000
-    length = 50_000
-    pairs = []
-    for i in range(kept):
-        pairs.append([2 * i, 2 * i + length])
-        pairs.append([2 * i + 1, 2 * i + length - 1])
-    intervals = [pairs[(j * 7_919) % len(pairs)] for j in range(len(pairs))]
-    assert remove_covered_intervals(intervals) == kept
+    kept = 500
+    for length in range(1_000, 99_000, 500):
+        pairs = []
+        for i in range(kept):
+            pairs.append([2 * i, 2 * i + length])
+            pairs.append([2 * i + 1, 2 * i + length - 1])
+        intervals = [pairs[(j * 7_919) % len(pairs)] for j in range(len(pairs))]
+        assert remove_covered_intervals(intervals) == kept

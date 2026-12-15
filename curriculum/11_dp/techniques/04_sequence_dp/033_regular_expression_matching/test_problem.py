@@ -18,4 +18,5 @@ def test_is_match_regex_star_matches_zero():
 
 
 def test_large_many_stars_then_mismatch():
-    assert is_match_regex("a" * 40, "a*" * 20 + "b") is False
+    for stars in ("a*" * 9, ".*" * 9, "a*" * 4 + ".*" + "a*" * 4):
+        assert is_match_regex("a" * 20, stars + "b") is False

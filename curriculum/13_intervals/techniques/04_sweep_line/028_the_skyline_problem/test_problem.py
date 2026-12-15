@@ -23,14 +23,14 @@ def test_get_skyline_nested_building():
 
 
 def test_large_rising_then_falling_steps():
-    m = 12_000
-    scale = 30_000
-    offset = (2 * m + 5) * scale
-    buildings = [[2 * i * scale, (2 * i + 3) * scale, i + 1] for i in range(m)]
-    buildings += [[offset + 2 * j * scale, offset + (2 * j + 3) * scale, m - j] for j in range(m)]
-    expected = [[2 * i * scale, i + 1] for i in range(m)]
-    expected.append([(2 * m + 1) * scale, 0])
-    expected.append([offset, m])
-    expected += [[offset + (2 * j + 1) * scale, m - j] for j in range(1, m)]
-    expected.append([offset + (2 * m + 1) * scale, 0])
-    assert get_skyline(buildings) == expected
+    m = 5_000
+    for scale in (30_000, 7):
+        offset = (2 * m + 5) * scale
+        buildings = [[2 * i * scale, (2 * i + 3) * scale, i + 1] for i in range(m)]
+        buildings += [[offset + 2 * j * scale, offset + (2 * j + 3) * scale, m - j] for j in range(m)]
+        expected = [[2 * i * scale, i + 1] for i in range(m)]
+        expected.append([(2 * m + 1) * scale, 0])
+        expected.append([offset, m])
+        expected += [[offset + (2 * j + 1) * scale, m - j] for j in range(1, m)]
+        expected.append([offset + (2 * m + 1) * scale, 0])
+        assert get_skyline(buildings) == expected

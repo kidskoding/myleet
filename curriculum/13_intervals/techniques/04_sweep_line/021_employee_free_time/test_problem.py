@@ -20,9 +20,10 @@ def test_employee_free_time_single_employee():
 
 
 def test_large_wide_overlapping_shifts():
-    employees = 10
-    blocks = 2_500
-    spacing = 40_000
-    schedule = [[[spacing * j + 1_000 * e, spacing * j + 30_000 + 1_000 * e] for j in range(blocks)] for e in range(employees)]
-    expected = [[spacing * j + 39_000, spacing * (j + 1)] for j in range(blocks - 1)]
-    assert employee_free_time(schedule) == expected
+    employees = 50
+    blocks = 50
+    spacing = 100_000
+    for width in (20_000, 30_000, 40_000):
+        schedule = [[[spacing * j + 1_000 * e, spacing * j + width + 1_000 * e] for j in range(blocks)] for e in range(employees)]
+        expected = [[spacing * j + width + 49_000, spacing * (j + 1)] for j in range(blocks - 1)]
+        assert employee_free_time(schedule) == expected

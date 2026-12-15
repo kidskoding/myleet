@@ -30,12 +30,14 @@ def test_stream_checker_single_letter_word():
 
 def test_large_long_stream_many_words():
     to_letters = str.maketrans("0123456789", "abcdefghij")
-    words = [f"{i:05d}".translate(to_letters) for i in range(0, 16_000, 2)]
-    stream_checker = StreamChecker(words)
-    hits = 0
-    for i in range(10_000):
-        for letter in "zzzzzz":
-            hits += stream_checker.query(letter)
-        for letter in words[i % len(words)]:
-            hits += stream_checker.query(letter)
-    assert hits == 10_000
+    for start in (0, 4_000, 8_000):
+        words = [f"{i:05d}".translate(to_letters) for i in range(start, start + 4_000, 2)]
+        stream_checker = StreamChecker(words)
+        rounds = 3_636
+        hits = 0
+        for i in range(rounds):
+            for letter in "zzzzzz":
+                hits += stream_checker.query(letter)
+            for letter in words[i % len(words)]:
+                hits += stream_checker.query(letter)
+        assert hits == rounds

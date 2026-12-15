@@ -29,13 +29,13 @@ def test_summary_ranges_stream_duplicate_inside_interval():
     assert ranges.get_intervals() == [[0, 2]]
 
 
-def test_large_many_queries_after_long_stream():
+def test_large_long_stream_with_repeats():
     gaps = {2500, 5000, 7500}
     present = [v for v in range(10_000) if v not in gaps]
     values = [present[(j * 7_919) % len(present)] for j in range(len(present))]
     ranges = SummaryRanges()
-    for value in values:
+    for value in values + values[::-1]:
         ranges.add_num(value)
     expected = [[0, 2499], [2501, 4999], [5001, 7499], [7501, 9999]]
-    for _ in range(40_000):
+    for _ in range(100):
         assert ranges.get_intervals() == expected

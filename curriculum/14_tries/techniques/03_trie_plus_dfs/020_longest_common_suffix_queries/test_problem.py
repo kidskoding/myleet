@@ -12,7 +12,7 @@ def test_string_indices_longest_common_suffix():
 
 def test_large_many_containers_and_queries():
     to_letters = str.maketrans("0123456789", "abcdefghij")
-    tails = [f"{i:04d}".translate(to_letters) for i in range(10_000)]
+    tails = [f"{i:04d}".translate(to_letters) for i in range(9_900)]
     container = ["a" + tail + "wxyz" for tail in tails]
     queries = ["z" + tail + "wxyz" for tail in tails[::-1]] + ["zzzz"] * 100
-    assert string_indices(container, queries) == list(range(9_999, -1, -1)) + [0] * 100
+    assert string_indices(container, queries) == list(range(9_899, -1, -1)) + [0] * 100

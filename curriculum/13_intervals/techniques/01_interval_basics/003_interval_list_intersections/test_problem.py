@@ -25,7 +25,9 @@ def test_interval_intersection_one_contains_many():
 
 
 def test_large_interleaved_lists():
-    n = 25_000
-    first_list = [[4 * i, 4 * i + 2] for i in range(n)]
-    second_list = [[4 * i + 1, 4 * i + 3] for i in range(n)]
-    assert interval_intersection(first_list, second_list) == [[4 * i + 1, 4 * i + 2] for i in range(n)]
+    n = 1_000
+    for step in range(4, 104):
+        first_list = [[step * i, step * i + 2] for i in range(n)]
+        second_list = [[step * i + 1, step * i + 3] for i in range(n)]
+        expected = [[step * i + 1, step * i + 2] for i in range(n)]
+        assert interval_intersection(first_list, second_list) == expected

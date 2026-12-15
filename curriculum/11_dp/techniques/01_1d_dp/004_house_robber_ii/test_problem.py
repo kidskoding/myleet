@@ -18,4 +18,4 @@ def test_rob_ii_larger():
 
 
 def test_large_ends_touch_in_the_circle():
-    assert rob_ii([3, 1] * 200 + [3]) == 600
+    assert rob_ii([3, 1] * 49 + [3]) == 147

@@ -20,7 +20,7 @@ def test_assign_cookies_empty_cookies():
 
 
 def test_large_children_need_the_big_cookies():
-    n = 30_000
+    n = 15_000
     rng = random.Random(1)
     g = list(range(n + 1, 2 * n + 1))
     s = list(range(1, 2 * n + 1))

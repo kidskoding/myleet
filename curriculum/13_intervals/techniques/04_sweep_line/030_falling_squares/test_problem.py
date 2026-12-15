@@ -16,7 +16,7 @@ def test_falling_squares_touching_edges_do_not_stack():
 def test_large_tall_wide_tower():
     side = 10**6
     steps = 300
-    positions = [[i % 2 * side // 2, side] for i in range(steps)]
+    positions = [[1 + i % 2 * side // 2, side] for i in range(steps)]
     positions += [[10**8, 1] for _ in range(50)]
     expected = [(i + 1) * side for i in range(steps)] + [steps * side] * 50
     assert falling_squares(positions) == expected
