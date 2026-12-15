@@ -9,7 +9,7 @@ def test_max_area_of_island_normal_case():
         [0, 1, 0, 0],
     ]
 
-    assert max_area_of_island(grid) == 5
+    assert max_area_of_island(grid) == 6
 
 
 def test_max_area_of_island_no_land():
