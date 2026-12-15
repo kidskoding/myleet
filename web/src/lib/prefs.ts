@@ -161,6 +161,8 @@ export function readPrefs(): Prefs {
     const p = merge(DEFAULT_PREFS, raw ? (JSON.parse(raw) as Patch<Prefs>) : undefined);
     // Before interviews were a list, a single date stood for one interview with no company.
     if (!p.plan.interviews.length && p.plan.interviewDate) p.plan = { ...p.plan, interviews: [{ date: p.plan.interviewDate, company: null }] };
+    // The saved date was the next interview when it was written; once that one passes, the next is a later one.
+    if (p.plan.interviews.length) p.plan = { ...p.plan, interviewDate: nextInterview(p.plan.interviews)?.date ?? null };
     return p;
   } catch {
     return DEFAULT_PREFS;
@@ -196,6 +198,11 @@ function syncInterviews(base: Prefs, patch: Patch<Prefs>): Patch<Prefs> {
   // Keeps only what settings store (the plan's display `name` is dropped), start time included.
   list = [...list].map(({ date, company, time }) => ({ date, company, ...(time ? { time } : {}) })).sort((a, b) => a.date.localeCompare(b.date));
   return { ...patch, plan: { ...pp, interviews: list, interviewDate: nextInterview(list)?.date ?? null } };
+}
+
+/** "Keep practicing without a date": drops the interviews that have passed and keeps any still ahead. */
+export function dropPastInterviews(today: string = localDay()): Prefs {
+  return updatePrefs({ plan: { interviews: readPrefs().plan.interviews.filter((i) => i.date >= today) } });
 }
 
 type Listener = (p: Prefs, patch: Patch<Prefs>) => void;

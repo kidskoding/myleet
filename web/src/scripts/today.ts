@@ -15,7 +15,7 @@ import { MOCK_LEAD_MIN, mockState } from "../lib/mock-today";
 import { mockHref, readHistory } from "../lib/mock";
 import { addMove, clock, midSentence, minuteOf, moveFor } from "../lib/schedule";
 import { daysUntil, paceRows, shortDate } from "../lib/plan";
-import { nextInterview, planSettings, readPrefs, updatePrefs } from "../lib/prefs";
+import { dropPastInterviews, nextInterview, planSettings, readPrefs, updatePrefs } from "../lib/prefs";
 import { appendEvent, readEvents } from "../lib/progress";
 import { reminderSupport, requestReminderPermission, toPlanned } from "../lib/reminders";
 import { planDayHref, problemHref, ROUTES, skillHref } from "../lib/routes";
@@ -883,7 +883,7 @@ document.addEventListener("click", async (e) => {
     }
     void refresh();
   } else if (t.closest("[data-remove-date]")) {
-    updatePrefs({ plan: { interviewDate: null } });
+    dropPastInterviews();
     void refresh();
   } else if (ctx && t.closest("[data-checkin-start]")) {
     const through = Number((t.closest("[data-checkin-start]") as HTMLElement).dataset.checkinStart);
