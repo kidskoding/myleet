@@ -35,6 +35,9 @@ import { diff, kbd, modChip, plural, tag } from "../lib/ui/bits";
 import { html, raw, render, type SafeHtml } from "../lib/ui/html";
 import { icon } from "../lib/ui/icons";
 import { leetcodeSlug } from "../components/workspace/statement";
+import { mountTarget } from "../components/diagnostic/Target";
+import { localDay } from "../lib/streak";
+import { targetOf } from "../lib/target";
 
 const KEY = "myleet:diagnostic";
 
@@ -43,6 +46,7 @@ let trainer: TrainerApi | undefined;
 let qs: Question[] = [];
 let shownAt = 0;
 let picked: string | null = null;
+let unmountTarget: (() => void) | null = null;
 const statements = new Map<string, string | null>();
 
 const root = () => document.querySelector<HTMLElement>("[data-diagnostic]");
@@ -89,9 +93,9 @@ async function codingRuns(s: DiagnosticState) {
 }
 const codingGrades = async (s: DiagnosticState) => (await codingRuns(s)).grades;
 
-/** The target company's playlist, when onboarding or prefs named one. */
+/** The target company's playlist: the next interview's company, else the first dream company. */
 const targetCompany = () => {
-  const slug = readPrefs().plan.companies[0];
+  const slug = targetOf(readPrefs().plan, localDay()).company;
   return slug ? (cat?.catalog.playlists.find((p) => companySlug(p.id) === slug) ?? null) : null;
 };
 
@@ -141,8 +145,9 @@ function intro(): SafeHtml {
   return html`<section class="q gate" aria-labelledby="d-h" style="margin-top:var(--space-4)">
     <h1 id="d-h" tabindex="-1">Find your level</h1>
     <p class="lede">You'll code two or three real interview problems in about 15 minutes, and you <strong>don't need an account</strong></p>
+    <div data-target-slot></div>
     ${gateSteps([
-      ["Two or three real problems", `You code them in the editor and run the tests, the way you would in an interview${targetCompany() ? `, and one comes from your ${targetCompany()?.title} set` : ""}. This is what sets your starting point`],
+      ["Two or three real problems", "You code them in the editor and run the tests, the way you would in an interview. This is what sets your starting point"],
       [`${QUESTIONS} quick warm-up questions first`, "Each one shows a real problem and asks which pattern fits. Your answers only pick which problems you get"],
       ["Your starting point", "Nothing goes on a review schedule; it only decides what you study first"],
     ])}
@@ -307,7 +312,11 @@ async function paint(): Promise<void> {
     }
   }
   el.classList.toggle("is-results", results);
+  unmountTarget?.();
+  unmountTarget = null;
   render(el, body);
+  const slot = el.querySelector<HTMLElement>("[data-target-slot]");
+  if (slot) unmountTarget = mountTarget(slot, cat.catalog.playlists, () => {});
   document.title = "Find your level · myleet";
   el.querySelector<HTMLElement>(focusSel)?.focus({ preventScroll: true });
 }
@@ -347,6 +356,8 @@ function onKey(e: KeyboardEvent): void {
   if (!el || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return;
   const a = document.activeElement as HTMLElement | null;
   if (a && (a.tagName === "BUTTON" || a.tagName === "A") && e.key === "Enter") return;
+  // Typing a date in the intro's target card isn't a shortcut.
+  if (a instanceof HTMLInputElement && a.type !== "radio") return;
   const radios = [...el.querySelectorAll<HTMLInputElement>('input[name="dq"]')];
   const n = Number(e.key);
   if (radios.length && n >= 1 && n <= radios.length) {
