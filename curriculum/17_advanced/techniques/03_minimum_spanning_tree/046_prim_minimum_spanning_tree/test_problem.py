@@ -1,3 +1,5 @@
+import random
+
 from solution import prim_mst
 
 
@@ -18,3 +20,17 @@ def test_prim_mst_disconnected():
 
 def test_prim_mst_single():
     assert prim_mst(1, [[]]) == 0
+
+
+def test_large_random_tree_under_heavy_extras():
+    n = 12_000
+    rng = random.Random(46)
+    tree_weights = list(range(1, n))
+    rng.shuffle(tree_weights)
+    adj: list[list[list[int]]] = [[] for _ in range(n)]
+    edges = [(v, rng.randrange(v), tree_weights[v - 1]) for v in range(1, n)]
+    edges += [(*rng.sample(range(n), 2), n + rng.randint(1, n)) for _ in range(n)]
+    for u, v, w in edges:
+        adj[u].append([v, w])
+        adj[v].append([u, w])
+    assert prim_mst(n, adj) == sum(tree_weights)

@@ -33,3 +33,18 @@ def test_sort_items_cycle_returns_empty():
     before_items = [[], [6], [5], [6], [3], [], [4], []]
 
     assert sort_items(8, 2, group[:], before_items) == []
+
+
+def test_sort_items_group_cycle_returns_empty():
+    group = [0, 1, 0, 1]
+    before_items = [[], [0], [1], []]
+
+    assert sort_items(4, 2, group[:], before_items) == []
+
+
+def test_sort_items_no_groups_no_dependencies():
+    group = [-1, -1, -1]
+    before_items: list[list[int]] = [[], [], []]
+    order = sort_items(3, 1, group[:], before_items)
+
+    assert is_valid_item_order(3, group, before_items, order)

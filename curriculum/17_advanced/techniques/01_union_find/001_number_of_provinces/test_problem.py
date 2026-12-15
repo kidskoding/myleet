@@ -27,3 +27,14 @@ def test_union_find_keeps_disjoint_sets_apart():
     union_find.union(2, 3)
 
     assert union_find.find(0) != union_find.find(2)
+
+
+def test_large_union_find_chains_stay_shallow():
+    half = 40_000
+    union_find = UnionFind(2 * half)
+    for i in range(half - 1):
+        assert union_find.union(i, i + 1) is True
+        assert union_find.find(0) == union_find.find(i + 1)
+        assert union_find.union(half + i + 1, half + i) is True
+        assert union_find.find(half) == union_find.find(half + i + 1)
+    assert union_find.find(0) != union_find.find(half)

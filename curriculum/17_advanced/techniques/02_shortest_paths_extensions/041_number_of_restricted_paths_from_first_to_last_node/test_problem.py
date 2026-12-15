@@ -22,3 +22,13 @@ def test_count_restricted_paths_another():
 
 def test_count_restricted_paths_two_nodes():
     assert count_restricted_paths(2, [[1, 2, 5]]) == 1
+
+
+def test_large_chain_of_diamonds_plus_direct_road():
+    diamonds = 150
+    n = 3 * diamonds + 1
+    edges = [[1, n, 10**5]]
+    for d in range(diamonds):
+        start = 3 * d + 1
+        edges += [[start, start + 1, 2], [start, start + 2, 2], [start + 1, start + 3, 2], [start + 2, start + 3, 2]]
+    assert count_restricted_paths(n, edges) == (pow(2, diamonds, 10**9 + 7) + 1) % (10**9 + 7)

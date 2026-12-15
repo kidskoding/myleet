@@ -1,3 +1,5 @@
+import random
+
 from solution import shortest_superstring
 
 
@@ -21,3 +23,14 @@ def test_shortest_superstring_overlap():
 
 def test_shortest_superstring_single():
     assert shortest_superstring(["a"]) == "a"
+
+
+def test_large_shuffled_overlapping_chunks():
+    rng = random.Random(54)
+    count, step = 12, 6
+    text = "".join(rng.choices("abcdefghijklmnopqrstuvwxyz", k=step * (count + 1)))
+    words = [text[i * step : i * step + 2 * step] for i in range(count)]
+    rng.shuffle(words)
+    ans = shortest_superstring(words)
+    assert _covers(ans, words)
+    assert len(ans) == len(text)
