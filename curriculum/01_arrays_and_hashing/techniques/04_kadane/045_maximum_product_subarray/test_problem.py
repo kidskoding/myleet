@@ -11,3 +11,16 @@ def test_max_product_subarray_negative_flip():
 
 def test_max_product_subarray_single_element():
     assert max_product_subarray([-5]) == -5
+
+
+def test_max_product_subarray_two_negatives_cancel():
+    assert max_product_subarray([-2, 3, -4]) == 24
+
+
+def test_large_mostly_ones_with_two_negatives():
+    n = 100_000
+    nums = [1] * n
+    nums[10] = -2
+    nums[n // 2] = 3
+    nums[n - 10] = -2
+    assert max_product_subarray(nums) == 12

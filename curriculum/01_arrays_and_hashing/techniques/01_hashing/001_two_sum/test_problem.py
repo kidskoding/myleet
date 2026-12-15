@@ -23,3 +23,9 @@ def test_two_sum_mixed_signs():
 
 def test_two_sum_no_pair():
     assert two_sum([1, 2, 3], 100) == []
+
+
+def test_large_pair_at_the_end():
+    n = 100_000
+    nums = list(range(n))
+    assert two_sum(nums, 2 * n - 3) == [n - 2, n - 1]

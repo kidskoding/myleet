@@ -11,3 +11,12 @@ def test_max_turbulence_size_monotonic():
 
 def test_max_turbulence_size_single():
     assert max_turbulence_size([100]) == 1
+
+
+def test_max_turbulence_size_equal_pair():
+    assert max_turbulence_size([9, 9]) == 1
+
+
+def test_large_two_zigzags_split_by_a_tie():
+    arr = [i % 2 for i in range(60_000)] + [(i + 1) % 2 for i in range(40_000)]
+    assert max_turbulence_size(arr) == 60_000

@@ -1,3 +1,5 @@
+import random
+
 from solution import num_rescue_boats
 
 
@@ -11,3 +13,11 @@ def test_num_rescue_boats_pairs_fit():
 
 def test_num_rescue_boats_all_pair():
     assert num_rescue_boats([1, 2], 3) == 1
+
+
+def test_large_everyone_pairs_exactly_to_the_limit():
+    limit = 30_000
+    light = list(range(1, 25_001))
+    people = light + [limit - w for w in light]
+    random.Random(5).shuffle(people)
+    assert num_rescue_boats(people, limit) == 25_000

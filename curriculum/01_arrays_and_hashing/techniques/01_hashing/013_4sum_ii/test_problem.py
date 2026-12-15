@@ -29,3 +29,11 @@ def test_four_sum_count_duplicates_across_arrays():
 
 def test_four_sum_count_mixed_signs():
     assert four_sum_count([-1, -1], [-1, 1], [-1, 1], [1, -1]) == 6
+
+
+def test_large_every_pair_sum_cancels():
+    n = 400
+    up = list(range(n))
+    down = [-x for x in up]
+    expected = sum(min(s + 1, 2 * n - 1 - s) ** 2 for s in range(2 * n - 1))
+    assert four_sum_count(up, up, down, down) == expected

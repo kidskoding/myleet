@@ -7,3 +7,8 @@ def test_ways_to_split_array_normal():
 
 def test_ways_to_split_array_no_negatives():
     assert ways_to_split_array([2, 3, 1, 0]) == 2
+
+
+def test_large_all_ones_second_half_of_splits():
+    n = 200_000
+    assert ways_to_split_array([1] * n) == n // 2

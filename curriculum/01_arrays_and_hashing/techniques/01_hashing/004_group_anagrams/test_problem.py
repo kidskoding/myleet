@@ -1,3 +1,5 @@
+from itertools import combinations_with_replacement, islice
+
 from solution import group_anagrams
 
 
@@ -29,3 +31,12 @@ def test_group_anagrams_same_letters_different_lengths_do_not_group():
     normalized = sorted(sorted(group) for group in result)
 
     assert normalized == [["aab"], ["ab"]]
+
+
+def test_large_twenty_thousand_groups_of_two():
+    words = ["".join(c) for c in islice(combinations_with_replacement("abcdefghijklmnopqrstuvwxyz", 4), 20_000)]
+    strs = words + [w[::-1] for w in words]
+    result = group_anagrams(strs)
+    normalized = sorted(sorted(group) for group in result)
+    expected = sorted(sorted([w, w[::-1]]) for w in words)
+    assert normalized == expected

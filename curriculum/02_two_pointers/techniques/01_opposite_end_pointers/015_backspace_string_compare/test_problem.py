@@ -11,3 +11,7 @@ def test_backspace_compare_not_equal():
 
 def test_backspace_compare_both_empty_after_backspaces():
     assert backspace_compare("ab##", "c#d#") is True
+
+
+def test_backspace_compare_backspace_on_empty_text():
+    assert backspace_compare("a##c", "#a#c") is True

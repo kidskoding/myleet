@@ -7,3 +7,14 @@ def test_subarrays_with_k_distinct_normal():
 
 def test_subarrays_with_k_distinct_three():
     assert subarrays_with_k_distinct([1, 2, 1, 3, 4], 3) == 3
+
+
+def test_subarrays_with_k_distinct_k_is_one():
+    assert subarrays_with_k_distinct([1, 1, 2], 1) == 4
+
+
+def test_large_two_alternating_halves_split_by_a_third_value():
+    m = 15_000
+    nums = [1, 2] * m + [3] + [1, 2] * m
+    half = 2 * m
+    assert subarrays_with_k_distinct(nums, 2) == 2 * (half * (half - 1) // 2) + 2

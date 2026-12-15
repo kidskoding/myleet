@@ -15,3 +15,9 @@ def test_find_max_length_no_ones():
 
 def test_find_max_length_longer():
     assert find_max_length([0, 1, 1, 0, 1, 1, 1, 0]) == 4
+
+
+def test_large_balanced_run_is_half_the_array():
+    n = 100_000
+    nums = [0] * (3 * n // 4) + [1] * (n // 4)
+    assert find_max_length(nums) == n // 2

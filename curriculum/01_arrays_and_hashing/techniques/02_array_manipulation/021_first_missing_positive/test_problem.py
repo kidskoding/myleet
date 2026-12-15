@@ -19,3 +19,12 @@ def test_first_missing_positive_empty():
 
 def test_first_missing_positive_single_element():
     assert first_missing_positive([1]) == 2
+
+
+def test_first_missing_positive_duplicates():
+    assert first_missing_positive([1, 1, 2, 2]) == 3
+
+
+def test_large_all_values_present_in_reverse():
+    n = 200_000
+    assert first_missing_positive(list(range(n, 0, -1))) == n + 1

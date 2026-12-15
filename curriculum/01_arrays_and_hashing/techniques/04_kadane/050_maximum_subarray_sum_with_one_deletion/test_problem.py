@@ -15,3 +15,12 @@ def test_maximum_sum_all_negative():
 
 def test_maximum_sum_deletes_from_the_middle():
     assert maximum_sum([2, 1, -2, -5, -2]) == 3
+
+
+def test_maximum_sum_single_negative_cannot_be_deleted():
+    assert maximum_sum([-7]) == -7
+
+
+def test_large_delete_the_thin_wall():
+    arr = [1] * 30_000 + [-10_000] + [1] * 40_000 + [-10_000] * 5 + [1] * 29_994
+    assert maximum_sum(arr) == 70_000

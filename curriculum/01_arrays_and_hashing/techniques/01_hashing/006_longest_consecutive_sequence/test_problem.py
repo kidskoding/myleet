@@ -23,3 +23,8 @@ def test_longest_consecutive_with_negatives():
 
 def test_longest_consecutive_no_run_longer_than_one():
     assert longest_consecutive([10, 30, 20]) == 1
+
+
+def test_large_one_long_run_in_reverse():
+    n = 100_000
+    assert longest_consecutive(list(range(n, 0, -1))) == n

@@ -39,3 +39,11 @@ def test_rotate_k_is_a_multiple_of_length():
     nums = [1, 2, 3]
     rotate(nums, 6)
     assert nums == [1, 2, 3]
+
+
+def test_large_rotation():
+    n = 100_000
+    k = 43_210
+    nums = list(range(n))
+    rotate(nums, k)
+    assert nums == list(range(n - k, n)) + list(range(n - k))

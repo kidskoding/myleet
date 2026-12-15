@@ -11,3 +11,11 @@ def test_max_sum_two_no_overlap_longer_windows():
 
 def test_max_sum_two_no_overlap_wide_windows():
     assert max_sum_two_no_overlap([2, 1, 5, 6, 0, 9, 5, 0, 3, 8], 4, 3) == 31
+
+
+def test_large_one_block_fits_both_windows():
+    n, first_len, second_len = 10_000, 100, 200
+    nums = [(i * 7919) % 1000 for i in range(n)]
+    start = 6_000
+    nums[start : start + first_len + second_len] = [1000] * (first_len + second_len)
+    assert max_sum_two_no_overlap(nums, first_len, second_len) == 1000 * (first_len + second_len)

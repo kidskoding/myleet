@@ -17,3 +17,9 @@ def test_reverse_string_multiple():
     s = ["h", "e", "l", "l", "o"]
     reverse_string(s)
     assert s == ["o", "l", "l", "e", "h"]
+
+
+def test_reverse_string_even_length():
+    s = ["H", "a", "n", "n", "a", "h"]
+    reverse_string(s)
+    assert s == ["h", "a", "n", "n", "a", "H"]

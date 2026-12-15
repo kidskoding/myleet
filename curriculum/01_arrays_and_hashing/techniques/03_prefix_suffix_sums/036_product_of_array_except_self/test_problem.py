@@ -11,3 +11,16 @@ def test_product_except_self_with_zero():
 
 def test_product_except_self_two_elements():
     assert product_except_self([3, 5]) == [5, 3]
+
+
+def test_product_except_self_two_zeros():
+    assert product_except_self([0, 4, 0]) == [0, 0, 0]
+
+
+def test_large_mostly_ones():
+    n = 100_000
+    nums = [1] * n
+    nums[7] = -1
+    nums[n // 2] = 2
+    nums[n - 3] = -1
+    assert product_except_self(nums) == [2 // x for x in nums]

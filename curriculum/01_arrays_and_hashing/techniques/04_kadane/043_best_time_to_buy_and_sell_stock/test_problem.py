@@ -15,3 +15,10 @@ def test_max_profit_single_price():
 
 def test_max_profit_empty():
     assert max_profit([]) == 0
+
+
+def test_large_slow_decline_then_one_spike():
+    n = 100_000
+    prices = [10_000 - i // 10 for i in range(n)]
+    prices[-1] = 10_000
+    assert max_profit(prices) == 9_999
