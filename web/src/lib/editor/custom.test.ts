@@ -48,6 +48,7 @@ describe("custom input", () => {
       total: 2,
       notStarted: false,
       timedOut: false,
+      stoppedIn: null,
       error: null,
       output: "",
       durationMs: 1,

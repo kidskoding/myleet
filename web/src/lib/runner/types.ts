@@ -17,10 +17,17 @@ export interface RunResult {
   /** Every non-passing test hit NotImplementedError: the starter is untouched. */
   notStarted: boolean;
   timedOut: boolean;
+  /** The test that was running when time ran out; null unless timed out and known. */
+  stoppedIn: string | null;
   error: string | null;
   /** pytest's stdout and stderr, interleaved. */
   output: string;
   durationMs: number;
+}
+
+/** True when a timed-out run stopped in a `test_large_*` test, one only an efficient answer finishes. */
+export function stoppedOnLargeInput(r: Pick<RunResult, "timedOut" | "stoppedIn">): boolean {
+  return r.timedOut && (r.stoppedIn?.startsWith("test_large_") ?? false);
 }
 
 export interface RunInput {

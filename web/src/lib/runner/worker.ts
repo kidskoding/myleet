@@ -30,7 +30,7 @@ async function handle(m: Request): Promise<unknown> {
   const p = await py;
   switch (m.type) {
     case "run":
-      return runTests(p, m.input.test, m.input.code);
+      return runTests(p, m.input.test, m.input.code, (name) => post({ id: m.id, running: name }));
     case "complete":
       return complete(p, m.pos);
     case "hover":

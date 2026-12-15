@@ -32,6 +32,15 @@ def _myleet_cases(suite, out):
     for child in suite.findall("testsuite"):
         _myleet_cases(child, out)
 
+_myleet_on_test = None
+
+class _MyleetPlugin:
+    def pytest_runtest_logstart(self, nodeid, location):
+        if _myleet_on_test is not None:
+            _myleet_on_test(nodeid.removeprefix("test_problem.py::"))
+
+_myleet_plugin = _MyleetPlugin()
+
 def _myleet_run(test_src, code_src):
     import pytest
     d = ${JSON.stringify(RUN_DIR)}
@@ -54,7 +63,7 @@ def _myleet_run(test_src, code_src):
     out = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
         try:
-            pytest.main(["-q", "-p", "no:cacheprovider", "--capture=sys", "--junitxml=" + report, "test_problem.py"])
+            pytest.main(["-q", "-p", "no:cacheprovider", "--capture=sys", "--junitxml=" + report, "test_problem.py"], plugins=[_myleet_plugin])
         except BaseException as e:
             print(repr(e))
     res = {"output": out.getvalue(), "tests": None, "error": None}
@@ -115,9 +124,16 @@ function call(py: PyodideAPI, fn: string, ...args: (string | number)[]): string 
 }
 
 /** Runs pytest on the staged files. `timedOut` is decided by the caller, which owns the clock. */
-export function runTests(py: PyodideAPI, test: string, code: string): RunResult {
+export function runTests(py: PyodideAPI, test: string, code: string, onTest?: (name: string) => void): RunResult {
   const start = performance.now();
-  const raw = JSON.parse(call(py, "_myleet_run", test, code)) as {
+  if (onTest) py.globals.set("_myleet_on_test", onTest);
+  let out: string;
+  try {
+    out = call(py, "_myleet_run", test, code);
+  } finally {
+    if (onTest) py.globals.set("_myleet_on_test", null);
+  }
+  const raw = JSON.parse(out) as {
     output: string;
     tests: TestResult[] | null;
     error: string | null;
@@ -134,6 +150,7 @@ export function runTests(py: PyodideAPI, test: string, code: string): RunResult 
     total: tests.length,
     notStarted: failing.length > 0 && notImplemented === failing.length,
     timedOut: false,
+    stoppedIn: null,
     error: raw.error,
     output: raw.output,
     durationMs: performance.now() - start,
