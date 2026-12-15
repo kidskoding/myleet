@@ -23,4 +23,4 @@ def test_earliest_full_bloom_equal_seeds():
 
 def test_large_unit_planting():
     n = 100000
-    assert earliest_full_bloom([1] * n, list(range(1, n + 1))) == n + 1
+    assert earliest_full_bloom([1] * n, [i % 10_000 + 1 for i in range(n)]) == n + 1

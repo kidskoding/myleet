@@ -55,7 +55,7 @@ def test_max_stack_negative_values():
 
 
 def test_large_pop_max_until_empty():
-    n = 60_000
+    n = 33_333
     stack = MaxStack()
     for i in range(n):
         stack.push((i * 7_919) % n)

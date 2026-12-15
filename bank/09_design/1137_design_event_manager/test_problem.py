@@ -51,10 +51,10 @@ def test_event_manager_update_to_same_priority():
 
 def test_large_poll_every_event():
     n = 30_000
-    manager = EventManager([[i, i % 1_000] for i in range(n)])
+    manager = EventManager([[i + 1, i % 1_000 + 1] for i in range(n)])
     for i in range(0, n, 7):
-        manager.update_priority(i, 5_000)
+        manager.update_priority(i + 1, 5_000)
     polled = [manager.poll_highest() for _ in range(n)]
-    rest = [p + 1_000 * j for p in range(999, -1, -1) for j in range(n // 1_000) if (p + 1_000 * j) % 7]
-    assert polled == list(range(0, n, 7)) + rest
+    rest = [p + 1_000 * j + 1 for p in range(999, -1, -1) for j in range(n // 1_000) if (p + 1_000 * j) % 7]
+    assert polled == list(range(1, n + 1, 7)) + rest
     assert manager.poll_highest() == -1

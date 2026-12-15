@@ -45,16 +45,16 @@ def test_food_ratings_repeated_changes_use_latest():
 
 def test_large_one_cuisine_many_changes():
     n = 20_000
-    foods = [f"f{i:05d}" for i in range(n)]
+    foods = ["".join(chr(ord("a") + i // 26**p % 26) for p in range(3, -1, -1)) for i in range(n)]
     ratings = FoodRatings(foods, ["c"] * n, [2] * n)
-    changed = [(j * 7_919) % n for j in range(10_000)]
+    changed = [(j * 7_919) % n for j in range(6_000)]
     top = []
     for j, i in enumerate(changed):
         ratings.change_rating(foods[i], 1_000 + j)
         top.append(ratings.highest_rated("c"))
     assert top == [foods[i] for i in changed]
     top = []
-    for j in range(9_999, 4_999, -1):
+    for j in range(5_999, 1_999, -1):
         ratings.change_rating(foods[changed[j]], 1)
         top.append(ratings.highest_rated("c"))
-    assert top == [foods[changed[j - 1]] for j in range(9_999, 4_999, -1)]
+    assert top == [foods[changed[j - 1]] for j in range(5_999, 1_999, -1)]

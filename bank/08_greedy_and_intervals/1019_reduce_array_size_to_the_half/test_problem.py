@@ -22,4 +22,4 @@ def test_min_set_size_one_dominant():
 
 
 def test_large_all_distinct():
-    assert min_set_size(list(range(100000))) == 50000
+    assert min_set_size(list(range(1, 100001))) == 50000

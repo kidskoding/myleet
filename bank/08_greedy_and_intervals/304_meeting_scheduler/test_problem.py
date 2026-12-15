@@ -34,7 +34,8 @@ def test_min_available_duration_touching_slots_do_not_overlap():
 
 
 def test_large_only_the_last_slots_overlap():
-    slots1 = [[10 * i, 10 * i + 5] for i in range(14999, -1, -1)]
-    slots2 = [[10 * i + 5, 10 * i + 10] for i in range(14998, -1, -1)] + [[149992, 149997]]
-    assert min_available_duration(slots1, slots2, 3) == [149992, 149995]
+    n = 10_000
+    slots1 = [[10 * i, 10 * i + 5] for i in range(n - 1, -1, -1)]
+    slots2 = [[10 * i + 5, 10 * i + 10] for i in range(n - 2, -1, -1)] + [[10 * n - 8, 10 * n - 3]]
+    assert min_available_duration(slots1, slots2, 3) == [10 * n - 8, 10 * n - 5]
     assert min_available_duration(slots1, slots2, 4) == []

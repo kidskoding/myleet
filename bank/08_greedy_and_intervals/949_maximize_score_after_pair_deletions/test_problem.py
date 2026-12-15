@@ -27,5 +27,7 @@ def test_max_score_all_negative_even():
 
 def test_large_rising_values():
     n = 100000
-    assert max_score(list(range(1, n + 1))) == n * (n + 1) // 2 - 3
-    assert max_score(list(range(1, n))) == n * (n - 1) // 2 - 1
+    nums = [i % 10_000 + 1 for i in range(n)]
+    total = sum(nums)
+    assert max_score(nums) == total - 3
+    assert max_score(nums[:-1]) == total - 10_000 - 1
