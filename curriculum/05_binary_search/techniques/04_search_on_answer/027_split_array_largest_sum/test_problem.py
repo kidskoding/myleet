@@ -15,3 +15,13 @@ def test_split_array_groups_equal_length():
 
 def test_split_array_single_element():
     assert split_array([5], 1) == 5
+
+
+def test_large_groups_with_equal_sums():
+    k = 50
+    block = [(j * 7_919) % 1_000_000 + 1 for j in range(100)]
+    nums = []
+    for g in range(k):
+        shift = g * 7
+        nums += block[shift:] + block[:shift]
+    assert split_array(nums, k) == sum(block)

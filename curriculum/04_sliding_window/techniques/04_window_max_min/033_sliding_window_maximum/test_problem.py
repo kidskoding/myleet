@@ -15,3 +15,10 @@ def test_max_sliding_window_k_equals_length():
 
 def test_max_sliding_window_decreasing():
     assert max_sliding_window([4, 3, 2, 1], 2) == [4, 3, 2]
+
+
+def test_large_maximum_is_the_last_even_index():
+    n, k = 140_000, 70_000
+    nums = [i // 20 if i % 2 == 0 else -10_000 for i in range(n)]
+    expected = [(end - end % 2) // 20 for end in range(k - 1, n)]
+    assert max_sliding_window(nums, k) == expected

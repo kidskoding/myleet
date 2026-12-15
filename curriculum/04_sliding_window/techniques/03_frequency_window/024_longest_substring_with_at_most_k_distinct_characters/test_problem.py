@@ -15,3 +15,8 @@ def test_length_of_longest_substring_k_distinct_zero_k():
 
 def test_length_of_longest_substring_k_distinct_k_exceeds_distinct():
     assert length_of_longest_substring_k_distinct("aa", 5) == 2
+
+
+def test_large_window_straddles_two_blocks():
+    s = "abc" * 8_000 + "dcb" * 8_000
+    assert length_of_longest_substring_k_distinct(s, 3) == 24_002

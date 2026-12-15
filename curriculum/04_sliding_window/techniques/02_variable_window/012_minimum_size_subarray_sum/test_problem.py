@@ -15,3 +15,8 @@ def test_min_sub_array_len_normal():
 
 def test_min_sub_array_len_no_valid_subarray():
     assert min_sub_array_len(100, [1, 2, 3]) == 0
+
+
+def test_large_dense_block_in_the_middle():
+    nums = [1] * 40_000 + [2] * 20_000 + [1] * 40_000
+    assert min_sub_array_len(40_000, nums) == 20_000

@@ -26,3 +26,13 @@ def test_hit_counter_window_fully_expired():
     counter.hit(1)
 
     assert counter.get_hits(601) == 0
+
+
+def test_large_many_hits_per_second():
+    seconds = 30_000
+    counter = HitCounter()
+    for t in range(1, seconds + 1):
+        counter.hit(t)
+        counter.hit(t)
+        counter.hit(t)
+        assert counter.get_hits(t) == 3 * min(t, 300)

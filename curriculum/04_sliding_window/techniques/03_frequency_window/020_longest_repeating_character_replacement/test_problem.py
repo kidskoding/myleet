@@ -15,3 +15,7 @@ def test_character_replacement_normal_two():
 
 def test_character_replacement_no_budget():
     assert character_replacement("ABBB", 0) == 3
+
+
+def test_large_alternating_letters():
+    assert character_replacement("AB" * 30_000, 15_000) == 30_001

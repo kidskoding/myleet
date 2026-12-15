@@ -23,3 +23,7 @@ def test_search_single_found():
 
 def test_search_single_missing():
     assert search([5], 3) == -1
+
+
+def test_search_found_last():
+    assert search([-1, 0, 3, 5, 9, 12], 12) == 5

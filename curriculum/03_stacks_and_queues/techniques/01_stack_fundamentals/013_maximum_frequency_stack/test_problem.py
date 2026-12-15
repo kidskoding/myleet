@@ -28,3 +28,14 @@ def test_freq_stack_ties_go_to_most_recent():
 
     assert stack.pop() == 2
     assert stack.pop() == 1
+
+
+def test_large_most_frequent_value_is_buried():
+    m = 40_000
+    stack = FreqStack()
+    for _ in range(m):
+        stack.push(0)
+    for value in range(1, m + 1):
+        stack.push(value)
+    popped = [stack.pop() for _ in range(2 * m)]
+    assert popped == [0] * (m - 1) + list(range(m, 0, -1)) + [0]

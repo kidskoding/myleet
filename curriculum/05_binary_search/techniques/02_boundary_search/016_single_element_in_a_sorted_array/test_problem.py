@@ -11,3 +11,11 @@ def test_single_non_duplicate_late():
 
 def test_single_non_duplicate_single_element():
     assert single_non_duplicate([1]) == 1
+
+
+def test_single_non_duplicate_first():
+    assert single_non_duplicate([1, 2, 2, 3, 3]) == 1
+
+
+def test_single_non_duplicate_last():
+    assert single_non_duplicate([1, 1, 2, 2, 3]) == 3
