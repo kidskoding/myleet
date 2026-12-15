@@ -22,7 +22,7 @@ def test_minimum_abs_difference_around_zero():
 
 
 def test_large_one_close_pair():
-    n = 100_000
+    n = 99_999
     m = n // 2
     arr = [3 * (i * 7_919 % n) for i in range(n)] + [3 * m + 1]
     assert minimum_abs_difference(arr) == [[3 * m, 3 * m + 1]]

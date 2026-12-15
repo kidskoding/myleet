@@ -26,7 +26,7 @@ def test_find_right_interval_picks_smallest_qualifying_start():
 
 
 def test_large_scrambled_chain():
-    n = 30_000
+    n = 20_000
     perm = [i * 7_919 % n for i in range(n)]
     index_of = {v: i for i, v in enumerate(perm)}
     intervals = [[2 * v, 2 * v + 1] for v in perm]

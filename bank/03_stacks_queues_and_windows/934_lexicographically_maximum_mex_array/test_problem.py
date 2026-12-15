@@ -30,5 +30,5 @@ def test_maximum_mex_repeated_blocks():
 
 
 def test_large_many_short_segments():
-    m = 100_000
+    m = 49_999
     assert maximum_mex([0, 1] * m + [5]) == [2] * m + [0]

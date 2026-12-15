@@ -24,5 +24,5 @@ def test_min_wasted_space_single_package():
 def test_large_even_boxes_for_every_size():
     m = 50_000
     packages = list(range(2 * m, 0, -1))
-    boxes = [[3 * m], list(range(2, 2 * m + 1, 2))]
+    boxes = [[2 * m], list(range(2, 2 * m + 1, 2))]
     assert min_wasted_space(packages, boxes) == m

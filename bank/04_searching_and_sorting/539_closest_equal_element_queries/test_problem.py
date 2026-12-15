@@ -27,5 +27,5 @@ def test_solve_queries_pair_far_apart_in_line_close_on_circle():
 
 def test_large_each_value_opposite_on_circle():
     n = 100_000
-    nums = list(range(n // 2)) * 2
+    nums = list(range(1, n // 2 + 1)) * 2
     assert solve_queries(nums, list(range(n))) == [n // 2] * n

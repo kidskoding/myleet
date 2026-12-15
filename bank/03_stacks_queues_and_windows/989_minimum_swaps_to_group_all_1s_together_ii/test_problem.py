@@ -26,6 +26,6 @@ def test_min_swaps_scattered():
 
 
 def test_large_alternating_block_on_circle():
-    m = 50_000
+    m = 25_000
     nums = [1, 0] * m + [0] * (2 * m)
     assert min_swaps(nums) == m // 2

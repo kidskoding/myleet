@@ -35,6 +35,14 @@ def test_large_many_workers_interleaved():
     m = 33_333
     quiet = ["00:00", "01:01", "02:02"]
     busy = ["10:00", "10:30", "11:00"]
-    names = [f"w{i}" for _ in range(3) for i in range(m)]
+
+    def name(i: int) -> str:
+        letters = ["w"]
+        for _ in range(4):
+            i, r = divmod(i, 26)
+            letters.append(chr(ord("a") + r))
+        return "".join(letters)
+
+    names = [name(i) for _ in range(3) for i in range(m)]
     times = [(busy if i % 10 == 0 else quiet)[r] for r in range(3) for i in range(m)]
-    assert alert_names(names, times) == sorted(f"w{i}" for i in range(0, m, 10))
+    assert alert_names(names, times) == sorted(name(i) for i in range(0, m, 10))

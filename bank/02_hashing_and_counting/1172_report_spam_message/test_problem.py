@@ -23,6 +23,14 @@ def test_report_spam_no_matches():
 
 def test_large_single_banned_word_at_the_end():
     n = 100_000
-    message = [f"m{i}" for i in range(n)]
-    banned_words = [f"b{i}" for i in range(n - 1)] + [f"m{n - 1}"]
+
+    def word(prefix: str, i: int) -> str:
+        letters = [prefix]
+        for _ in range(4):
+            i, r = divmod(i, 26)
+            letters.append(chr(ord("a") + r))
+        return "".join(letters)
+
+    message = [word("m", i) for i in range(n)]
+    banned_words = [word("b", i) for i in range(n - 1)] + [word("m", n - 1)]
     assert report_spam(message, banned_words) is False

@@ -24,5 +24,5 @@ def test_min_absolute_difference_skips_close_neighbours():
 def test_large_ascending_half_gap():
     n = 100_000
     x = n // 2
-    nums = [2 * i for i in range(n)]
+    nums = [2 * i + 1 for i in range(n)]
     assert min_absolute_difference(nums, x) == 2 * x

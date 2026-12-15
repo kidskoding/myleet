@@ -58,7 +58,7 @@ def test_large_huge_range_small_blacklist():
 
 def test_large_almost_everything_blacklisted():
     random.seed(7)
-    n = 200_000
-    allowed = {7, 50_000, 100_000, 150_000, n - 1}
+    n = 100_005
+    allowed = {7, 25_000, 50_000, 75_000, n - 1}
     picker = Solution(n, [x for x in range(n) if x not in allowed])
     assert {picker.pick() for _ in range(20_000)} == allowed

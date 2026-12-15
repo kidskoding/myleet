@@ -29,8 +29,9 @@ def test_large_balanced_bst_without_a_pair():
         if lo > hi:
             return None
         mid = (lo + hi) // 2
-        return TreeNode(2 * mid, build(lo, mid - 1), build(mid + 1, hi))
+        return TreeNode(2 * mid - n, build(lo, mid - 1), build(mid + 1, hi))
 
-    n = 50_000
+    n = 10_000
     root = build(0, n - 1)
-    assert find_target(root, 2 * n - 1) is False
+    for k in (1, -1, 3, -3, 2 * n - 3, -(2 * n - 1), 99_999, -99_999):
+        assert find_target(root, k) is False
