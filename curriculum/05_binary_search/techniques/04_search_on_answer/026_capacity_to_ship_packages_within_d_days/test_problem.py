@@ -15,3 +15,13 @@ def test_ship_within_days_one_per_day():
 
 def test_ship_within_days_single_package():
     assert ship_within_days([7], 1) == 7
+
+
+def test_large_days_with_equal_loads():
+    days = 10
+    block = [(j * 37) % 500 + 1 for j in range(1_000)]
+    weights = []
+    for d in range(days):
+        shift = d * 97
+        weights += block[shift:] + block[:shift]
+    assert ship_within_days(weights, days) == sum(block)

@@ -11,3 +11,9 @@ def test_num_of_subarrays_mostly_qualifying():
 
 def test_num_of_subarrays_none_qualify():
     assert num_of_subarrays([1, 1, 1, 1], 2, 5) == 0
+
+
+def test_large_half_the_windows_qualify():
+    m = 100_000
+    arr = [4] * m + [6] * m
+    assert num_of_subarrays(arr, m, 5) == m // 2 + 1

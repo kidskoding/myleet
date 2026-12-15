@@ -11,3 +11,13 @@ def test_remove_duplicates_ii_cascading():
 
 def test_remove_duplicates_ii_pairs():
     assert remove_duplicates_ii("pbbcggttciiippooaais", 2) == "ps"
+
+
+def test_large_cascade_collapses_from_the_middle():
+    k = 3
+    levels = 66_000
+    letters = "abcdefghijklmnopqrstuvw"
+    inner_to_outer = (letters * (levels // len(letters) + 1))[:levels]
+    left = "".join(c * (k - 1) for c in reversed(inner_to_outer))
+    s = "x" + left + inner_to_outer + "y"
+    assert remove_duplicates_ii(s, k) == "xy"

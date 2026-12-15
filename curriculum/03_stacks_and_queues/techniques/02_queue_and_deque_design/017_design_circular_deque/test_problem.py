@@ -37,3 +37,13 @@ def test_my_circular_deque_full_after_wraparound():
     assert deque_.insert_last(3) is True
     assert deque_.get_front() == 2
     assert deque_.get_rear() == 3
+
+
+def test_my_circular_deque_empty_reads_return_minus_one():
+    deque_ = MyCircularDeque(2)
+    assert deque_.get_front() == -1
+    assert deque_.get_rear() == -1
+    assert deque_.insert_front(5) is True
+    assert deque_.delete_last() is True
+    assert deque_.get_front() == -1
+    assert deque_.get_rear() == -1

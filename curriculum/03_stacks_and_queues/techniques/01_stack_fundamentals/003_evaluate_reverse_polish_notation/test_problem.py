@@ -11,3 +11,12 @@ def test_eval_rpn_division_truncates_toward_zero():
 
 def test_eval_rpn_single_token():
     assert eval_rpn(["42"]) == 42
+
+
+def test_eval_rpn_negative_division_truncates_toward_zero():
+    assert eval_rpn(["-7", "2", "/"]) == -3
+
+
+def test_eval_rpn_long_expression():
+    tokens = ["10", "6", "9", "3", "+", "-11", "*", "/", "*", "17", "+", "5", "+"]
+    assert eval_rpn(tokens) == 22

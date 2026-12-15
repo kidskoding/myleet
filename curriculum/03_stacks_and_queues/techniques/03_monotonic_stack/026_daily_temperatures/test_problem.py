@@ -24,3 +24,9 @@ def test_daily_temperatures_single_element():
 
 def test_daily_temperatures_strictly_decreasing():
     assert daily_temperatures([80, 70, 60]) == [0, 0, 0]
+
+
+def test_large_warmer_day_only_at_the_end():
+    n = 100_000
+    temperatures = [50] * (n - 1) + [100]
+    assert daily_temperatures(temperatures) == list(range(n - 1, 0, -1)) + [0]

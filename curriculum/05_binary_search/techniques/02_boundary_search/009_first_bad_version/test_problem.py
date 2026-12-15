@@ -22,3 +22,7 @@ def test_first_bad_version_last():
 
 def test_first_bad_version_single():
     assert first_bad_version(1, _bad_version_factory(1)) == 1
+
+
+def test_large_full_int_range():
+    assert first_bad_version(2**31 - 1, _bad_version_factory(1_234_567_891)) == 1_234_567_891

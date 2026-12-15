@@ -15,3 +15,9 @@ def test_find_anagrams_p_longer_than_s():
 
 def test_find_anagrams_full_match():
     assert find_anagrams("ab", "ab") == [0]
+
+
+def test_large_every_fourth_index_matches():
+    s = "abcd" * 25_000
+    p = s[:19_999]
+    assert find_anagrams(s, p) == list(range(0, len(s) - len(p) + 1, 4))
