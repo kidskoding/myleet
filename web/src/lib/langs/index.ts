@@ -27,7 +27,7 @@ export const LANGS: Record<Lang, LangInfo> = {
 export const LANG_ORDER: Lang[] = ["python", "javascript", "typescript"];
 
 export function isLang(x: unknown): x is Lang {
-  return typeof x === "string" && x in LANGS;
+  return typeof x === "string" && Object.hasOwn(LANGS, x);
 }
 
 /** Why a problem can only be solved in Python, or null when any language works. */
