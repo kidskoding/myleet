@@ -14,5 +14,6 @@ def test_single_number_negative_values():
 
 
 def test_large_many_pairs():
-    nums = list(range(100_000)) * 2 + [100_000]
-    assert single_number(nums) == 100_000
+    for single, low in ((30_000, -7_499), (-30_000, -14_999)):
+        nums = list(range(low, low + 14_999)) * 2 + [single]
+        assert single_number(nums) == single

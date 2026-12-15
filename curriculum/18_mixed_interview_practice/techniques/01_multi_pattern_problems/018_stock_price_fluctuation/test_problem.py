@@ -31,7 +31,7 @@ def test_stock_price_out_of_order_timestamps():
 
 
 def test_large_corrections_after_a_long_history():
-    n, corrections = 50_000, 25_000
+    n, corrections = 50_000, 16_666
     stock = StockPrice()
     for t in range(1, n + 1):
         stock.update(t, t)

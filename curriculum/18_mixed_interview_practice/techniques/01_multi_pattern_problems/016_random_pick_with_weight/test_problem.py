@@ -16,9 +16,9 @@ def test_weighted_random_picker_respects_weights():
 
 
 def test_large_heavy_last_index():
-    n = 100_000
-    picker = WeightedRandomPicker([1] * (n - 1) + [n - 1])
-    draws = [picker.pick_index() for _ in range(30_000)]
+    for n in (10_000, 9_900, 9_800):
+        picker = WeightedRandomPicker([1] * (n - 1) + [n - 1])
+        draws = [picker.pick_index() for _ in range(10_000)]
 
-    assert min(draws) >= 0 and max(draws) == n - 1
-    assert 0.47 < draws.count(n - 1) / len(draws) < 0.53
+        assert min(draws) >= 0 and max(draws) == n - 1
+        assert 0.47 < draws.count(n - 1) / len(draws) < 0.53

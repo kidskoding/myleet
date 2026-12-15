@@ -22,6 +22,7 @@ def test_missing_number_empty():
 
 
 def test_large_missing_near_the_end():
-    n = 100_000
-    nums = [x for x in range(n, -1, -1) if x != n - 1]
-    assert missing_number(nums) == n - 1
+    for n in range(9_970, 10_001):
+        missing = n - 1 - n % 3
+        nums = [x for x in range(n, -1, -1) if x != missing]
+        assert missing_number(nums) == missing

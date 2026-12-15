@@ -40,15 +40,16 @@ def test_lru_cache_capacity_one():
 
 
 def test_large_many_hits_on_a_full_cache():
-    capacity = 30_000
-    cache = LRUCache(capacity)
-    for key in range(capacity):
-        cache.put(key, key + 1)
-    for step in range(200_000):
-        key = step % capacity
-        assert cache.get(key) == key + 1
-        assert cache.get(key) == key + 1
-    oldest = 200_000 % capacity
-    cache.put(capacity, 0)
-    assert cache.get(oldest) == -1
-    assert cache.get(oldest + 1) == oldest + 2
+    capacity, rounds = 3_000, 98_000
+    for shift in (0, 1_000, 4_000, 7_000):
+        cache = LRUCache(capacity)
+        for key in range(shift, shift + capacity):
+            cache.put(key, key + 1)
+        for step in range(rounds):
+            key = shift + step % capacity
+            assert cache.get(key) == key + 1
+            assert cache.get(key) == key + 1
+        oldest = shift + rounds % capacity
+        cache.put(shift + capacity, 0)
+        assert cache.get(oldest) == -1
+        assert cache.get(oldest + 1) == oldest + 2

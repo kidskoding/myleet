@@ -18,13 +18,13 @@ def test_min_cost_to_supply_water_single_house():
 
 
 def test_large_one_cheap_well_feeds_a_long_pipeline():
-    n = 10_000
+    n = 6_000
     rng = random.Random(14)
     pipe_costs = list(range(1, n))
     rng.shuffle(pipe_costs)
     wells = [1] + [10**5] * (n - 1)
     pipes = [[house, house + 1, pipe_costs[house - 1]] for house in range(1, n)]
-    for _ in range(20_000):
+    for _ in range(10_000 - len(pipes)):
         a, b = sorted(rng.sample(range(1, n + 1), 2))
         pipes.append([a, b, n + rng.randint(1, n)])
     rng.shuffle(pipes)

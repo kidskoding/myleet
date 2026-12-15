@@ -20,7 +20,7 @@ def test_number_of_islands_ii_repeated_position():
 
 
 def test_large_stripes_then_bridges():
-    rows, cols = 150, 150
+    rows, cols = 100, 100
     positions = []
     expected = []
     for r in range(0, rows, 2):

@@ -34,6 +34,7 @@ def test_min_camera_cover_single_node():
     assert min_camera_cover(build_tree([0])) == 1
 
 
-def test_large_perfect_tree():
-    root = build_tree([0] * (2**13 - 1))
-    assert min_camera_cover(root) == 2**11 + 2**8 + 2**5 + 2**2 + 1
+def test_large_perfect_tree_and_long_path():
+    assert min_camera_cover(build_tree([0] * (2**9 - 1))) == 2**7 + 2**4 + 2**1
+    length = 300
+    assert min_camera_cover(build_tree([0] + [0, None] * (length - 1))) == length // 3

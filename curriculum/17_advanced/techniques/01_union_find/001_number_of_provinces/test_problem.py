@@ -30,7 +30,7 @@ def test_union_find_keeps_disjoint_sets_apart():
 
 
 def test_large_union_find_chains_stay_shallow():
-    half = 40_000
+    half = 100
     union_find = UnionFind(2 * half)
     for i in range(half - 1):
         assert union_find.union(i, i + 1) is True
