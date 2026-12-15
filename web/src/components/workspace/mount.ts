@@ -311,6 +311,9 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     $(root, '[data-act="lang"]').setAttribute("aria-label", `Language: ${info.label}. Change language`);
     $(root, '[data-st="lint"]').hidden = lang !== "python";
     $(root, '.ed-head [data-act="save"]').hidden = lang !== "python";
+    // Python's blocks open with a colon, the others with a brace.
+    const key = $(root, "[data-lang-key]");
+    key.dataset["key"] = key.textContent = lang === "python" ? ":" : "{";
     renderRuntime();
   }
   function renderTestsStatus() {
