@@ -9,6 +9,7 @@ pub mod gcal;
 pub mod leetcode;
 pub mod magic;
 pub mod oauth;
+pub mod push;
 pub mod reports;
 pub mod session;
 pub mod statement;
