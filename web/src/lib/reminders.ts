@@ -2,7 +2,6 @@
 // what they say, from its own plan: lib/push.ts hands the times to the server, which
 // pushes at each one so they arrive while myleet is closed, and the service worker
 // shows the words saved here. Without push, shell.ts shows them while a tab is open.
-import { sentenceCase } from "./display";
 import { clock, fmtM, midSentence, minuteOf } from "./schedule";
 import { localDay } from "./streak";
 import type { Plan, PlanSession } from "./types";
@@ -70,6 +69,9 @@ export interface RemindPlan {
 
 const PLAN_KEY = "myleet:remind-plan";
 /** Reminders look this many days ahead, so they stop a week after the last visit. */
+/** Capitalize a mid-sentence phrase that opens a line, leaving names like BFS alone. */
+const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
 export const REMIND_DAYS = 7;
 
 export function remindPlan(p: Plan, mockLead: number): RemindPlan {
@@ -127,11 +129,11 @@ function interviewLine(day: string, interviews: RemindPlan["interviews"]): strin
 
 function sessionItem(s: PlannedSession, at: number, day: string, interviews: RemindPlan["interviews"]): ReminderItem {
   const when = clock(minuteOf(s.start_ms));
-  const title = s.mock ? `Mock interview at ${when}` : s.focus ? `${sentenceCase(s.focus)} at ${when}` : `Practice at ${when}`;
+  const title = s.mock ? `Mock interview at ${when}` : s.focus ? `${capital(s.focus)} at ${when}` : `Practice at ${when}`;
   const parts = [s.reviews ? count(s.reviews, "review", "reviews") : "", s.fresh ? count(s.fresh, "new problem", "new problems") : ""].filter(Boolean);
   const what = parts.length ? parts.join(" and ") : s.title;
-  const lines = [`${sentenceCase(what)}, about ${fmtM(s.minutes)}`];
-  const extra = interviewLine(day, interviews) ?? (s.weak ? (s.weak === s.focus ? "It's one of your weak spots" : `${sentenceCase(s.weak)} is one of your weak spots`) : null);
+  const lines = [`${capital(what)}, about ${fmtM(s.minutes)}`];
+  const extra = interviewLine(day, interviews) ?? (s.weak ? (s.weak === s.focus ? "It's one of your weak spots" : `${capital(s.weak)} is one of your weak spots`) : null);
   if (extra) lines.push(extra);
   return { at_ms: at, title, body: lines.join(". "), url: "/app" };
 }
