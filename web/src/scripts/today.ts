@@ -459,7 +459,7 @@ function targetCompany(c: Ctx): string | null {
 function paintGuest(c: Ctx, main: HTMLElement, aside: HTMLElement): void {
   const pl = c.t.placement(c.events);
   const items = pl.result && !pl.result.skipped ? pl.result.items : [];
-  const greet = greeting(c.now, null);
+  const greet = greeting(c.now, null, c.events.trim() !== "");
   const mode = guestMode(false, pl.done && items.length > 0);
   if (mode === "results") {
     try {
@@ -597,7 +597,7 @@ function paint(c: Ctx): void {
   const placement = c.t.placement(c.events);
   const setup = setupCard(prefs, placement.needs, Object.values(states).filter((s) => s.rung >= 0).length);
   const name = cachedMe()?.user.display_name?.trim().split(/\s+/)[0] || null;
-  const hello = greeting(c.now, name);
+  const hello = greeting(c.now, name, c.events.trim() !== "");
   let body: SafeHtml;
   if (placement.needs && Object.keys(states).length === 0) {
     // The welcome screen is itself the setup step, so the checklist waits for the normal Today.
@@ -765,7 +765,7 @@ function errorState(err: unknown): void {
   const offline = !navigator.onLine;
   render(
     main,
-    html`<div class="greet"><h1>${greeting(new Date(), cachedMe()?.user.display_name?.trim().split(/\s+/)[0] || null)}</h1></div>
+    html`<div class="greet"><h1>${greeting(new Date(), cachedMe()?.user.display_name?.trim().split(/\s+/)[0] || null, false)}</h1></div>
     <div style="margin-top:var(--space-8)">${errorPanel("Couldn't load the curriculum", `The problem list didn't download (${offline ? "you're offline and it isn't cached yet" : err instanceof Error ? err.message : "network error"}). Your progress is safe on this device. Try again, or open a problem you've already practiced; those work offline`)}</div>`,
   );
   main?.removeAttribute("aria-busy");
