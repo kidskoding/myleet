@@ -24,3 +24,8 @@ def test_get_folder_names_generated_name_requested_again():
 
 def test_get_folder_names_repeated_many_times():
     assert get_folder_names(["x", "x", "x", "x(2)", "x"]) == ["x", "x(1)", "x(2)", "x(2)(1)", "x(3)"]
+
+
+def test_large_same_name_many_times():
+    n = 50_000
+    assert get_folder_names(["doc"] * n) == ["doc"] + [f"doc({k})" for k in range(1, n)]

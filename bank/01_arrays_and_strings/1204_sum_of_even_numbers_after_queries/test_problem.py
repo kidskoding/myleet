@@ -15,3 +15,9 @@ def test_sum_even_after_queries_stay_even():
 
 def test_sum_even_after_queries_all_odd():
     assert sum_even_after_queries([1, 3], [[1, 0], [1, 1]]) == [2, 6]
+
+
+def test_large_each_query_breaks_one_even():
+    n = 50_000
+    queries = [[1, i] for i in range(n)]
+    assert sum_even_after_queries([2] * n, queries) == [2 * (n - i - 1) for i in range(n)]

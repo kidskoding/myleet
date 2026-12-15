@@ -25,3 +25,10 @@ def test_can_transform_letters_cannot_cross():
 
 def test_can_transform_identical():
     assert can_transform("XLRX", "XLRX") is True
+
+
+def test_large_many_pieces_shift_one_step():
+    n = 5_000
+    assert can_transform("RX" * n, "XR" * n) is True
+    assert can_transform("XL" * n, "LX" * n) is True
+    assert can_transform("XR" * n, "RX" * n) is False

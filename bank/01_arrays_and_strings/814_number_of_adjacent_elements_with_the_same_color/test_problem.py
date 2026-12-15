@@ -19,3 +19,9 @@ def test_color_the_array_bridge_two_pairs():
 
 def test_color_the_array_recolor_breaks_pair():
     assert color_the_array(2, [[0, 1], [1, 1], [0, 2]]) == [0, 1, 0]
+
+
+def test_large_paint_left_to_right():
+    n = 50_000
+    queries = [[i, 7] for i in range(n)]
+    assert color_the_array(n, queries) == list(range(n))

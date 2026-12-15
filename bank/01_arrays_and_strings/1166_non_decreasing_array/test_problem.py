@@ -23,3 +23,11 @@ def test_check_possibility_raise_right():
 
 def test_check_possibility_negative_values():
     assert check_possibility([-1, 4, 2, 3]) is True
+
+
+def test_large_drop_at_the_end():
+    nums = list(range(-50_000, 50_000))
+    nums[-1] = -100_000
+    assert check_possibility(nums) is True
+    nums[-3] = -100_000
+    assert check_possibility(nums) is False

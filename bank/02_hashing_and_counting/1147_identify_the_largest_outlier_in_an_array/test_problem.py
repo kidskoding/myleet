@@ -23,3 +23,8 @@ def test_get_largest_outlier_all_zero():
 
 def test_get_largest_outlier_three_equal_values():
     assert get_largest_outlier([3, 3, 3]) == 3
+
+
+def test_large_outlier_is_not_the_biggest_value():
+    nums = [999, -999] * 49_998 + [5, 5, -7]
+    assert get_largest_outlier(nums) == -7

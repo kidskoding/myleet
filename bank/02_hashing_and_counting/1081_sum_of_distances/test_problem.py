@@ -23,3 +23,9 @@ def test_distance_all_same():
 
 def test_distance_two_interleaved_groups():
     assert distance([1, 2, 1, 2, 1]) == [6, 2, 4, 2, 6]
+
+
+def test_large_all_same_value():
+    n = 30_000
+    expected = [i * (i + 1) // 2 + (n - 1 - i) * (n - i) // 2 for i in range(n)]
+    assert distance([5] * n) == expected

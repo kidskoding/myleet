@@ -23,3 +23,9 @@ def test_max_equal_freq_drop_from_tallest():
 
 def test_max_equal_freq_mixed():
     assert max_equal_freq([10, 2, 8, 9, 3, 8, 1, 5, 2, 3, 7, 6]) == 8
+
+
+def test_large_long_tail_of_one_value():
+    k = 50_000
+    nums = list(range(1, k + 1)) + [k + 1] * k
+    assert max_equal_freq(nums) == k + 2

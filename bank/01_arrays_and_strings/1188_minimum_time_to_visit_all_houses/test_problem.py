@@ -15,3 +15,10 @@ def test_min_total_time_prefer_backward():
 
 def test_min_total_time_single_query():
     assert min_total_time([3, 4], [5, 2], [1]) == 3
+
+
+def test_large_bounce_across_the_circle():
+    n = 100_000
+    q = 50_000
+    queries = [n // 2, 0] * (q // 2)
+    assert min_total_time([1] * n, [2] * n, queries) == q * (n // 2)

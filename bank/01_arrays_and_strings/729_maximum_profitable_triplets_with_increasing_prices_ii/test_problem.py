@@ -23,3 +23,10 @@ def test_max_profit_exactly_three():
 
 def test_max_profit_large_profit_on_first():
     assert max_profit([5, 1, 6, 2, 7], [10, 1, 1, 1, 1]) == 12
+
+
+def test_large_staircase_prices():
+    n = 30_000
+    prices = [i // 6 + 1 for i in range(n)]
+    profits = [i + 1 for i in range(n)]
+    assert max_profit(prices, profits) == n + (n - 6) + (n - 12)

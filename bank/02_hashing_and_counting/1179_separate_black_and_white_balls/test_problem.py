@@ -19,3 +19,8 @@ def test_minimum_steps_all_ones():
 
 def test_minimum_steps_all_zeros():
     assert minimum_steps("000") == 0
+
+
+def test_large_alternating_balls():
+    k = 50_000
+    assert minimum_steps("10" * k) == k * (k + 1) // 2

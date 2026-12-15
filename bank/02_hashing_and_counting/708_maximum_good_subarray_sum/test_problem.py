@@ -23,3 +23,8 @@ def test_maximum_subarray_sum_decreasing_pair():
 
 def test_maximum_subarray_sum_prefers_cheaper_start():
     assert maximum_subarray_sum([2, -10, 2, 4], 2) == 6
+
+
+def test_large_only_the_whole_array_is_good():
+    n = 100_000
+    assert maximum_subarray_sum(list(range(n)), n - 1) == n * (n - 1) // 2

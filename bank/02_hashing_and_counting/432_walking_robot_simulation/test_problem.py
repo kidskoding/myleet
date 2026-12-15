@@ -24,3 +24,9 @@ def test_robot_sim_max_is_not_final():
 
 def test_robot_sim_wall_directly_ahead():
     assert robot_sim([3], [[0, 1]]) == 0
+
+
+def test_large_many_obstacles_off_the_path():
+    obstacles = [[x, y] for x in range(1, 11) for y in range(-5_000, 5_000)]
+    obstacles[-1] = [0, 25_000]
+    assert robot_sim([9] * 10_000, obstacles) == 24_999 * 24_999

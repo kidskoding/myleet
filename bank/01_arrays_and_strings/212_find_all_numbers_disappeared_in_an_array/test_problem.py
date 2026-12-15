@@ -19,3 +19,9 @@ def test_find_disappeared_numbers_all_same():
 
 def test_find_disappeared_numbers_single():
     assert find_disappeared_numbers([1]) == []
+
+
+def test_large_every_odd_missing():
+    n = 150_000
+    nums = [v for v in range(n, 0, -2) for _ in range(2)]
+    assert sorted(find_disappeared_numbers(nums)) == list(range(1, n, 2))

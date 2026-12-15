@@ -19,3 +19,9 @@ def test_find_shortest_sub_array_all_distinct():
 
 def test_find_shortest_sub_array_competing_values():
     assert find_shortest_sub_array([2, 1, 1, 2, 1, 3, 3, 3, 1, 3, 1, 3, 2]) == 7
+
+
+def test_large_one_value_repeats_near_the_end():
+    n = 100_000
+    nums = list(range(n - 1)) + [n - 4]
+    assert find_shortest_sub_array(nums) == 4

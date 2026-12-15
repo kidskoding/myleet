@@ -25,3 +25,9 @@ def test_shortest_word_distance_later_pair_closer():
 
 def test_shortest_word_distance_argument_order_irrelevant():
     assert shortest_word_distance(["a", "c", "b", "a"], "b", "a") == 1
+
+
+def test_large_two_long_blocks():
+    words = ["a", "x"] * 25_000 + ["x"] * 7 + ["b", "y"] * 25_000
+    assert shortest_word_distance(words, "a", "b") == 9
+    assert shortest_word_distance(words, "b", "b") == 2

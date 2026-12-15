@@ -22,3 +22,9 @@ def test_remove_subfolders_single():
 def test_remove_subfolders_unsorted_input():
     result = remove_subfolders(["/c/d/e", "/b", "/c/d", "/b/x/y"])
     assert sorted(result) == ["/b", "/c/d"]
+
+
+def test_large_many_roots_with_children():
+    roots = [f"/r{i}" for i in range(200)]
+    folder = [f"{root}/c{j}" for root in roots for j in range(199)] + roots
+    assert sorted(remove_subfolders(folder)) == sorted(roots)

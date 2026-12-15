@@ -20,3 +20,8 @@ def test_maximum_triplet_value_long_increase():
 
 def test_maximum_triplet_value_pick_large_left():
     assert maximum_triplet_value([2, 8, 3, 9]) == 8
+
+
+def test_large_increasing():
+    n = 100_000
+    assert maximum_triplet_value(list(range(1, n + 1))) == n - 1

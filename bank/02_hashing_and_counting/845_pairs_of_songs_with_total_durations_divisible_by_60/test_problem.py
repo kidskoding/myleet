@@ -19,3 +19,9 @@ def test_num_pairs_divisible_by_60_two_pairs():
 
 def test_num_pairs_divisible_by_60_none():
     assert num_pairs_divisible_by_60([1, 2, 3]) == 0
+
+
+def test_large_three_kinds_of_songs():
+    m = 20_000
+    time = [20, 40, 30] * m
+    assert num_pairs_divisible_by_60(time) == m * m + m * (m - 1) // 2

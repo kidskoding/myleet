@@ -20,3 +20,9 @@ def test_find_pairs_negatives():
 
 def test_find_pairs_single():
     assert find_pairs([1], 0) == 0
+
+
+def test_large_every_value_twice():
+    m = 50_000
+    nums = list(range(0, 2 * m, 2)) * 2
+    assert find_pairs(nums, 2) == m - 1

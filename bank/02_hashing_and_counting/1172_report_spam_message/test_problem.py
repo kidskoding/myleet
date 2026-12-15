@@ -19,3 +19,10 @@ def test_report_spam_single_word():
 
 def test_report_spam_no_matches():
     assert report_spam(["a", "b", "c"], ["d", "e"]) is False
+
+
+def test_large_single_banned_word_at_the_end():
+    n = 100_000
+    message = [f"m{i}" for i in range(n)]
+    banned_words = [f"b{i}" for i in range(n - 1)] + [f"m{n - 1}"]
+    assert report_spam(message, banned_words) is False

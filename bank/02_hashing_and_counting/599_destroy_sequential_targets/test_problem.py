@@ -23,3 +23,8 @@ def test_destroy_targets_space_one_hits_all():
 
 def test_destroy_targets_tied_groups_pick_smallest_seed():
     assert destroy_targets([4, 2, 3, 5], 2) == 2
+
+
+def test_large_multiples_of_three_win():
+    nums = [3 * i + 1 for i in range(10_000, 40_000)] + [3 * i for i in range(50_000, 0, -1)]
+    assert destroy_targets(nums, 3) == 3

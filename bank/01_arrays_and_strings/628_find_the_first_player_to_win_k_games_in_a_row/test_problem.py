@@ -20,3 +20,8 @@ def test_find_winning_player_k_one():
 
 def test_find_winning_player_first_player_strongest():
     assert find_winning_player([5, 1, 2, 3, 4], 4) == 0
+
+
+def test_large_strongest_last_huge_k():
+    n = 100_000
+    assert find_winning_player(list(range(n)), 10**9) == n - 1
