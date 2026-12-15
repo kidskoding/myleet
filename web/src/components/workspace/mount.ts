@@ -1725,7 +1725,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     e.preventDefault();
     void flushDraft().then((saved) => {
       if (saved) location.href = link.href;
-      else toast(toastSlot, "Couldn’t save your draft. Save or copy your code before leaving");
+      else toast(toastSlot, "Couldn't save your draft. Save or copy your code before leaving");
     });
   });
 
