@@ -99,6 +99,8 @@ const playlistOf = (slug: string | null | undefined) => (slug ? (cat?.catalog.pl
 const targetCompany = () => playlistOf(targetOf(readPrefs().plan, localDay()).company);
 /** The company a run was started for; runs from before this was saved use today's target. */
 const runCompany = (s: DiagnosticState) => (s.company === undefined ? targetCompany() : playlistOf(s.company));
+/** The company the run's questions lean on; runs from before this was saved were asked without one. */
+const questionCompany = (s: DiagnosticState) => (s.company === undefined ? null : playlistOf(s.company));
 
 const FINDINGS_KEY = "myleet:diagnostic:findings";
 function readFindings(): Record<string, Finding> {
@@ -292,7 +294,7 @@ async function paint(): Promise<void> {
     results = !!(pl.done && pl.result && !pl.result.skipped && pl.result.items.length);
     body = results ? resultsView(trainer, events) : intro();
   } else {
-    if (!qs.length) qs = questions(cat.catalog, s.seed, runCompany(s));
+    if (!qs.length) qs = questions(cat.catalog, s.seed, questionCompany(s));
     const i = s.answers.length;
     const q = qs[i];
     if (q) {
