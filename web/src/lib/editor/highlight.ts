@@ -1,6 +1,8 @@
-// One mapping from syntax to token classes, shared by the server-rendered starter (paint
-// before JS) and CodeMirror, so the swap from static HTML to the editor never shifts or
-// recolours text. The tags are language-neutral, so JavaScript and TypeScript use it too. Colours live in CSS (`.sk` reads `--syn-keyword`, ...).
+// The Lezer mapping from syntax to token classes, CodeMirror's colors until tree-sitter's
+// grammar loads (treesitter/). Both paths emit the same classes, and the server-rendered starter
+// uses tree-sitter's, so the swap from static HTML to the editor never shifts or recolours text.
+// The tags are language-neutral, so JavaScript and TypeScript use it too. Colours live in CSS
+// (`.sk` reads `--syn-keyword`, ...).
 
 import { highlightTree, tagHighlighter, tags as t } from "@lezer/highlight";
 import { parser } from "@lezer/python";
@@ -57,17 +59,24 @@ export function builtinSpans(code: string, tree: Tree, from = 0, to = code.lengt
 
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** Static highlighted HTML, one `<div class="cl">` per line, for the paint before the editor loads. */
-export function highlightLines(code: string): string[] {
+/** Python colored by Lezer, for when no tree-sitter spans are at hand. */
+export function lezerSpans(code: string): Span[] {
   const tree = parser.parse(code);
   const spans: Span[] = [];
   highlightTree(tree, synHighlighter, (from, to, cls) => spans.push({ from, to, cls }));
   const built = builtinSpans(code, tree);
   const byPos = new Map(built.map((s) => [s.from, s]));
-  const all = [...spans.filter((s) => !byPos.has(s.from)), ...built].sort((a, b) => a.from - b.from);
+  return [...spans.filter((s) => !byPos.has(s.from)), ...built].sort((a, b) => a.from - b.from);
+}
+
+/**
+ * Static highlighted HTML, one `<div class="cl">` per line, for the paint before the editor
+ * loads and for read-only code. Pass tree-sitter's spans when they're ready so it matches the editor.
+ */
+export function highlightLines(code: string, spans: Span[] = lezerSpans(code)): string[] {
   let html = "";
   let pos = 0;
-  for (const s of all) {
+  for (const s of spans) {
     if (s.from < pos) continue;
     html += escape(code.slice(pos, s.from));
     // A span may cross lines (strings, comments); close and reopen it at each newline.

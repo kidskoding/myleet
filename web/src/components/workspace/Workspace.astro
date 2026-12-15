@@ -4,6 +4,7 @@
 // client script turns it into the editor, runner and timer.
 import "./workspace.css";
 import { highlightLines } from "../../lib/editor/highlight";
+import { serverPython } from "../../lib/editor/treesitter/server";
 import type { ProblemMeta } from "../../lib/types";
 import { icon } from "./icons";
 
@@ -18,7 +19,7 @@ interface Props {
 }
 
 const { problem, moduleTitle, techniqueTitle, starter, statementHtml, backHref } = Astro.props;
-const lines = highlightLines(starter);
+const lines = highlightLines(starter, (await serverPython())?.highlight(starter));
 const minutes = Math.round(problem.time_target_secs / 60);
 const target = `${minutes}:00`;
 const diffLabel = problem.difficulty[0]!.toUpperCase() + problem.difficulty.slice(1);

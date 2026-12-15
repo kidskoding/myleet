@@ -24,6 +24,7 @@ import { ruffWorker } from "../../lib/editor/ruff-client";
 import { prefetchPyodide } from "../../lib/editor/pyodide-progress";
 import { loadSettings, saveSettings, type EditorSettings } from "../../lib/editor/settings";
 import { createEditor, type CodeEditor } from "../../lib/editor/setup";
+import { loadHighlighter, readyHighlighter } from "../../lib/editor/treesitter/load";
 import type { Smarts } from "../../lib/editor/smarts";
 import {
   elapsedMs,
@@ -219,6 +220,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   let attempt = newAttempt();
 
   // Background loads never block typing.
+  const colorsP = loadHighlighter(lang);
   const trainerP = import("../../lib/trainer")
     .then((m) => m.loadTrainer())
     .then(async (t) => {
@@ -241,7 +243,12 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   const ruff = ruffWorker();
 
   const draft = await loadDraft(codeKey()).catch(() => undefined);
-  const states0 = await Promise.race([trainerP.then((t) => (t ? t.states(events) : {})), new Promise<Record<string, State>>((r) => setTimeout(() => r({}), 600))]);
+  // The server painted the starter with tree-sitter's colors; the grammar gets a moment to land
+  // so the editor opens with the same ones instead of flashing the simpler Lezer set.
+  const [states0] = await Promise.all([
+    Promise.race([trainerP.then((t) => (t ? t.states(events) : {})), new Promise<Record<string, State>>((r) => setTimeout(() => r({}), 600))]),
+    Promise.race([colorsP, new Promise((r) => setTimeout(r, 400))]),
+  ]);
   const st0 = states0[id];
   const review = !exam && !!st0 && st0.rung >= 0 && st0.due_ms !== null && st0.due_ms <= Date.now();
   const open = exam ? { code: starterOf(lang), banner: null } : opening(starterOf(lang), draft, review);
@@ -1090,7 +1097,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     return h(
       "pre",
       { class: "codeview", tabindex: "0", "aria-label": "Reference solution" },
-      highlightLines(code).map((l, i) => h("div", { class: "cl" }, h("span", { class: "ln", "aria-hidden": "true" }, String(i + 1)), h("code", { html: l || " " }))),
+      highlightLines(code, readyHighlighter("python")?.highlight(code)).map((l, i) => h("div", { class: "cl" }, h("span", { class: "ln", "aria-hidden": "true" }, String(i + 1)), h("code", { html: l || " " }))),
     );
   }
   function diffView(a: string, b: string, la: string, lb: string): HTMLElement {
