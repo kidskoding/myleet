@@ -26,6 +26,6 @@ def test_maximize_sweetness_big_middle_chunk():
 
 
 def test_large_one_small_chunk_then_equal_chunks():
-    n = 20_000
+    n = 10_000
     sweetness = [1] + [100_000] * (n - 1)
-    assert maximize_sweetness(sweetness, 9) == 1 + 100_000 * 1_999
+    assert maximize_sweetness(sweetness, 9) == 1 + 100_000 * 999

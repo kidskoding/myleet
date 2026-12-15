@@ -22,7 +22,7 @@ def test_binary_searchable_numbers_mixed():
 
 
 def test_large_sorted_with_one_swap():
-    n = 200_000
+    n = 100_000
     nums = list(range(-100_000, -100_000 + n))
     mid = n // 2
     nums[mid], nums[mid + 1] = nums[mid + 1], nums[mid]

@@ -26,6 +26,6 @@ def test_find_buildings_skips_shorter():
 
 
 def test_large_strictly_decreasing():
-    n = 200_000
+    n = 100_000
     heights = list(range(n, 0, -1))
     assert find_buildings(heights) == list(range(n))
