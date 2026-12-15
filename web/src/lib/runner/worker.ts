@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import type { PyodideAPI } from "pyodide";
 import { bootPython, complete, hover, runTests, signatures } from "./engine";
+import { loadForeign } from "./foreign";
 import type { Request, Response } from "./protocol";
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -29,8 +30,11 @@ async function handle(m: Request): Promise<unknown> {
   if (!py) throw new Error("runner not initialized");
   const p = await py;
   switch (m.type) {
-    case "run":
-      return runTests(p, m.input.test, m.input.code, (name) => post({ id: m.id, running: name }));
+    case "run": {
+      const { test, code, foreign } = m.input;
+      const target = foreign ? await loadForeign(foreign.lang, code, foreign.pyStarter, foreign.indent) : undefined;
+      return runTests(p, test, code, (name) => post({ id: m.id, running: name }), target);
+    }
     case "complete":
       return complete(p, m.pos);
     case "hover":

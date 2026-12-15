@@ -8,6 +8,12 @@ export const PYODIDE_VERSION = "314.0.7";
 export const PYODIDE_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 /** The CLI's default (`src/config.rs`). */
 export const DEFAULT_TIMEOUT_MS = 10_000;
+/**
+ * Another language's run gets twice as long: every call crosses from the Python tests into the
+ * learner's code, and that crossing isn't theirs to pay for. Its large tests have their own
+ * budget (`LANGS`), so this limit only stops code that never returns.
+ */
+const FOREIGN_TIMEOUT_FACTOR = 2;
 
 export interface RunnerOptions {
   timeoutMs?: number;
@@ -65,7 +71,8 @@ export class TestRunner {
     await this.load();
     const start = performance.now();
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const timedOut = new Promise<"timeout">((res) => (timer = setTimeout(() => res("timeout"), this.timeoutMs)));
+    const limit = input.foreign ? this.timeoutMs * FOREIGN_TIMEOUT_FACTOR : this.timeoutMs;
+    const timedOut = new Promise<"timeout">((res) => (timer = setTimeout(() => res("timeout"), limit)));
     const id = this.nextId++;
     let result: RunResult | "timeout";
     let stoppedIn: string | null;

@@ -1,5 +1,7 @@
 // Same semantics as the Rust runner (src/runner/mod.rs).
 
+import type { Lang } from "../langs";
+
 export type Outcome = "passed" | "failed" | "error" | "skipped";
 
 export interface TestResult {
@@ -35,6 +37,8 @@ export interface RunInput {
   test: string;
   /** The learner's code, staged as `solution.py`. */
   code: string;
+  /** Set when `code` is in another language: the problem's Python starter, which the bridge reads signatures from. */
+  foreign?: { lang: Exclude<Lang, "python">; pyStarter: string; indent?: number };
 }
 
 export type LoadStage = "pyodide" | "pytest" | "ready";
