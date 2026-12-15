@@ -130,6 +130,10 @@ pub struct Playlist {
     pub group: String,
     pub focus: String,
     pub entries: Vec<PlaylistEntry>,
+    /// Slugs of other company sets worth practicing too, named in `related_note`.
+    pub related: Vec<String>,
+    /// One sentence saying why `related` helps, shown under the page lead.
+    pub related_note: String,
 }
 
 /// A guide or module note.

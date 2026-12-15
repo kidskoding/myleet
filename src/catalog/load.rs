@@ -3,6 +3,7 @@ use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use myleet_core::planner::company_slug;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
@@ -47,6 +48,8 @@ struct PlaylistFile {
     title: String,
     group: String,
     focus: String,
+    related: Vec<String>,
+    related_note: String,
     entries: Vec<EntryFile>,
 }
 
@@ -277,6 +280,34 @@ impl Loader<'_> {
         self.load_techniques(bank, dir);
     }
 
+    /// Each related slug names another set, and the note names every related company by its
+    /// title, since the page turns those names into logo links.
+    fn check_related(&mut self, sets: &[Playlist], files: &[PathBuf]) {
+        let title_of = |slug: &str| {
+            sets.iter()
+                .find(|pl| company_slug(&pl.id) == slug)
+                .map(|pl| pl.title.clone())
+        };
+        for (pl, f) in sets.iter().zip(files) {
+            if pl.related.is_empty() != pl.related_note.is_empty() {
+                self.report(f, "related and related_note go together");
+            }
+            for slug in &pl.related {
+                match title_of(slug) {
+                    None => self.report(f, format_args!("related {slug:?} is not a company set")),
+                    Some(_) if slug == company_slug(&pl.id) => {
+                        self.report(f, format_args!("related {slug:?} is this set"))
+                    }
+                    Some(t) if !pl.related_note.contains(t.as_str()) => self.report(
+                        f,
+                        format_args!("related_note does not name {t:?}, the title of {slug:?}"),
+                    ),
+                    Some(_) => {}
+                }
+            }
+        }
+    }
+
     fn load_playlists(&mut self) {
         let mut by_slug: HashMap<String, usize> = HashMap::new();
         for p in &self.problems {
@@ -285,6 +316,7 @@ impl Loader<'_> {
             }
         }
         let mut out = Vec::new();
+        let mut files = Vec::new();
         for f in sorted_files(&self.root.join("playlists"), "toml") {
             let pf: PlaylistFile = match decode(&f) {
                 Ok(pf) => pf,
@@ -319,8 +351,12 @@ impl Loader<'_> {
                 group: pf.group,
                 focus: pf.focus,
                 entries,
+                related: pf.related,
+                related_note: pf.related_note,
             });
+            files.push(f);
         }
+        self.check_related(&out, &files);
         let leading = [
             "001_google",
             "003_amazon",
@@ -511,6 +547,9 @@ mod tests {
             "duplicate id \"dup\"",
             "test_problem.py",
             "invalid difficulty \"brutal\"",
+            "related \"nowhere\" is not a company set",
+            "related_note does not name \"Globex\"",
+            "related and related_note go together",
         ] {
             assert!(err.contains(want), "missing {want:?} in:\n{err}");
         }

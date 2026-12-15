@@ -62,6 +62,10 @@ export interface Playlist {
   group: PlaylistGroup;
   focus: string;
   entries: PlaylistEntry[];
+  /** Slugs of other company sets worth practicing too; only a few sets have them. */
+  related?: string[];
+  /** Why the related sets help, naming each related company by its title. */
+  related_note?: string;
 }
 
 export interface Catalog {

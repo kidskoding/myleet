@@ -2,6 +2,8 @@ title = "HashiCorp"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on graphs, data-structure design, arrays and strings"
 review_modules = ["10_graphs", "17_advanced", "01_arrays_and_hashing", "07_trees", "03_stacks_and_queues"]
+related = ["ibm"]
+related_note = "IBM bought HashiCorp in 2025, so the IBM set is good practice too"
 
 
 [[entries]]

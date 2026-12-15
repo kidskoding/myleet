@@ -70,6 +70,10 @@ pub struct PlaylistData {
     pub group: String,
     pub focus: String,
     pub entries: Vec<EntryData>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub related: Vec<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub related_note: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -160,6 +164,8 @@ impl Catalog {
                     title: pl.title.clone(),
                     group: pl.group.clone(),
                     focus: pl.focus.clone(),
+                    related: pl.related.clone(),
+                    related_note: pl.related_note.clone(),
                     entries: pl
                         .entries
                         .iter()
@@ -251,6 +257,8 @@ impl Catalog {
                 title: pl.title,
                 group: pl.group,
                 focus: pl.focus,
+                related: pl.related,
+                related_note: pl.related_note,
                 entries: pl
                     .entries
                     .into_iter()
