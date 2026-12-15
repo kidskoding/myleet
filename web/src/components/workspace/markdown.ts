@@ -20,6 +20,12 @@ const md = new Marked({
     image({ text }) {
       return escapeHtml(text);
     },
+    // CSS can't tell "**Example 1:**" alone from "the **fewest** coins", so a bold-only paragraph is marked.
+    paragraph({ tokens }) {
+      const parts = tokens.filter((t) => !(t.type === "text" && !t.raw.trim()));
+      const label = parts.length === 1 && parts[0].type === "strong";
+      return `<p${label ? ' class="stmt-label"' : ""}>${this.parser.parseInline(tokens)}</p>\n`;
+    },
   },
 });
 
