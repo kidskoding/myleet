@@ -13,3 +13,7 @@ def test_open_lock_start_is_deadend():
 
 def test_open_lock_target_is_start():
     assert open_lock([], "0000") == 0
+
+
+def test_open_lock_start_on_a_deadend():
+    assert open_lock(["0000"], "8888") == -1

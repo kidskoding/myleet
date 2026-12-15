@@ -11,3 +11,7 @@ def test_convert_bst_accumulates_greater_values():
 
 def test_convert_bst_single_node():
     assert inorder_traversal(convert_bst(TreeNode(5))) == [5]
+
+
+def test_convert_bst_empty_tree():
+    assert convert_bst(None) is None

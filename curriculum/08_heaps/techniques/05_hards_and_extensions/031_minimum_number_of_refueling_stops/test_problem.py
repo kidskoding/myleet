@@ -11,3 +11,10 @@ def test_min_refuel_stops_unreachable():
 
 def test_min_refuel_stops_no_stop_needed():
     assert min_refuel_stops(1, 1, []) == 0
+
+
+def test_large_many_reachable_stations_pick_the_biggest():
+    n = 500
+    stations = [[i, i] for i in range(1, n + 1)]
+    target = n + sum(range(n - 9, n + 1))
+    assert min_refuel_stops(target, n, stations) == 10

@@ -22,3 +22,9 @@ def test_right_side_view_left_skewed_tree():
     root = TreeNode(1, left=TreeNode(2, left=TreeNode(3)))
 
     assert right_side_view(root) == [1, 2, 3]
+
+
+def test_right_side_view_sees_deeper_left_subtree():
+    root = TreeNode(1, left=TreeNode(2, left=TreeNode(4)), right=TreeNode(3))
+
+    assert right_side_view(root) == [1, 3, 4]

@@ -11,3 +11,20 @@ def test_find_order_cycle_returns_empty():
 
 def test_find_order_no_prerequisites():
     assert sorted(find_order(3, [])) == [0, 1, 2]
+
+
+def test_large_layered_prerequisites():
+    layers, width = 250, 96
+    n = layers * width
+    prerequisites = []
+    for layer in range(1, layers):
+        for j in range(width):
+            course = layer * width + j
+            below = (layer - 1) * width
+            prerequisites += [[course, below + j], [course, below + (j + 1) % width]]
+
+    order = find_order(n, prerequisites)
+
+    assert sorted(order) == list(range(n))
+    position = {course: i for i, course in enumerate(order)}
+    assert all(position[b] < position[a] for a, b in prerequisites)

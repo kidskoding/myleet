@@ -14,3 +14,7 @@ def test_swim_in_water_larger_grid():
         [10, 9, 8, 7, 6],
     ]
     assert swim_in_water(grid) == 16
+
+
+def test_swim_in_water_single_cell():
+    assert swim_in_water([[0]]) == 0

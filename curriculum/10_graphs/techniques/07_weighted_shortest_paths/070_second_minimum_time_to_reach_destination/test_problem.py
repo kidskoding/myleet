@@ -9,3 +9,14 @@ def test_second_minimum_time_normal_case():
 
 def test_second_minimum_time_two_nodes():
     assert second_minimum_time(2, [[1, 2]], 3, 2) == 11
+
+
+def test_large_long_road():
+    n, time, change = 40_000, 3, 5
+    edges = [[i, i + 1] for i in range(1, n)]
+    expected = 0
+    for _ in range(n + 1):
+        if expected // change % 2:
+            expected = (expected // change + 1) * change
+        expected += time
+    assert second_minimum_time(n, edges, time, change) == expected

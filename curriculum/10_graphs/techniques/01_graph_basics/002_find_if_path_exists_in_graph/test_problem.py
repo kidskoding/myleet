@@ -11,3 +11,10 @@ def test_valid_path_no_path_disconnected():
 
 def test_valid_path_single_node_source_equals_destination():
     assert valid_path(1, [], 0, 0) is True
+
+
+def test_large_shallow_tree_without_destination():
+    n = 25_001
+    edges = [[0, i] for i in range(1, 201)]
+    edges += [[(i - 201) % 200 + 1, i] for i in range(201, n - 1)]
+    assert valid_path(n, edges, 0, n - 1) is False
