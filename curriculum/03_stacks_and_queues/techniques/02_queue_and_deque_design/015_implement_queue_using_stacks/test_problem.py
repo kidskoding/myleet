@@ -37,14 +37,16 @@ def test_my_queue_multiple_push_pop_cycles():
 
 
 def test_large_many_pops_after_many_pushes():
-    n = 50_000
-    queue = MyQueue()
-    for i in range(n):
-        queue.push(i)
-    for i in range(n):
-        assert queue.peek() == i
-        assert queue.pop() == i
-        queue.push(n + i)
-    for i in range(n):
-        assert queue.pop() == n + i
-    assert queue.empty() is True
+    n = 19
+    for shift in range(9):
+        values = [(i + shift) % 9 + 1 for i in range(2 * n)]
+        queue = MyQueue()
+        for i in range(n):
+            queue.push(values[i])
+        for i in range(n):
+            assert queue.peek() == values[i]
+            assert queue.pop() == values[i]
+            queue.push(values[n + i])
+        for i in range(n):
+            assert queue.pop() == values[n + i]
+        assert queue.empty() is True

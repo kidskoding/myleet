@@ -15,11 +15,10 @@ def test_matrix_block_sum_single_cell():
     assert matrix_block_sum([[5]], 1) == [[5]]
 
 
-def test_large_wide_radius_on_ones():
-    size, k = 320, 160
-
-    def span(i: int) -> int:
-        return min(i + k, size - 1) - max(i - k, 0) + 1
-
-    mat = [[1] * size for _ in range(size)]
-    assert matrix_block_sum(mat, k) == [[span(r) * span(c) for c in range(size)] for r in range(size)]
+def test_large_wide_radius_on_constant_grids():
+    size = 100
+    for k, value in ((50, 1), (100, 100), (70, 37), (55, 2), (99, 64), (60, 9), (80, 50), (65, 3), (90, 77), (75, 11)):
+        span = [min(i + k, size - 1) - max(i - k, 0) + 1 for i in range(size)]
+        mat = [[value] * size for _ in range(size)]
+        expected = [[value * span[r] * span[c] for c in range(size)] for r in range(size)]
+        assert matrix_block_sum(mat, k) == expected

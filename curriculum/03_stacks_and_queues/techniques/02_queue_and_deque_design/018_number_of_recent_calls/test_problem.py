@@ -25,8 +25,9 @@ def test_recent_counter_drops_everything_old():
     assert counter.ping(10000) == 1
 
 
-def test_large_one_ping_per_millisecond():
-    n = 100_000
-    counter = RecentCounter()
-    counts = [counter.ping(t) for t in range(1, n + 1)]
-    assert counts == [min(t, 3001) for t in range(1, n + 1)]
+def test_large_evenly_spaced_pings():
+    n = 10_000
+    for start, step in ((1, 1), (10**9 - 3 * (n - 1), 3), (500, 7), (123_456, 1), (2, 2), (999_000_000, 1), (40, 5)):
+        counter = RecentCounter()
+        counts = [counter.ping(start + step * i) for i in range(n)]
+        assert counts == [min(i + 1, 3000 // step + 1) for i in range(n)]

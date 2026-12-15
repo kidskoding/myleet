@@ -30,15 +30,15 @@ def test_min_stack_duplicate_minimum_survives_one_pop():
 
 
 def test_large_min_changes_on_every_pop():
-    n = 50_000
-    stack = MinStack()
-    for i in range(n):
-        stack.push(n - i)
-        assert stack.get_min() == n - i
-        stack.push(n + i)
-        assert stack.get_min() == n - i
-    for i in range(n - 1, -1, -1):
-        assert stack.top() == n + i
-        stack.pop()
-        assert stack.get_min() == n - i
-        stack.pop()
+    n = 7_500
+    for t in range(16):
+        low = -(2**31) + 1 + t * 268_000_000
+        stack = MinStack()
+        for i in range(n):
+            stack.push(low + n - i)
+            stack.push(low + n + i)
+        for i in range(n - 1, n // 2 - 1, -1):
+            assert stack.top() == low + n + i
+            stack.pop()
+            assert stack.get_min() == low + n - i
+            stack.pop()

@@ -18,6 +18,7 @@ def test_trap_no_trapped_water():
 
 
 def test_large_valley():
-    m = 50_000
-    height = list(range(m, 0, -1)) + list(range(1, m + 1))
-    assert trap(height) == m * (m - 1)
+    m = 10_000
+    for scale in (1, 4, 10):
+        height = [scale * h for h in range(m, 0, -1)] + [scale * h for h in range(1, m + 1)]
+        assert trap(height) == scale * m * (m - 1)

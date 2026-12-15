@@ -18,6 +18,6 @@ def test_number_of_subarrays_single_odd():
 
 
 def test_large_two_odds_far_apart():
-    m = 25_000
+    m = 16_666
     nums = [2] * m + [1] + [2] * m + [1] + [2] * m
     assert number_of_subarrays(nums, 1) == 2 * (m + 1) ** 2

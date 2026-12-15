@@ -18,6 +18,9 @@ def test_check_inclusion_s1_longer_than_s2():
 
 
 def test_large_only_the_last_window_matches():
-    s1 = "abcde" * 8_000
-    s2 = "abcdf" * 12_000 + "edcba" * 8_000
-    assert check_inclusion(s1, s2) is True
+    letters = "abcdefghijklmnopqrstuvwxyz"
+    for shift in range(14):
+        a, b, c, d, e, f = letters[shift : shift + 6]
+        s1 = (a + b + c + d + e) * 1_000
+        s2 = (a + b + c + d + f) * 1_000 + (e + d + c + b + a) * 1_000
+        assert check_inclusion(s1, s2) is True

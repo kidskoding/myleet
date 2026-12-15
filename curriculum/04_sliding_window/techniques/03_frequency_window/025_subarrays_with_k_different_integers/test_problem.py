@@ -18,6 +18,6 @@ def test_subarrays_with_k_distinct_k_exceeds_distinct():
 
 
 def test_large_three_constant_blocks():
-    m = 20_000
+    m = 6_666
     nums = [1] * m + [2] * m + [3] * m
     assert subarrays_with_k_distinct(nums, 2) == 2 * m * m

@@ -33,10 +33,12 @@ def test_group_anagrams_same_letters_different_lengths_do_not_group():
     assert normalized == [["aab"], ["ab"]]
 
 
-def test_large_twenty_thousand_groups_of_two():
-    words = ["".join(c) for c in islice(combinations_with_replacement("abcdefghijklmnopqrstuvwxyz", 4), 20_000)]
-    strs = words + [w[::-1] for w in words]
-    result = group_anagrams(strs)
-    normalized = sorted(sorted(group) for group in result)
-    expected = sorted(sorted([w, w[::-1]]) for w in words)
-    assert normalized == expected
+def test_large_five_thousand_groups_of_two():
+    combos = ["".join(c) for c in islice(combinations_with_replacement("abcdefghijklmnopqrstuvwxyz", 5), 45_000)]
+    for start in range(0, 45_000, 5_000):
+        words = combos[start : start + 5_000]
+        strs = words + [w[::-1] for w in words]
+        result = group_anagrams(strs)
+        normalized = sorted(sorted(group) for group in result)
+        expected = sorted(sorted([w, w[::-1]]) for w in words)
+        assert normalized == expected

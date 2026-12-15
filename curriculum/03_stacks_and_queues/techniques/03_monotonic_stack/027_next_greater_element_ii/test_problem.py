@@ -18,6 +18,7 @@ def test_next_greater_elements_wraps_for_the_last_element():
 
 
 def test_large_strictly_decreasing_wraps_around():
-    n = 100_000
-    nums = list(range(n, 0, -1))
-    assert next_greater_elements(nums) == [-1] + [n] * (n - 1)
+    n = 10_000
+    for top, step in ((n, 1), (10**9, 200_000), (-5, 3), (0, 7)):
+        nums = [top - step * i for i in range(n)]
+        assert next_greater_elements(nums) == [-1] + [top] * (n - 1)

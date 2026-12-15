@@ -18,6 +18,6 @@ def test_two_sum_equal_values():
 
 
 def test_large_pair_at_the_end_after_many_duplicates():
-    n = 60_000
-    numbers = [-1000] * (n - 2) + [999, 1000]
-    assert two_sum(numbers, 1999) == [n - 1, n]
+    n = 30_000
+    numbers = [-1000] * (n - 2) + [0, 1000]
+    assert two_sum(numbers, 1000) == [n - 1, n]

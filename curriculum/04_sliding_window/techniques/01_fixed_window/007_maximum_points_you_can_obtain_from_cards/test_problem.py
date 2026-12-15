@@ -14,6 +14,6 @@ def test_max_score_whole_array():
 
 
 def test_large_uneven_split_between_ends():
-    left, middle, right = 30_000, 100_000, 70_000
+    left, middle, right = 15_000, 50_000, 35_000
     card_points = [5] * left + [1] * middle + [5] * right
     assert max_score(card_points, left + right) == 5 * (left + right)

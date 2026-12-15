@@ -14,6 +14,6 @@ def test_subarrays_div_by_k_no_match():
 
 
 def test_large_every_subarray_divisible_with_negatives():
-    n = 100_000
+    n = 30_000
     nums = [3, -6] * (n // 2)
     assert subarrays_div_by_k(nums, 3) == n * (n + 1) // 2

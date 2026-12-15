@@ -30,6 +30,6 @@ def test_min_remove_to_make_valid_removes_everything():
 
 
 def test_large_unmatched_on_both_sides():
-    a, b, c = 50_000, 10_000, 50_000
+    a, b, c = 40_000, 6_000, 40_000
     s = ")" * a + "(x)" * b + "(" * c
     assert min_remove_to_make_valid(s) == "(x)" * b

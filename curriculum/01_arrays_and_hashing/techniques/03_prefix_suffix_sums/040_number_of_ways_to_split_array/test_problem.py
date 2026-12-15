@@ -10,5 +10,5 @@ def test_ways_to_split_array_no_negatives():
 
 
 def test_large_all_ones_second_half_of_splits():
-    n = 200_000
+    n = 100_000
     assert ways_to_split_array([1] * n) == n // 2

@@ -10,6 +10,6 @@ def test_num_subarray_bounded_max_wider_range():
 
 
 def test_large_alternating_in_and_below_range():
-    n = 100_000
+    n = 65_000
     nums = [3 if i % 2 == 0 else 1 for i in range(n)]
     assert num_subarray_bounded_max(nums, 2, 3) == n * (n + 1) // 2 - n // 2

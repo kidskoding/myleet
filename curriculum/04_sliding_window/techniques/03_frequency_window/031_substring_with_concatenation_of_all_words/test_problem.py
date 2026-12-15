@@ -16,7 +16,8 @@ def test_find_substring_overlapping_matches():
 
 
 def test_large_one_extra_letter_creates_matches():
-    extra = 48_000
-    s = "ab" * (extra // 2) + "a" + "ab" * (extra // 2)
-    words = ["a"] * 2_501 + ["b"] * 2_499
-    assert find_substring(s, words) == list(range(extra - 4_998, extra + 1, 2))
+    extra = 4_998
+    for x, y in ("ab", "ba", "zq"):
+        s = (x + y) * (extra // 2) + x + (x + y) * (extra // 2)
+        words = [x] * 2_501 + [y] * 2_499
+        assert find_substring(s, words) == list(range(0, extra, 2))

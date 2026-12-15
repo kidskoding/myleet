@@ -48,9 +48,8 @@ def test_rotate_k_is_a_multiple_of_length():
 
 
 def test_large_rotate_by_more_than_half():
-    n = 300_000
-    k = n + n // 2 + 1
-    shift = k % n
-    nums = list(range(n))
-    rotate(nums, k)
-    assert nums == list(range(n - shift, n)) + list(range(n - shift))
+    for n, k in ((100_000, 50_001), (60_000, 100_000), (99_999, 99_998), (100_000, 74_321)):
+        shift = k % n
+        nums = list(range(n))
+        rotate(nums, k)
+        assert nums == list(range(n - shift, n)) + list(range(n - shift))

@@ -22,9 +22,10 @@ def test_num_subarray_product_less_than_k_k_is_one():
 
 
 def test_large_one_blocker_in_a_sea_of_ones():
-    n = 100_000
-    nums = [1] * n
-    nums[n // 2] = 1_000
-    left, right = n // 2, n - n // 2 - 1
-    expected = left * (left + 1) // 2 + right * (right + 1) // 2
-    assert num_subarray_product_less_than_k(nums, 1_000) == expected
+    n = 30_000
+    for blocker in (n // 2, n // 5):
+        nums = [1] * n
+        nums[blocker] = 1_000
+        left, right = blocker, n - blocker - 1
+        expected = left * (left + 1) // 2 + right * (right + 1) // 2
+        assert num_subarray_product_less_than_k(nums, 1_000) == expected

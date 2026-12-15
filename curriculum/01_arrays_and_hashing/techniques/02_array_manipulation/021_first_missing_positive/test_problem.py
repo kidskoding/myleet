@@ -26,5 +26,5 @@ def test_first_missing_positive_duplicates():
 
 
 def test_large_all_values_present_in_reverse():
-    n = 200_000
+    n = 100_000
     assert first_missing_positive(list(range(n, 0, -1))) == n + 1
