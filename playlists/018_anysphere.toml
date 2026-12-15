@@ -2,6 +2,8 @@ title = "Anysphere / Cursor"
 group = "AI & Startups"
 focus = "Live coding focuses on trees, graphs, arrays and strings and data-structure design"
 review_modules = ["01_arrays_and_hashing", "07_trees", "10_graphs", "14_tries", "16_math_geometry", "17_advanced"]
+related = ["spacex"]
+related_note = "SpaceX bought Cursor in 2026, so the SpaceX set is good practice too"
 
 
 [[entries]]
