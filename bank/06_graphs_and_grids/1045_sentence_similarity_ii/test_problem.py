@@ -29,9 +29,18 @@ def test_are_sentences_similar_two_unrelated_words():
 
 
 def test_large_star_of_synonyms():
-    m = 20_000
-    words = [f"w{i}" for i in range(m)]
-    pairs = [["hub", word] for word in words]
-    sentence1 = words[: m // 2]
-    sentence2 = words[m // 2 :]
-    assert are_sentences_similar_two(sentence1, sentence2, pairs) is True
+    def word(i: int) -> str:
+        letters = ""
+        for _ in range(4):
+            i, digit = divmod(i, 26)
+            letters += chr(ord("a") + digit)
+        return "w" + letters
+
+    m = 2_000
+    for round_ in range(30):
+        words = [word(round_ * m + i) for i in range(m)]
+        pairs = [["hub", w] for w in words]
+        shift = round_ * 37 % (m // 2)
+        sentence1 = words[: m // 2]
+        sentence2 = words[m // 2 + shift :] + words[m // 2 : m // 2 + shift]
+        assert are_sentences_similar_two(sentence1, sentence2, pairs) is True

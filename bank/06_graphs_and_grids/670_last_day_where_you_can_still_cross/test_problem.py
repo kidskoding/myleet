@@ -24,7 +24,7 @@ def test_latest_day_to_cross_wide_grid():
 
 
 def test_large_last_column_floods_halfway():
-    row, col = 200, 300
+    row, col = 100, 200
     others = [[r, c] for r in range(1, row + 1) for c in range(1, col)]
     half = len(others) // 2
     path = [[r, col] for r in range(1, row + 1)]

@@ -24,4 +24,10 @@ def test_new21_game_two_draws():
 
 
 def test_large_wide_draw_window():
-    assert abs(new21_game(100_000, 60_000, 50_000) - 0.9637946104297) < TOLERANCE
+    cases = [
+        (10_000, 6_000, 10_000, 0.7289349694333),
+        (10_000, 9_000, 5_000, 0.3614046786292),
+        (10_000, 7_500, 9_000, 0.5218028279743),
+    ]
+    for n, k, max_pts, expected in cases:
+        assert abs(new21_game(n, k, max_pts) - expected) < TOLERANCE

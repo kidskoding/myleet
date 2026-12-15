@@ -27,4 +27,4 @@ def test_max_non_decreasing_length_both_decreasing_but_overlapping():
 
 def test_large_first_array_increasing():
     n = 100_000
-    assert max_non_decreasing_length(list(range(n)), [0] * n) == n
+    assert max_non_decreasing_length(list(range(1, n + 1)), [1] * n) == n

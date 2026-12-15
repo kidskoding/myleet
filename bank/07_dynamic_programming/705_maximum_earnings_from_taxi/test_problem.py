@@ -23,5 +23,5 @@ def test_max_taxi_earnings_single_ride():
 
 
 def test_large_back_to_back_rides():
-    rides = [[i, i + 1, 0] for i in range(1, 30_001)]
-    assert max_taxi_earnings(30_001, rides) == 30_000
+    rides = [[i, i + 1, 1] for i in range(1, 30_001)]
+    assert max_taxi_earnings(30_001, rides) == 60_000

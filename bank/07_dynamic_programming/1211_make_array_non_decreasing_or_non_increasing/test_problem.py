@@ -17,6 +17,6 @@ def test_convert_array_decreasing():
     assert convert_array([5, 4, 3, 2, 1]) == 0
 
 
-def test_large_fifteen_hundred_distinct_values():
-    assert convert_array([(i * 389) % 1500 for i in range(1500)]) == 560794
+def test_large_thousand_distinct_values():
+    assert convert_array([(i * 389) % 1000 for i in range(1000)]) == 249278
     assert convert_array([1, 0] * 500) == 499

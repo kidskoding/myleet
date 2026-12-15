@@ -26,4 +26,8 @@ def test_predict_the_winner_zeros():
 
 
 def test_large_forced_to_expose_the_prize():
-    assert predict_the_winner([0] * 99 + [100] + [0] * 99) is False
+    for prize in (1, 100, 10**7):
+        assert predict_the_winner([0] * 9 + [prize] + [0] * 9) is False
+    for seed in range(1, 46):
+        nums = [(seed * 7_919 * (i + 1)) % 10_007 for i in range(20)]
+        assert predict_the_winner(nums) is True

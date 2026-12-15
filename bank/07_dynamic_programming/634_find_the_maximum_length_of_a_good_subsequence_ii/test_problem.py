@@ -26,4 +26,4 @@ def test_maximum_length_large_input():
 
 
 def test_large_fifty_blocks_forty_changes():
-    assert maximum_length([i // 100 for i in range(5_000)], 40) == 4_100
+    assert maximum_length([i // 100 + 1 for i in range(5_000)], 40) == 4_100
