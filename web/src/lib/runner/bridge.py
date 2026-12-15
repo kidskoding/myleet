@@ -32,10 +32,6 @@ class MyleetTooSlow(Exception):
     pass
 
 
-class MyleetCompileError(Exception):
-    pass
-
-
 def configure(starter, spec_json, budget_ms, error):
     # JS null arrives as pyodide's jsnull, not None.
     budget_ms = budget_ms if isinstance(budget_ms, (int, float)) else None
@@ -168,11 +164,13 @@ def _error(name, message):
         return NotImplementedError(message)
     cls = _ERRORS.get(name)
     if cls is None:
-        cls = _ERRORS[name] = type(name, (Exception,), {})
+        # builtins keeps pytest from printing it as _myleet_bridge.TypeError.
+        cls = _ERRORS[name] = type(name, (Exception,), {"__module__": "builtins"})
     return cls(message)
 
 
 def _invoke(kind, name, handle, args, ret, classes):
+    __tracebackhide__ = True
     target = _target()
     objs = ()
     if all(type(a) in _PRIM for a in args):
@@ -214,11 +212,13 @@ def _bind(stub, args, kwargs, method=False):
 
 
 def namespace():
+    __tracebackhide__ = True
     if _state.error:
-        raise MyleetCompileError(_state.error)
+        name, _, message = _state.error.partition(": ")
+        raise _error(name, message) if message and name.isidentifier() else _error("SyntaxError", _state.error)
     spec = _state.spec
     if spec is None:
-        raise MyleetCompileError("no solution was loaded")
+        raise _error("RuntimeError", "no solution was loaded")
     ns: dict[str, Any] = {"__name__": "_myleet_starter"}
     exec(compile(_state.starter, "starter.py", "exec"), ns)
     node_names = {n["name"] for n in spec["nodes"]}
@@ -234,6 +234,7 @@ def namespace():
 
 def _function(fn, stub, classes):
     def call(*args, **kwargs):
+        __tracebackhide__ = True
         return _invoke("call", fn["name"], -1, _bind(stub, args, kwargs), fn["ret"], classes)
 
     call.__name__ = call.__qualname__ = fn["name"]
@@ -243,6 +244,7 @@ def _function(fn, stub, classes):
 
 def _design(d, stub, classes):
     def init(self, *args, **kwargs):
+        __tracebackhide__ = True
         self._myleet_handle = _invoke("new", d["name"], -1, _bind(stub.__init__, (self, *args), kwargs, True), None, classes)
 
     attrs = {"__init__": init}
@@ -253,6 +255,7 @@ def _design(d, stub, classes):
 
 def _method(m, stub, classes):
     def call(self, *args, **kwargs):
+        __tracebackhide__ = True
         args = _bind(stub, (self, *args), kwargs, True)
         return _invoke("method", m["name"], self._myleet_handle, args, m["ret"], classes)
 
