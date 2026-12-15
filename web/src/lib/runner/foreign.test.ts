@@ -179,8 +179,9 @@ describe("C++ through the bridge", () => {
   }, 60_000);
 
   it("calls a brute force on a large input too slow", async () => {
-    const brute = twoSum("        for (int i = 0; i < (int)nums.size(); i++)\n            for (int j = i + 1; j < (int)nums.size(); j++)\n                if (nums[i] + nums[j] == target) return {i, j};\n        return {};");
-    const r = await run("cpp", "two-sum", brute);
+    // Two Sum's large input is small enough that a C++ brute force finishes near the budget, so this uses one it can't.
+    const brute = "class Solution {\npublic:\n    bool containsDuplicate(vector<int>& nums) {\n        for (int i = 0; i < (int)nums.size(); i++)\n            for (int j = i + 1; j < (int)nums.size(); j++)\n                if (nums[i] == nums[j]) return true;\n        return false;\n    }\n};";
+    const r = await run("cpp", "contains-duplicate", brute);
     expect(r.timedOut).toBe(true);
     expect(r.stoppedIn).toMatch(/^test_large_/);
   }, 60_000);
