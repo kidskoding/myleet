@@ -1,5 +1,5 @@
 // Every app URL in one place, so renaming a route is a one-file change.
-import { companySlug, listSlug } from "./catalog";
+import { companySlug } from "./catalog";
 
 export const ROUTES = {
   home: "/",
@@ -42,9 +42,6 @@ export const skillHref = (moduleId: string, techniqueId: string): string => `${R
 export const noteHref = (path: string): string => `/notes/${path.replace(/\.md$/, "")}`;
 
 export const companyHref = (playlistId: string): string => `/companies/${companySlug(playlistId)}`;
-
-/** `/lists/neetcode-150` for `lists/001_neetcode-150.toml`. */
-export const listHref = (listId: string): string => `/lists/${listSlug(listId)}`;
 
 /** `/learn/04-sliding-window`: the module's book number and id. */
 export const moduleSlug = (m: { id: string; number: number }): string => `${String(m.number).padStart(2, "0")}-${m.id.replace(/_/g, "-")}`;

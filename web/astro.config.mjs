@@ -5,7 +5,7 @@ import solidJs from "@astrojs/solid-js";
 import { defineConfig } from "astro/config";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const CONTENT = ["playlists", "lists", "curriculum", "bank", "guide"].map((d) => ROOT + d);
+const CONTENT = ["playlists", "curriculum", "bank", "guide"].map((d) => ROOT + d);
 
 // In `astro dev`, re-export the catalog when content changes and reload the page,
 // so editing a playlist, problem or note never needs a restart.

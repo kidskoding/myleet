@@ -47,7 +47,7 @@ import type { Mode, Plan, ProblemFiles, ProblemMeta, State } from "../../lib/typ
 import type { ResultAttempt, ResultExtras } from "../../lib/ui/workspace-personal";
 import { markCompanies } from "../../lib/ui/emphasis";
 import { signupHref } from "../../lib/access";
-import { companyPracticeContext, listPracticeContext, type PracticeContext } from "../../lib/practice-context";
+import { companyPracticeContext, type PracticeContext } from "../../lib/practice-context";
 import { ROUTES } from "../../lib/routes";
 import { icon } from "./icons";
 import { climb, ladderRung, renderLadder } from "./ladder";
@@ -107,11 +107,10 @@ export async function mountFromPage(personal: Pick<MountOptions, "renderReason" 
   const m = q.get("mode") as Mode | null;
   const mode = m && MODES.includes(m) ? m : "practice";
   let context: PracticeContext | null = null;
-  if (mode === "practice" && (q.get("company") || q.get("list"))) {
+  if (mode === "practice" && q.get("company")) {
     try {
       const { catalog } = await loadCatalog();
-      const id = root.dataset["problem"] ?? "";
-      context = companyPracticeContext(catalog, id, q.get("company")) ?? listPracticeContext(catalog, id, q.get("list"));
+      context = companyPracticeContext(catalog, root.dataset["problem"] ?? "", q.get("company"));
     } catch {
       // The ordinary workspace still opens if the catalog is unavailable.
     }
@@ -120,7 +119,7 @@ export async function mountFromPage(personal: Pick<MountOptions, "renderReason" 
   for (const a of root.querySelectorAll<HTMLAnchorElement>("[data-back]")) a.href = backHref;
   if (context) {
     for (const a of root.querySelectorAll<HTMLAnchorElement>("[data-back]")) {
-      a.setAttribute("aria-label", `Back to ${context.title} practice ${context.noun}`);
+      a.setAttribute("aria-label", `Back to ${context.title} practice set`);
       a.title = `Back to ${context.title}`;
     }
   }
@@ -142,7 +141,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   const context = opts.practiceContext;
   if (context) {
     const nav = h("nav", { class: "practice-nav", "aria-label": `${context.title} practice navigation` },
-      h("a", { class: "practice-source", href: context.backHref }, `${context.title} ${context.noun}`),
+      h("a", { class: "practice-source", href: context.backHref }, `${context.title} set`),
       h("span", { class: "practice-position" }, `${context.position} of ${context.total}`),
       context.previous ? h("a", { class: "btn btn-ghost btn-sm", href: context.previous.href, title: context.previous.title }, "Previous") : h("button", { class: "btn btn-ghost btn-sm", disabled: true }, "Previous"),
       context.next ? h("a", { class: "btn btn-ghost btn-sm", href: context.next.href, title: context.next.title }, "Next") : h("button", { class: "btn btn-ghost btn-sm", disabled: true }, "Next"),
@@ -805,7 +804,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const changes = h("div", { class: "changes", "data-changes": "" });
     if (opts.renderChanges && trainer) opts.renderChanges(changes, { problem: id, events, trainer, before, after });
     const lad = h("span", { class: "ladder" });
-    const nx = context ? (context.next ? { ...context.next, reason: `Next in the ${context.title} ${context.noun}` } : null) : extras?.next;
+    const nx = context ? (context.next ? { ...context.next, reason: `Next in the ${context.title} set` } : null) : extras?.next;
     const end = context ? null : extras?.end;
     const next = end
       ? h("a", { class: "btn btn-primary", href: end.tomorrowHref }, "See tomorrow ", h("kbd", {}, "↵"))

@@ -174,7 +174,7 @@ function renderSet(c: Ctx, p: Playlist): void {
       const keep = show === "all" || (show === "notready" && !ready) || (show === "due" && isDue(c.states[meta.id], c.now));
       if (!keep) return;
       const [status, st] = setStatus(c, meta.id);
-      rows.push(setRow(c.cat.catalog, e, i + 1, st, status, count(e), (id) => companyProblemHref(id, companySlug(p.id))).value);
+      rows.push(setRow(c.cat.catalog, e, i + 1, st, status, count(e), companySlug(p.id)).value);
     } else if (show === "all" && !technique) rows.push(setRow(c.cat.catalog, e, i + 1).value);
   });
   list.innerHTML = rows.join("") || html`<li class="tech-empty" style="padding:var(--space-4);color:var(--ink-3);font-size:var(--text-sm)">${show === "due" ? "Nothing from this set is due" : "Every problem in this set is ready"}</li>`.value;

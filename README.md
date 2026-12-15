@@ -244,7 +244,7 @@ cd web && bun install && bun run dev
 ```
 
 `just web-dev` runs the same steps in one go. The dev server re-exports the catalog when `playlists/`,
-`lists/`, `curriculum/`, `bank/` or `guide/` change, and it proxies `/api/statement` to the live site
+`curriculum/`, `bank/` or `guide/` change, and it proxies `/api/statement` to the live site
 
 ### Checks
 
@@ -283,15 +283,6 @@ Add `playlists/NNN_<slug>.toml` with `title`, `group`, a one-sentence `focus` ab
 research notes in `tools/playlists/research/<slug>.md`. Every entry should open on the site, so if a problem is
 missing from the curriculum, add it to `bank/` first. The `NNN_` prefix only sets display order; the slug after it
 is permanent. [CLAUDE.md](CLAUDE.md) has the full content and writing rules
-
-### Adding a study list
-
-Study lists are well-known public lists such as the NeetCode 150 and the Blind 75, shown under Learn at
-`/lists/<slug>`. Add `lists/NNN_<slug>.toml` with `title`, `credit` (who made the list), `source` (where it lives),
-a short `about`, and one `[[sections]]` table per section with its `[[sections.entries]]` (`title`, `url`) in the
-list's own order. Every entry must open a curriculum or `bank/` problem, and no problem may appear twice;
-`myleet validate` checks both. Opening a problem from a list keeps the list in the editor, so Next and Previous walk
-it in order
 
 ## Roadmap
 

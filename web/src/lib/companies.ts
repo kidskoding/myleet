@@ -41,7 +41,7 @@ export interface Readiness {
   due: number;
 }
 
-export function readiness(p: Pick<Playlist, "entries">, c: Catalog, states: Record<string, State>, clean: Set<string>, now: number): Readiness {
+export function readiness(p: Playlist, c: Catalog, states: Record<string, State>, clean: Set<string>, now: number): Readiness {
   const r: Readiness = { tracked: 0, untracked: 0, ready: 0, mastered: 0, climbing: 0, started: 0, unseen: 0, due: 0 };
   for (const e of p.entries) {
     const meta = e.problem === null ? undefined : c.problems[e.problem];

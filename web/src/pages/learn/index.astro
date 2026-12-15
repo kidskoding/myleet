@@ -6,7 +6,7 @@ import Base from "../../layouts/Base.astro";
 import { buildCatalog } from "../../lib/build-catalog";
 import { noteMinutes } from "../../lib/build-notes";
 import { moduleSubtitle, sentenceCase } from "../../lib/display";
-import { listHref, moduleHref, noteHref } from "../../lib/routes";
+import { moduleHref, noteHref } from "../../lib/routes";
 import { bar } from "../../lib/ui/bits";
 
 const c = buildCatalog();
@@ -20,8 +20,6 @@ for (const n of [...c.guide, ...modules.flatMap((m) => [...m.notes, ...m.techniq
 const guideMinutes = c.guide.reduce((n, g) => n + (minutes[g.path] ?? 0), 0);
 const words = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty"];
 const count = words[modules.length] ?? String(modules.length);
-const lists = c.lists ?? [];
-const listSize = (l: (typeof lists)[number]) => l.sections.reduce((n, s) => n + s.entries.length, 0);
 ---
 
 <Base title="Learn" nav="learn" description={`Data structures and algorithms for coding interviews: ${modules.length} modules of notes, arranged by interview pattern, and ${total} practice problems`}>
@@ -49,17 +47,6 @@ const listSize = (l: (typeof lists)[number]) => l.sections.reduce((n, s) => n + 
         {c.guide.map((g) => <li><a href={noteHref(g.path)} data-note={g.path}><strong>{g.title}</strong><span>{minutes[g.path]} min</span></a></li>)}
       </ol>
     </section>
-
-    {
-      lists.length > 0 && (
-        <section class="panel start lists" aria-labelledby="fl">
-          <div class="section-head" style="margin:0"><h2 id="fl">Follow a list</h2><span class="meta">Every problem opens here, with tests and review</span></div>
-          <ul>
-            {lists.map((l) => <li><a href={listHref(l.id)}><strong>{l.title}</strong><span>{listSize(l)} problems in {l.sections.length} sections, by {l.credit}</span></a></li>)}
-          </ul>
-        </section>
-      )
-    }
 
     <div class="mods-head" aria-hidden="true"><span></span><span>Module</span><span>Problems, filled by mastery</span><span>Your progress</span><span></span></div>
     <ol class="mods" aria-label="Modules" data-mods>

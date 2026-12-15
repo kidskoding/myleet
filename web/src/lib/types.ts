@@ -64,31 +64,11 @@ export interface Playlist {
   entries: PlaylistEntry[];
 }
 
-export interface ListSection {
-  title: string;
-  /** Every entry is tracked: `myleet validate` fails on one that opens no problem. */
-  entries: PlaylistEntry[];
-}
-
-/** A study list such as the NeetCode 150, in its own sections and order. */
-export interface StudyList {
-  id: string;
-  title: string;
-  /** Who made the list. */
-  credit: string;
-  /** Where the list itself lives. */
-  source: string;
-  about: string;
-  sections: ListSection[];
-}
-
 export interface Catalog {
   guide: NoteRef[];
   modules: Module[];
   problems: ProblemMeta[];
   playlists: Playlist[];
-  /** Left out of catalog.json when there are none. */
-  lists?: StudyList[];
 }
 
 /** `problems/<id>.json`. */
