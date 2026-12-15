@@ -62,6 +62,19 @@ describe("bridge errors", () => {
     expect(failed?.message).toMatch(/TypeError: .*\(line 2\)/);
   });
 
+  it("reports a thrown error by its own name and line, without bridge frames", async () => {
+    const code = "function twoSum(nums, target) {\n  if (nums[0] < 0) throw new Error('negative ' + nums[0]);\n  return [0, 1];\n}";
+    const r = await run("javascript", "two-sum", code);
+    expect(r.output).toContain("E       Error: negative -1 (line 2)");
+    expect(r.output).not.toContain("_myleet_bridge");
+  });
+
+  it("reports a syntax error by its own name", async () => {
+    const r = await run("javascript", "two-sum", "function twoSum(nums, target) {\n  return [;\n}");
+    expect(r.output).toMatch(/^E\s+SyntaxError: /m);
+    expect(r.output).not.toContain("_myleet_bridge");
+  });
+
   it("names a missing function", async () => {
     const r = await run("javascript", "two-sum", "function twosum() {}");
     expect(r.tests[0]?.message).toContain("twoSum is not defined");

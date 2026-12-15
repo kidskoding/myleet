@@ -146,7 +146,7 @@ export interface Foreign {
   budgetMs: number | null;
 }
 
-const SHIM = "import _myleet_bridge\nglobals().update(_myleet_bridge.namespace())\n";
+const SHIM = "__tracebackhide__ = True\nimport _myleet_bridge\nglobals().update(_myleet_bridge.namespace())\n";
 
 /** Runs pytest on the staged files. `timedOut` is decided by the caller, which owns the clock. */
 export function runTests(py: PyodideAPI, test: string, code: string, onTest?: (name: string) => void, foreign?: Foreign): RunResult {

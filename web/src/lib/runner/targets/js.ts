@@ -58,7 +58,7 @@ export function loadJs(code: string, spec: Spec): JsLoad {
   const names = [...spec.functions.map((f) => camel(f.name)), ...spec.designs.map((d) => d.name)];
   const nodeNames = spec.nodes.map((n) => n.name);
   const body = [
-    src,
+    ...(src ? [src] : []),
     `const __nodes = { ${nodeNames.join(", ")} };`,
     "{",
     code,
