@@ -53,6 +53,9 @@
 .cos .prep-head h1 { display: flex; align-items: center; gap: 0.3em; }
 .cos .prep-head h1 .co-logo { width: 0.85em !important; height: 0.85em !important; }
 .cos .prep-head .lead { margin-top: var(--space-3); color: var(--ink-2); font-size: var(--text-lede); line-height: 1.55; max-width: 60ch; }
+.cos .prep-head .related-note { margin-top: var(--space-2); color: var(--ink-3); font-size: var(--text-sm); line-height: 1.6; max-width: 60ch; text-wrap: pretty; }
+.cos .prep-head .related-note a { color: var(--ink-2); }
+.cos .prep-head .related-note a:hover { color: var(--ink); }
 .cos .actions { display: flex; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; }
 .cos .pinned-note { margin-top: var(--space-2); font-size: var(--text-xs); color: var(--ink-3); text-align: right; max-width: 36ch; margin-left: auto; }
 

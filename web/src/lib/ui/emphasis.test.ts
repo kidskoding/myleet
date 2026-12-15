@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { companyMarks, emphasize, markCompanies } from "./emphasis";
+import { companyMarks, emphasize, linkCompanies, markCompanies } from "./emphasis";
 
 describe("emphasize", () => {
   it("bolds the focus topic, the days and the company", () => {
@@ -28,3 +28,22 @@ describe("company marks", () => {
     expect(companyMarks([{ id: "001_meta", title: "Meta" }, { id: "002_nope", title: "Nope" }, { id: "003_x", title: "X" }], ["meta", "nope"])).toEqual({ Meta: "meta", Nope: "" });
   });
 });
+
+describe("linkCompanies", () => {
+  const links = [
+    { title: "xAI", slug: "xai", href: "/companies/xai" },
+    { title: "SpaceX", slug: "spacex", href: "/companies/spacex" },
+  ];
+  it("links the first mention of each company with its logo", () => {
+    const out = linkCompanies("X is part of xAI, which SpaceX bought in 2026, so xAI & SpaceX help", links).value;
+    expect(out.match(/<a /g)).toHaveLength(2);
+    expect(out).toContain('<a class="co-inline" href="/companies/xai"><img');
+    expect(out).toContain("<strong>SpaceX</strong></a> bought");
+    expect(out).toContain("so xAI &amp; SpaceX help");
+    expect(out.startsWith("X is part of ")).toBe(true);
+  });
+  it("leaves a name inside a longer word alone", () => {
+    expect(linkCompanies("SpaceXR is not SpaceX", [links[1]!]).value).toMatch(/^SpaceXR is not <a /);
+  });
+});
+

@@ -46,3 +46,20 @@ export function emphasize(text: string, companies: string[] = [], marks: Marks =
   s = s.replace(/\b(\d+ (?:days?|reviews?))\b/g, "<strong>$1</strong>");
   return raw(boldTerms(s, companies, marks));
 }
+
+/**
+ * Turns the first mention of each company in a sentence into a link to its set, with its logo
+ * kept on one line with the bold name. Escapes everything else.
+ */
+export function linkCompanies(text: string, links: { title: string; slug: string; href: string }[]): SafeHtml {
+  let s = esc(text);
+  const marks: string[] = [];
+  for (const l of [...links].sort((a, b) => b.title.length - a.title.length)) {
+    s = s.replace(new RegExp(`(^|[^>\\w])(${reEsc(esc(l.title))})(?=[^\\w<]|$)`), (_m, pre: string, name: string) => {
+      marks.push(`<a class="co-inline" href="${esc(l.href)}">${companyLogo(l.slug).value}<strong>${name}</strong></a>`);
+      return `${pre}\u0000${marks.length - 1}\u0000`;
+    });
+  }
+  return raw(s.replace(/\u0000(\d+)\u0000/g, (_m, i: string) => marks[Number(i)] ?? ""));
+}
+
