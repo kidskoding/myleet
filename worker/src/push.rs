@@ -32,8 +32,9 @@ pub const STALE_MS: u64 = 30 * 60_000;
 /// How long a push service keeps trying a device that's offline. A reminder an hour
 /// late is noise.
 pub const TTL_SECS: u32 = 3600;
-/// Subscription writes per IP per rate window (`magic::RATE_WINDOW_SECS`).
-pub const PER_IP_LIMIT: u32 = 120;
+/// New devices per IP per rate window (`magic::RATE_WINDOW_SECS`). Updates to a known
+/// device aren't counted, so a learner's own uploads never spend KV writes.
+pub const PER_IP_LIMIT: u32 = 30;
 /// A device that hasn't uploaded in this long and has nothing queued is forgotten.
 pub const FORGET_MS: u64 = 30 * 24 * 3_600_000;
 /// The cron expression in wrangler.toml that sends reminders.

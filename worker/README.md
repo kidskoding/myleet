@@ -459,6 +459,9 @@ guest can turn reminders on too.
   `400`.
 - Times more than 8 days ahead or already past are dropped, and at most 40 are kept.
   A device that stops visiting stops getting reminders a week later.
+- A device the server hasn't seen is stored only when it has times to send, and each
+  IP can add 30 new devices an hour (`429` after that). Updates to a known device
+  aren't counted.
 - The VAPID key pair is made the first time it's needed and kept in the `push_keys`
   table, so there's no secret to set. Signed tokens are cached in KV for 6 hours.
 - The `*/5 * * * *` cron sends whatever is due, one push per device even if several
