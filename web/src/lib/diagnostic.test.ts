@@ -132,8 +132,8 @@ describe("results", () => {
     const items = placementItems({ ...s, coding: [code] }, qs, ["clean"]);
     expect(items).toHaveLength(QUESTIONS);
     const coded = items.find((i) => i.problem === code.problem);
-    expect(coded).toMatchObject({ passed: true, skipped: false, over_time: false });
-    expect(items.find((i) => i.topic === "hash map or set")).toMatchObject({ passed: true, over_time: false });
+    expect(coded).toMatchObject({ passed: true, skipped: false, over_time: false, answered: false });
+    expect(items.find((i) => i.topic === "hash map or set")).toMatchObject({ passed: true, over_time: false, answered: true });
     expect(items.filter((i) => i.skipped)).toHaveLength(QUESTIONS - 2);
     for (const i of items) expect(i.topic).not.toMatch(/[:,]/);
   });
@@ -145,7 +145,9 @@ describe("results", () => {
     const line = t.placementDone(placementItems(s, qs, grades), Date.parse("2026-11-14T15:00:00Z"));
     const pl = t.placement(`${line}\n`);
     expect(pl.done).toBe(true);
-    expect(pl.result?.items.filter((i) => i.level === "strong")).toHaveLength(2);
+    // A quick right answer alone is spotted: only a clean coding pass makes a topic strong.
+    expect(pl.result?.items.filter((i) => i.level === "spotted")).toHaveLength(2);
+    expect(pl.result?.items.filter((i) => i.level === "strong")).toHaveLength(0);
     expect(pl.recommend).toBe("sliding_window");
     // The diagnostic guides study only: no problem has a review rung.
     expect(Object.values(t.states(`${line}\n`)).every((st) => st.rung < 0)).toBe(true);

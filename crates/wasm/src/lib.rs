@@ -102,6 +102,9 @@ struct PlacementInput {
     skipped: bool,
     #[serde(default)]
     over_time: bool,
+    /// Graded from a pattern question, with nothing coded.
+    #[serde(default)]
+    answered: bool,
 }
 
 #[derive(Deserialize)]
@@ -496,7 +499,10 @@ impl Trainer {
             serde_json::from_str(results_json).map_err(|e| format!("results: {e}"))?;
         let mut items = Vec::with_capacity(inputs.len());
         for i in inputs {
-            let outcome = placement::score(i.passed, i.hints, i.skipped, i.over_time);
+            let mut outcome = placement::score(i.passed, i.hints, i.skipped, i.over_time);
+            if i.answered {
+                outcome = placement::answered(outcome);
+            }
             items.push(ItemResult {
                 module_id: self.module_of_id(&i.problem)?.id.clone(),
                 topic: i.topic,
@@ -966,6 +972,21 @@ mod tests {
             t.placement_done_line(r#"[{"topic":"x","problem":"nope","passed":true}]"#, 0.0)
                 .is_err()
         );
+    }
+
+    #[test]
+    fn placement_answer_alone_is_spotted() {
+        let t = trainer();
+        let done = t
+            .placement_done_line(
+                r#"[{"topic":"arrays and hashing","problem":"two-sum","passed":true,"answered":true}]"#,
+                ms_of("2026-10-20T15:00:00Z"),
+            )
+            .unwrap();
+        let after = parse(&t.placement_json(&(done + "\n")).unwrap());
+        assert_eq!(after["result"]["items"][0]["level"], "spotted");
+        assert_eq!(after["result"]["items"][0]["outcome"], "spotted");
+        assert_eq!(after["weak_modules"], json!([]));
     }
 
     #[test]

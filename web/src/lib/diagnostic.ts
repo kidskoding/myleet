@@ -280,6 +280,7 @@ export function placementItems(s: DiagnosticState, qs: Question[], graded: (Grad
       passed: grade === "clean" || grade === "hinted",
       skipped: grade === "skipped",
       over_time: grade === "hinted",
+      answered: !code,
     });
   }
   return out;
