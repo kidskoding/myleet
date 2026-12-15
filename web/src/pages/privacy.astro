@@ -6,11 +6,12 @@ import { ROUTES } from "../lib/routes";
 <LongForm
   title="Privacy"
   description="How myleet stores and uses your email, practice history, and settings"
-  updated="Nov 15, 2026"
+  updated="Dec 15, 2026"
   toc={[
     ["short", "The short version"],
     ["device", "Before you sign up"],
     ["account", "With an account"],
+    ["reminders", "Reminders"],
     ["never", "What we never do"],
     ["services", "Services we use"],
     ["control", "Export and delete"],
@@ -38,6 +39,10 @@ import { ROUTES } from "../lib/routes";
   </ul>
   <p>Your public profile is off by default. If you turn it on, your username, display name and avatar if set, streak, mastered and solved counts, and activity heatmap are visible at your profile address. You can turn it off in Settings at any time.</p>
 
+  <h2 id="reminders">Reminders</h2>
+  <p>Reminders work with or without an account. When you turn them on, your browser gives us a push address for this device, and we store it with the times of your next reminders, up to a week ahead. That's all we store. The words of each reminder stay on your device, and nothing links the address to your account.</p>
+  <p>At each time, our server sends an empty message through your browser's push service (Google for Chrome, Mozilla for Firefox, Apple for Safari, Microsoft for Edge), and your device shows the reminder it saved. Turning reminders off deletes the address from our server. If a device stops opening myleet, its reminders stop a week later, and we delete its address 30 days after that.</p>
+
   <h2 id="never">What we never do</h2>
   <ul>
     <li>No advertising and no ad networks</li>
@@ -47,7 +52,7 @@ import { ROUTES } from "../lib/routes";
   </ul>
 
   <h2 id="services">Services we use</h2>
-  <p>The site and its server run on Cloudflare. Sign-in emails are sent through Resend, which receives your email address and the sign-in link only. GitHub and Google handle their own sign-in pages under their own privacy policies; we receive your email and account id from them and nothing else.</p>
+  <p>The site and its server run on Cloudflare. Sign-in emails are sent through Resend, which receives your email address and the sign-in link only. Reminders go through your browser's push service, which receives an empty message at each reminder time. GitHub and Google handle their own sign-in pages under their own privacy policies; we receive your email and account id from them and nothing else.</p>
 
   <h2 id="control">Export and delete</h2>
   <p>In <a href={ROUTES.settings}>Settings</a> you can export everything we hold about you as a file, sign out other sessions, and delete your account. Deleting the account removes your profile, settings, history, plan, sessions and calendar feed and Google Calendar connection from our database. Progress on your own devices stays until you clear it there.</p>

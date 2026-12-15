@@ -5,7 +5,7 @@ import { sentenceCase } from "../../lib/display";
 import { recordPlanned } from "../../lib/plan-progress";
 import { spreadDays } from "../../lib/plan-copy";
 import { planSettings, readPrefs, updatePrefs } from "../../lib/prefs";
-import { toPlanned } from "../../lib/reminders";
+import { saveRemindPlan } from "../../lib/reminders";
 import { MOCK_LEAD_MIN } from "../../lib/mock-today";
 import { addMove, clock, fmtM, isoDay, midSentence, minuteOf, moveFor, skipBudget, toggleDayOff } from "../../lib/schedule";
 import type { Plan, PlanDay, PlanSession } from "../../lib/types";
@@ -37,15 +37,10 @@ function forecastLine(prev: Plan, next: Plan): string {
   return parts.join("; ");
 }
 
-/** Today's planned sessions, for the session reminders (shell.ts), and today's load for the kept-sessions record. */
+/** The next week's sessions, for reminders (lib/reminders.ts), and today's load for the kept-sessions record. */
 function rememberSessions(p: Plan): void {
   recordPlanned(p);
-  const day = p.days[0];
-  try {
-    localStorage.setItem("myleet:sessions", JSON.stringify({ day: day?.date, sessions: (day?.sessions ?? []).map((s) => toPlanned(s, MOCK_LEAD_MIN)) }));
-  } catch {
-    // Reminders fall back to the daily time.
-  }
+  saveRemindPlan(p, MOCK_LEAD_MIN);
 }
 
 // FLIP after a re-plan: re-planning swaps the elements, so glide the ones that moved from where they were.

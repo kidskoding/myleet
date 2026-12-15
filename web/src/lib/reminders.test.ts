@@ -1,32 +1,60 @@
 import { describe, expect, it } from "vitest";
-import { inQuiet, nextSessionReminder, toPlanned } from "./reminders";
+import { inQuiet, reminderSchedule, toPlanned, type RemindPlan, type ScheduleOptions } from "./reminders";
+import { localDay } from "./streak";
 
-const at = (h: number, m = 0) => new Date(2026, 10, 14, h, m).getTime();
-const o = { lead: 15, quietFrom: "23:00", quietTo: "08:00", sent: [] as number[] };
+const at = (d: number, h: number, m = 0) => new Date(2026, 10, d, h, m).getTime();
+const day = (d: number) => localDay(new Date(at(d, 12)));
+const o: ScheduleOptions = { lead: 15, time: "19:00", quietFrom: "23:00", quietTo: "08:00", solvedToday: false, today: null };
+const session = (d: number, h: number, extra: object = {}) => ({ start_ms: at(d, h), title: "3 reviews, 1 new", minutes: 60, reviews: 3, fresh: 1, focus: "two pointers", ...extra });
+const plan = (days: RemindPlan["days"], interviews: RemindPlan["interviews"] = []): RemindPlan => ({ days, interviews });
 
-describe("session reminders", () => {
-  it("fires lead minutes before the next session ahead", () => {
-    const r = nextSessionReminder(new Date(at(20)), [{ start_ms: at(21), title: "3 reviews, 1 new", minutes: 60 }], o);
-    expect(r?.delay).toBe(45 * 60_000);
-    expect(r?.body).toMatch(/^9\s?PM session: 3 reviews, 1 new\. About 1 h$/i);
+describe("planned reminders", () => {
+  it("come lead minutes before each session and say what it holds", () => {
+    const r = reminderSchedule(new Date(at(14, 12)), plan([{ date: day(14), sessions: [session(14, 21)] }, { date: day(15), sessions: [session(15, 9)] }]), o);
+    expect(r.map((i) => i.at_ms)).toEqual([at(14, 20, 45), at(15, 8, 45)]);
+    expect(r[0]).toMatchObject({ title: "Two pointers at 9 pm", body: "3 reviews and 1 new problem, about 1 h", url: "/app" });
   });
-  it("names the session's focus", () => {
-    const items = [{ kind: "review", technique: "Hashing" }, { kind: "new", technique: "Opposite-End Pointers" }, { kind: "mock", technique: null }] as never;
-    const s = toPlanned({ start_ms: at(21), title: "1 review, 1 new, mock interview", minutes: 45, items }, 30);
-    expect(s).toMatchObject({ focus: "opposite-end pointers", lead: 30 });
-    expect(nextSessionReminder(new Date(at(20)), [s], o)?.body).toMatch(/^9\s?PM session on opposite-end pointers: 1 review, 1 new, mock interview\. About 45 min$/i);
+  it("name an interview coming up, counted from the session's day", () => {
+    const r = reminderSchedule(new Date(at(14, 12)), plan([{ date: day(16), sessions: [session(16, 21)] }], [{ date: day(25), name: "Google" }]), o);
+    expect(r[0]?.body).toBe("3 reviews and 1 new problem, about 1 h. Your Google interview is in 9 days");
+    const tomorrow = reminderSchedule(new Date(at(14, 12)), plan([{ date: day(14), sessions: [session(14, 21)] }], [{ date: day(15), name: null }]), o);
+    expect(tomorrow[0]?.body).toMatch(/Your interview is tomorrow$/);
   });
-  it("skips past, already-sent and quiet-hour sessions", () => {
-    const now = new Date(at(20));
-    expect(nextSessionReminder(now, [{ start_ms: at(19), title: "x", minutes: 30 }], o)).toBeNull();
-    expect(nextSessionReminder(now, [{ start_ms: at(21), title: "x", minutes: 30 }], { ...o, sent: [at(21)] })).toBeNull();
-    expect(nextSessionReminder(now, [{ start_ms: at(23, 30), title: "x", minutes: 30 }], o)).toBeNull();
-    expect(nextSessionReminder(now, [{ start_ms: at(23, 30), title: "late", minutes: 90 }, { start_ms: at(21), title: "first", minutes: 30 }], o)?.body).toContain("first");
+  it("name a weak spot when no interview is near", () => {
+    const r = reminderSchedule(new Date(at(14, 12)), plan([{ date: day(14), sessions: [session(14, 21, { weak: "sliding window" })] }]), o);
+    expect(r[0]?.body).toBe("3 reviews and 1 new problem, about 1 h. Sliding window is one of your weak spots");
   });
-  it("quiet hours wrap midnight", () => {
-    expect(inQuiet(new Date(at(23, 30)), "23:00", "08:00")).toBe(true);
-    expect(inQuiet(new Date(at(7)), "23:00", "08:00")).toBe(true);
-    expect(inQuiet(new Date(at(12)), "23:00", "08:00")).toBe(false);
-    expect(inQuiet(new Date(at(13)), "12:00", "14:00")).toBe(true);
+  it("give a mock its own lead and title", () => {
+    const s = toPlanned({ start_ms: at(14, 21), title: "Mock interview", minutes: 45, items: [{ kind: "mock", technique: null }] as never }, 30);
+    const r = reminderSchedule(new Date(at(14, 12)), plan([{ date: day(14), sessions: [s] }]), o);
+    expect(r[0]).toMatchObject({ at_ms: at(14, 20, 30), title: "Mock interview at 9 pm", body: "Mock interview, about 45 min" });
+  });
+  it("skip past and quiet-hour sessions, and today once today's work is done", () => {
+    const days = [{ date: day(14), sessions: [session(14, 11), session(14, 23, { start_ms: at(14, 23, 30), minutes: 30 }), session(14, 21)] }, { date: day(15), sessions: [session(15, 21)] }];
+    expect(reminderSchedule(new Date(at(14, 12)), plan(days), o).map((i) => i.at_ms)).toEqual([at(14, 20, 45), at(15, 20, 45)]);
+    const done = { ...o, solvedToday: true, today: { day: day(14), due: 0, mins: 0, left: 0 } };
+    expect(reminderSchedule(new Date(at(14, 12)), plan(days), done).map((i) => i.at_ms)).toEqual([at(15, 20, 45)]);
+  });
+});
+
+describe("daily reminders without a plan", () => {
+  it("come at the daily time for a week, with today's reviews in today's", () => {
+    const r = reminderSchedule(new Date(at(14, 12)), null, { ...o, today: { day: day(14), due: 3, mins: 25 } });
+    expect(r).toHaveLength(7);
+    expect(r[0]).toMatchObject({ at_ms: at(14, 19), title: "3 reviews are due today", body: "About 25 min" });
+    expect(r[1]).toMatchObject({ at_ms: at(15, 19), title: "Your next problem is ready" });
+  });
+  it("skip today once something is solved, and a time already past", () => {
+    expect(reminderSchedule(new Date(at(14, 12)), null, { ...o, solvedToday: true })[0]?.at_ms).toBe(at(15, 19));
+    expect(reminderSchedule(new Date(at(14, 20)), null, o)[0]?.at_ms).toBe(at(15, 19));
+  });
+});
+
+describe("quiet hours", () => {
+  it("wrap midnight", () => {
+    expect(inQuiet(new Date(at(14, 23, 30)), "23:00", "08:00")).toBe(true);
+    expect(inQuiet(new Date(at(14, 7)), "23:00", "08:00")).toBe(true);
+    expect(inQuiet(new Date(at(14, 12)), "23:00", "08:00")).toBe(false);
+    expect(inQuiet(new Date(at(14, 13)), "12:00", "14:00")).toBe(true);
   });
 });

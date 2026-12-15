@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { doneToday, parseEvents, placementResults, runProgress } from "./attempts";
-import { reminderDelay } from "./reminders";
 import { addDays, localDay, streakNow } from "./streak";
 import type { Plan } from "./types";
 import { dueLabel, fitBudget, greeting, plannedToday, reasonTag, weekStrip } from "./today";
@@ -127,13 +126,6 @@ describe("streak and reminders", () => {
     expect(streakNow({ n: 5, best: 5, last: day(-2), rests: [day(-5)] }, now).n).toBe(0);
     expect(streakNow({ n: 5, best: 5, last: day(-2), rests: [day(-8)] }, now).n).toBe(5);
     expect(streakNow({ n: 5, best: 5, last: day(-3) }, now).n).toBe(0);
-  });
-  it("fires once a day, never after a solve", () => {
-    const at = new Date(2026, 10, 14, 18);
-    expect(reminderDelay(at, "19:00", false, null)).toBe(3_600_000);
-    expect(reminderDelay(now, "19:00", false, null)).toBe(0);
-    expect(reminderDelay(now, "19:00", true, null)).toBeNull();
-    expect(reminderDelay(now, "19:00", false, localDay(now))).toBeNull();
   });
 });
 
