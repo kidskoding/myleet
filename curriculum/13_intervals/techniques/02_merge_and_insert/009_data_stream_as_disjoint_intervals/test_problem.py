@@ -20,3 +20,22 @@ def test_summary_ranges_stream_bridges_gap():
         ranges.add_num(value)
     ranges.add_num(4)
     assert ranges.get_intervals() == [[1, 4], [6, 7]]
+
+
+def test_summary_ranges_stream_duplicate_inside_interval():
+    ranges = SummaryRanges()
+    for value in (0, 1, 2, 1, 0, 2):
+        ranges.add_num(value)
+    assert ranges.get_intervals() == [[0, 2]]
+
+
+def test_large_many_queries_after_long_stream():
+    gaps = {2500, 5000, 7500}
+    present = [v for v in range(10_000) if v not in gaps]
+    values = [present[(j * 7_919) % len(present)] for j in range(len(present))]
+    ranges = SummaryRanges()
+    for value in values:
+        ranges.add_num(value)
+    expected = [[0, 2499], [2501, 4999], [5001, 7499], [7501, 9999]]
+    for _ in range(40_000):
+        assert ranges.get_intervals() == expected

@@ -11,3 +11,11 @@ def test_min_distance_same_word():
 
 def test_min_distance_empty_source():
     assert min_distance("", "abc") == 3
+
+
+def test_min_distance_empty_target():
+    assert min_distance("abc", "") == 3
+
+
+def test_large_no_shared_letters():
+    assert min_distance("a" * 150, "b" * 100) == 150

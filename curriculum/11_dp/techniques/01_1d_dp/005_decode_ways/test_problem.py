@@ -19,3 +19,13 @@ def test_num_decodings_with_zero():
 
 def test_num_decodings_leading_invalid():
     assert num_decodings("0") == 0
+
+
+def test_num_decodings_two_digit_limits():
+    assert num_decodings("226") == 3
+    assert num_decodings("100") == 0
+
+
+def test_large_independent_blocks():
+    s = ("1" * 21 + "0") * 20
+    assert num_decodings(s) == 10946**20

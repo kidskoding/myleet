@@ -15,3 +15,8 @@ def test_longest_palindrome_subseq_single():
 
 def test_longest_palindrome_subseq_full_palindrome():
     assert longest_palindrome_subseq("racecar") == 7
+
+
+def test_large_two_blocks():
+    k = 150
+    assert longest_palindrome_subseq("a" * k + "b" * k) == k

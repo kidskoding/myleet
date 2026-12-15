@@ -7,3 +7,11 @@ def test_partition_labels_normal():
 
 def test_partition_labels_single_part():
     assert partition_labels("eccbbbbdec") == [10]
+
+
+def test_partition_labels_single_character():
+    assert partition_labels("a") == [1]
+
+
+def test_partition_labels_all_distinct():
+    assert partition_labels("abc") == [1, 1, 1]

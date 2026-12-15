@@ -11,3 +11,11 @@ def test_max_profit_with_cooldown_empty():
 
 def test_max_profit_with_cooldown_no_profit():
     assert max_profit_with_cooldown([5, 4, 3, 2, 1]) == 0
+
+
+def test_max_profit_with_cooldown_single_day():
+    assert max_profit_with_cooldown([5]) == 0
+
+
+def test_large_rise_then_flat_day():
+    assert max_profit_with_cooldown([1, 4, 4] * 150) == 450

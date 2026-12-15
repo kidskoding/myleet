@@ -12,3 +12,11 @@ def test_min_path_sum_normal():
 
 def test_min_path_sum_single_row():
     assert min_path_sum([[1, 2, 3]]) == 6
+
+
+def test_large_cheap_staircase():
+    n = 100
+    grid = [[9] * n for _ in range(n)]
+    for k in range(2 * n - 1):
+        grid[k // 2][(k + 1) // 2] = 1
+    assert min_path_sum(grid) == 2 * n - 1
