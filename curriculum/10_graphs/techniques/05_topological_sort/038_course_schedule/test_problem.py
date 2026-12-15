@@ -14,11 +14,12 @@ def test_can_finish_no_prerequisites():
 
 
 def test_large_layered_prerequisites():
-    layers, width = 250, 96
-    prerequisites = []
-    for layer in range(1, layers):
-        for j in range(width):
-            course = layer * width + j
-            below = (layer - 1) * width
-            prerequisites += [[course, below + j], [course, below + (j + 1) % width]]
-    assert can_finish(layers * width, prerequisites) is True
+    for width in range(20, 120, 4):
+        layers = 2_000 // width
+        prerequisites = []
+        for layer in range(1, layers):
+            for j in range(width):
+                course = layer * width + j
+                below = (layer - 1) * width
+                prerequisites += [[course, below + j], [course, below + (j + 1) % width]]
+        assert can_finish(layers * width, prerequisites) is True

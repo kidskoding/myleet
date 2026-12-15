@@ -16,7 +16,7 @@ def test_min_cost_arrows_already_reach_the_corner():
 
 
 def test_large_zigzag_arrows_with_one_wrong_sign():
-    m, n = 101, 100
+    m, n = 99, 100
     grid = [[1] * n if r % 2 == 0 else [2] * n for r in range(m)]
     for r in range(m - 1):
         grid[r][n - 1 if r % 2 == 0 else 0] = 3

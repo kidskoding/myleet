@@ -18,10 +18,10 @@ def test_split_array_single_element():
 
 
 def test_large_groups_with_equal_sums():
-    k = 50
-    block = [(j * 7_919) % 1_000_000 + 1 for j in range(100)]
-    nums = []
-    for g in range(k):
-        shift = g * 7
-        nums += block[shift:] + block[:shift]
-    assert split_array(nums, k) == sum(block)
+    for k, size, step in ((50, 20, 7_919), (40, 25, 6_007), (25, 40, 3_001), (50, 20, 104_729)):
+        block = [(j * step) % 1_000_000 + 1 for j in range(size)]
+        nums = []
+        for g in range(k):
+            shift = g * 7 % size
+            nums += block[shift:] + block[:shift]
+        assert split_array(nums, k) == sum(block)

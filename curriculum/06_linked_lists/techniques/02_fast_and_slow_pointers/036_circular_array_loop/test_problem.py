@@ -18,5 +18,7 @@ def test_circular_array_loop_single_element():
 
 
 def test_large_long_forward_runs_that_never_close():
-    n = 30_000
-    assert not circular_array_loop([1] * (n - 1) + [-1])
+    for n, blocker in ((5_000, 4_999), (5_000, 2_500), (4_999, 0), (4_998, 1_234)):
+        nums = [1] * n
+        nums[blocker] = -1
+        assert not circular_array_loop(nums)

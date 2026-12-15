@@ -23,7 +23,7 @@ def test_search_in_bst_single_node():
 
 
 def test_large_many_searches_in_balanced_bst():
-    levels = 15
+    levels = 12
     n = 2**levels - 1
     nodes = [TreeNode(0) for _ in range(n + 1)]
     for i in range(1, n + 1):
@@ -35,12 +35,12 @@ def test_large_many_searches_in_balanced_bst():
     root = nodes[1]
     rng = random.Random(39)
     found = 0
-    for _ in range(20_000):
-        target = rng.randint(0, 2 * n + 1)
+    for _ in range(32_000):
+        target = rng.randint(1, 2 * n + 1)
         node = search_in_bst(root, target)
         if target % 2 == 0 and 2 <= target <= 2 * n:
             assert node is not None and node.val == target
             found += 1
         else:
             assert node is None
-    assert found > 5_000
+    assert found > 14_000

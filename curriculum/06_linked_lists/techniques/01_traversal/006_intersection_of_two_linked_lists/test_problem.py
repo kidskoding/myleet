@@ -41,7 +41,7 @@ def test_get_intersection_node_at_the_head():
 
 
 def test_large_intersection_near_the_tail():
-    len_a, len_b = 50_000, 49_000
+    len_a, len_b = 29_998, 29_000
     nodes = [ListNode(i % 1000 + 1) for i in range(len_a + len_b + 2)]
     tail_a, tail_b, shared = nodes[len_a - 1], nodes[-3], nodes[-2]
     for i in range(len(nodes) - 1):

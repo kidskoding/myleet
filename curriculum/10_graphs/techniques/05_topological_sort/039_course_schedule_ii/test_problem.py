@@ -14,17 +14,18 @@ def test_find_order_no_prerequisites():
 
 
 def test_large_layered_prerequisites():
-    layers, width = 250, 96
-    n = layers * width
-    prerequisites = []
-    for layer in range(1, layers):
-        for j in range(width):
-            course = layer * width + j
-            below = (layer - 1) * width
-            prerequisites += [[course, below + j], [course, below + (j + 1) % width]]
+    for width in range(20, 120, 6):
+        layers = 2_000 // width
+        n = layers * width
+        prerequisites = []
+        for layer in range(1, layers):
+            for j in range(width):
+                course = layer * width + j
+                below = (layer - 1) * width
+                prerequisites += [[course, below + (j + step) % width] for step in (0, 1, 3, 7)]
 
-    order = find_order(n, prerequisites)
+        order = find_order(n, prerequisites)
 
-    assert sorted(order) == list(range(n))
-    position = {course: i for i, course in enumerate(order)}
-    assert all(position[b] < position[a] for a, b in prerequisites)
+        assert sorted(order) == list(range(n))
+        position = {course: i for i, course in enumerate(order)}
+        assert all(position[b] < position[a] for a, b in prerequisites)

@@ -18,5 +18,8 @@ def test_partition_no_palindromic_split_needed():
 
 
 def test_large_no_palindromes_longer_than_one():
-    s = "abc" * 10
-    assert partition(s) == [list(s)]
+    for period in range(3, 9):
+        for shift in range(26):
+            for start in range(3):
+                s = "".join(chr(97 + (shift + (start + i) % period) % 26) for i in range(16))
+                assert partition(s) == [list(s)]

@@ -23,14 +23,15 @@ def test_median_finder_single_value():
 
 
 def test_large_queries_after_every_add():
-    finder = MedianFinder()
-    finder.add_num(0)
-    low = high = 0
-    for i in range(1, 70_000):
-        if i % 3:
-            high += 1
-            finder.add_num(high)
-        else:
-            low -= 1
-            finder.add_num(low)
-        assert finder.find_median() == (low + high) / 2
+    for step in range(1, 7):
+        finder = MedianFinder()
+        finder.add_num(0)
+        low = high = 0
+        for i in range(1, 25_000):
+            if i % 3:
+                high += step
+                finder.add_num(high)
+            else:
+                low -= step
+                finder.add_num(low)
+            assert finder.find_median() == (low + high) / 2

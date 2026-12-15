@@ -40,20 +40,22 @@ def test_all_one_multiple_keys_same_count():
 
 
 def test_large_many_keys_with_moving_extremes():
-    obj = AllOne()
-    for i in range(20_000):
-        obj.inc(f"key{i}")
-        obj.inc(f"key{i}")
-    obj.inc("cold")
-    for _ in range(3):
-        obj.inc("hot")
-    for _ in range(10_000):
-        obj.inc("hot")
-        assert obj.get_max_key() == "hot"
-        assert obj.get_min_key() == "cold"
-    for _ in range(10_000):
-        obj.dec("hot")
-        assert obj.get_max_key() == "hot"
-        assert obj.get_min_key() == "cold"
-    obj.dec("cold")
-    assert obj.get_min_key().startswith("key")
+    for keys, rounds in ((12_500, 4_150), (10_000, 4_800), (15_000, 3_300)):
+        obj = AllOne()
+        names = ["x" + "".join(chr(97 + i // 26**p % 26) for p in range(4)) for i in range(keys)]
+        for name in names:
+            obj.inc(name)
+            obj.inc(name)
+        obj.inc("cold")
+        for _ in range(3):
+            obj.inc("hot")
+        for _ in range(rounds):
+            obj.inc("hot")
+            assert obj.get_max_key() == "hot"
+            assert obj.get_min_key() == "cold"
+        for _ in range(rounds):
+            obj.dec("hot")
+            assert obj.get_max_key() == "hot"
+            assert obj.get_min_key() == "cold"
+        obj.dec("cold")
+        assert obj.get_min_key().startswith("x")

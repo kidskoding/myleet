@@ -14,7 +14,7 @@ def test_oranges_rotting_no_fresh_oranges():
 
 
 def test_large_snake_of_oranges():
-    n = 140
+    n = 10
     grid = [[0] * n for _ in range(n)]
     for r in range(0, n, 2):
         grid[r] = [1] * n

@@ -30,7 +30,8 @@ def test_large_feed_checked_while_followees_post_a_lot():
     twitter = Twitter()
     for followee in (2, 3, 4):
         twitter.follow(1, followee)
-    for tweet_id in range(100_000):
+    for tweet_id in range(10_001):
         twitter.post_tweet(1 + tweet_id % 4, tweet_id)
-        if tweet_id % 12 == 11:
-            assert twitter.get_news_feed(1) == list(range(tweet_id, tweet_id - 10, -1))
+        assert twitter.get_news_feed(1) == list(range(tweet_id, max(tweet_id - 10, -1), -1))
+    for _ in range(9_990):
+        assert twitter.get_news_feed(1) == list(range(10_000, 9_990, -1))

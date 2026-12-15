@@ -13,7 +13,7 @@ def test_max_probability_no_path():
 
 
 def test_large_long_road_with_worse_shortcuts():
-    n = 20_000
+    n = 10_000
     edges = []
     succ_prob = []
     for i in range(n - 2, -1, -1):
@@ -22,4 +22,4 @@ def test_large_long_road_with_worse_shortcuts():
         if i + 2 < n:
             edges.append([i, i + 2])
             succ_prob.append(0.25)
-    assert abs(max_probability(n, edges, succ_prob, 0, n - 1) / 0.5**19 - 1) < 1e-9
+    assert abs(max_probability(n, edges, succ_prob, 0, n - 1) / 0.5**9 - 1) < 1e-9

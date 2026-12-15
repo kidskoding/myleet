@@ -18,7 +18,7 @@ def test_valid_tree_single_node():
 
 
 def test_large_star_whose_last_edge_closes_a_cycle():
-    n = 40_000
-    edges = [[0, i] if i % 2 else [i, 0] for i in range(1, n - 1)]
-    edges.append([n - 3, n - 2])
-    assert valid_tree(n, edges) is False
+    for n in range(1_911, 2_001):
+        edges = [[0, i] if i % 2 else [i, 0] for i in range(1, n - 1)]
+        edges.append([n - 3, n - 2])
+        assert valid_tree(n, edges) is False

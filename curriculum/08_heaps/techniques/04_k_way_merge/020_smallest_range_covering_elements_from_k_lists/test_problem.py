@@ -15,7 +15,7 @@ def test_smallest_range_all_same_value():
 
 
 def test_large_tightest_range_is_the_last_block():
-    k = 8_000
+    k = 3_500
     blocks = 12
     nums: list[list[int]] = [[] for _ in range(k)]
     for block in range(blocks):

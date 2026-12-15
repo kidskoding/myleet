@@ -14,9 +14,8 @@ def test_smallest_distance_pair_largest_gap():
 
 
 def test_large_many_pairs():
-    n = 20_000
-    nums = [3 * ((i * 7_919) % n) for i in range(n)]
-    d = 1_234
-    # Distance 3 * j occurs n - j times, so this k is the first pair at distance 3 * d.
-    k = (d - 1) * n - (d - 1) * d // 2 + 1
-    assert smallest_distance_pair(nums, k) == 3 * d
+    for n, d in ((10_000, 1_234), (9_000, 4_321)):
+        nums = [3 * ((i * 7_919) % n) for i in range(n)]
+        # Distance 3 * j occurs n - j times, so this k is the first pair at distance 3 * d.
+        k = (d - 1) * n - (d - 1) * d // 2 + 1
+        assert smallest_distance_pair(nums, k) == 3 * d

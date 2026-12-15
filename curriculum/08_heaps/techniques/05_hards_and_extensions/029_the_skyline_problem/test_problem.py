@@ -19,7 +19,8 @@ def test_get_skyline_adjacent_same_height():
 
 
 def test_large_nested_buildings_form_a_staircase():
-    n = 20_000
-    buildings = [[i, 2 * n - i, i + 1] for i in range(n)]
-    expected = [[i, i + 1] for i in range(n)] + [[2 * n - i, i] for i in range(n - 1, -1, -1)]
-    assert get_skyline(buildings) == expected
+    for n, offset in ((10_000, 0), (6_000, 1_000_000)):
+        buildings = [[offset + i, offset + 2 * n - i, i + 1] for i in range(n)]
+        expected = [[offset + i, i + 1] for i in range(n)]
+        expected += [[offset + 2 * n - i, i] for i in range(n - 1, -1, -1)]
+        assert get_skyline(buildings) == expected

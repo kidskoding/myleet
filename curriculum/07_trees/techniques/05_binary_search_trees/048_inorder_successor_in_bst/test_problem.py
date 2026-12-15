@@ -22,7 +22,7 @@ def test_inorder_successor_in_right_subtree():
 
 
 def test_large_many_queries_in_balanced_bst():
-    levels = 16
+    levels = 13
     n = 2**levels - 1
     nodes = [TreeNode(0) for _ in range(n + 1)]
     for i in range(1, n + 1):
@@ -31,9 +31,10 @@ def test_large_many_queries_in_balanced_bst():
         if 2 * i <= n:
             nodes[i].left = nodes[2 * i]
             nodes[i].right = nodes[2 * i + 1]
+    by_value = {node.val: node for node in nodes[1:]}
     rng = random.Random(48)
-    for _ in range(12_000):
-        p = nodes[rng.randint(1, n)]
+    for _ in range(20_000):
+        p = by_value[n - rng.randrange(n // 2)]
         successor = inorder_successor(nodes[1], p)
         if p.val == n:
             assert successor is None

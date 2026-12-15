@@ -18,10 +18,9 @@ def test_meeting_rooms_ii_single():
 
 
 def test_large_many_long_overlapping_meetings():
-    n = 60_000
-    width = 40_000
-    intervals = [[i, i + width] for i in range(n - 1, -1, -1)]
-    assert meeting_rooms_ii(intervals) == width
+    for n, width in ((10_000, 10_000), (10_000, 8_000), (9_999, 9_000), (10_000, 9_500), (9_998, 9_998)):
+        intervals = [[i, i + width] for i in range(n - 1, -1, -1)]
+        assert meeting_rooms_ii(intervals) == min(n, width)
 
 
 def test_meeting_rooms_ii_back_to_back_reuses_room():

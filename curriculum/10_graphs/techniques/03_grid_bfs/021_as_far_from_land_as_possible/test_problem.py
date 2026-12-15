@@ -13,7 +13,8 @@ def test_max_distance_all_water():
     assert max_distance([[0, 0], [0, 0]]) == -1
 
 
-def test_large_land_on_the_left_half():
-    n = 200
-    grid = [[1] * (n // 2) + [0] * (n // 2) for _ in range(n)]
-    assert max_distance(grid) == n // 2
+def test_large_land_on_the_left_side():
+    n = 100
+    for width in (50, 40, 60, 30):
+        grid = [[1] * width + [0] * (n - width) for _ in range(n)]
+        assert max_distance(grid) == n - width

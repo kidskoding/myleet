@@ -15,8 +15,8 @@ def test_large_flat_two_lane_road_between_cliffs():
     n, cliff = 60, 1_000_000
     heights = [[cliff] * n for _ in range(n)]
     for r in range(2):
-        heights[r] = [0] * n
+        heights[r] = [1] * n
     for r in range(2, n - 1):
-        heights[r][n - 2] = heights[r][n - 1] = 0
-    heights[n - 1][n - 1] = 5
+        heights[r][n - 2] = heights[r][n - 1] = 1
+    heights[n - 1][n - 1] = 6
     assert minimum_effort_path(heights) == 5
