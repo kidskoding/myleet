@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { ItemProgress } from "./attempts";
-import { CODING_MAX, excerpt, findings, findingText, summaryLine, gradeAnswer, gradeCoding, nextCoding, OPTIONS, placementItems, QUESTIONS, questions, QUICK_MS, topicById, topicProblems, type DiagnosticState, type Grade } from "./diagnostic";
+import { CODING_MAX, excerpt, findings, findingText, summaryLine, countsLine, gradeAnswer, gradeCoding, nextCoding, OPTIONS, placementItems, QUESTIONS, questions, QUICK_MS, topicById, topicProblems, type DiagnosticState, type Grade } from "./diagnostic";
 import { ROOT } from "./test-util";
 import { createTrainer } from "./trainer";
 import type { Catalog } from "./types";
@@ -132,8 +132,8 @@ describe("results", () => {
     const items = placementItems({ ...s, coding: [code] }, qs, ["clean"]);
     expect(items).toHaveLength(QUESTIONS);
     const coded = items.find((i) => i.problem === code.problem);
-    expect(coded).toMatchObject({ passed: true, skipped: false, over_time: false });
-    expect(items.find((i) => i.topic === "hash map or set")).toMatchObject({ passed: true, over_time: false });
+    expect(coded).toMatchObject({ passed: true, skipped: false, over_time: false, answered: false });
+    expect(items.find((i) => i.topic === "hash map or set")).toMatchObject({ passed: true, over_time: false, answered: true });
     expect(items.filter((i) => i.skipped)).toHaveLength(QUESTIONS - 2);
     for (const i of items) expect(i.topic).not.toMatch(/[:,]/);
   });
@@ -145,7 +145,9 @@ describe("results", () => {
     const line = t.placementDone(placementItems(s, qs, grades), Date.parse("2026-11-14T15:00:00Z"));
     const pl = t.placement(`${line}\n`);
     expect(pl.done).toBe(true);
-    expect(pl.result?.items.filter((i) => i.level === "strong")).toHaveLength(2);
+    // A quick right answer alone is spotted: only a clean coding pass makes a topic strong.
+    expect(pl.result?.items.filter((i) => i.level === "spotted")).toHaveLength(2);
+    expect(pl.result?.items.filter((i) => i.level === "strong")).toHaveLength(0);
     expect(pl.recommend).toBe("sliding_window");
     // The diagnostic guides study only: no problem has a review rung.
     expect(Object.values(t.states(`${line}\n`)).every((st) => st.rung < 0)).toBe(true);
@@ -253,5 +255,13 @@ describe("questions for a target company", () => {
     const core = ["hashing", "two-pointers", "sliding-window", "binary-search", "trees", "graphs"];
     const topics = questions(c, 4, set({ stack: 5 })).map((q) => q.topic);
     for (const t of core) expect(topics).toContain(t);
+  });
+});
+
+describe("countsLine", () => {
+  it("names only the verdicts that came up", () => {
+    expect(countsLine({ strong: 2, spotted: 3, shaky: 0, start: 1 })).toBe("2 patterns strong, 3 spotted and 1 to start on");
+    expect(countsLine({ strong: 0, spotted: 1, shaky: 0, start: 0 })).toBe("1 pattern spotted");
+    expect(countsLine({ strong: 0, spotted: 0, shaky: 2, start: 3 })).toBe("2 patterns shaky and 3 to start on");
   });
 });

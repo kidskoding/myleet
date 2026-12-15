@@ -7,6 +7,8 @@ use crate::schedule::{self, Attempt};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Outcome {
     Clean,
+    /// A quick right answer to a pattern question, with nothing coded.
+    Spotted,
     Hinted,
     Failed,
     Skipped,
@@ -16,6 +18,7 @@ impl Outcome {
     pub fn as_str(self) -> &'static str {
         match self {
             Outcome::Clean => "clean",
+            Outcome::Spotted => "spotted",
             Outcome::Hinted => "hinted",
             Outcome::Failed => "failed",
             Outcome::Skipped => "skipped",
@@ -26,6 +29,7 @@ impl Outcome {
     fn parse(s: &str) -> Outcome {
         match s {
             "clean" => Outcome::Clean,
+            "spotted" => Outcome::Spotted,
             "hinted" => Outcome::Hinted,
             "skipped" => Outcome::Skipped,
             _ => Outcome::Failed,
@@ -36,6 +40,8 @@ impl Outcome {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Level {
     Strong,
+    /// Recognized but not yet coded: not weak, and not proven either.
+    Spotted,
     Shaky,
     StartHere,
 }
@@ -44,6 +50,7 @@ impl Level {
     pub fn as_str(self) -> &'static str {
         match self {
             Level::Strong => "strong",
+            Level::Spotted => "spotted",
             Level::Shaky => "shaky",
             Level::StartHere => "start here",
         }
@@ -132,9 +139,19 @@ pub fn score(passed: bool, hints: u32, skipped: bool, over_time: bool) -> Outcom
     }
 }
 
+/// A pattern question alone can't show coding, so its clean answer is only spotted.
+pub fn answered(o: Outcome) -> Outcome {
+    if o == Outcome::Clean {
+        Outcome::Spotted
+    } else {
+        o
+    }
+}
+
 pub fn level_of(o: Outcome) -> Level {
     match o {
         Outcome::Clean => Level::Strong,
+        Outcome::Spotted => Level::Spotted,
         Outcome::Hinted => Level::Shaky,
         Outcome::Failed | Outcome::Skipped => Level::StartHere,
     }
@@ -345,6 +362,31 @@ mod tests {
         assert_eq!(got.items[1].level, Level::Strong);
         let weak = weak_modules(&got);
         assert!(weak.contains("trees") && !weak.contains("arrays_and_hashing"));
+    }
+
+    #[test]
+    fn a_pattern_answer_alone_is_spotted_not_strong() {
+        assert_eq!(answered(Outcome::Clean), Outcome::Spotted);
+        assert_eq!(answered(Outcome::Hinted), Outcome::Hinted);
+        assert_eq!(answered(Outcome::Failed), Outcome::Failed);
+        let items = [ItemResult {
+            topic: "trees".into(),
+            problem_id: "invert-binary-tree".into(),
+            module_id: "trees".into(),
+            outcome: Outcome::Spotted,
+            level: level_of(Outcome::Spotted),
+        }];
+        let got = load(&[placement_done(encode(&items))]).expect("loaded");
+        assert_eq!(got.items[0].outcome, Outcome::Spotted);
+        assert_eq!(got.items[0].level, Level::Spotted);
+        assert!(
+            weak_modules(&got).is_empty(),
+            "a spotted pattern isn't weak"
+        );
+        assert_eq!(
+            recommend(&good_catalog(), &got).map(|m| m.id.as_str()),
+            None
+        );
     }
 
     #[test]

@@ -97,8 +97,8 @@ export interface State {
   scale?: number;
 }
 
-export type ItemOutcome = "clean" | "hinted" | "failed" | "skipped";
-export type Level = "strong" | "shaky" | "start here";
+export type ItemOutcome = "clean" | "spotted" | "hinted" | "failed" | "skipped";
+export type Level = "strong" | "spotted" | "shaky" | "start here";
 
 export interface Item {
   topic: string;
@@ -158,6 +158,8 @@ export interface PlacementResult {
   hints?: number;
   skipped?: boolean;
   over_time?: boolean;
+  /** Graded from the pattern question alone, so a quick right answer reads as spotted. */
+  answered?: boolean;
 }
 
 export interface Checkpoint {
