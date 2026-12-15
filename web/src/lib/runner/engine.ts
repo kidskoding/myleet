@@ -1,5 +1,7 @@
 // The Python half of the runner, independent of the Web Worker so Node tests can drive it.
 import type { PyodideAPI } from "pyodide";
+import BRIDGE from "./bridge.py?raw";
+import type { Target } from "./targets/target";
 import type { Completion, Position, RunResult, Signature, TestResult } from "./types";
 
 export const LIB_DIR = "/lib";
@@ -12,6 +14,7 @@ import xml.etree.ElementTree as ET
 sys.dont_write_bytecode = True
 if ${JSON.stringify(LIB_DIR)} not in sys.path:
     sys.path.insert(0, ${JSON.stringify(LIB_DIR)})
+import _myleet_bridge
 
 def _myleet_first_line(s):
     return s.strip().split("\n")[0]
@@ -36,8 +39,10 @@ _myleet_on_test = None
 
 class _MyleetPlugin:
     def pytest_runtest_logstart(self, nodeid, location):
+        name = nodeid.removeprefix("test_problem.py::")
+        _myleet_bridge.start_test(name)
         if _myleet_on_test is not None:
-            _myleet_on_test(nodeid.removeprefix("test_problem.py::"))
+            _myleet_on_test(name)
 
 _myleet_plugin = _MyleetPlugin()
 
@@ -107,6 +112,7 @@ def _myleet_signatures(code, line, col):
 export async function bootPython(py: PyodideAPI, lib: Record<string, string>): Promise<void> {
   await py.loadPackage("pytest", { messageCallback: () => {} });
   py.FS.mkdirTree(LIB_DIR);
+  py.FS.writeFile(`${LIB_DIR}/_myleet_bridge.py`, BRIDGE);
   for (const [name, src] of Object.entries(lib)) {
     if (!/^[\w.-]+\.py$/.test(name)) throw new Error(`bad lib file name: ${name}`);
     py.FS.writeFile(`${LIB_DIR}/${name}`, src);
@@ -123,13 +129,40 @@ function call(py: PyodideAPI, fn: string, ...args: (string | number)[]): string 
   }
 }
 
+/** A solution in another language, loaded and ready for the Python tests to call. */
+export interface Foreign {
+  /** The learner's code, loaded; null when it didn't compile. */
+  target: Target | null;
+  /** The compile or syntax error, shown where Python shows a SyntaxError. */
+  error: string | null;
+  /** The Python starter, for the node classes and the signatures the tests call. */
+  pyStarter: string;
+  /** JSON of the starter's `Spec`. */
+  spec: string;
+  /** The language's own starter: running it untouched reads as not started. */
+  starter: string;
+  code: string;
+  /** Milliseconds a `test_large_*` test may spend in the learner's code; null for no limit. */
+  budgetMs: number | null;
+}
+
+const SHIM = "import _myleet_bridge\nglobals().update(_myleet_bridge.namespace())\n";
+
 /** Runs pytest on the staged files. `timedOut` is decided by the caller, which owns the clock. */
-export function runTests(py: PyodideAPI, test: string, code: string, onTest?: (name: string) => void): RunResult {
+export function runTests(py: PyodideAPI, test: string, code: string, onTest?: (name: string) => void, foreign?: Foreign): RunResult {
   const start = performance.now();
   if (onTest) py.globals.set("_myleet_on_test", onTest);
+  (globalThis as { _myleetTarget?: Target | null })._myleetTarget = foreign?.target ?? null;
+  const bridge = py.pyimport("_myleet_bridge") as unknown as { configure(...a: unknown[]): void; destroy(): void };
+  try {
+    if (foreign) bridge.configure(foreign.pyStarter, foreign.spec, foreign.budgetMs, foreign.error);
+    else bridge.configure("", "null", null, null);
+  } finally {
+    bridge.destroy();
+  }
   let out: string;
   try {
-    out = call(py, "_myleet_run", test, code);
+    out = call(py, "_myleet_run", test, foreign ? SHIM : code);
   } finally {
     if (onTest) py.globals.set("_myleet_on_test", null);
   }
@@ -144,11 +177,26 @@ export function runTests(py: PyodideAPI, test: string, code: string, onTest?: (n
   const notImplemented = failing.filter(
     (t) => t.message.includes("NotImplementedError") || t.detail.includes("NotImplementedError"),
   ).length;
+  const slow = foreign ? tests.find((t) => t.message.includes("MyleetTooSlow")) : undefined;
+  if (slow) {
+    return {
+      tests: [],
+      passed: 0,
+      total: 0,
+      notStarted: false,
+      timedOut: true,
+      stoppedIn: slow.name,
+      error: null,
+      output: "",
+      durationMs: performance.now() - start,
+    };
+  }
+  const untouched = foreign ? foreign.code.trim() === foreign.starter.trim() : notImplemented === failing.length;
   return {
     tests,
     passed,
     total: tests.length,
-    notStarted: failing.length > 0 && notImplemented === failing.length,
+    notStarted: failing.length > 0 && untouched,
     timedOut: false,
     stoppedIn: null,
     error: raw.error,
