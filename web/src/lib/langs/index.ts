@@ -1,10 +1,11 @@
 // The languages a learner can solve in. Python runs the tests directly; every other language
 // is called from those same Python tests through the runner's bridge, so grading is the same.
 
+import { cppName, cppNodeStruct, cppParam, cppType } from "../runner/targets/cpp-types";
 import { jsNodeClass } from "../runner/targets/js";
 import { camel, parseSpec, type Design, type Fn, type NodeClass, type Param, type Spec, type Ty } from "./spec";
 
-export type Lang = "python" | "javascript" | "typescript";
+export type Lang = "python" | "javascript" | "typescript" | "cpp";
 
 export interface LangInfo {
   id: Lang;
@@ -18,15 +19,18 @@ export interface LangInfo {
    * slow. Python has none: its whole run has the 10 second limit the large tests are sized for.
    */
   budgetMs: number | null;
+  /** Built before each run; the build isn't counted against the time limit. */
+  compiled?: true;
 }
 
 export const LANGS: Record<Lang, LangInfo> = {
   python: { id: "python", label: "Python", file: "solution.py", runtime: "Python 3.14, Pyodide", budgetMs: null },
   javascript: { id: "javascript", label: "JavaScript", file: "solution.js", runtime: "JavaScript in your browser", budgetMs: 250 },
   typescript: { id: "typescript", label: "TypeScript", file: "solution.ts", runtime: "TypeScript in your browser", budgetMs: 250 },
+  cpp: { id: "cpp", label: "C++", file: "solution.cpp", runtime: "C++20, clang in your browser", budgetMs: 250, compiled: true },
 };
 
-export const LANG_ORDER: Lang[] = ["python", "javascript", "typescript"];
+export const LANG_ORDER: Lang[] = ["python", "javascript", "typescript", "cpp"];
 
 export function isLang(x: unknown): x is Lang {
   return typeof x === "string" && Object.hasOwn(LANGS, x);
@@ -104,11 +108,32 @@ function jsDesign(d: Design, ts: boolean, ind: string): string[] {
   return [`class ${d.name} {`, ...parts.flatMap((p, i) => (i ? ["", ...p] : p)), "}"];
 }
 
+function cppMember(name: string, params: Param[], ret: Ty | null, ind: string): string[] {
+  const head = `${ret ? `${cppType(ret)} ` : ""}${name}(${params.map(cppParam).join(", ")}) {`;
+  return [`${ind}${head}`, `${ind}${ind}// Time:`, `${ind}${ind}// Space:`, `${ind}}`];
+}
+
+function cppClass(name: string, members: string[][]): string[] {
+  return [`class ${name} {`, "public:", ...members.flatMap((m, i) => (i ? ["", ...m] : m)), "};"];
+}
+
+function cppStarter(spec: Spec, head: string | null, ind: string): string {
+  const nodes = spec.nodes.length
+    ? ["/**", " * Defined for you:", " *", spec.nodes.map((n) => cppNodeStruct(n, ind).split("\n").map((l) => ` * ${l}`).join("\n")).join("\n *\n"), " */", ""]
+    : [];
+  const blocks = [
+    ...spec.designs.map((d) => cppClass(d.name, [cppMember(d.name, d.init, null, ind), ...d.methods.map((m) => cppMember(cppName(m.name), m.params, m.ret, ind))])),
+    ...(spec.functions.length ? [cppClass("Solution", spec.functions.map((f) => cppMember(cppName(f.name), f.params, f.ret, ind)))] : []),
+  ];
+  return [...(head ? [`// ${head}`, ""] : []), ...nodes, ...blocks.flatMap((b, i) => (i ? ["", ...b] : b)), ""].join("\n");
+}
+
 /** The starter code in a language, generated from the Python starter's signatures. */
 export function starterFor(lang: Lang, pyStarter: string, indent = 4): string {
   if (lang === "python") return pyStarter;
   const spec: Spec = parseSpec(pyStarter);
   if (spec.pythonOnly) return pyStarter;
+  if (lang === "cpp") return cppStarter(spec, title(pyStarter), " ".repeat(indent));
   const ind = " ".repeat(indent);
   const ts = lang === "typescript";
   const head = title(pyStarter);

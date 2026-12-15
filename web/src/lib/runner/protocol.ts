@@ -1,8 +1,9 @@
-import type { Completion, LoadStage, Position, RunInput, RunResult, Signature } from "./types";
+import type { BuildProgress, Completion, LoadStage, Position, RunInput, RunResult, Signature } from "./types";
 
 export type Request =
   | { id: number; type: "init"; indexURL: string; lib: Record<string, string> }
   | { id: number; type: "run"; input: RunInput }
+  | { id: number; type: "build"; input: RunInput }
   | { id: number; type: "complete"; pos: Position }
   | { id: number; type: "hover"; pos: Position }
   | { id: number; type: "signatures"; pos: Position };
@@ -10,6 +11,7 @@ export type Request =
 export interface Replies {
   init: null;
   run: RunResult;
+  build: null;
   complete: Completion[];
   hover: string;
   signatures: Signature[];
@@ -19,4 +21,5 @@ export type Response =
   | { id: number; ok: true; value: unknown }
   | { id: number; ok: false; error: string }
   | { id: number; running: string }
+  | { id: number; building: BuildProgress }
   | { id: -1; progress: LoadStage };

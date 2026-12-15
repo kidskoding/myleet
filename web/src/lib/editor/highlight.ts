@@ -1,7 +1,7 @@
 // The Lezer mapping from syntax to token classes, CodeMirror's colors until tree-sitter's
 // grammar loads (treesitter/). Both paths emit the same classes, and the server-rendered starter
 // uses tree-sitter's, so the swap from static HTML to the editor never shifts or recolours text.
-// The tags are language-neutral, so JavaScript and TypeScript use it too. Colours live in CSS
+// The tags are language-neutral, so every language uses it. Colours live in CSS
 // (`.sk` reads `--syn-keyword`, ...).
 
 import { highlightTree, tagHighlighter, tags as t } from "@lezer/highlight";

@@ -6,6 +6,7 @@
 
 import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap, startCompletion } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
+import { cpp } from "@codemirror/lang-cpp";
 import { javascript } from "@codemirror/lang-javascript";
 import { python } from "@codemirror/lang-python";
 import {
@@ -139,7 +140,7 @@ export function createEditor(o: EditorOptions): CodeEditor {
           ]
         : autocompletion({ icons: false, activateOnTypingDelay: 60 });
 
-  const syntax = (l: Lang): Extension => (l === "python" ? [python(), dedentAfterExit] : javascript({ typescript: l === "typescript" }));
+  const syntax = (l: Lang): Extension => (l === "python" ? [python(), dedentAfterExit] : l === "cpp" ? cpp() : javascript({ typescript: l === "typescript" }));
   const colors = (l: Lang): Extension => {
     const hl = readyHighlighter(l);
     return hl ? treeSitterHighlighting(hl) : [syntaxHighlighting(synHighlighter), l === "python" ? builtins : []];

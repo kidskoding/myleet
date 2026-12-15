@@ -1,5 +1,6 @@
 import type { Replies, Request, Response } from "./protocol";
-import type { Completion, LoadProgress, Position, RunInput, RunResult, Signature } from "./types";
+import { LANGS } from "../langs";
+import type { BuildProgress, Completion, LoadProgress, Position, RunInput, RunResult, Signature } from "./types";
 
 export * from "./types";
 export { format, lint, type Diagnostic } from "./ruff";
@@ -14,6 +15,13 @@ export const DEFAULT_TIMEOUT_MS = 10_000;
  * budget (`LANGS`), so this limit only stops code that never returns.
  */
 const FOREIGN_TIMEOUT_FACTOR = 2;
+
+export interface RunHooks {
+  /** A compiled language's build, which happens before the time limit starts. */
+  onBuild?: (p: BuildProgress) => void;
+  /** The build is done and the tests are starting. */
+  onBuilt?: () => void;
+}
 
 export interface RunnerOptions {
   timeoutMs?: number;
@@ -46,6 +54,7 @@ export class TestRunner {
   private pending = new Map<number, Pending>();
   /** The test each run is in, so a timeout can name it. */
   private running = new Map<number, string>();
+  private building = new Map<number, (p: BuildProgress) => void>();
   private nextId = 0;
   private bootStart = 0;
   private readonly timeoutMs: number;
@@ -67,8 +76,18 @@ export class TestRunner {
     return this.ready;
   }
 
-  async run(input: RunInput): Promise<RunResult> {
+  async run(input: RunInput, hooks: RunHooks = {}): Promise<RunResult> {
     await this.load();
+    if (input.foreign && LANGS[input.foreign.lang].compiled) {
+      const id = this.nextId++;
+      this.building.set(id, hooks.onBuild ?? (() => {}));
+      try {
+        await this.send({ type: "build", input }, id);
+      } finally {
+        this.building.delete(id);
+      }
+      hooks.onBuilt?.();
+    }
     const start = performance.now();
     let timer: ReturnType<typeof setTimeout> | undefined;
     const limit = input.foreign ? this.timeoutMs * FOREIGN_TIMEOUT_FACTOR : this.timeoutMs;
@@ -134,6 +153,10 @@ export class TestRunner {
       const m = e.data;
       if ("progress" in m) {
         this.opts.onProgress?.({ stage: m.progress, elapsedMs: performance.now() - this.bootStart });
+        return;
+      }
+      if ("building" in m) {
+        this.building.get(m.id)?.(m.building);
         return;
       }
       if ("running" in m) {
