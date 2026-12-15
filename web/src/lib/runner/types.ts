@@ -25,6 +25,11 @@ export interface RunResult {
   durationMs: number;
 }
 
+/** True when a timed-out run stopped in a `test_large_*` test, one only an efficient answer finishes. */
+export function stoppedOnLargeInput(r: Pick<RunResult, "timedOut" | "stoppedIn">): boolean {
+  return r.timedOut && (r.stoppedIn?.startsWith("test_large_") ?? false);
+}
+
 export interface RunInput {
   /** `test_problem.py`; it imports from `solution`. */
   test: string;

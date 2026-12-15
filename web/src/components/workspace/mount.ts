@@ -41,7 +41,7 @@ import {
 } from "../../lib/editor/timer";
 import { fetchProblem, loadCatalog } from "../../lib/catalog";
 import { appendEvent, loadDraft, readEvents, saveDraft, type Draft } from "../../lib/progress";
-import { getRunner, PYODIDE_URL, type RunResult } from "../../lib/runner";
+import { getRunner, PYODIDE_URL, stoppedOnLargeInput, type RunResult } from "../../lib/runner";
 import type { TrainerApi } from "../../lib/trainer";
 import type { Mode, Plan, ProblemFiles, ProblemMeta, State } from "../../lib/types";
 import type { ResultAttempt, ResultExtras } from "../../lib/ui/workspace-personal";
@@ -595,7 +595,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     showTestsTab("tests");
     if (green && submit) void import("../../lib/first-solve").then((m) => m.firstSolvePrompt());
     const failing = r.tests.filter((t) => t.outcome !== "passed").map((t) => t.name);
-    announce(r.timedOut ? (r.stoppedIn?.startsWith("test_large") ? `Too slow for the large input in ${r.stoppedIn}. Python was restarted` : `Stopped after the time limit${r.stoppedIn ? ` during ${r.stoppedIn}` : ""}. Python was restarted`) : green ? `All ${r.total} passed` : `${r.passed} of ${r.total} passed. Failing: ${failing.slice(0, 3).join(", ")}`);
+    announce(r.timedOut ? (stoppedOnLargeInput(r) ? `Too slow for the large input in ${r.stoppedIn}. Python was restarted` : `Stopped after the time limit${r.stoppedIn ? ` during ${r.stoppedIn}` : ""}. Python was restarted`) : green ? `All ${r.total} passed` : `${r.passed} of ${r.total} passed. Failing: ${failing.slice(0, 3).join(", ")}`);
   }
 
   async function run(submit: boolean) {

@@ -3,7 +3,7 @@
 // learner's own custom cases under the suite.
 
 import type { Failure } from "../../lib/editor/failure";
-import type { RunResult } from "../../lib/runner/types";
+import { stoppedOnLargeInput, type RunResult } from "../../lib/runner/types";
 import { icon } from "./icons";
 import { h } from "./ui";
 
@@ -104,7 +104,7 @@ export function renderResults(
   o: { ranAt: number; submit: boolean; cases: CaseRow[]; onJump(line: number): void; onNext(): void; allPass: boolean },
 ): HTMLElement {
   if (r.timedOut) {
-    const slow = r.stoppedIn?.startsWith("test_large") ?? false;
+    const slow = stoppedOnLargeInput(r);
     return h(
       "div",
       {},
