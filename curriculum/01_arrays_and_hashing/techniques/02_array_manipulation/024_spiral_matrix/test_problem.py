@@ -16,3 +16,11 @@ def test_spiral_order_single_cell():
 
 def test_spiral_order_two_by_two():
     assert spiral_order([[1, 2], [3, 4]]) == [1, 2, 4, 3]
+
+
+def test_spiral_order_single_column():
+    assert spiral_order([[1], [2], [3]]) == [1, 2, 3]
+
+
+def test_spiral_order_tall():
+    assert spiral_order([[1, 2], [3, 4], [5, 6], [7, 8]]) == [1, 2, 4, 6, 8, 7, 5, 3]

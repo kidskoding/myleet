@@ -15,3 +15,10 @@ def test_contains_duplicate_empty():
 
 def test_contains_duplicate_single_element():
     assert contains_duplicate([1]) is False
+
+
+def test_large_repeat_is_the_last_two_values():
+    n = 100_000
+    nums = list(range(n))
+    nums.append(n - 1)
+    assert contains_duplicate(nums) is True

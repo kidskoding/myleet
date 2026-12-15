@@ -18,3 +18,12 @@ def test_num_matrix_sum_region_normal():
 def test_num_matrix_sum_region_single_cell():
     num_matrix = NumMatrix([[5]])
     assert num_matrix.sum_region(0, 0, 0, 0) == 5
+
+
+def test_large_many_wide_regions():
+    size = 300
+    num_matrix = NumMatrix([[r - c for c in range(size)] for r in range(size)])
+    queries = [(i % 20, i % 30, size - 1 - i % 25, size - 1 - i % 15) for i in range(80_000)]
+    results = [num_matrix.sum_region(*query) for query in queries]
+    expected = [(r2 - r1 + 1) * (c2 - c1 + 1) * (r1 + r2 - c1 - c2) // 2 for r1, c1, r2, c2 in queries]
+    assert results == expected

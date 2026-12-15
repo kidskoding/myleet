@@ -11,3 +11,10 @@ def test_num_subseq_with_duplicates():
 
 def test_num_subseq_larger():
     assert num_subseq([2, 3, 3, 4, 6, 7], 12) == 61
+
+
+def test_large_interleaved_range():
+    n = 50_000
+    nums = list(range(2, n + 1, 2)) + list(range(1, n + 1, 2))
+    expected = sum(pow(2, n + 1 - 2 * i, 10**9 + 7) for i in range(1, n // 2 + 1)) % (10**9 + 7)
+    assert num_subseq(nums, n + 1) == expected

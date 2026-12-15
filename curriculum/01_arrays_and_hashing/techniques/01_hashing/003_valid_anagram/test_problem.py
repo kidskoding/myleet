@@ -23,3 +23,10 @@ def test_is_anagram_same_length_different_counts():
 
 def test_is_anagram_same_letters_wrong_multiplicity():
     assert is_anagram("aacc", "ccac") is False
+
+
+def test_large_blocks_in_opposite_order():
+    letters = "abcdefghijklmnopqrstuvwxyz"
+    s = "".join(c * 10_000 for c in letters)
+    t = s[::-1]
+    assert is_anagram(s, t) is True

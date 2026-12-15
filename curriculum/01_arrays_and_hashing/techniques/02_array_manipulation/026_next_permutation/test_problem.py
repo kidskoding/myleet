@@ -23,3 +23,9 @@ def test_next_permutation_single():
     nums = [1]
     next_permutation(nums)
     assert nums == [1]
+
+
+def test_large_hundred_elements_deep_in_the_order():
+    nums = [0, *range(99, 0, -1)]
+    next_permutation(nums)
+    assert nums == [1, 0, *range(2, 100)]

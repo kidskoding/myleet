@@ -11,3 +11,9 @@ def test_majority_element_longer():
 
 def test_majority_element_single():
     assert majority_element([1]) == 1
+
+
+def test_large_majority_after_many_distinct_values():
+    n = 100_000
+    nums = list(range(n)) + [10**9 - 1] * (n + 1)
+    assert majority_element(nums) == 10**9 - 1
