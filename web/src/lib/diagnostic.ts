@@ -169,8 +169,10 @@ export function gradeCoding(p: ItemProgress, targetSecs: number): Grade | null {
 /**
  * The next coding problem, or null when the run is over. Weakest answers first (then
  * topic order); a topic missed in the questions starts easy, a right answer starts medium,
- * and a clean pass steps the next problem up one level. Two problems without a clean pass
- * end the run: a third would only repeat what they showed.
+ * and a clean pass steps the next problem up one level in a topic answered right. A missed
+ * topic stays easy even then: coding one pattern well doesn't show the learner can
+ * recognize another. Two problems without a clean pass end the run: a third would only
+ * repeat what they showed.
  */
 export function nextCoding(c: Catalog, s: DiagnosticState, qs: Question[], graded: (Grade | null)[], company?: Playlist | null): CodingItem | null {
   if (s.coding.length >= CODING_MAX || graded.some((g) => g === null)) return null;
@@ -191,8 +193,9 @@ export function nextCoding(c: Catalog, s: DiagnosticState, qs: Question[], grade
   const lastGrade = graded.at(-1);
   const r = rng(s.seed + s.coding.length + 1);
   for (const { t, g } of order) {
-    const base: Difficulty = RANK[g as Grade] === 0 ? "easy" : "medium";
-    const want = last && lastGrade === "clean" ? (LEVELS[Math.min(LEVELS.indexOf(last.difficulty) + 1, LEVELS.length - 1)] as Difficulty) : base;
+    const known = RANK[g as Grade] > 0;
+    const base: Difficulty = known ? "medium" : "easy";
+    const want = known && last && lastGrade === "clean" ? (LEVELS[Math.min(LEVELS.indexOf(last.difficulty) + 1, LEVELS.length - 1)] as Difficulty) : base;
     // Fall back a level when a topic has nothing at the wanted one.
     for (const level of LEVELS.slice(0, LEVELS.indexOf(want) + 1).reverse()) {
       const pool = topicProblems(c, t, [level]).filter((p) => !used.has(p.id));

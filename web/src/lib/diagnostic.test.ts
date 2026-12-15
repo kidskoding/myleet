@@ -97,6 +97,18 @@ describe("coding steps", () => {
     expect(nextCoding(c, s2, qs, ["failed"])?.difficulty).toBe("medium");
   });
 
+  it("keeps a missed topic easy after a clean pass in another", () => {
+    for (let seed = 0; seed < 50; seed++) {
+      const all = questions(c, seed).map((q) => q.topic);
+      const { qs, s } = answerAll(seed, all.filter((t) => t !== "graphs"));
+      const known = qs.find((q) => q.topic !== "graphs")!;
+      const done = { topic: known.topic, problem: "x", difficulty: "medium" as const };
+      const next = nextCoding(c, { ...s, coding: [done] }, qs, ["clean"]);
+      expect(next?.topic).toBe("graphs");
+      expect(next?.difficulty).toBe("easy");
+    }
+  });
+
   it("waits for the current problem, and stops after two without a clean pass or at the cap", () => {
     const { qs, s } = answerAll(2, []);
     const a = nextCoding(c, s, qs, []);
