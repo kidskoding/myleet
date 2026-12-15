@@ -37,7 +37,7 @@ export const TOPICS: Topic[] = [
   { id: "intervals", label: "Intervals: sort and sweep", module: "intervals", techniques: [], giveaway: /interval/i, confusions: [GREEDY, "Heap", "Two pointers", SORTING] },
 ];
 
-/** Asked every time; two of the rest join them, picked by the seed. */
+/** Asked every time; two of the rest join them, the target company's most-asked first. */
 const ALWAYS = 6;
 export const QUESTIONS = 8;
 export const OPTIONS = 4;
@@ -72,6 +72,8 @@ export interface CodingItem {
 
 export interface DiagnosticState {
   seed: number;
+  /** The target company's slug when the run started, so a reload asks the same questions. */
+  company?: string | null;
   /** Placement attempts before this don't count toward this run. */
   started: number;
   answers: Answer[];
@@ -111,10 +113,27 @@ export function topicProblems(c: Catalog, topic: Topic, levels: Difficulty[]): P
 
 const leetcode = (p: ProblemMeta) => /leetcode\.com\/problems\//.test(p.url);
 
-/** The same seed always gives the same questions, options and order. */
-export function questions(c: Catalog, seed: number): Question[] {
+/** The problems in a company's set, by id. */
+const setIds = (c: Catalog, pl: Playlist): Set<string> =>
+  new Set(pl.entries.flatMap((e) => (e.problem === null ? [] : [c.problems[e.problem]?.id ?? ""])).filter(Boolean));
+
+/**
+ * The topics that join the core six. With a target company, the ones its set uses most
+ * come first (the seeded order breaks ties); with none, or a set that uses none of them,
+ * the seed picks.
+ */
+export function extraTopics(c: Catalog, r: () => number, company?: Playlist | null): Topic[] {
+  const seeded = shuffle(TOPICS.slice(ALWAYS), r);
+  const ids = company ? setIds(c, company) : new Set<string>();
+  const uses = new Map(seeded.map((t) => [t, topicProblems(c, t, LEVELS).filter((p) => ids.has(p.id)).length]));
+  const ranked = [...uses.values()].some((n) => n > 0) ? [...seeded].sort((a, b) => (uses.get(b) ?? 0) - (uses.get(a) ?? 0)) : seeded;
+  return ranked.slice(0, QUESTIONS - ALWAYS);
+}
+
+/** The same seed and company always give the same questions, options and order. */
+export function questions(c: Catalog, seed: number, company?: Playlist | null): Question[] {
   const r = rng(seed);
-  const extra = shuffle(TOPICS.slice(ALWAYS), r).slice(0, QUESTIONS - ALWAYS);
+  const extra = extraTopics(c, r, company);
   const picked = TOPICS.filter((t, i) => i < ALWAYS || extra.includes(t));
   const out: Question[] = [];
   for (const t of picked) {
@@ -186,7 +205,7 @@ export function nextCoding(c: Catalog, s: DiagnosticState, qs: Question[], grade
 
 /** A medium problem from the company's set in the first unsure topic that has one, or null. */
 export function companyPick(c: Catalog, pl: Playlist, unsure: Topic[], used: Set<string>): CodingItem | null {
-  const inSet = new Set(pl.entries.flatMap((e) => (e.problem === null ? [] : [c.problems[e.problem]?.id])));
+  const inSet = setIds(c, pl);
   for (const t of unsure) {
     const p = topicProblems(c, t, ["medium"]).find((x) => inSet.has(x.id) && !used.has(x.id));
     if (p) return { topic: t.id, problem: p.id, difficulty: "medium", company: true };

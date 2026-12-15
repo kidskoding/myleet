@@ -73,9 +73,10 @@ let memory: DiagnosticState | null = null;
 const state = (): DiagnosticState | null => readState() ?? memory;
 
 function start(): void {
-  const s: DiagnosticState = { seed: Math.floor(Math.random() * 2 ** 31), started: Date.now() - 1000, answers: [], coding: [] };
+  const company = targetCompany();
+  const s: DiagnosticState = { seed: Math.floor(Math.random() * 2 ** 31), started: Date.now() - 1000, answers: [], coding: [], company: company ? companySlug(company.id) : null };
   saveState(s);
-  qs = cat ? questions(cat.catalog, s.seed) : [];
+  qs = cat ? questions(cat.catalog, s.seed, company) : [];
   void paint();
 }
 
@@ -93,11 +94,13 @@ async function codingRuns(s: DiagnosticState) {
 }
 const codingGrades = async (s: DiagnosticState) => (await codingRuns(s)).grades;
 
+const playlistOf = (slug: string | null | undefined) => (slug ? (cat?.catalog.playlists.find((p) => companySlug(p.id) === slug) ?? null) : null);
 /** The target company's playlist: the next interview's company, else the first dream company. */
-const targetCompany = () => {
-  const slug = targetOf(readPrefs().plan, localDay()).company;
-  return slug ? (cat?.catalog.playlists.find((p) => companySlug(p.id) === slug) ?? null) : null;
-};
+const targetCompany = () => playlistOf(targetOf(readPrefs().plan, localDay()).company);
+/** The company a run was started for; runs from before this was saved use today's target. */
+const runCompany = (s: DiagnosticState) => (s.company === undefined ? targetCompany() : playlistOf(s.company));
+/** The company the run's questions lean on; runs from before this was saved were asked without one. */
+const questionCompany = (s: DiagnosticState) => (s.company === undefined ? null : playlistOf(s.company));
 
 const FINDINGS_KEY = "myleet:diagnostic:findings";
 function readFindings(): Record<string, Finding> {
@@ -184,13 +187,13 @@ function codingView(s: DiagnosticState, grades: (Grade | null)[]): SafeHtml {
   return html`${steps(`Problem ${Math.min(done + 1, s.coding.length)} of up to ${CODING_MAX}`, CODING_MAX, done, true)}
     <section class="q" aria-labelledby="dc-h">
       <h1 id="dc-h" tabindex="-1">${done ? "Next problem" : "Now a real problem"}</h1>
-      <p class="sub">${s.coding.some((c) => c.company) ? html`One comes from your ${targetCompany()?.title} set, in a pattern you weren't sure about.` : "Picked from a pattern you weren't sure about."} Solve it as you would in an interview, with the timer on and no notes. Submit when you're done, or choose <strong>I don't know this yet</strong> in the editor</p>
+      <p class="sub">${s.coding.some((c) => c.company) ? html`One comes from your ${runCompany(s)?.title} set, in a pattern you weren't sure about.` : "Picked from a pattern you weren't sure about."} Solve it as you would in an interview, with the timer on and no notes. Submit when you're done, or choose <strong>I don't know this yet</strong> in the editor</p>
       <ol class="warm">${s.coding.map((c, i) => {
         const g = grades[i];
         const p = cat?.byId.get(c.problem);
         if (g) return html`<li class="wrow done"><span class="num">${i + 1}</span><div><div class="title">${title(c.problem)}</div><div class="sub">${GRADE_TAG[g]}<span>${label(c.topic)}</span></div></div><span></span></li>`;
         const now = i === nowIdx;
-        return html`<li class="wrow ${now ? "now" : "later"}"><span class="num">${i + 1}</span><div><div class="title">${title(c.problem)}</div><div class="sub"><span>${label(c.topic)}</span>${c.company ? tag("outline", `${targetCompany()?.title ?? "Company"} set`, { dot: false }) : ""}${p ? diff(p.difficulty) : ""}<span>${Math.round(target(c.problem) / 60)} min target</span></div></div>${
+        return html`<li class="wrow ${now ? "now" : "later"}"><span class="num">${i + 1}</span><div><div class="title">${title(c.problem)}</div><div class="sub"><span>${label(c.topic)}</span>${c.company ? tag("outline", `${runCompany(s)?.title ?? "Company"} set`, { dot: false }) : ""}${p ? diff(p.difficulty) : ""}<span>${Math.round(target(c.problem) / 60)} min target</span></div></div>${
           now ? html`<a class="btn btn-primary" href="${problemHref(c.problem, "placement")}" data-solve>Start ${kbd("enter")}</a>` : html`<span></span>`
         }</li>`;
       })}</ol>
@@ -291,7 +294,7 @@ async function paint(): Promise<void> {
     results = !!(pl.done && pl.result && !pl.result.skipped && pl.result.items.length);
     body = results ? resultsView(trainer, events) : intro();
   } else {
-    if (!qs.length) qs = questions(cat.catalog, s.seed);
+    if (!qs.length) qs = questions(cat.catalog, s.seed, questionCompany(s));
     const i = s.answers.length;
     const q = qs[i];
     if (q) {
@@ -301,7 +304,7 @@ async function paint(): Promise<void> {
       focusSel = "input:checked, h1";
     } else {
       const grades = await codingGrades(s);
-      const next = nextCoding(cat.catalog, s, qs, grades, targetCompany());
+      const next = nextCoding(cat.catalog, s, qs, grades, runCompany(s));
       if (next) {
         s.coding.push(next);
         saveState(s);
