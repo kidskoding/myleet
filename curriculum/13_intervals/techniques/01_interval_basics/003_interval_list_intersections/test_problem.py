@@ -18,3 +18,14 @@ def test_interval_intersection_normal():
 
 def test_interval_intersection_no_overlap():
     assert interval_intersection([[1, 2]], [[3, 4]]) == []
+
+
+def test_interval_intersection_one_contains_many():
+    assert interval_intersection([[0, 100]], [[1, 2], [5, 5], [99, 101]]) == [[1, 2], [5, 5], [99, 100]]
+
+
+def test_large_interleaved_lists():
+    n = 25_000
+    first_list = [[4 * i, 4 * i + 2] for i in range(n)]
+    second_list = [[4 * i + 1, 4 * i + 3] for i in range(n)]
+    assert interval_intersection(first_list, second_list) == [[4 * i + 1, 4 * i + 2] for i in range(n)]

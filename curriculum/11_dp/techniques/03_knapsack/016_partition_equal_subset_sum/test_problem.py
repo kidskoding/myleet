@@ -1,3 +1,5 @@
+import random
+
 from solution import can_partition
 
 
@@ -15,3 +17,11 @@ def test_can_partition_normal_false():
 
 def test_can_partition_single_element():
     assert can_partition([1]) is False
+
+
+def test_large_even_numbers_with_odd_half():
+    rng = random.Random(16)
+    nums = [2 * rng.randint(1, 10) for _ in range(80)]
+    if sum(nums) % 4 == 0:
+        nums[0] += 2
+    assert can_partition(nums) is False

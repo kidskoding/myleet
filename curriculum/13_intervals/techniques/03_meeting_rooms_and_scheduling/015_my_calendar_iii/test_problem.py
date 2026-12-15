@@ -22,3 +22,14 @@ def test_my_calendar_three_touching_intervals_do_not_overlap():
 
     assert calendar.book(10, 20) == 1
     assert calendar.book(20, 30) == 1
+
+
+def test_large_wide_bookings():
+    calendar = MyCalendarThree()
+    width = 10**6
+    for i in range(100):
+        assert calendar.book(i * width, (i + 1) * width) == 1
+    assert calendar.book(0, 10**9) == 2
+    for i in range(100):
+        assert calendar.book(i * width + i, i * width + i + 1) == 3
+    assert calendar.book(0, 10**9) == 4

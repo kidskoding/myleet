@@ -21,3 +21,10 @@ def test_maximal_square_normal():
 
 def test_maximal_square_single_cell():
     assert maximal_square([["1"]]) == 1
+
+
+def test_large_one_zero_in_the_middle():
+    n = 250
+    matrix = [["1"] * n for _ in range(n)]
+    matrix[125][125] = "0"
+    assert maximal_square(matrix) == 125 * 125

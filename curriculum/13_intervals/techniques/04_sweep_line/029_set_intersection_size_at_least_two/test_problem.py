@@ -7,3 +7,16 @@ def test_intersection_size_two_chain():
 
 def test_intersection_size_two_nested():
     assert intersection_size_two([[1, 3], [1, 4], [2, 5], [3, 5]]) == 3
+
+
+def test_intersection_size_two_single_interval():
+    assert intersection_size_two([[1, 2]]) == 2
+
+
+def test_large_separate_triples():
+    groups = 18_000
+    intervals = []
+    for g in range(groups):
+        x = 10 * g
+        intervals += [[x, x + 5], [x + 4, x + 9], [x + 5, x + 6]]
+    assert intersection_size_two(intervals) == 3 * groups

@@ -15,3 +15,13 @@ def test_can_attend_meetings_true():
 
 def test_can_attend_meetings_false():
     assert can_attend_meetings([[0, 30], [5, 10], [15, 20]]) is False
+
+
+def test_can_attend_meetings_touching_meetings():
+    assert can_attend_meetings([[10, 15], [5, 10], [15, 20]]) is True
+
+
+def test_large_back_to_back_day():
+    n = 30_000
+    intervals = [[20 * i, 20 * i + 20] for i in ((j * 7_919) % n for j in range(n))]
+    assert can_attend_meetings(intervals) is True

@@ -11,3 +11,7 @@ def test_min_cost_climbing_stairs_alternating():
 
 def test_min_cost_climbing_stairs_two_steps():
     assert min_cost_climbing_stairs([0, 0]) == 0
+
+
+def test_large_cheap_and_expensive_pairs():
+    assert min_cost_climbing_stairs([1, 100] * 200) == 200
