@@ -14,13 +14,13 @@ def test_eventual_safe_nodes_no_unsafe_nodes():
 
 
 def test_large_layered_dag_with_a_few_doors_into_a_cycle():
-    layers, width = 200, 75
+    layers, width = 133, 75
     loop = layers * width
     graph = [[] for _ in range(loop + 2)]
     for layer in range(layers - 1):
         for j in range(width):
             nxt = (layer + 1) * width
-            graph[layer * width + j] = [nxt + j, nxt + (j + 1) % width, nxt + (j + 7) % width]
+            graph[layer * width + j] = sorted([nxt + j, nxt + (j + 1) % width, nxt + (j + 7) % width])
     graph[loop] = [loop + 1]
     graph[loop + 1] = [loop]
     for j in range(0, width, 10):

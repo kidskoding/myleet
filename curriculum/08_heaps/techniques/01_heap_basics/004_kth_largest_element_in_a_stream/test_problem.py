@@ -17,7 +17,9 @@ def test_kth_largest_stream_empty_initial():
 
 
 def test_large_many_adds_on_a_big_stream():
-    nums = [v for _ in range(5) for v in range(9_999, -10_001, -1)]
-    kth = KthLargest(len(nums), nums)
-    for j in range(100_000):
-        assert kth.add(10_000) == -10_000 + (j + 1) // 5
+    for shift in range(0, 14_000, 1_000):
+        nums = [(i * 7_919 + shift) % 20_001 - 10_000 for i in range(10_000)]
+        ordered = sorted(nums) + [10_000]
+        kth = KthLargest(len(nums), nums)
+        for j in range(10_000):
+            assert kth.add(10_000) == ordered[j + 1]

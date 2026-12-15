@@ -14,9 +14,9 @@ def test_k_smallest_pairs_empty_input():
 
 
 def test_large_long_arrays_with_distinct_sums():
-    n = 15_000
-    k = 30_000
-    nums1 = list(range(n))
-    nums2 = [n * j for j in range(k)]
-    expected = [[s % n, s // n * n] for s in range(k)]
-    assert k_smallest_pairs(nums1, nums2, k) == expected
+    k = 10_000
+    for n in (5_000, 7_000, 9_000):
+        nums1 = list(range(n))
+        nums2 = [n * j for j in range(k)]
+        expected = [[s % n, s // n * n] for s in range(k)]
+        assert k_smallest_pairs(nums1, nums2, k) == expected

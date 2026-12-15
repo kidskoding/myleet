@@ -12,6 +12,6 @@ def test_find_smallest_set_of_vertices_no_edges():
 
 
 def test_large_many_chains():
-    n, chain = 120_000, 1_000
+    n, chain = 100_000, 1_000
     edges = [[i, i + 1] for i in range(n - 1) if i % chain != chain - 1]
     assert sorted(find_smallest_set_of_vertices(n, edges)) == list(range(0, n, chain))

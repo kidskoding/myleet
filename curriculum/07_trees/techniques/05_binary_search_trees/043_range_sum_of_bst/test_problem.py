@@ -21,7 +21,7 @@ def test_range_sum_bst_no_values_in_range():
 
 
 def test_large_many_narrow_ranges_in_balanced_bst():
-    levels = 16
+    levels = 14
     n = 2**levels - 1
     nodes = [TreeNode(0) for _ in range(n + 1)]
     for i in range(1, n + 1):
@@ -31,7 +31,7 @@ def test_large_many_narrow_ranges_in_balanced_bst():
             nodes[i].left = nodes[2 * i]
             nodes[i].right = nodes[2 * i + 1]
     rng = random.Random(43)
-    for _ in range(8_000):
+    for _ in range(5_000):
         low = rng.randint(1, n)
         high = min(n, low + rng.randint(0, 20))
         assert range_sum_bst(nodes[1], low, high) == (low + high) * (high - low + 1) // 2

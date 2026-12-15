@@ -30,14 +30,10 @@ def test_search_matrix_target_outside_range():
     assert search_matrix(matrix, 61) is False
 
 
-def test_large_many_searches_in_big_matrix():
-    rows, cols = 1000, 1000
-    matrix = []
-    for r in range(rows):
-        row = []
-        for step in range(10):
-            row += [-10_000 + 20 * r + 2 * step] * (cols // 10)
-        matrix.append(row)
-    targets = [-10_000 + 20 * (900 + q % 100) + q % 20 for q in range(10_000)]
-    results = [search_matrix(matrix, t) for t in targets]
-    assert results == [t % 2 == 0 for t in targets]
+def test_large_many_searches_in_full_size_matrices():
+    for rows, cols in ((100, 100), (100, 97), (97, 100)):
+        matrix = [[-10_000 + 2 * (r * cols + c) for c in range(cols)] for r in range(rows)]
+        top = matrix[-1][-1]
+        targets = [top + 1 - q % (4 * cols) for q in range(25_000)]
+        results = [search_matrix(matrix, t) for t in targets]
+        assert results == [t % 2 == 0 for t in targets]

@@ -15,5 +15,8 @@ def test_schedule_course_none_fit():
 
 
 def test_large_shared_deadline_keeps_the_shortest_courses():
-    courses = [[i % 50 + 1, 10_000] for i in range(50_000)]
-    assert schedule_course(courses) == 4 * 1_000
+    # With 10000 / lengths copies of each length, the shortest courses fill the 10000 days:
+    # lengths 1..9 (9000 days) then 100 of length 10, or lengths 1..5 (7500 days) then 416 of length 6.
+    for lengths, expected in ((50, 9 * 200 + 100), (20, 5 * 500 + 416)):
+        courses = [[i % lengths + 1, 10_000] for i in range(10_000)]
+        assert schedule_course(courses) == expected

@@ -33,7 +33,8 @@ def test_large_many_queries_in_balanced_bst():
     rng = random.Random(42)
     for _ in range(8_000):
         i = rng.randint(1, n)
-        j = rng.randint(1, n)
+        j = rng.randint(1, n - 1)
+        j += j >= i
         a, b = i, j
         while a != b:
             if a > b:

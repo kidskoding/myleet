@@ -14,6 +14,7 @@ def test_find_redundant_directed_connection_returns_last_candidate():
 
 
 def test_large_cycle_listed_first_with_wide_trees_after():
-    n = 15_000
-    edges = [[1, 2], [2, 3], [3, 1]] + [[i % 3 + 1, i] for i in range(4, n + 1)]
-    assert find_redundant_directed_connection(edges) == [3, 1]
+    for n in range(960, 1_001, 2):
+        for k in (3, 7, 40, 150):
+            edges = [[v, v % k + 1] for v in range(1, k + 1)] + [[i % k + 1, i] for i in range(k + 1, n + 1)]
+            assert find_redundant_directed_connection(edges) == [k, 1]

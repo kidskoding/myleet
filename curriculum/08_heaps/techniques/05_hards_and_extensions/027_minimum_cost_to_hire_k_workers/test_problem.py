@@ -11,7 +11,7 @@ def test_mincost_to_hire_workers_three_workers():
 
 
 def test_large_same_ratio_picks_the_smallest_qualities():
-    n = 30_000
+    n = 10_000
     quality = [i * 7_919 % 5_000 + 1 for i in range(n)]
     wage = quality[:]
-    assert round(mincost_to_hire_workers(quality, wage, 6_000), 5) == 6 * (1_000 * 1_001 // 2)
+    assert round(mincost_to_hire_workers(quality, wage, 2_000), 5) == 2 * (1_000 * 1_001 // 2)

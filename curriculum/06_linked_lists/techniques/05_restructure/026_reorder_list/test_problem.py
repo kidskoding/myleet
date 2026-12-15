@@ -38,16 +38,21 @@ def test_reorder_list_single_node():
 
 
 def test_large_long_even_list():
-    n = 80_000
-    nodes = [ListNode(value) for value in range(n)]
+    n = 50_000
+    nodes = [ListNode(i % 1_000 + 1) for i in range(n)]
     for a, b in zip(nodes, nodes[1:]):
         a.next = b
     expected = []
     for i in range(n // 2):
-        expected += [i, n - 1 - i]
+        expected += [nodes[i], nodes[n - 1 - i]]
     try:
         reorder_list(nodes[0])
-        assert to_list(nodes[0]) == expected
+        walked = []
+        node = nodes[0]
+        while node and len(walked) <= n:
+            walked.append(node)
+            node = node.next
+        assert walked == expected
     finally:
         # Pyodide frees a long chain recursively and crashes, so cut every link first.
         for node in nodes:

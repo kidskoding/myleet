@@ -12,5 +12,8 @@ def test_word_break_no_sentence():
 
 
 def test_large_long_run_with_no_sentence():
-    words = ["a" * length for length in range(1, 11)]
-    assert word_break("a" * 39 + "b", words) == []
+    for letter in "abcdefghijklmnopqrstuvwxy":
+        words = [letter * length for length in range(1, 11)]
+        for last in "yz":
+            if last != letter:
+                assert word_break(letter * 19 + last, words) == []

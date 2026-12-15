@@ -12,11 +12,11 @@ def test_second_minimum_time_two_nodes():
 
 
 def test_large_long_road():
-    n, time, change = 40_000, 3, 5
-    edges = [[i, i + 1] for i in range(1, n)]
-    expected = 0
-    for _ in range(n + 1):
-        if expected // change % 2:
-            expected = (expected // change + 1) * change
-        expected += time
-    assert second_minimum_time(n, edges, time, change) == expected
+    for n, time, change in ((10_000, 3, 5), (9_999, 7, 4), (9_500, 1, 1_000), (10_000, 1_000, 1)):
+        edges = [[i, i + 1] for i in range(1, n)]
+        expected = 0
+        for _ in range(n + 1):
+            if expected // change % 2:
+                expected = (expected // change + 1) * change
+            expected += time
+        assert second_minimum_time(n, edges, time, change) == expected
