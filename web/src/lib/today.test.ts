@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { doneToday, parseEvents, placementResults, runProgress } from "./attempts";
 import { reminderDelay } from "./reminders";
 import { addDays, localDay, streakNow } from "./streak";
-import { dueLabel, fitBudget, greeting, reasonTag, weekStrip } from "./today";
+import type { Plan } from "./types";
+import { dueLabel, fitBudget, greeting, plannedToday, reasonTag, weekStrip } from "./today";
 import type { State } from "./types";
 
 const line = (t: string, kind: string, problem: string, attempt: string, mode = "practice", data?: Record<string, string>) =>
@@ -133,5 +134,26 @@ describe("streak and reminders", () => {
     expect(reminderDelay(now, "19:00", false, null)).toBe(0);
     expect(reminderDelay(now, "19:00", true, null)).toBeNull();
     expect(reminderDelay(now, "19:00", false, localDay(now))).toBeNull();
+  });
+});
+
+describe("plannedToday", () => {
+  const item = (problem: string | null, kind: string) => ({ problem, kind });
+  const plan = (date: string, items: { problem: string | null; kind: string }[]) =>
+    ({ days: [{ date, sessions: [{ items: items.slice(0, 2) }, { items: items.slice(2) }] }] }) as unknown as Plan;
+
+  it("lists today's planned problems in the plan's order, once each", () => {
+    const p = plan("2026-12-14", [item("b", "review"), item(null, "note"), item("a", "new"), item("c", "drill"), item("a", "new")]);
+    expect(plannedToday(p, "2026-12-14")).toEqual([
+      { problem: "b", kind: "review" },
+      { problem: "a", kind: "new" },
+      { problem: "c", kind: "review" },
+    ]);
+  });
+
+  it("is null when the plan's first day isn't today or holds no problems", () => {
+    expect(plannedToday(plan("2026-12-13", [item("a", "new")]), "2026-12-14")).toBeNull();
+    expect(plannedToday(plan("2026-12-14", [item(null, "mock")]), "2026-12-14")).toBeNull();
+    expect(plannedToday(null, "2026-12-14")).toBeNull();
   });
 });

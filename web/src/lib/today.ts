@@ -2,7 +2,7 @@
 import type { TagKind } from "./ui/bits";
 import { RUNG_DAYS } from "./ui/ladder";
 import { addDays, localDay } from "./streak";
-import type { State, TodayEntry } from "./types";
+import type { Plan, PlanItem, State, TodayEntry } from "./types";
 
 /** Late at night "Welcome back" stands in for a time of day, but only for someone who has been here before. */
 export function greeting(now: Date, name?: string | null, returning = true): string {
@@ -139,4 +139,22 @@ export function writeSkipped(ids: string[], now: Date = new Date()): void {
   } catch {
     // Skip lasts this visit only.
   }
+}
+
+/** The state of a problem the learner has never opened. */
+export const UNSEEN: State = { status: "unseen", rung: -1, due_ms: null, last_ms: null, first_ms: null, attempts: 0, clean_passes: 0, fails: 0, hint_attempts: 0, best_secs: null };
+
+const PLAN_KINDS = new Set<PlanItem["kind"]>(["review", "new", "drill"]);
+
+/** Today's planned problems in the plan's order, or null when the plan has none for today. Today and
+ * the result sheet's Next both follow this list when it exists, so the two never point at different problems. */
+export function plannedToday(plan: Plan | null | undefined, today: string): { problem: string; kind: "new" | "review" }[] | null {
+  const day = plan?.days[0];
+  if (!day || day.date !== today) return null;
+  const out: { problem: string; kind: "new" | "review" }[] = [];
+  for (const i of day.sessions.flatMap((s) => s.items)) {
+    if (!i.problem || !PLAN_KINDS.has(i.kind) || out.some((o) => o.problem === i.problem)) continue;
+    out.push({ problem: i.problem, kind: i.kind === "new" ? "new" : "review" });
+  }
+  return out.length ? out : null;
 }
