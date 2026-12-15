@@ -41,30 +41,7 @@ function readyBar(r: Readiness, label: string) {
   );
 }
 
-/** A section as the page renders it at build time, rows without progress. */
-export interface StaticSection {
-  title: string;
-  rows: string;
-}
-
-/** The build-time sections, shown until progress loads so the rows never blink out. */
-function Sections(props: { sections: StaticSection[]; label: string; counts?: (i: number) => Readiness | undefined }) {
-  return (
-    <For each={props.sections}>
-      {(s, i) => (
-        <section class="list-sec" aria-labelledby={`ls-${i()}`}>
-          <div class="set-tools">
-            <h2 id={`ls-${i()}`}>{s.title}</h2>
-            <Show when={props.counts?.(i())}>{(x) => <span class="sec-n when-in">{x().ready} of {x().tracked} ready</span>}</Show>
-          </div>
-          <ol class="panel set queue show-all" aria-label={`${props.label}, ${s.title}`} innerHTML={s.rows} />
-        </section>
-      )}
-    </For>
-  );
-}
-
-export default function ListApp(props: { slug: string; title: string; sections: StaticSection[] }) {
+export default function ListApp(props: { slug: string }) {
   const [view, setView] = createSignal<View | null>(null);
 
   onMount(async () => {
@@ -104,48 +81,20 @@ export default function ListApp(props: { slug: string; title: string; sections: 
   };
 
   return (
-    <Show
-      when={view()}
-      fallback={
-        <>
-          {/* Holds the progress card's place, so the rows don't jump down when it arrives. */}
-          <div class="panel readiness list-progress" aria-hidden="true">
-            <div class="when-in">
-              <div class="skel" style="height:40px;width:40%;margin-top:12px" />
-              <div class="skel" style="height:8px;margin-top:12px" />
-            </div>
-            <div class="skel" style="height:36px;width:240px;margin-top:var(--space-4)" />
-          </div>
-          <Sections sections={props.sections} label={props.title} />
-        </>
-      }
-    >
+    <Show when={view()} fallback={<div class="skel" style="height:120px;margin-top:var(--space-6)" />}>
       {(v) => {
         const all = () => v().progress.all;
         const started = () => all().mastered + all().climbing + all().started > 0;
         const starts = offsets(v().list);
-        const rows = (): StaticSection[] =>
-          v().list.sections.map((s, i) => ({
-            title: s.title,
-            rows: s.entries
-              .map((e, k) => {
-                const p = e.problem === null ? undefined : v().catalog.problems[e.problem];
-                const st = p ? v().states[p.id] : undefined;
-                return setRow(v().catalog, e, (starts[i] ?? 0) + k + 1, st, statusTag(st, v().now), 0, (id) => listProblemHref(id, props.slug)).value;
-              })
-              .join(""),
-          }));
         return (
           <>
             <section class="panel readiness list-progress" aria-labelledby="lp">
               <h2 id="lp" class="visually-hidden">Your progress</h2>
-              <div class="when-in">
-                <div class="big">
-                  <b>{all().ready}</b>
-                  <span>of {all().tracked} ready</span>
-                </div>
-                {readyBar(all(), readyLabel(all()))}
+              <div class="big">
+                <b>{all().ready}</b>
+                <span>of {all().tracked} ready</span>
               </div>
+              {readyBar(all(), readyLabel(all()))}
               <Show
                 when={v().next}
                 fallback={<p class="f">Every problem in this list is ready. Reviews from the list still show up on Today when they come due</p>}
@@ -158,7 +107,31 @@ export default function ListApp(props: { slug: string; title: string; sections: 
                 )}
               </Show>
             </section>
-            <Sections sections={rows()} label={v().list.title} counts={(i) => v().progress.sections[i]?.r} />
+            <For each={v().list.sections}>
+              {(s, i) => {
+                const r = () => v().progress.sections[i()]?.r;
+                const head = `ls-${i()}`;
+                return (
+                  <section class="list-sec" aria-labelledby={head}>
+                    <div class="set-tools">
+                      <h2 id={head}>{s.title}</h2>
+                      <Show when={r()}>{(x) => <span class="sec-n">{x().ready} of {x().tracked} ready</span>}</Show>
+                    </div>
+                    <ol
+                      class="panel set queue show-all"
+                      aria-label={`${v().list.title}, ${s.title}`}
+                      innerHTML={s.entries
+                        .map((e, k) => {
+                          const p = e.problem === null ? undefined : v().catalog.problems[e.problem];
+                          const st = p ? v().states[p.id] : undefined;
+                          return setRow(v().catalog, e, (starts[i()] ?? 0) + k + 1, st, statusTag(st, v().now), 0, (id) => listProblemHref(id, props.slug)).value;
+                        })
+                        .join("")}
+                    />
+                  </section>
+                );
+              }}
+            </For>
           </>
         );
       }}
