@@ -22,8 +22,8 @@ use crate::session::{self, CAL_FIND_COOKIE, CAL_STATE_COOKIE, SESSION_COOKIE, ST
 use crate::statement::{self, Cached};
 use crate::sync::{self, Write};
 
-// v2: example values became inline code, so v1 entries are refetched.
-const STATEMENT_KEY_PREFIX: &str = "stmt:v2:";
+// v3: the Custom Judge section is dropped and subscripts keep their index, so older entries are refetched.
+const STATEMENT_KEY_PREFIX: &str = "stmt:v3:";
 const USER_AGENT: &str = "myleet (personal study tool)";
 const USER_ID_BYTES: usize = 16;
 const SMALL_BODY_BYTES: usize = 16 * 1024;

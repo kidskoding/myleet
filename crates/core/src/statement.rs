@@ -3,6 +3,56 @@
 //! lines that run together once rendered.
 
 const IO_SPAN: &str = "<span class=\"example-io\">";
+const CUSTOM_JUDGE: &str = "<strong>Custom Judge:</strong>";
+
+/// Everything the CLI and the Worker do to statement HTML before it becomes markdown.
+pub fn tidy(html: &str) -> String {
+    examples_as_code(&subscripts(&drop_custom_judge(html)))
+}
+
+/// Drops LeetCode's "Custom Judge" section: Java pseudocode for its own grader, which
+/// means nothing here because the tests run locally in Python. The section runs from its
+/// label to the paragraph that ends "will be accepted".
+fn drop_custom_judge(html: &str) -> String {
+    let Some(label) = html.find(CUSTOM_JUDGE) else {
+        return html.to_string();
+    };
+    let start = html[..label].rfind("<p>").unwrap_or(label);
+    let Some(accepted) = html[label..].find("accepted</strong>") else {
+        return html.to_string();
+    };
+    let after = label + accepted;
+    let end = html[after..]
+        .find("</p>")
+        .map_or(after, |i| after + i + "</p>".len());
+    format!("{}{}", &html[..start], html[end..].trim_start())
+}
+
+/// `a<sub>i</sub>` reads as `a_i` (and `<sub>i+1</sub>` as `_(i+1)`), so the index survives
+/// when the tag is dropped, in prose and in code alike.
+fn subscripts(html: &str) -> String {
+    let mut out = String::with_capacity(html.len());
+    let mut rest = html;
+    while let Some(i) = rest.find("<sub>") {
+        let after = &rest[i + "<sub>".len()..];
+        let Some(j) = after.find("</sub>") else {
+            break;
+        };
+        out.push_str(&rest[..i]);
+        let inner = strip_tags(&after[..j]);
+        if inner.chars().all(char::is_alphanumeric) {
+            out.push('_');
+            out.push_str(&inner);
+        } else {
+            out.push_str("_(");
+            out.push_str(&inner);
+            out.push(')');
+        }
+        rest = &after[j + "</sub>".len()..];
+    }
+    out.push_str(rest);
+    out
+}
 
 /// Rewrites example blocks so each labelled line is its own paragraph and the Input and
 /// Output values are inline code. Handles both of LeetCode's shapes: a `<pre>` of
@@ -108,6 +158,33 @@ fn strip_tags(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn custom_judge_section_is_dropped() {
+        let html = "<p>Return <code>k</code>.</p>\n<p><strong>Custom Judge:</strong></p>\n<p>The judge will test your solution with the following code:</p>\n<pre>\nint[] nums = [...];\n</pre>\n<p>If all assertions pass, then your solution will be <strong>accepted</strong>.</p>\n<p><strong class=\"example\">Example 1:</strong></p>";
+        assert_eq!(
+            tidy(html),
+            "<p>Return <code>k</code>.</p>\n<p><strong class=\"example\">Example 1:</strong></p>"
+        );
+        let unfinished = "<p><strong>Custom Judge:</strong></p><p>No end.</p>";
+        assert_eq!(tidy(unfinished), unfinished);
+    }
+
+    #[test]
+    fn subscripts_keep_their_index() {
+        assert_eq!(
+            tidy(
+                "<p><code>m</code><sub>0</sub>, <code>a<sub>i</sub></code> and x<sub>i+1</sub></p>"
+            ),
+            "<p><code>m</code>_0, <code>a_i</code> and x_(i+1)</p>"
+        );
+        assert_eq!(
+            tidy(
+                "<p><strong>Input:</strong> <span class=\"example-io\">a<sub>1</sub> = 2</span></p>"
+            ),
+            "<p><strong>Input:</strong> <code>a_1 = 2</code></p>"
+        );
+    }
 
     #[test]
     fn pre_examples_become_labelled_paragraphs_with_code_values() {

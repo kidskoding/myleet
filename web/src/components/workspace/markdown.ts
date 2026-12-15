@@ -12,9 +12,10 @@ const md = new Marked({
     html({ text }) {
       return escapeHtml(text);
     },
-    link({ href, text }) {
+    // The link text is rendered too, so LeetCode's [**in-place**](...) reads as bold, not asterisks.
+    link({ href, tokens }) {
       const safe = /^(https?:|mailto:|\/|#)/i.test(href) ? href : "#";
-      return `<a href="${escapeHtml(safe)}" target="_blank" rel="noopener">${text}</a>`;
+      return `<a href="${escapeHtml(safe)}" target="_blank" rel="noopener">${this.parser.parseInline(tokens)}</a>`;
     },
     image({ text }) {
       return escapeHtml(text);
