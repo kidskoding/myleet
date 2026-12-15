@@ -10,6 +10,7 @@ def test_min_window_subsequence_no_window():
 
 
 def test_large_many_starts_reach_the_same_end():
-    m = 50_000
-    s1 = "a" * m + "b" * m + "c"
-    assert min_window_subsequence(s1, "abc") == "a" + "b" * m + "c"
+    m = 9_999
+    for a, b, c in ("abc", "pqr"):
+        s1 = a * m + b * m + c
+        assert min_window_subsequence(s1, a + b + c) == a + b * m + c

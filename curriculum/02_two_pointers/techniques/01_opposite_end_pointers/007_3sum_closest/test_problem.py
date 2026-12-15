@@ -12,6 +12,7 @@ def test_three_sum_closest_exact_match():
 
 
 def test_large_target_off_the_sum_lattice():
-    nums = [3 * v for v in range(-333, 334)] + [3 * v for v in range(-241, 242)]
-    random.Random(7).shuffle(nums)
-    assert three_sum_closest(nums, 100) == 99
+    nums = [3 * v for v in range(-249, 251)]
+    for seed, target, closest in ((7, 100, 99), (1, -1000, -999), (2, 2000, 2001), (3, -2, -3), (4, 1234, 1233)):
+        random.Random(seed).shuffle(nums)
+        assert three_sum_closest(nums, target) == closest

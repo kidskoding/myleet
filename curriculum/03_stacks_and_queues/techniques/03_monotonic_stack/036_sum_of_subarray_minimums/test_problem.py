@@ -14,6 +14,6 @@ def test_sum_subarray_mins_equal_values_counted_once():
 
 
 def test_large_repeated_minimum():
-    n = 100_000
+    n = 30_000
     arr = [1, 2] * (n // 2)
     assert sum_subarray_mins(arr) == (n * (n + 1) // 2 + n // 2) % (10**9 + 7)

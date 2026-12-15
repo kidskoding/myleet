@@ -18,6 +18,8 @@ def test_majority_element_ii_excludes_below_threshold():
 
 
 def test_large_two_winners_after_many_distinct_values():
-    a, b = 10**9 - 1, 10**9 - 2
-    nums = list(range(99_998)) + [a, b] * 100_001
-    assert sorted(majority_element_ii(nums)) == [b, a]
+    d = 16_665
+    for a, b in ((10**9 - 1, 10**9 - 2), (-(10**9), 10**9), (0, 1), (-5, 123_456), (999, -999)):
+        others = [v for v in range(-3 * d, 3 * d, 3) if v not in (a, b)][:d]
+        nums = others + [a, b] * (d + 1)
+        assert sorted(majority_element_ii(nums)) == sorted([a, b])

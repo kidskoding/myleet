@@ -14,6 +14,7 @@ def test_majority_element_single():
 
 
 def test_large_majority_after_many_distinct_values():
-    n = 100_000
-    nums = list(range(n)) + [10**9 - 1] * (n + 1)
-    assert majority_element(nums) == 10**9 - 1
+    n = 24_999
+    for winner in (10**9 - 1, -(10**9), 7, -123_456_789):
+        nums = [v for v in range(-n, n, 2) if v != winner][:n] + [winner] * (n + 1)
+        assert majority_element(nums) == winner

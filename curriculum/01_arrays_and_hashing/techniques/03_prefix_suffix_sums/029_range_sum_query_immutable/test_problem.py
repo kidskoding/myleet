@@ -14,8 +14,12 @@ def test_num_array_sum_range_single_element():
 
 
 def test_large_many_wide_queries():
-    n = 100_000
-    num_array = NumArray(list(range(n)))
-    queries = [(i, n - 1 - i // 2) for i in range(50_000)]
-    results = [num_array.sum_range(left, right) for left, right in queries]
-    assert results == [(left + right) * (right - left + 1) // 2 for left, right in queries]
+    n = 10_000
+    queries = [(i % 1_000, n - 1 - (i * 7) % 1_000) for i in range(10_000)]
+    for step in range(1, 17):
+        start = -100_000 if step % 2 else 100_000
+        delta = step if step % 2 else -step
+        num_array = NumArray([start + delta * i for i in range(n)])
+        results = [num_array.sum_range(left, right) for left, right in queries]
+        expected = [(right - left + 1) * start + delta * (left + right) * (right - left + 1) // 2 for left, right in queries]
+        assert results == expected

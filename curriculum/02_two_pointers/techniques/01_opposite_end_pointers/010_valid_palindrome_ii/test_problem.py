@@ -19,7 +19,8 @@ def test_valid_palindrome_tries_both_sides_of_the_mismatch():
 
 
 def test_large_two_stray_characters_far_apart():
-    half = "abc" * 80_000
-    s = half + half[::-1]
-    s = s[:10] + "x" + s[10:-50] + "y" + s[-50:]
-    assert valid_palindrome(s) is False
+    for pattern, left, right in (("abc", 10, 50), ("pqrs", 30_000, 7), ("mn", 3, 40_000)):
+        half = pattern * (49_999 // len(pattern))
+        s = half + half[::-1]
+        s = s[:left] + "x" + s[left:-right] + "y" + s[-right:]
+        assert valid_palindrome(s) is False

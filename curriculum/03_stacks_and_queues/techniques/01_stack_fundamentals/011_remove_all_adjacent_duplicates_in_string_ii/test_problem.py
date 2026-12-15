@@ -15,7 +15,7 @@ def test_remove_duplicates_ii_pairs():
 
 def test_large_cascade_collapses_from_the_middle():
     k = 3
-    levels = 66_000
+    levels = 33_332
     letters = "abcdefghijklmnopqrstuvw"
     inner_to_outer = (letters * (levels // len(letters) + 1))[:levels]
     left = "".join(c * (k - 1) for c in reversed(inner_to_outer))

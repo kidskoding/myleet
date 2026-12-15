@@ -14,6 +14,7 @@ def test_trap_normal():
 
 
 def test_large_v_shaped_valley():
-    c = 100_000
-    height = [abs(i - c) for i in range(2 * c + 1)]
-    assert trap(height) == c * c
+    c = 9_999
+    for scale in (1, 4, 10):
+        height = [scale * abs(i - c) for i in range(2 * c + 1)]
+        assert trap(height) == scale * c * c

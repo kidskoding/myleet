@@ -21,9 +21,10 @@ def test_num_matrix_sum_region_single_cell():
 
 
 def test_large_many_wide_regions():
-    size = 300
-    num_matrix = NumMatrix([[r - c for c in range(size)] for r in range(size)])
-    queries = [(i % 20, i % 30, size - 1 - i % 25, size - 1 - i % 15) for i in range(80_000)]
-    results = [num_matrix.sum_region(*query) for query in queries]
-    expected = [(r2 - r1 + 1) * (c2 - c1 + 1) * (r1 + r2 - c1 - c2) // 2 for r1, c1, r2, c2 in queries]
-    assert results == expected
+    size = 200
+    queries = [(i % 20, i % 30, size - 1 - i % 25, size - 1 - i % 15) for i in range(10_000)]
+    for scale in (1, -1, 7, -20, 50):
+        num_matrix = NumMatrix([[scale * (r - c) for c in range(size)] for r in range(size)])
+        results = [num_matrix.sum_region(*query) for query in queries]
+        expected = [scale * (r2 - r1 + 1) * (c2 - c1 + 1) * (r1 + r2 - c1 - c2) // 2 for r1, c1, r2, c2 in queries]
+        assert results == expected

@@ -18,7 +18,8 @@ def test_stock_spanner_single_call():
 
 
 def test_large_rising_prices():
-    n = 100_000
-    spanner = StockSpanner()
-    spans = [spanner.next(price) for price in range(1, n + 1)]
-    assert spans == list(range(1, n + 1))
+    n = 10_000
+    for start, step in ((1, 1), (5, 9), (100_000 - n + 1, 1), (7, 3), (2, 10), (50_000, 5), (11, 4)):
+        spanner = StockSpanner()
+        spans = [spanner.next(start + step * i) for i in range(n)]
+        assert spans == list(range(1, n + 1))

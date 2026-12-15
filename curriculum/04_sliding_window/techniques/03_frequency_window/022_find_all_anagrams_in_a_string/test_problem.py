@@ -18,6 +18,7 @@ def test_find_anagrams_full_match():
 
 
 def test_large_every_fourth_index_matches():
-    s = "abcd" * 25_000
-    p = s[:19_999]
-    assert find_anagrams(s, p) == list(range(0, len(s) - len(p) + 1, 4))
+    for block, length in (("abcd", 14_999), ("wxyz", 15_001)):
+        s = block * 7_500
+        p = s[:length]
+        assert find_anagrams(s, p) == list(range(0, len(s) - len(p) + 1, 4))

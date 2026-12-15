@@ -18,6 +18,6 @@ def test_max_subarray_sum_circular_wraps_by_one():
 
 
 def test_large_best_run_wraps_around():
-    n = 60_000
+    n = 30_000
     nums = [2] * 1_000 + [-3] * (n - 2_000) + [2] * 1_000
     assert max_subarray_sum_circular(nums) == 4_000

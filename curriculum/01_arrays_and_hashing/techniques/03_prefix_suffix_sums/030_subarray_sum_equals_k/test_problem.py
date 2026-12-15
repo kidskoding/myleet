@@ -18,5 +18,7 @@ def test_subarray_sum_single_element():
 
 
 def test_large_every_subarray_of_zeros_counts():
-    n = 100_000
+    n = 20_000
     assert subarray_sum([0] * n, 0) == n * (n + 1) // 2
+    zeros, ones = n // 2 + 1, n // 2
+    assert subarray_sum([1, -1] * (n // 2), 0) == zeros * (zeros - 1) // 2 + ones * (ones - 1) // 2

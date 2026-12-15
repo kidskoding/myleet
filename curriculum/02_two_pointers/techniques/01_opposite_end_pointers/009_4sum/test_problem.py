@@ -14,9 +14,16 @@ def test_four_sum_normal():
 
 
 def test_large_many_repeated_values():
-    values = range(-20, 21)
-    nums = [v for v in values for _ in range(10)]
-    random.Random(9).shuffle(nums)
-    expected = sorted([a, b, c, -a - b - c] for a in values for b in values for c in values if a <= b <= c <= -a - b - c <= 20)
-    result = sorted(sorted(quad) for quad in four_sum(nums, 0))
-    assert result == expected
+    values = range(-24, 25)
+    nums = [v for v in values for _ in range(4)]
+    for seed, target in ((9, 0), (3, 7), (5, -13)):
+        random.Random(seed).shuffle(nums)
+        expected = sorted(
+            [a, b, c, target - a - b - c]
+            for a in values
+            for b in values
+            for c in values
+            if a <= b <= c <= target - a - b - c <= 24
+        )
+        result = sorted(sorted(quad) for quad in four_sum(nums, target))
+        assert result == expected

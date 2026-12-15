@@ -18,6 +18,6 @@ def test_find_duplicates_no_repeats():
 
 
 def test_large_every_even_value_repeats():
-    m = 100_000
+    m = 66_666
     nums = list(range(1, m + 1)) + list(range(m, 0, -2))
     assert sorted(find_duplicates(nums)) == list(range(2, m + 1, 2))

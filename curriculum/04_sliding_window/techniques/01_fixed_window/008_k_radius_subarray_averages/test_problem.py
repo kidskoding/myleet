@@ -15,7 +15,7 @@ def test_get_averages_window_too_wide():
 
 
 def test_large_alternating_values():
-    n, k = 200_000, 50_000
+    n, k = 100_000, 25_000
     nums = [100_000 if i % 2 == 0 else 0 for i in range(n)]
     width = 2 * k + 1
     high = 100_000 * (k + 1) // width

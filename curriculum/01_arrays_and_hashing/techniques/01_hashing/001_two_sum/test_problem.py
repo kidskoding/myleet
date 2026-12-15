@@ -26,6 +26,7 @@ def test_two_sum_no_pair():
 
 
 def test_large_pair_at_the_end():
-    n = 100_000
-    nums = list(range(n))
-    assert two_sum(nums, 2 * n - 3) == [n - 2, n - 1]
+    n = 10_000
+    for start, step in ((0, 1), (-(10**9), 100_000), (5, -3), (999_999_999, -100_000), (-7, 2)):
+        nums = [start + step * i for i in range(n)]
+        assert two_sum(nums, nums[-2] + nums[-1]) == [n - 2, n - 1]

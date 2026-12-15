@@ -28,13 +28,11 @@ def test_least_bricks_mirrored_rows():
 
 
 def test_large_half_the_rows_share_one_edge():
-    rows = 20_000
-    width = 4 * rows + 1
-    wall = []
-    for i in range(rows):
-        edges = [i + 1, i + 1 + rows, i + 1 + 2 * rows, i + 1 + 3 * rows]
-        if i % 2 == 0:
-            edges[1] = rows + 1
-        bounds = [0, *edges, width]
-        wall.append([bounds[j + 1] - bounds[j] for j in range(5)])
-    assert least_bricks(wall) == rows // 2
+    rows = 10_000
+    width = rows + 1
+    for shared in (2, 6_666, rows // 2, rows):
+        wall = []
+        for i in range(rows):
+            edge = shared if i % 2 == 0 else i
+            wall.append([edge, width - edge])
+        assert least_bricks(wall) == rows // 2

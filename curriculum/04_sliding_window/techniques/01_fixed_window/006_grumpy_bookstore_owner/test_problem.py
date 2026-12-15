@@ -17,8 +17,8 @@ def test_max_satisfied_always_grumpy_whole_day():
 
 
 def test_large_grumpy_block_in_the_middle():
-    n, minutes = 100_000, 40_000
-    start = 30_000
-    customers = [2 if start <= i < start + minutes else 1 for i in range(n)]
-    grumpy = [1 if start <= i < start + minutes else i % 2 for i in range(n)]
-    assert max_satisfied(customers, grumpy, minutes) == 30_000 + 2 * minutes
+    n = 20_000
+    for start, minutes in ((6_000, 10_000), (10_000, 9_000), (2_000, 12_000)):
+        customers = [2 if start <= i < start + minutes else 1 for i in range(n)]
+        grumpy = [1 if start <= i < start + minutes else i % 2 for i in range(n)]
+        assert max_satisfied(customers, grumpy, minutes) == (n - minutes) // 2 + 2 * minutes

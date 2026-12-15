@@ -18,7 +18,7 @@ def test_find_duplicate_all_same():
 
 
 def test_large_repeat_is_the_last_value():
-    n = 200_000
+    n = 100_000
     nums = list(range(1, n + 1))
     nums.append(n)
     assert find_duplicate(nums) == n

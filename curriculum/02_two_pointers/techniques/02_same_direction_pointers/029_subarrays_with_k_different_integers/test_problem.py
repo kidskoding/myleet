@@ -14,7 +14,8 @@ def test_subarrays_with_k_distinct_k_is_one():
 
 
 def test_large_two_alternating_halves_split_by_a_third_value():
-    m = 15_000
-    nums = [1, 2] * m + [3] + [1, 2] * m
+    m = 4_999
     half = 2 * m
-    assert subarrays_with_k_distinct(nums, 2) == 2 * (half * (half - 1) // 2) + 2
+    for left, right in (([1, 2], [1, 2]), ([7, 9], [4, 5])):
+        nums = left * m + [3] + right * m
+        assert subarrays_with_k_distinct(nums, 2) == 2 * (half * (half - 1) // 2) + 2

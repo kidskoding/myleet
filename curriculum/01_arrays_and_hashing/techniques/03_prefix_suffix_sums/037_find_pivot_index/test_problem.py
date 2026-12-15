@@ -14,6 +14,7 @@ def test_pivot_index_at_start():
 
 
 def test_large_pivot_is_the_last_index():
-    m = 100_000
-    nums = [1, -1] * m + [5]
-    assert pivot_index(nums) == 2 * m
+    m = 4_999
+    for a in range(1, 1_000, 66):
+        nums = [a, -a] * m + [a - 1_000]
+        assert pivot_index(nums) == 2 * m

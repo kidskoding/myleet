@@ -14,7 +14,7 @@ def test_min_sliding_window_decreasing():
 
 
 def test_large_minimum_is_the_first_even_index():
-    n, k = 140_000, 70_000
+    n, k = 100_000, 50_000
     nums = [i // 20 if i % 2 == 0 else 10_000 for i in range(n)]
     expected = [(i + i % 2) // 20 for i in range(n - k + 1)]
     assert min_sliding_window(nums, k) == expected

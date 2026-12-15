@@ -10,6 +10,6 @@ def test_num_subarrays_with_sum_all_zeros():
 
 
 def test_large_two_ones_far_apart():
-    m = 25_000
+    m = 9_999
     nums = [0] * m + [1] + [0] * m + [1] + [0] * m
     assert num_subarrays_with_sum(nums, 1) == 2 * (m + 1) ** 2

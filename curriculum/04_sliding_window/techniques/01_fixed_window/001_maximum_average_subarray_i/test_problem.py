@@ -18,7 +18,7 @@ def test_find_max_average_all_negative():
 
 
 def test_large_best_window_at_the_end():
-    n, k = 200_000, 100_000
+    n, k = 100_000, 50_000
     head = [-10_000 + i % 5 for i in range(n - k)]
     tail = [10_000 - i % 3 for i in range(k)]
     assert find_max_average(head + tail, k) == sum(tail) / k

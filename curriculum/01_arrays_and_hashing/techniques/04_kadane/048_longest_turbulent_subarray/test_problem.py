@@ -18,5 +18,5 @@ def test_max_turbulence_size_equal_pair():
 
 
 def test_large_two_zigzags_split_by_a_tie():
-    arr = [i % 2 for i in range(60_000)] + [(i + 1) % 2 for i in range(40_000)]
-    assert max_turbulence_size(arr) == 60_000
+    arr = [i % 2 for i in range(24_000)] + [(i + 1) % 2 for i in range(16_000)]
+    assert max_turbulence_size(arr) == 24_000

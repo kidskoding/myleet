@@ -31,11 +31,12 @@ def test_freq_stack_ties_go_to_most_recent():
 
 
 def test_large_most_frequent_value_is_buried():
-    m = 40_000
-    stack = FreqStack()
-    for _ in range(m):
-        stack.push(0)
-    for value in range(1, m + 1):
-        stack.push(value)
-    popped = [stack.pop() for _ in range(2 * m)]
-    assert popped == [0] * (m - 1) + list(range(m, 0, -1)) + [0]
+    m = 5_000
+    for base in (0, 10**9 - m, 123_456, 7, 500_000_000, 999):
+        stack = FreqStack()
+        for _ in range(m):
+            stack.push(base)
+        for value in range(1, m + 1):
+            stack.push(base + value)
+        popped = [stack.pop() for _ in range(2 * m)]
+        assert popped == [base] * (m - 1) + [base + v for v in range(m, 0, -1)] + [base]

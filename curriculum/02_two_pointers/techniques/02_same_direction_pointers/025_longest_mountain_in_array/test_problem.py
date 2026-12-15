@@ -17,8 +17,10 @@ def test_longest_mountain_only_climbs():
     assert longest_mountain([1, 2, 3, 4, 5]) == 0
 
 
-def test_large_five_tall_mountains():
-    arr: list[int] = []
-    for peak in (9_000, 10_000, 9_500, 9_999, 8_000):
-        arr += list(range(peak)) + list(range(peak, -1, -1))
-    assert longest_mountain(arr) == 2 * 10_000 + 1
+def test_large_tall_mountains():
+    for t in range(14):
+        peaks = (4_999 - 150 * t, 150 * t) if t % 2 else (150 * t, 4_999 - 150 * t)
+        arr: list[int] = []
+        for peak in peaks:
+            arr += list(range(peak)) + list(range(peak, -1, -1))
+        assert longest_mountain(arr) == 2 * max(peaks) + 1

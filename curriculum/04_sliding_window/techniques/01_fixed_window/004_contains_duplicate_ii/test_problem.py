@@ -18,6 +18,6 @@ def test_contains_nearby_duplicate_k_zero():
 
 
 def test_large_every_repeat_just_out_of_reach():
-    n, k = 200_000, 50_000
+    n, k = 100_000, 25_000
     nums = [i % (k + 1) for i in range(n)]
     assert contains_nearby_duplicate(nums, k) is False

@@ -27,6 +27,8 @@ def test_is_anagram_same_letters_wrong_multiplicity():
 
 def test_large_blocks_in_opposite_order():
     letters = "abcdefghijklmnopqrstuvwxyz"
-    s = "".join(c * 10_000 for c in letters)
-    t = s[::-1]
-    assert is_anagram(s, t) is True
+    for shift in range(6):
+        order = letters[shift:] + letters[:shift]
+        s = "".join(c * (1_918 + shift) for c in order)
+        t = s[::-1]
+        assert is_anagram(s, t) is True

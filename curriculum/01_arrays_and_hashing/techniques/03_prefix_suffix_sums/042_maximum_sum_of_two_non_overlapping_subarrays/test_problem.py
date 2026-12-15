@@ -14,8 +14,10 @@ def test_max_sum_two_no_overlap_wide_windows():
 
 
 def test_large_one_block_fits_both_windows():
-    n, first_len, second_len = 10_000, 100, 200
-    nums = [(i * 7919) % 1000 for i in range(n)]
-    start = 6_000
-    nums[start : start + first_len + second_len] = [1000] * (first_len + second_len)
-    assert max_sum_two_no_overlap(nums, first_len, second_len) == 1000 * (first_len + second_len)
+    n = 1_000
+    for t in range(200):
+        first_len, second_len = 20 + (37 * t) % 200, 20 + (53 * t) % 200
+        nums = [(i * 7919 + t) % 1000 for i in range(n)]
+        start = (97 * t) % (n - first_len - second_len + 1)
+        nums[start : start + first_len + second_len] = [1000] * (first_len + second_len)
+        assert max_sum_two_no_overlap(nums, first_len, second_len) == 1000 * (first_len + second_len)
