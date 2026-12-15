@@ -8,6 +8,6 @@ def test_nearest_exit_normal_case():
 
 
 def test_nearest_exit_no_exit():
-    maze = [["+", "+", "+"], [".", ".", "."], ["+", "+", "+"]]
+    maze = [["+", "+", "+"], [".", ".", "+"], ["+", "+", "+"]]
 
     assert nearest_exit(maze, [1, 0]) == -1

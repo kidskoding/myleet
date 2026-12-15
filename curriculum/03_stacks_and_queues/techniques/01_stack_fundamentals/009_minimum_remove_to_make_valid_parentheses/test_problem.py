@@ -1,12 +1,28 @@
 from solution import min_remove_to_make_valid
 
 
+def _assert_minimal_valid(s: str, out: str, expected_len: int) -> None:
+    depth = 0
+    for ch in out:
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            assert depth >= 0
+    assert depth == 0
+    chars = iter(s)
+    assert all(ch in chars for ch in out)
+    assert len(out) == expected_len
+
+
 def test_min_remove_to_make_valid_extra_close():
-    assert min_remove_to_make_valid("lee(t(c)o)de)") == "lee(t(c)o)de"
+    s = "lee(t(c)o)de)"
+    _assert_minimal_valid(s, min_remove_to_make_valid(s), 12)
 
 
 def test_min_remove_to_make_valid_leading_close():
-    assert min_remove_to_make_valid("a)b(c)d") == "ab(c)d"
+    s = "a)b(c)d"
+    _assert_minimal_valid(s, min_remove_to_make_valid(s), 6)
 
 
 def test_min_remove_to_make_valid_removes_everything():

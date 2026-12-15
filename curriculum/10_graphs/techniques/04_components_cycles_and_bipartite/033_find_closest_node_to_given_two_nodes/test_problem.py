@@ -6,4 +6,4 @@ def test_closest_meeting_node_normal_case():
 
 
 def test_closest_meeting_node_no_meeting_node():
-    assert closest_meeting_node([1, 2, -1], 0, 2) == -1
+    assert closest_meeting_node([1, -1, -1], 0, 2) == -1
