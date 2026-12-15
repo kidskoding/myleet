@@ -101,6 +101,8 @@ describe("prefs", () => {
     expect(fromServer({ ...server, language: "cobol" as never }).language).toBe("typescript");
     expect(isDefaultServer(server)).toBe(false);
     expect(isDefaultServer({ ...toServer(DEFAULT_PREFS), theme: "system" } as ServerSettings)).toBe(true);
+    // A language picked on another device makes the account not fresh, so this device adopts it.
+    expect(isDefaultServer({ ...toServer(DEFAULT_PREFS), language: "typescript" } as ServerSettings)).toBe(false);
   });
 });
 

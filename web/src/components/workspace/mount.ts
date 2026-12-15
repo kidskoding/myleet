@@ -1218,6 +1218,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   const customPanel = $(root, "[data-custom]");
   let customValues: string[] | null = null;
   let customOut: HTMLElement | null = null;
+  const customHint = () => h("p", { class: "empty-note wide" }, "Your return and the reference's return show here, side by side");
   // Custom input loads on first use: it isn't needed to start typing.
   const customLib = () => import("../../lib/editor/custom");
   function loadCases(): string[][] {
@@ -1306,7 +1307,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       );
     };
     renderCaseList();
-    customOut = h("div", { class: "cout", "aria-live": "polite" }, h("p", { class: "empty-note wide" }, "Your return and the reference's return show here, side by side"));
+    customOut = h("div", { class: "cout", "aria-live": "polite" }, customHint());
     customPanel.replaceChildren(h("div", { class: "custom" }, h("div", { class: "fields" }, fields, h("div", { class: "cin-acts" }, runBtn, add), caseList), customOut));
   }
   async function runCustom() {
@@ -1430,6 +1431,8 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     lastRun = null;
     lastFails = [];
     $(root, "[data-console]").textContent = "Nothing printed yet.";
+    testsPanel.replaceChildren();
+    customOut?.replaceChildren(customHint());
     renderTestsStatus();
     renderLoad();
     bar.hidden = true;

@@ -368,7 +368,8 @@ export function isDefaultServer(s: ServerSettings): boolean {
     !s.public_profile &&
     !s.reminders &&
     (s.availability?.length ?? 0) === 0 &&
-    (s.days_off?.length ?? 0) === 0
+    (s.days_off?.length ?? 0) === 0 &&
+    (isLang(s.language) ? s.language : d.language) === d.language
   );
 }
 
