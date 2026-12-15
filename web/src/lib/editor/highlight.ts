@@ -1,6 +1,6 @@
 // One mapping from syntax to token classes, shared by the server-rendered starter (paint
 // before JS) and CodeMirror, so the swap from static HTML to the editor never shifts or
-// recolours text. The tags are language-neutral, so JavaScript and TypeScript use it too. Colours live in CSS (`.sk` reads `--syn-keyword`, ...).
+// recolours text. The tags are language-neutral, so every language uses it. Colours live in CSS (`.sk` reads `--syn-keyword`, ...).
 
 import { highlightTree, tagHighlighter, tags as t } from "@lezer/highlight";
 import { parser } from "@lezer/python";

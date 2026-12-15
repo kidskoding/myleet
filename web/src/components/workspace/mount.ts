@@ -56,7 +56,7 @@ import { icon } from "./icons";
 import { climb, ladderRung, renderLadder } from "./ladder";
 import { setupPanes, type Panes } from "./panes";
 import { fetchStatement, leetcodeSlug } from "./statement";
-import { agoText, loadCard, renderResults, runningRows, testNames, type CaseRow, type LoadState } from "./tests-view";
+import { agoText, buildStage, loadCard, renderResults, runningRows, runStage, testNames, type CaseRow, type LoadState } from "./tests-view";
 import { $, $$, announcer, closePopover, confirmPop, formatDateTime, formatDay, h, popover, toast } from "./ui";
 
 export interface WorkspaceReport {
@@ -585,9 +585,13 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       testsPanel.replaceChildren(h("div", { class: "tsum bad", role: "alert" }, h("span", { class: "big" }, "Couldn't load this problem's tests"), h("span", { class: "muted" }, "Check your connection and try again")));
       return null;
     }
-    testsPanel.replaceChildren(runningRows(testNames(f.test)));
+    const names = testNames(f.test);
+    const rows = runningRows(names);
+    const info = LANGS[lang];
+    if (info.compiled) buildStage(rows, info.label, null);
+    testsPanel.replaceChildren(rows);
     try {
-      return await runner.run({ test: f.test, code, ...foreign() });
+      return await runner.run({ test: f.test, code, ...foreign() }, { onBuild: (p) => buildStage(rows, info.label, p), onBuilt: () => runStage(rows, names) });
     } catch (e) {
       if (e instanceof Error && e.message === "runner restarted") return null;
       load.python = "err";

@@ -219,6 +219,7 @@ pub enum Language {
     Python,
     Javascript,
     Typescript,
+    Cpp,
 }
 
 /// One line of "Change plan" history; devices union these by `date|kind|text`.
@@ -1153,6 +1154,12 @@ mod tests {
         assert_eq!(s.extra.setup_hidden, Some(vec![SetupHide::Leetcode]));
         assert_eq!(s.extra.language, Some(Language::Typescript));
         assert!(serde_json::from_str::<SettingsPatch>(r#"{"language":"cobol"}"#).is_err());
+        assert_eq!(
+            serde_json::from_str::<SettingsPatch>(r#"{"language":"cpp"}"#)
+                .unwrap()
+                .language,
+            Some(Language::Cpp)
+        );
         let cleared = s
             .apply(patch(r#"{"weekend_minutes":null,"goal":null}"#))
             .unwrap();

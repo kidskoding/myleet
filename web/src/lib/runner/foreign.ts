@@ -4,11 +4,17 @@
 import { LANGS, starterFor, type Lang } from "../langs";
 import { parseSpec } from "../langs/spec";
 import type { Foreign } from "./engine";
+import type { BuildProgress } from "./types";
 import { loadJs, stripTypes } from "./targets/js";
 
-export async function loadForeign(lang: Exclude<Lang, "python">, code: string, pyStarter: string, indent = 4): Promise<Foreign> {
+export async function loadForeign(lang: Exclude<Lang, "python">, code: string, pyStarter: string, indent = 4, onBuild?: (p: BuildProgress) => void): Promise<Foreign> {
   const spec = parseSpec(pyStarter);
   const base = { pyStarter, spec: JSON.stringify(spec), starter: starterFor(lang, pyStarter, indent), code, budgetMs: scaled(LANGS[lang].budgetMs) };
+  if (lang === "cpp") {
+    const { compileCpp, loadCpp } = await import("./targets/cpp");
+    const c = await compileCpp(code, spec, onBuild);
+    return c.error === null ? { ...base, target: loadCpp(c.module), error: null } : { ...base, target: null, error: c.error };
+  }
   let js = code;
   if (lang === "typescript") {
     const stripped = await stripTypes(code);

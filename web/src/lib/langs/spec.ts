@@ -67,6 +67,15 @@ export const LIB_NODES: NodeClass[] = [
   },
 ];
 
+/** Fields a problem has the learner set on a library node that the Python class leaves out. */
+const EXTRA_FIELDS: { title: RegExp; node: string; field: Param }[] = [
+  {
+    title: /Next Right Pointers/,
+    node: "TreeNode",
+    field: { name: "next", ty: { k: "opt", of: { k: "node", name: "TreeNode" } }, def: "None" },
+  },
+];
+
 class Unsupported extends Error {}
 
 /** Commas outside brackets. */
@@ -223,6 +232,10 @@ export function parseSpec(starter: string): Spec {
         init: init ? params(init.params, nodeNames, true) : [],
         methods: c.methods.filter((m) => m.name !== "__init__").map((m) => fn(m, nodeNames, true)),
       });
+    }
+    for (const x of EXTRA_FIELDS) {
+      const i = spec.nodes.findIndex((n) => n.name === x.node);
+      if (i >= 0 && x.title.test(starter)) spec.nodes[i] = { ...spec.nodes[i]!, fields: [...spec.nodes[i]!.fields, x.field] };
     }
     spec.functions = defs(lines, "").map((d) => fn(d, nodeNames, false));
     if (!spec.functions.length && !spec.designs.length) throw new Unsupported("nothing to write");
