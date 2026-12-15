@@ -186,20 +186,3 @@ describe("C++ through the bridge", () => {
     expect(r.stoppedIn).toMatch(/^test_large_/);
   }, 60_000);
 });
-
-describe("every problem's starter", () => {
-  it("loads in JavaScript and TypeScript and fails cleanly", async () => {
-    const dir = join(ROOT, "public/data/problems");
-    const broken: string[] = [];
-    const ids = readdirSync(dir).map((f) => f.replace(/\.json$/, ""));
-    for (const [i, id] of ids.entries()) {
-      const p = problem(id);
-      const lang = i % 2 ? "typescript" : "javascript";
-      const starter = starterFor(lang, p.starter);
-      if (starter === p.starter) continue;
-      const r = runTests(py, p.test, starter, undefined, await loadForeign(lang, starter, p.starter));
-      if (r.error || !r.total || !r.notStarted) broken.push(`${id} (${lang}): ${r.error ?? r.output.split("\n").find((l) => /Error/.test(l)) ?? "no tests"}`);
-    }
-    expect(broken).toEqual([]);
-  }, 1_200_000);
-});

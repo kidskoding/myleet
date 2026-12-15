@@ -68,7 +68,7 @@ def _myleet_run(test_src, code_src):
     out = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
         try:
-            pytest.main(["-q", "-p", "no:cacheprovider", "--capture=sys", "--junitxml=" + report, "test_problem.py"], plugins=[_myleet_plugin])
+            pytest.main(["-q", "-p", "no:cacheprovider", "-p", "no:unraisableexception", "-p", "no:threadexception", "--disable-plugin-autoload", "--capture=sys", "--junitxml=" + report, "test_problem.py"], plugins=[_myleet_plugin])
         except BaseException as e:
             print(repr(e))
     res = {"output": out.getvalue(), "tests": None, "error": None}
