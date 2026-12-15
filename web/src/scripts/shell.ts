@@ -345,10 +345,10 @@ async function bootAccount(): Promise<void> {
   void import("./account-sync").then((m) => m.startAccountSync(me));
 }
 
-/** A returning guest with solves from an earlier day: once a day, say what an account would keep. */
+/** A returning guest with solves from an earlier day: once a day, say what an account would keep. Today says it in its own banner. */
 async function keepNudge(): Promise<void> {
   const [{ signedIn }, { parseEvents }, { readEvents }, k] = await Promise.all([import("../lib/account"), import("../lib/attempts"), import("../lib/progress"), import("../lib/keep-nudge")]);
-  if (signedIn() || [ROUTES.signin, ROUTES.diagnostic].some((r) => location.pathname.startsWith(r))) return;
+  if (signedIn() || [ROUTES.signin, ROUTES.diagnostic, ROUTES.today].some((r) => location.pathname.startsWith(r))) return;
   const today = localDay();
   let last: string | null = null;
   try {

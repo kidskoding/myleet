@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { featureGate, guestMode, resultsLine } from "./guest-gate";
+import { diagnosticDone, featureGate, guestMode, resultsLine } from "./guest-gate";
 
 const name = (t: string) => ({ a: "Arrays and hashing", w: "Sliding window", p: "Two pointers" })[t] ?? t;
 
@@ -7,7 +7,7 @@ describe("guest Today branch", () => {
   it("invites a guest who has not taken the diagnostic, including one who skipped it", () => {
     expect(guestMode(false, false)).toBe("invite");
   });
-  it("shows results to a guest who finished it", () => {
+  it("gives a guest who finished it their own Today", () => {
     expect(guestMode(false, true)).toBe("results");
   });
   it("leaves a signed-in learner on the personal Today", () => {
@@ -35,5 +35,16 @@ describe("guest Progress gate", () => {
       expect(out).toContain("Browse the modules");
       expect(out).not.toContain("/diagnostic");
     }
+  });
+});
+
+describe("diagnosticDone", () => {
+  const item = { topic: "hashing", level: "strong" };
+  it("needs a finished diagnostic with answers", () => {
+    expect(diagnosticDone({ done: true, result: { skipped: false, items: [item] } })).toBe(true);
+    expect(diagnosticDone({ done: false, result: null })).toBe(false);
+    expect(diagnosticDone({ done: true, result: null })).toBe(false);
+    expect(diagnosticDone({ done: true, result: { skipped: true, items: [] } })).toBe(false);
+    expect(diagnosticDone({ done: true, result: { skipped: false, items: [] } })).toBe(false);
   });
 });

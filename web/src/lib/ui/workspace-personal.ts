@@ -15,6 +15,7 @@ import type { Plan, TodayEntry } from "../types";
 import { html, render } from "./html";
 import { whatThisChanges } from "./personal";
 import { companyMarks, type Marks } from "./emphasis";
+import { diagnosticDone } from "./guest-gate";
 
 interface Ctx {
   problem: string;
@@ -71,7 +72,8 @@ export interface ResultExtras {
   /** Nothing is left today: the warm wrap-up, a way to see tomorrow, and one optional extra. */
   end: { text: string; tomorrowHref: string; extra: { href: string; title: string } | null } | null;
   /** Signed out: Next follows curriculum order and the sheet offers a free account. */
-  guest: boolean;
+  /** The sign-up line a guest sees under Next, or null for a member. */
+  guest: string | null;
   /** Logos for the learner's companies, for the lines that name them. */
   marks: Marks;
 }
@@ -114,7 +116,7 @@ export async function resultExtras(c: Ctx & { snapshot: Plan | null; attempt: Re
   };
   const technique = techTitle(c.problem);
   const prefs = readPrefs().plan;
-  const out: ResultExtras = { note: null, change: null, next: null, end: null, guest: false, marks: companyMarks(catalog.playlists, [...prefs.companies, ...prefs.interviews.map((i) => i.company)]) };
+  const out: ResultExtras = { note: null, change: null, next: null, end: null, guest: null, marks: companyMarks(catalog.playlists, [...prefs.companies, ...prefs.interviews.map((i) => i.company)]) };
 
   let plan: Plan | null = null;
   try {
@@ -153,11 +155,16 @@ export async function resultExtras(c: Ctx & { snapshot: Plan | null; attempt: Re
   }
 
   if (!signedIn()) {
-    const i = catalog.problems.findIndex((p) => p.id === c.problem);
-    const after = i >= 0 ? catalog.problems[i + 1] : undefined;
-    out.guest = true;
-    if (after) out.next = { href: problemHref(after.id), title: after.title, reason: "The next one in the curriculum" };
-    return out;
+    // A guest who finished the diagnostic has a Today queue, so Next comes from it like a member's.
+    if (diagnosticDone(c.trainer.placement(c.events))) {
+      out.guest = "Sign up for free so your progress follows you to every device";
+    } else {
+      const i = catalog.problems.findIndex((p) => p.id === c.problem);
+      const after = i >= 0 ? catalog.problems[i + 1] : undefined;
+      out.guest = "Create a free account to get a plan built around this";
+      if (after) out.next = { href: problemHref(after.id), title: after.title, reason: "The next one in the curriculum" };
+      return out;
+    }
   }
   const evs = parseEvents(c.events);
   const done = doneToday(evs, (id) => byId.get(id)?.time_target_secs ?? 0, now);

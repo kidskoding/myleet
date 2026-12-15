@@ -1,6 +1,6 @@
-// What a signed-out visitor sees on Today, Plan and Progress. Personalization is the reason
-// to sign up, so a guest gets an invitation (no diagnostic yet) or their diagnostic results
-// with a sign-up button, never a personal queue, countdown or plan.
+// What a signed-out visitor sees on Today, Plan and Progress. Before the diagnostic, Today is an
+// invitation to take it; after it, a guest gets their own Today, saved in this browser, and is
+// asked to sign up when they'd lose something. Plan and Progress still show what an account adds.
 import { signinHref } from "../gate";
 import { companyLogo } from "../company-logos";
 import { midSentence } from "../schedule";
@@ -11,6 +11,10 @@ import { html, type SafeHtml } from "./html";
 export type GuestMode = "member" | "invite" | "results";
 
 export const guestMode = (signed: boolean, diagnosticDone: boolean): GuestMode => (signed ? "member" : diagnosticDone ? "results" : "invite");
+
+/** A guest finished the diagnostic with answers, so Today and Next work from their own plan. */
+export const diagnosticDone = (pl: { done: boolean; result?: { skipped?: boolean; items: unknown[] } | null }): boolean =>
+  pl.done && !!pl.result && !pl.result.skipped && pl.result.items.length > 0;
 
 /** One-time flag: a guest saw their results, so after sign-up Today welcomes them. */
 export const WELCOME_KEY = "myleet:welcome";
@@ -69,12 +73,6 @@ function todayExample(company: string | null, slug: string | null): SafeHtml {
 export function todayInvite(greet: string, company: string | null = null, slug: string | null = null): SafeHtml {
   return html`<div class="gate-split"><section class="gate" aria-labelledby="greet"><h1 id="greet">${greet}</h1><p class="lede">${inviteCopy(company)}</p>${gateSteps(INVITE_STEPS)}
     <div class="gate-actions"><a class="btn btn-primary btn-lg" href="${ROUTES.diagnostic}">Take the diagnostic</a><a class="btn btn-ghost btn-lg" href="${ROUTES.learn}" data-skip-placement>Skip and start at module 1</a></div></section>${todayExample(company, slug)}</div>`;
-}
-
-export function todayResults(greet: string, line: string): SafeHtml {
-  return html`<section class="gate" aria-labelledby="greet"><h1 id="greet">${greet}</h1><p class="lede">${line}</p>
-    <p>A free account turns this into a plan: what to practice each day, when to review, and a schedule that fits your week</p>
-    <div class="gate-actions"><a class="btn btn-primary btn-lg" href="${signupToToday()}">Create your free account to start your plan</a><a class="link" href="${ROUTES.diagnostic}">See your full results</a></div></section>`;
 }
 
 const GIVES: Record<"plan" | "progress", { h: string; lede: SafeHtml; steps: [string, string][] }> = {

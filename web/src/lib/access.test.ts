@@ -3,8 +3,8 @@ import { ACCESS, canUse, promptMode } from "./access";
 
 describe("access", () => {
   it("lets guests use the core loop and keeps personal views and saving behind an account", () => {
-    for (const f of ["learn", "companies", "solve", "notes", "diagnostic", "mock"] as const) expect(canUse(f, false)).toBe(true);
-    for (const f of ["today", "build-plan", "progress", "save-plan", "calendar-sync", "save-mock", "pin-company", "asked-report"] as const) {
+    for (const f of ["learn", "companies", "solve", "notes", "diagnostic", "mock", "today"] as const) expect(canUse(f, false)).toBe(true);
+    for (const f of ["build-plan", "progress", "save-plan", "calendar-sync", "save-mock", "pin-company", "asked-report"] as const) {
       expect(canUse(f, false)).toBe(false);
       expect(canUse(f, true)).toBe(true);
     }

@@ -215,7 +215,7 @@ function resultsView(t: TrainerApi, events: string): SafeHtml {
     .slice(0, 3);
   const me = cachedMe();
   const cta = !me
-    ? html`<a class="btn btn-primary btn-lg" href="${signupToToday()}">Create your free account to start your plan</a>`
+    ? html`<a class="btn btn-primary btn-lg" href="${ROUTES.today}">Start today's practice</a><a class="btn btn-secondary btn-lg" href="${signupToToday()}">Sign up to keep your plan</a>`
     : readPrefs().plan.onboarded
       ? html`<a class="btn btn-primary btn-lg" href="${ROUTES.today}">Go to Today</a>`
       : html`<a class="btn btn-primary btn-lg" href="${ROUTES.onboarding}">Set up your plan</a>`;
@@ -250,10 +250,9 @@ function resultsView(t: TrainerApi, events: string): SafeHtml {
     </section>
     <div class="next"><button class="btn btn-ghost btn-flush" type="button" data-retake>Take it again</button></div>
     <aside class="l2 save" aria-labelledby="dr-save">
-        <h2 id="dr-save">${me ? "Your plan is ready" : "Save this plan"}</h2>
-        <p>${me ? "It starts with the patterns you missed" : "A free account keeps this plan and your progress on every device"}</p>
+        <h2 id="dr-save">Your plan is ready</h2>
+        <p>${me ? "It starts with the patterns you missed" : "It starts with the patterns you missed, and your first problems are waiting on Today. Until you sign up, your plan and progress are saved only in this browser"}</p>
         ${cta}
-        ${me ? "" : html`<p class="fine">Until then, your answers stay in this browser</p>`}
       </aside>
   </section>`;
 }

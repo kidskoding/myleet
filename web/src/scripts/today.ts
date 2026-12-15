@@ -4,10 +4,10 @@ import { navigate } from "astro:transitions/client";
 import { cachedMe } from "../lib/account";
 import { signedIn } from "../lib/account";
 import { signupHref } from "../lib/access";
-import { moduleOneStart, topicById } from "../lib/diagnostic";
+import { moduleOneStart } from "../lib/diagnostic";
 import { sentenceCase } from "../lib/display";
 import { companyLogo } from "../lib/company-logos";
-import { guestMode, resultsLine, todayInvite, todayResults, WELCOME_KEY } from "../lib/ui/guest-gate";
+import { diagnosticDone, todayInvite, WELCOME_KEY } from "../lib/ui/guest-gate";
 import { viewEvents } from "../lib/sample";
 import { checkpointResults, doneToday, parseEvents, runProgress, type DoneItem } from "../lib/attempts";
 import { loadCatalog, type LoadedCatalog } from "../lib/catalog";
@@ -459,20 +459,15 @@ function targetCompany(c: Ctx): string | null {
   return companyName(c.cat, companySlugNow());
 }
 
-/** A guest sees the diagnostic invitation or their results, never a personal Today. */
+/** A guest who has taken the diagnostic gets their own Today, saved in this browser. */
+function guestReady(c: Ctx): boolean {
+  return diagnosticDone(c.t.placement(c.events));
+}
+
+/** A guest without a diagnostic yet sees the invitation to take it. */
 function paintGuest(c: Ctx, main: HTMLElement, aside: HTMLElement): void {
-  const pl = c.t.placement(c.events);
-  const items = pl.result && !pl.result.skipped ? pl.result.items : [];
   const greet = greeting(c.now, null, c.events.trim() !== "");
-  const mode = guestMode(false, pl.done && items.length > 0);
-  if (mode === "results") {
-    try {
-      localStorage.setItem(WELCOME_KEY, "1");
-    } catch {
-      // The welcome line is a nicety.
-    }
-  }
-  render(main, mode === "results" ? todayResults(greet, resultsLine(items, (t) => topicById(t)?.label ?? t)) : todayInvite(greet, targetCompany(c), companySlugNow() ?? null));
+  render(main, todayInvite(greet, targetCompany(c), companySlugNow() ?? null));
   main.removeAttribute("aria-busy");
   main.removeAttribute("aria-label");
   main.closest(".today-layout")?.classList.add("is-first-run");
@@ -502,7 +497,16 @@ function paint(c: Ctx): void {
   const main = $("[data-today-main]");
   const aside = $("[data-today-aside]");
   if (!main || !aside) return;
-  if (!signedIn()) return paintGuest(c, main, aside);
+  const guest = !signedIn();
+  if (guest && !guestReady(c)) return paintGuest(c, main, aside);
+  if (guest) {
+    try {
+      // After sign-up, Today welcomes them with their diagnostic saved.
+      localStorage.setItem(WELCOME_KEY, "1");
+    } catch {
+      // The welcome line is a nicety.
+    }
+  }
   const prefs = readPrefs();
   const planned = c.plan?.days[0]?.minutes ?? 0;
   const budget = readBudget(c.now, planned > 0);
@@ -600,7 +604,8 @@ function paint(c: Ctx): void {
   }
 
   const placement = c.t.placement(c.events);
-  const setup = setupCard(prefs, placement.needs, Object.values(states).filter((s) => s.rung >= 0).length);
+  // Setup questions open onboarding, which needs an account; a guest set their target on the diagnostic.
+  const setup = guest ? null : setupCard(prefs, placement.needs, Object.values(states).filter((s) => s.rung >= 0).length);
   const name = cachedMe()?.user.display_name?.trim().split(/\s+/)[0] || null;
   const hello = greeting(c.now, name, c.events.trim() !== "");
   let body: SafeHtml;
@@ -668,7 +673,7 @@ function paint(c: Ctx): void {
   const nm = next ? meta(c.cat, next) : undefined;
   const skipKey = nm ? `${c.cat.catalog.modules[nm.module]?.id}/${c.cat.catalog.modules[nm.module]?.techniques[nm.technique]?.id}` : null;
   render(aside, first ? html`` : html`${setupPanel(setup, "side")}${plan.panel}${weakPanel(c, skipKey)}${checkinPanel(c)}${weekPanel(c)}${budgetPanel(budget, planned, fromPlan !== null, c.now)}`);
-  banners(Object.keys(states).length, Object.keys(stats.heatmap).length, c.sample === true);
+  banners(Object.keys(stats.heatmap).length, c.sample === true, nReview);
 }
 
 /** " in your 6 pm and 6:54 pm sessions": the planned sessions that still hold `left`. */
@@ -692,7 +697,7 @@ function queueFirst(entries: TodayEntry[], skipped: Set<string>): string | null 
   return entries.find((e) => !skipped.has(e.problem) && e.kind !== "practice")?.problem ?? null;
 }
 
-function banners(practised: number, days: number, sample: boolean): void {
+function banners(days: number, sample: boolean, due = 0): void {
   if (sample) {
     showBanner("sample", {
       icon: "sunrise",
@@ -700,18 +705,34 @@ function banners(practised: number, days: number, sample: boolean): void {
       actions: html`<a class="btn btn-primary btn-sm" href="${signupHref()}">Sign up for free</a>`,
     });
     hideBanner("local");
+    hideBanner("local-due");
     return;
   }
   hideBanner("sample");
-  const nudge = !cachedMe() && practised >= 1 && !bannerDismissed("local");
-  if (nudge) {
+  // A guest's plan and progress live only in this browser. Reviews coming due is the moment
+  // they'd lose something real, so that version comes back the next day after a dismissal.
+  const guest = !cachedMe();
+  const dueNudge = guest && due > 0 && !bannerDismissed("local-due");
+  const nudge = dueNudge || (guest && !bannerDismissed("local"));
+  hideBanner(dueNudge ? "local" : "local-due");
+  if (dueNudge) {
+    showBanner("local-due", {
+      icon: "hard-drive",
+      body: html`<strong>${due === 1 ? "A review is due today" : `${due} reviews are due today`}.</strong> Sign up for free to keep your reviews on every device. For now they're saved only in this browser`,
+      actions: html`<a class="btn btn-secondary btn-sm" href="${signupHref()}">Sign up for free</a>`,
+      dismissDays: 1,
+    });
+  } else if (nudge) {
     showBanner("local", {
       icon: "hard-drive",
-      body: html`<strong>Saved on this device.</strong> Sign up for free to keep it`,
+      body: html`<strong>Your plan and progress are saved only in this browser.</strong> Sign up for free to keep them on every device`,
       actions: html`<a class="btn btn-secondary btn-sm" href="${signupHref()}">Sign up for free</a>`,
       dismissDays: 7,
     });
-  } else hideBanner("local");
+  } else {
+    hideBanner("local");
+    hideBanner("local-due");
+  }
   const prefs = readPrefs();
   // One offer at a time: the reminder line waits until the sign-in nudge is gone.
   if (!nudge && days >= 3 && !prefs.reminders.on && reminderSupport() !== "unsupported" && reminderSupport() !== "denied") {
