@@ -28,6 +28,6 @@ def test_shortest_word_distance_argument_order_irrelevant():
 
 
 def test_large_two_long_blocks():
-    words = ["a", "x"] * 25_000 + ["x"] * 7 + ["b", "y"] * 25_000
+    words = ["a", "x"] * 24_996 + ["x"] * 7 + ["b", "y"] * 24_996
     assert shortest_word_distance(words, "a", "b") == 9
     assert shortest_word_distance(words, "b", "b") == 2
