@@ -19,3 +19,8 @@ def test_minimize_array_value_split_pair():
 
 def test_minimize_array_value_large_values():
     assert minimize_array_value([10**9, 10**9]) == 10**9
+
+
+def test_large_everything_at_the_end():
+    n = 150_000
+    assert minimize_array_value([0] * (n - 1) + [10**9]) == 6_667

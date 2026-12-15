@@ -23,3 +23,8 @@ def test_min_number_operations_all_equal():
 
 def test_min_number_operations_zigzag():
     assert min_number_operations([1, 5, 1, 5, 1]) == 9
+
+
+def test_large_tall_mountain():
+    target = list(range(1, 50001)) + list(range(50000, 0, -1))
+    assert min_number_operations(target) == 50000

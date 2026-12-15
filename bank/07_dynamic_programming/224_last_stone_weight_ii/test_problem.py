@@ -19,3 +19,7 @@ def test_last_stone_weight_ii_pair_cancels():
 
 def test_last_stone_weight_ii_equal_triple():
     assert last_stone_weight_ii([5, 5, 5]) == 5
+
+
+def test_large_thirty_stones():
+    assert last_stone_weight_ii(list(range(1, 31))) == 1

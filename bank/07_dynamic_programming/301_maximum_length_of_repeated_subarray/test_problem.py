@@ -23,3 +23,7 @@ def test_find_length_subsequence_is_not_subarray():
 
 def test_find_length_different_lengths():
     assert find_length([7, 8, 9, 1, 2, 3, 4], [1, 2, 3, 4]) == 4
+
+
+def test_large_all_equal_arrays():
+    assert find_length([0] * 1_000, [0] * 1_000) == 1_000

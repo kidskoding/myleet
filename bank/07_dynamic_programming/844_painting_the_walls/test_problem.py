@@ -19,3 +19,7 @@ def test_paint_walls_one_long_job_covers_all():
 
 def test_paint_walls_expensive_long_job():
     assert paint_walls([100, 1, 1], [5, 1, 1]) == 2
+
+
+def test_large_sixty_unit_walls():
+    assert paint_walls([1] * 60, [1] * 60) == 30

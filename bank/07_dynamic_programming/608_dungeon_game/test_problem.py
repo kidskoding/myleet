@@ -23,3 +23,7 @@ def test_calculate_minimum_hp_choose_cheaper_path():
 
 def test_calculate_minimum_hp_orb_too_late():
     assert calculate_minimum_hp([[1, -3, 3]]) == 3
+
+
+def test_large_hundred_by_hundred_all_demons():
+    assert calculate_minimum_hp([[-1] * 100 for _ in range(100)]) == 200

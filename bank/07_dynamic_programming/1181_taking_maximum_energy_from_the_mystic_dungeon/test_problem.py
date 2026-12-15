@@ -19,3 +19,8 @@ def test_maximum_energy_skip_negative():
 
 def test_maximum_energy_last_only():
     assert maximum_energy([-5, -1], 1) == -1
+
+
+def test_large_single_step_jumps():
+    n = 100_000
+    assert maximum_energy([1] * n, 1) == n

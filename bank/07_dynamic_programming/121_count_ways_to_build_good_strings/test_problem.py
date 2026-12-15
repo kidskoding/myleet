@@ -22,3 +22,7 @@ def test_count_good_strings_range_of_lengths():
 
 def test_count_good_strings_takes_modulo():
     assert count_good_strings(1, 100, 1, 1) == (pow(2, 101, MOD) - 2) % MOD
+
+
+def test_large_every_length_up_to_high():
+    assert count_good_strings(1, 100_000, 1, 1) == (pow(2, 100_001, MOD) - 2) % MOD

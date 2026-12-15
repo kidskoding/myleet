@@ -23,3 +23,8 @@ def test_num_of_subsequences_insert_t():
 
 def test_num_of_subsequences_unrelated_letters():
     assert num_of_subsequences("ABZ") == 0
+
+
+def test_large_three_blocks():
+    a, b, c = 20_000, 30_000, 40_000
+    assert num_of_subsequences("L" * a + "C" * b + "T" * c) == a * b * c + b * c

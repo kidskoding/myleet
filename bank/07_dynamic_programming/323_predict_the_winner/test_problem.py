@@ -23,3 +23,7 @@ def test_predict_the_winner_tie_after_optimal_play():
 
 def test_predict_the_winner_zeros():
     assert predict_the_winner([0, 0, 7, 0]) is True
+
+
+def test_large_forced_to_expose_the_prize():
+    assert predict_the_winner([0] * 99 + [100] + [0] * 99) is False

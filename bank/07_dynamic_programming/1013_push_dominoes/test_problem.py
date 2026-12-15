@@ -24,3 +24,8 @@ def test_push_dominoes_push_left_to_start():
 def test_push_dominoes_balanced_middle():
     assert push_dominoes("R.L") == "R.L"
     assert push_dominoes("R..L") == "RRLL"
+
+
+def test_large_two_pushes_meet_in_the_middle():
+    n = 100_000
+    assert push_dominoes("R" + "." * (n - 2) + "L") == "R" * (n // 2) + "L" * (n // 2)

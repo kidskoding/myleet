@@ -23,3 +23,7 @@ def test_maximum_profit_free_stock():
 
 def test_maximum_profit_all_fit():
     assert maximum_profit([1, 2, 3], [2, 4, 6], 100) == 6
+
+
+def test_large_forty_identical_stocks():
+    assert maximum_profit([1] * 40, [2] * 40, 20) == 20

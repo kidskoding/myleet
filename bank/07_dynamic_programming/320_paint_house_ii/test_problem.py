@@ -23,3 +23,7 @@ def test_min_cost_ii_same_costs_every_row():
 
 def test_min_cost_ii_cheapest_color_repeated():
     assert min_cost_ii([[1, 9, 9, 9], [1, 9, 9, 2], [1, 9, 9, 9]]) == 4
+
+
+def test_large_hundred_houses_twenty_colors():
+    assert min_cost_ii([list(range(1, 21)) for _ in range(100)]) == 150

@@ -1,3 +1,5 @@
+from math import comb
+
 import pytest
 from solution import probability_of_heads
 
@@ -24,3 +26,7 @@ def test_probability_of_heads_two_unequal_coins():
 
 def test_probability_of_heads_two_fair_coins_one_head():
     assert probability_of_heads([0.5, 0.5], 1) == pytest.approx(0.5)
+
+
+def test_large_forty_fair_coins():
+    assert probability_of_heads([0.5] * 40, 20) == pytest.approx(comb(40, 20) / 2**40)

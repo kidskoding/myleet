@@ -1,3 +1,5 @@
+from math import comb
+
 from solution import number_of_stable_arrays
 
 
@@ -23,3 +25,9 @@ def test_number_of_stable_arrays_limit_not_binding():
 
 def test_number_of_stable_arrays_medium():
     assert number_of_stable_arrays(5, 5, 2) == 84
+
+
+def test_large_two_hundred_of_each():
+    assert number_of_stable_arrays(200, 200, 200) == comb(400, 200) % (10**9 + 7)
+    assert number_of_stable_arrays(200, 200, 1) == 2
+    assert number_of_stable_arrays(200, 199, 1) == 1

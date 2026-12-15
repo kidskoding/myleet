@@ -23,3 +23,7 @@ def test_tallest_billboard_equal_pair():
 
 def test_tallest_billboard_four_ones():
     assert tallest_billboard([1, 1, 1, 1]) == 2
+
+
+def test_large_twenty_rods_one_to_twenty():
+    assert tallest_billboard(list(range(1, 21))) == 105

@@ -23,3 +23,7 @@ def test_delete_string_no_repeat():
 
 def test_delete_string_repeated_pair():
     assert delete_string("abab") == 2
+
+
+def test_large_three_hundred_equal_letters():
+    assert delete_string("a" * 300) == 300

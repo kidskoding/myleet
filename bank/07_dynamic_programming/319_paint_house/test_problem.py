@@ -19,3 +19,7 @@ def test_min_cost_two_houses():
 
 def test_min_cost_greedy_fails():
     assert min_cost([[1, 2, 100], [1, 100, 100]]) == 3
+
+
+def test_large_hundred_houses():
+    assert min_cost([[1, 2, 3] for _ in range(100)]) == 150

@@ -23,3 +23,7 @@ def test_min_cost_three_pair_the_large_ones():
 
 def test_min_cost_longer():
     assert min_cost([4, 1, 7, 3, 9, 2, 8]) == 21
+
+
+def test_large_two_hundred_equal_values():
+    assert min_cost([5] * 200) == 500

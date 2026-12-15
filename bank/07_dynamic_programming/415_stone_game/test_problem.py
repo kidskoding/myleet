@@ -19,3 +19,7 @@ def test_stone_game_big_middle():
 
 def test_stone_game_longer():
     assert stone_game([7, 8, 8, 10, 1, 2, 9, 4]) is True
+
+
+def test_large_two_hundred_piles():
+    assert stone_game(list(range(1, 200)) + [1001]) is True

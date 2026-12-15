@@ -23,3 +23,8 @@ def test_max_alternating_sum_increasing_run():
 
 def test_max_alternating_sum_distance_too_large():
     assert max_alternating_sum([1, 2, 3], 3) == 3
+
+
+def test_large_long_zigzag():
+    n = 50_000
+    assert max_alternating_sum([1 + i % 2 for i in range(n)], 1) == 3 * n // 2

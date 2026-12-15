@@ -35,3 +35,7 @@ def test_shortest_common_supersequence_partial_overlap():
 
 def test_shortest_common_supersequence_one_contains_other():
     check("abcde", "ace", 5)
+
+
+def test_large_opposite_blocks():
+    check("a" * 100 + "b" * 100, "b" * 100 + "a" * 100, 300)

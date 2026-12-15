@@ -21,3 +21,7 @@ def test_new21_game_never_draws():
 
 def test_new21_game_two_draws():
     assert abs(new21_game(2, 2, 2) - 0.75) < TOLERANCE
+
+
+def test_large_wide_draw_window():
+    assert abs(new21_game(100_000, 60_000, 50_000) - 0.9637946104297) < TOLERANCE

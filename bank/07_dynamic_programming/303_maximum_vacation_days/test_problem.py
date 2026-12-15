@@ -27,3 +27,10 @@ def test_max_vacation_days_one_way_flight_timing():
     flights = [[0, 1], [0, 0]]
     days = [[1, 1, 1], [0, 9, 0]]
     assert max_vacation_days(flights, days) == 10
+
+
+def test_large_ten_cities_ten_weeks():
+    n = 10
+    flights = [[int(i != j) for j in range(n)] for i in range(n)]
+    days = [[7 if city == week else 0 for week in range(n)] for city in range(n)]
+    assert max_vacation_days(flights, days) == 70

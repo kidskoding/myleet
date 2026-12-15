@@ -15,3 +15,8 @@ def test_kth_palindrome_out_of_range():
 
 def test_kth_palindrome_length_one():
     assert kth_palindrome([1, 5, 9], 1) == [1, 5, 9]
+
+
+def test_large_fifteen_digits_deep_queries():
+    queries = [1, 90000000, 90000001, 12345679]
+    assert kth_palindrome(queries, 15) == [100000000000001, 999999999999999, -1, 223456787654322]

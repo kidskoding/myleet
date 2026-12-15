@@ -23,3 +23,7 @@ def test_die_simulator_no_repeats_four_rolls():
 
 def test_die_simulator_unconstrained():
     assert die_simulator(3, [3, 3, 3, 3, 3, 3]) == 216
+
+
+def test_large_fifteen_rolls_no_binding_limit():
+    assert die_simulator(15, [15] * 6) == 6**15 % (10**9 + 7)

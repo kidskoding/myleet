@@ -23,3 +23,7 @@ def test_min_difficulty_alternating():
 
 def test_min_difficulty_larger():
     assert min_difficulty([11, 111, 22, 222, 33, 333, 44, 444], 6) == 843
+
+
+def test_large_sixty_jobs_ten_days():
+    assert min_difficulty(list(range(60, 0, -1)), 10) == 105

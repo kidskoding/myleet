@@ -23,3 +23,8 @@ def test_min_increase_existing_peaks_with_gap():
 
 def test_min_increase_large_values():
     assert min_increase([10**9, 1, 10**9]) == 10**9
+
+
+def test_large_flat_even_length():
+    n = 100_000
+    assert min_increase([1] * n) == (n - 2) // 2

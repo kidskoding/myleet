@@ -19,3 +19,8 @@ def test_minimum_costs_express_everywhere():
 
 def test_minimum_costs_switch_late():
     assert minimum_costs([1, 100], [100, 1], 1) == [1, 3]
+
+
+def test_large_regular_line_all_the_way():
+    n = 100_000
+    assert minimum_costs([1] * n, [2] * n, 5) == list(range(1, n + 1))

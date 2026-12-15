@@ -20,3 +20,8 @@ def test_max_taxi_earnings_big_tip_beats_long_ride():
 
 def test_max_taxi_earnings_single_ride():
     assert max_taxi_earnings(2, [[1, 2, 0]]) == 1
+
+
+def test_large_back_to_back_rides():
+    rides = [[i, i + 1, 0] for i in range(1, 30_001)]
+    assert max_taxi_earnings(30_001, rides) == 30_000

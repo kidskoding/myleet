@@ -19,3 +19,9 @@ def test_max_score_all_equal():
 
 def test_max_score_best_not_adjacent():
     assert max_score([[2, 9, 9], [9, 9, 1], [9, 9, 10]]) == 9
+
+
+def test_large_increasing_grid():
+    n = 300
+    grid = [[r * n + c for c in range(n)] for r in range(n)]
+    assert max_score(grid) == n * n - 1

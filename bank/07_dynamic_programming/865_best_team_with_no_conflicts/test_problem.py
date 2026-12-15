@@ -23,3 +23,8 @@ def test_best_team_score_all_same_age():
 
 def test_best_team_score_pick_one_star():
     assert best_team_score([10, 1, 1, 1], [1, 2, 3, 4]) == 10
+
+
+def test_large_forty_compatible_players():
+    players = list(range(1, 41))
+    assert best_team_score(players, players) == sum(players)

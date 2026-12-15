@@ -24,3 +24,7 @@ def test_min_flips_mono_incr_already_sorted():
 
 def test_min_flips_mono_incr_reversed():
     assert min_flips_mono_incr("111000") == 3
+
+
+def test_large_ones_then_zeros():
+    assert min_flips_mono_incr("1" * 50000 + "0" * 50000) == 50000

@@ -1,3 +1,5 @@
+from math import comb
+
 from solution import count_palindromes
 
 
@@ -23,3 +25,7 @@ def test_count_palindromes_distinct_digits():
 
 def test_count_palindromes_exactly_five():
     assert count_palindromes("12321") == 1
+
+
+def test_large_all_same_digit():
+    assert count_palindromes("7" * 2_000) == comb(2_000, 5) % (10**9 + 7)

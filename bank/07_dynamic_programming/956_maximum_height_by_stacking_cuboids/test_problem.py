@@ -20,3 +20,7 @@ def test_max_height_single():
 
 def test_max_height_identical_cubes():
     assert max_height([[2, 2, 2], [2, 2, 2]]) == 4
+
+
+def test_large_hundred_nested_cubes():
+    assert max_height([[i, i, i] for i in range(100, 0, -1)]) == sum(range(1, 101))

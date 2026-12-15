@@ -23,3 +23,7 @@ def test_longest_palindrome_palindrome_inside_one_word_does_not_count():
 
 def test_longest_palindrome_interleaved_letters():
     assert longest_palindrome("bab", "aba") == 5
+
+
+def test_large_blocks_of_letters():
+    assert longest_palindrome("a" * 30 + "b" * 30, "c" * 30 + "a" * 30) == 90

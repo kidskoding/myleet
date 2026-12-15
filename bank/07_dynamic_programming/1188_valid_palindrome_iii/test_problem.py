@@ -24,3 +24,9 @@ def test_is_valid_palindrome_all_distinct_boundary():
 
 def test_is_valid_palindrome_already_palindrome():
     assert is_valid_palindrome("racecar", 1) is True
+
+
+def test_large_two_halves_of_four_hundred():
+    s = "a" * 200 + "b" * 200
+    assert is_valid_palindrome(s, 200) is True
+    assert is_valid_palindrome(s, 199) is False

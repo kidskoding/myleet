@@ -23,3 +23,7 @@ def test_maximum_strength_forced_negative_subarrays():
 
 def test_maximum_strength_single_element():
     assert maximum_strength([5], 1) == 5
+
+
+def test_large_all_ones():
+    assert maximum_strength([1] * 500, 51) == 51 * 450 - 25

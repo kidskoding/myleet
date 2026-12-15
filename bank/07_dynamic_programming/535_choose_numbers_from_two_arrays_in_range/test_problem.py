@@ -1,3 +1,5 @@
+from math import comb
+
 from solution import count_subranges
 
 
@@ -23,3 +25,9 @@ def test_count_subranges_equal_neighbors():
 
 def test_count_subranges_all_zero():
     assert count_subranges([0, 0, 0], [0, 0, 0]) == 22
+
+
+def test_large_hundred_equal_ones():
+    n = 100
+    expected = sum((n + 1 - length) * comb(length, length // 2) for length in range(2, n + 1, 2)) % (10**9 + 7)
+    assert count_subranges([1] * n, [1] * n) == expected

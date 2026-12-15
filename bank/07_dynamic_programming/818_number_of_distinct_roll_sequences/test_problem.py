@@ -19,3 +19,7 @@ def test_distinct_sequences_three_rolls():
 
 def test_distinct_sequences_five_rolls():
     assert distinct_sequences(5) == 516
+
+
+def test_large_two_hundred_rolls():
+    assert distinct_sequences(200) == 732557153

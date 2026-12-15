@@ -19,3 +19,7 @@ def test_min_distance_nothing_in_common():
 
 def test_min_distance_longer_words():
     assert min_distance("intention", "execution") == 8
+
+
+def test_large_many_mismatches():
+    assert min_distance("a" * 250, "b" * 125 + "a" * 125) == 250
