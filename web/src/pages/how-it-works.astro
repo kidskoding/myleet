@@ -57,8 +57,20 @@ import { ROUTES } from "../lib/routes";
   <p>The new due date is midnight in your own time zone, that many days after the day you finished. A pass at 11:50 pm and another at 12:10 am count as two different days, because they are.</p>
   <p>Dropping all the way back to level 1 can feel harsh for a small slip, but a problem you needed help with is one you would have struggled with in an interview, and seeing it again tomorrow is the cheapest time to fix that. A clean pass the next day starts it leveling up again.</p>
 
+  <h2 id="your-gaps">Gaps that fit how you remember</h2>
+  <p>The 3, 7, 14 and 30 day gaps are where everyone starts. After that, myleet adjusts them to you, one topic at a time, from your own reviews. A review here means finishing a problem that you had already finished on an earlier day, because that is the moment that shows whether it stuck.</p>
+  <ul>
+    <li>myleet looks at your last 10 reviews in each topic, such as sliding window or graphs, and counts how many were clean.</li>
+    <li>If 9 or more in 10 were clean, the topic is sticking, so its gaps grow by half: 3 days becomes 5, 7 becomes 11, 14 becomes 21 and 30 becomes 45.</li>
+    <li>If 7 or 8 in 10 were clean, the gaps stay as they are.</li>
+    <li>If 5 or 6 in 10 were clean, the gaps shrink by a quarter, so 7 days becomes 5.</li>
+    <li>Below that, the topic is slipping, so the gaps are cut in half and the topic comes back sooner, 7 days becoming 4.</li>
+  </ul>
+  <p>A topic needs at least 4 reviews of its own before its rate counts. Until then it borrows your rate across every topic, once you have 6 reviews in total, and before that every gap stays at its standard length. Level 1 is always 1 day, so a new problem or one you just missed still comes back tomorrow. Only your 10 most recent reviews in a topic count, so a topic that was slipping gets its longer gaps back once you keep it again.</p>
+  <p>When a clean pass moves a problem to a gap that is longer or shorter than usual, the result sheet says so and names the topic.</p>
+
   <h2 id="example">One problem, start to finish</h2>
-  <p>Here is how Longest Consecutive Sequence might move through the levels for one learner.</p>
+  <p>Here is how Longest Consecutive Sequence might move through the levels for a learner whose gaps are still the standard ones.</p>
   <ol>
     <li>Monday: they solve it for the first time in 19 minutes against a 25-minute target. First finishes always start on level 1, so it is due Tuesday.</li>
     <li>Tuesday: they pass cleanly in 12 minutes. It moves up to level 2 (3 days) and is due Friday.</li>

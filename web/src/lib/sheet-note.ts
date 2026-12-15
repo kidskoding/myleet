@@ -91,6 +91,17 @@ export function resultNote(f: ResultFacts): string | null {
   return join([`${near ? "Super close! " : ""}You passed ${f.passed} of ${f.total} test cases${missing}.${edge}`, back]);
 }
 
+/**
+ * Why a level-up's next review is further away or sooner than the standard gap, from how
+ * well the learner has kept this topic between reviews. Null when the gap is standard.
+ */
+export function spacingNote(scale: number, topic: string): string | null {
+  const t = midSentence(topic);
+  if (scale > 1) return `You've been keeping your ${t} reviews clean, so this one waits longer than the usual gap`;
+  if (scale < 1) return `Your ${t} reviews have been slipping, so this one comes back sooner than the usual gap`;
+  return null;
+}
+
 export interface NextFacts {
   title: string;
   kind: "review" | "new" | "practice";

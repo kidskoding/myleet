@@ -900,7 +900,15 @@ pub fn feedback(
         .iter()
         .find(|a| a.id == id && a.outcome != Outcome::None)?;
     let before_ev: Vec<Event> = events.iter().filter(|e| e.attempt != id).cloned().collect();
-    let model = |ev: &[Event]| assess(c, ev, &schedule::compute(ev, target, tz), now, tz);
+    let model = |ev: &[Event]| {
+        assess(
+            c,
+            ev,
+            &schedule::compute(ev, target, |id| c.problem(id).map(|p| p.module), tz),
+            now,
+            tz,
+        )
+    };
     let (r0, r1) = (model(&before_ev), model(events));
     let (s0, s1) = (r0.of(p)?, r1.of(p)?);
     let tech = mid_sentence(&c.technique_of(p).title);
@@ -1026,7 +1034,7 @@ mod tests {
     fn report(events: &[Event], now: Timestamp) -> (Catalog, Report) {
         let c = good_catalog();
         let target = |id: &str| c.problem(id).map_or(SignedDuration::ZERO, target_of);
-        let states = schedule::compute(events, target, &chicago());
+        let states = schedule::compute(events, target, |_| None, &chicago());
         let r = assess(&c, events, &states, now, &chicago());
         (c, r)
     }

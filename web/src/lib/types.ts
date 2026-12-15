@@ -93,6 +93,8 @@ export interface State {
   fails: number;
   hint_attempts: number;
   best_secs: number | null;
+  /** How much the learner's own recall stretched (above 1) or shrank (below 1) the gap to `due_ms`. */
+  scale?: number;
 }
 
 export type ItemOutcome = "clean" | "hinted" | "failed" | "skipped";
