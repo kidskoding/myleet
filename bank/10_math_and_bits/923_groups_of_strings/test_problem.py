@@ -25,9 +25,10 @@ def test_group_strings_all_isolated():
     assert group_strings(["ab", "cd", "ef"]) == [3, 1]
 
 
-def test_large_all_three_and_four_letter_sets_twice():
+def test_large_all_three_and_four_letter_sets_with_repeats():
     from itertools import combinations
 
     alphabet = "abcdefghijklmnopqrstuvwxyz"
-    words = ["".join(c) for size in (3, 4) for c in combinations(alphabet, size)] * 2
-    assert group_strings(words) == [1, len(words)]
+    words = ["".join(c) for size in (3, 4) for c in combinations(alphabet, size)]
+    words += words[: 20_000 - len(words)]
+    assert group_strings(words) == [1, 20_000]

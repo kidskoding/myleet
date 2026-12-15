@@ -26,6 +26,6 @@ def test_is_possible_divide_gap():
 
 
 def test_large_long_run():
-    nums = list(range(99999, -1, -1))
+    nums = list(range(100000, 0, -1))
     assert is_possible_divide(nums, 4) is True
-    assert is_possible_divide(nums + [5, 6, 7, 9], 4) is False
+    assert is_possible_divide(nums[:-4] + [5, 6, 7, 9], 4) is False

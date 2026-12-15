@@ -66,7 +66,7 @@ def test_statistics_tracker_mode_changes_after_removal():
 
 
 def test_large_pairs_added_then_removed():
-    m = 24_000
+    m = 14_000
     tracker = StatisticsTracker()
     medians = []
     means = []

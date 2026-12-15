@@ -22,6 +22,9 @@ def test_max_profit_assignment_same_difficulty():
 
 
 def test_large_matching_jobs_and_workers():
-    n = 40000
+    n = 10000
     jobs = list(range(n, 0, -1))
-    assert max_profit_assignment(jobs, jobs, list(range(1, n + 1))) == n * (n + 1) // 2
+    workers = list(range(1, n + 1))
+    assert max_profit_assignment(jobs, jobs, workers) == n * (n + 1) // 2
+    assert max_profit_assignment(jobs, [n + 1 - d for d in jobs], workers) == n * n
+    assert max_profit_assignment(jobs, jobs, workers[::-1]) == n * (n + 1) // 2

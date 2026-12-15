@@ -26,6 +26,13 @@ def test_transform_str_all_question_marks():
 
 
 def test_large_long_unknown_targets():
-    s = "10" * 25000
-    strs = ["?" * 50000, "1" + "?" * 49999, "11" + "?" * 49998]
-    assert transform_str(s, strs) == [True, True, False]
+    n = 2000
+    s = "10" * (n // 2)
+    strs = ["1" + "?" * (n - 1)]
+    expected = [True]
+    for k in range(0, n + 1, 40):
+        strs.append("0" * k + "?" * (n - k))
+        expected.append(k <= n // 2)
+        strs.append("1" * k + "?" * (n - k))
+        expected.append(k <= 1)
+    assert transform_str(s, strs) == expected

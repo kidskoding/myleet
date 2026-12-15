@@ -23,7 +23,7 @@ def test_minimum_cost_separate_components():
 
 def test_large_star_with_many_queries():
     n = 50_000
-    full = (1 << 20) - 1
+    full = (1 << 16) - 1
     edges = [[0, i, full] for i in range(1, n)]
     edges[6][2] = 6
     edges[7][2] = 12

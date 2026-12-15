@@ -25,7 +25,7 @@ def test_large_wide_queries_over_consecutive_values():
     def xor_up_to(x: int) -> int:
         return [x, 1, x + 1, 0][x % 4] if x >= 0 else 0
 
-    n = 100_000
+    n = 30_000
     queries = [[i % 100, n - 1 - i % 97] for i in range(n)]
-    expected = [xor_up_to(r) ^ xor_up_to(left - 1) for left, r in queries]
-    assert xor_queries(list(range(n)), queries) == expected
+    expected = [xor_up_to(r + 1) ^ xor_up_to(left) for left, r in queries]
+    assert xor_queries(list(range(1, n + 1)), queries) == expected

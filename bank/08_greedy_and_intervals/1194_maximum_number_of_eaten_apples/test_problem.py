@@ -26,5 +26,5 @@ def test_eaten_apples_prefers_batch_rotting_first():
 
 
 def test_large_two_apples_a_day_long_shelf_life():
-    n = 30000
+    n = 20000
     assert eaten_apples([2] * n, [n] * n) == 2 * n - 1

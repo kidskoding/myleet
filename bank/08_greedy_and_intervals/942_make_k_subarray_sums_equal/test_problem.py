@@ -27,4 +27,4 @@ def test_make_sub_k_sum_equal_three_groups():
 
 def test_large_single_group():
     n = 100000
-    assert make_sub_k_sum_equal(list(range(n - 1, -1, -1)), 1) == 2500000000
+    assert make_sub_k_sum_equal(list(range(n, 0, -1)), 1) == 2500000000

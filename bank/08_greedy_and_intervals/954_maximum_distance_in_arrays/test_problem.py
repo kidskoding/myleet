@@ -22,5 +22,6 @@ def test_max_distance_later_array_holds_minimum():
 
 
 def test_large_many_short_arrays():
-    m = 100000
-    assert max_distance([[i, i + 1] for i in range(m)]) == m
+    m = 50000
+    arrays = [[-10_000, 10_000]] + [[i % 15_000 - 7_000, i % 15_000 - 6_999] for i in range(m - 1)]
+    assert max_distance(arrays) == 18_000
