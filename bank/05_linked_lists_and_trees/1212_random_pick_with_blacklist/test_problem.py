@@ -43,3 +43,22 @@ def test_pick_roughly_uniform():
         counts[picker.pick()] += 1
     for count in counts.values():
         assert 0.18 * trials < count < 0.32 * trials
+
+
+def test_large_huge_range_small_blacklist():
+    random.seed(6)
+    n = 10**9
+    blacklist = list(range(0, n, 20_000))
+    picker = Solution(n, blacklist)
+    for _ in range(1_000):
+        value = picker.pick()
+        assert 0 <= value < n
+        assert value % 20_000 != 0
+
+
+def test_large_almost_everything_blacklisted():
+    random.seed(7)
+    n = 200_000
+    allowed = {7, 50_000, 100_000, 150_000, n - 1}
+    picker = Solution(n, [x for x in range(n) if x not in allowed])
+    assert {picker.pick() for _ in range(20_000)} == allowed

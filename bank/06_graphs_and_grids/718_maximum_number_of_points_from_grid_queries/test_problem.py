@@ -19,3 +19,11 @@ def test_max_points_wall_blocks_low_cells():
 
 def test_max_points_duplicate_queries():
     assert max_points([[1, 2], [3, 4]], [3, 3, 1]) == [2, 2, 0]
+
+
+def test_large_row_major_grid_many_queries():
+    rows, cols = 100, 200
+    n = rows * cols
+    grid = [[r * cols + c + 1 for c in range(cols)] for r in range(rows)]
+    queries = [n + 1 - i % 100 for i in range(10_000)]
+    assert max_points(grid, queries) == [q - 1 for q in queries]

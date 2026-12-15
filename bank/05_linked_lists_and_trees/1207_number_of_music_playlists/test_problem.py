@@ -19,3 +19,7 @@ def test_num_music_playlists_repeat_allowed():
 
 def test_num_music_playlists_exact_cover():
     assert num_music_playlists(4, 4, 0) == 24
+
+
+def test_large_long_playlist_from_half_the_songs():
+    assert num_music_playlists(50, 100, 5) == 222288991

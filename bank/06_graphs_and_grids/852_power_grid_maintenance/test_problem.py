@@ -23,3 +23,10 @@ def test_process_queries_repeat_offline():
 
 def test_process_queries_only_checks():
     assert process_queries(2, [[1, 2]], [[1, 2], [1, 1]]) == [2, 1]
+
+
+def test_large_many_checks_after_the_smallest_go_offline():
+    c, offline, checks = 60_000, 50_000, 150_000
+    connections = [[1, station] for station in range(2, c + 1)]
+    queries = [[2, station] for station in range(1, offline + 1)] + [[1, 1]] * checks
+    assert process_queries(c, connections, queries) == [offline + 1] * checks

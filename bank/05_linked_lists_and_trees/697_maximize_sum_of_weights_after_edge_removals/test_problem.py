@@ -20,3 +20,9 @@ def test_maximize_sum_of_weights_star_keeps_heaviest():
 
 def test_maximize_sum_of_weights_path_matching():
     assert maximize_sum_of_weights([[0, 1, 5], [1, 2, 6], [2, 3, 5]], 1) == 10
+
+
+def test_large_star_keeps_the_heaviest_k():
+    n, k = 20_001, 100
+    edges = [[0, i, i] for i in range(1, n)]
+    assert maximize_sum_of_weights(edges, k) == sum(range(n - k, n))

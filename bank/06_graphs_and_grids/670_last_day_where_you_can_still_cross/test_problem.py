@@ -21,3 +21,12 @@ def test_latest_day_to_cross_single_column():
 def test_latest_day_to_cross_wide_grid():
     cells = [[1, 1], [2, 2], [1, 3], [2, 3], [1, 2], [2, 1]]
     assert latest_day_to_cross(2, 3, cells) == 2
+
+
+def test_large_last_column_floods_halfway():
+    row, col = 200, 300
+    others = [[r, c] for r in range(1, row + 1) for c in range(1, col)]
+    half = len(others) // 2
+    path = [[r, col] for r in range(1, row + 1)]
+    cells = others[:half] + path + others[half:]
+    assert latest_day_to_cross(row, col, cells) == half

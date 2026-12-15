@@ -23,3 +23,9 @@ def test_min_moves_teleport_onto_target():
 
 def test_min_moves_chain_of_two_portals():
     assert min_moves(["A#A.B", "#####", "B...."]) == 6
+
+
+def test_large_grid_full_of_one_portal_letter():
+    size = 200
+    matrix = ["A" * size] * (size - 1) + ["A" * (size - 1) + "."]
+    assert min_moves(matrix) == 1

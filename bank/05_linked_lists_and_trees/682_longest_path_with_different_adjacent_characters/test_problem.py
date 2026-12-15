@@ -23,3 +23,13 @@ def test_longest_path_alternating_chain():
 
 def test_longest_path_bends_through_root():
     assert longest_path([-1, 0, 0, 1, 2], "abcde") == 5
+
+
+def test_large_spider_of_alternating_legs():
+    legs, length = 100, 300
+    parent = [-1]
+    for _ in range(legs):
+        parent.append(0)
+        parent.extend(range(len(parent) - 1, len(parent) + length - 2))
+    s = "z" + "ab" * (legs * length // 2)
+    assert longest_path(parent, s) == 2 * length + 1

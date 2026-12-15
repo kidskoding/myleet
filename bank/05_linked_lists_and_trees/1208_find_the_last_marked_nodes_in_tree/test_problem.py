@@ -17,3 +17,9 @@ def test_last_marked_nodes_star():
 def test_last_marked_nodes_two_nodes():
     ans = last_marked_nodes([[0, 1]])
     assert ans == [1, 0]
+
+
+def test_large_long_path():
+    n = 30_000
+    edges = [[i, i + 1] for i in range(n - 1)]
+    assert last_marked_nodes(edges) == [n - 1] * (n // 2) + [0] * (n // 2)
