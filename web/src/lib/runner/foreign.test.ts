@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadPyodide, type PyodideAPI } from "pyodide";
 import { beforeAll, describe, expect, it } from "vitest";
+import { failures } from "../editor/failure";
 import { starterFor } from "../langs";
 import { ROOT } from "../test-util";
 import type { ProblemFiles } from "../types";
@@ -73,6 +74,19 @@ describe("bridge errors", () => {
     const r = await run("javascript", "two-sum", "function twoSum(nums, target) {\n  return [;\n}");
     expect(r.output).toMatch(/^E\s+SyntaxError: /m);
     expect(r.output).not.toContain("_myleet_bridge");
+  });
+
+  it("gives the workspace the thrown error, its line and the call", async () => {
+    const code = "function twoSum(nums, target) {\n  if (nums[0] < 0) throw new Error('negative ' + nums[0]);\n  return [0, 1];\n}";
+    const f = failures(await run("javascript", "two-sum", code), code, true).find((x) => x.test === "test_two_sum_all_negative");
+    expect(f?.error).toBe("Error: negative -1 (line 2)");
+    expect(f?.line).toBe(2);
+    expect(f?.input).toBe("twoSum([-1, -2, -3, -4, -5], -8)");
+  });
+
+  it("gives the workspace a TypeScript syntax error", async () => {
+    const code = "function twoSum(nums: number[], target: number): number[] {\n  return [;\n}";
+    expect(failures(await run("typescript", "two-sum", code), code, true)[0]?.error).toMatch(/^SyntaxError: /);
   });
 
   it("names a missing function", async () => {

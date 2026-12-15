@@ -1388,7 +1388,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
         {
           role: "menuitemradio",
           "aria-checked": String(l === lang),
-          disabled: !!onlyPython && l !== "python",
+          disabled: l !== lang && ((!!onlyPython && l !== "python") || running),
           onclick: () => (close(), void switchLang(l)),
         },
         h("span", { class: "tick", html: l === lang ? icon("check", 14, "icon-sm") : "" }),
@@ -1396,7 +1396,11 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
         h("span", { class: "file-ext" }, info.file.slice(info.file.lastIndexOf("."))),
       );
     });
-    const note = onlyPython ? "This problem passes your code a Python object, so it only runs in Python" : "Every language runs the same tests, and your choice applies to every problem";
+    const note = running
+      ? "You can switch languages once this run finishes"
+      : onlyPython
+        ? "This problem passes your code a Python object, so it only runs in Python"
+        : "Every language runs the same tests, and your choice applies to every problem";
     const menu = h("div", { class: "menu", role: "menu", "aria-label": "Language" }, items, h("p", { class: "menu-note" }, note));
     menu.addEventListener("keydown", (e) => {
       const list = items.filter((b) => !b.disabled);
@@ -1411,7 +1415,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
 
   /** Opens this problem in another language: its own draft, or that language's starter. */
   async function switchLang(next: Lang) {
-    if (next === lang || (onlyPython && next !== "python")) return;
+    if (next === lang || running || (onlyPython && next !== "python")) return;
     await flushDraft();
     lang = next;
     updatePrefs({ language: next });
@@ -1419,7 +1423,12 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const start = starterOf(next);
     editor.setLang(next);
     setCode(d && d.code.trim() !== start.trim() ? d.code : start);
+    // The last run graded the other language's code, so its results no longer apply.
+    lastRun = null;
     lastFails = [];
+    $(root, "[data-console]").textContent = "Nothing printed yet.";
+    renderTestsStatus();
+    renderLoad();
     bar.hidden = true;
     renderLang();
     renderSolution();
