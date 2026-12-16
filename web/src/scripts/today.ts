@@ -7,7 +7,7 @@ import { signupHref } from "../lib/access";
 import { moduleOneStart, topicById } from "../lib/diagnostic";
 import { sentenceCase } from "../lib/display";
 import { companyLogo } from "../lib/company-logos";
-import { guestMode, resultsLine, todayInvite, todayResults, WELCOME_KEY } from "../lib/ui/guest-gate";
+import { guestMode, resultsLine, todayInvite, todayResults, WELCOME_KEY, type GuestFirst } from "../lib/ui/guest-gate";
 import { viewEvents } from "../lib/sample";
 import { attempts as toAttempts, checkpointResults, doneToday, parseEvents, runProgress, type DoneItem, type Ev } from "../lib/attempts";
 import { loadCatalog, type LoadedCatalog } from "../lib/catalog";
@@ -577,6 +577,41 @@ function targetCompany(c: Ctx): string | null {
   return companyName(c.cat, companySlugNow());
 }
 
+/**
+ * The problem a guest's plan opens with, picked by the same rule as a signed-in Today: today's
+ * planned problems, then the queue, then the plan's next day. Their solves stay in this browser
+ * and upload with the diagnostic when they sign up. Without a row the results still show.
+ */
+function guestFirst(c: Ctx): GuestFirst | null {
+  try {
+    return pickGuestFirst(c);
+  } catch {
+    return null;
+  }
+}
+
+function pickGuestFirst(c: Ctx): GuestFirst | null {
+  try {
+    c.plan = c.t.plan(c.events, planSettings(), { now: c.now.getTime() });
+  } catch {
+    c.plan = null;
+  }
+  const states = c.t.states(c.events);
+  const done = new Set(doneToday(parseEvents(c.events), (id) => meta(c.cat, id)?.time_target_secs ?? 0, c.now).map((d) => d.problem));
+  let entries: TodayEntry[] = [];
+  try {
+    entries = c.t.today(c.events, { newPerDay: readPrefs().newPerDay }).filter((e) => !done.has(e.problem));
+  } catch {
+    entries = [];
+  }
+  const later = c.plan?.days.flatMap((d) => d.sessions.flatMap((s) => s.items)).find((i) => i.problem && (i.kind === "new" || i.kind === "review") && !done.has(i.problem))?.problem;
+  const id = queueFirst(planQueue(c, entries, states, done) ?? entries, new Set()) ?? later ?? moduleOneStart(c.cat.catalog);
+  const m = id ? meta(c.cat, id) : undefined;
+  if (!id || !m) return null;
+  const e = entries.find((x) => x.problem === id) ?? { problem: id, index: 0, kind: "new" as const, reason: null, overdue_days: 0, state: states[id] ?? UNSEEN };
+  return { title: m.title, row: entryRow(c, e), started: Object.values(states).some((s) => s.attempts > 0) };
+}
+
 /** A guest sees the diagnostic invitation or their results, never a personal Today. */
 function paintGuest(c: Ctx, main: HTMLElement, aside: HTMLElement): void {
   const pl = c.t.placement(c.events);
@@ -590,7 +625,7 @@ function paintGuest(c: Ctx, main: HTMLElement, aside: HTMLElement): void {
       // The welcome line is a nicety.
     }
   }
-  render(main, mode === "results" ? todayResults(greet, resultsLine(items, (t) => topicById(t)?.label ?? t)) : todayInvite(greet, targetCompany(c), companySlugNow() ?? null));
+  render(main, mode === "results" ? todayResults(greet, resultsLine(items, (t) => topicById(t)?.label ?? t), guestFirst(c)) : todayInvite(greet, targetCompany(c), companySlugNow() ?? null));
   main.removeAttribute("aria-busy");
   main.removeAttribute("aria-label");
   main.closest(".today-layout")?.classList.add("is-first-run");

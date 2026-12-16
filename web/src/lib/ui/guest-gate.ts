@@ -79,8 +79,22 @@ export function todayInvite(greet: string, company: string | null = null, slug: 
     <div class="gate-actions"><a class="btn btn-primary btn-lg" href="${ROUTES.diagnostic}">Take the diagnostic</a><a class="btn btn-ghost btn-lg" href="${ROUTES.learn}" data-skip-placement>Skip and start at module 1</a></div></section>${todayExample(company, slug)}</div>`;
 }
 
-export function todayResults(greet: string, line: string): SafeHtml {
+/** The problem a guest's plan opens with, as its Today row. `started` once they've practiced since the diagnostic. */
+export interface GuestFirst {
+  title: string;
+  row: SafeHtml;
+  started: boolean;
+}
+
+export function firstProblemCopy(f: Pick<GuestFirst, "title" | "started">): SafeHtml {
+  return f.started
+    ? html`Next in your plan is <strong>${f.title}</strong>. Everything you've solved so far moves to your account when you sign up`
+    : html`First up is <strong>${f.title}</strong>, and you can try it right now. Anything you solve here moves to your account when you sign up`;
+}
+
+export function todayResults(greet: string, line: string, first: GuestFirst | null = null): SafeHtml {
   return html`<section class="gate" aria-labelledby="greet"><h1 id="greet">${greet}</h1><p class="lede">${line}</p>
+    ${first ? html`<div class="gate-first"><p>${firstProblemCopy(first)}</p><ol class="panel queue" aria-label="Your first problem">${first.row}</ol></div>` : ""}
     <p>A free account turns this into a plan: what to practice each day, when to review, and a schedule that fits your week</p>
     <div class="gate-actions"><a class="btn btn-primary btn-lg" href="${signupToToday()}">Create your free account to start your plan</a><a class="link" href="${ROUTES.diagnostic}">See your full results</a></div></section>`;
 }

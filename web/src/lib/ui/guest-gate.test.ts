@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { featureGate, guestMode, resultsLine } from "./guest-gate";
+import { featureGate, firstProblemCopy, guestMode, resultsLine, todayResults } from "./guest-gate";
+import { html } from "./html";
 
 const name = (t: string) => ({ a: "Arrays and hashing", w: "Sliding window", p: "Two pointers" })[t] ?? t;
 
@@ -40,5 +41,23 @@ describe("guest Progress gate", () => {
       expect(out).toContain("Browse the modules");
       expect(out).not.toContain("/diagnostic");
     }
+  });
+});
+
+describe("guest results", () => {
+  const row = html`<li><a class="qrow" href="/p/valid-anagram">Valid Anagram</a></li>`;
+  it("opens the first planned problem and keeps sign-up as the main action", () => {
+    const out = String(todayResults("Good evening", "You're solid on arrays", { title: "Valid Anagram", row, started: false }));
+    expect(out).toContain('href="/p/valid-anagram"');
+    expect(out.indexOf("/p/valid-anagram")).toBeLessThan(out.indexOf("btn-primary"));
+    expect(out).toContain("Create your free account to start your plan");
+  });
+  it("says solves carry over, and calls it next once they've practiced", () => {
+    expect(String(firstProblemCopy({ title: "Valid Anagram", started: false }))).toContain("First up is <strong>Valid Anagram</strong>, and you can try it right now");
+    expect(String(firstProblemCopy({ title: "Two Sum", started: true }))).toContain("Next in your plan is <strong>Two Sum</strong>");
+    expect(String(firstProblemCopy({ title: "Two Sum", started: true }))).toContain("moves to your account when you sign up");
+  });
+  it("leaves the row out when no problem could be picked", () => {
+    expect(String(todayResults("Hi", "Line"))).not.toContain("gate-first");
   });
 });
