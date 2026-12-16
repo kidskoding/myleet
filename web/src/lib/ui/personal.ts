@@ -4,7 +4,7 @@
 // Every sentence comes from the core (planner / skill model); these only lay it out.
 import { sentenceCase } from "../display";
 import { fmtM } from "../schedule";
-import type { AttemptFeedback, Forecast, Insight, PlanFixes, PlanItem, PlanNote, PlanTag, Skill, SkillLevel, WhyChip } from "../types";
+import type { AttemptFeedback, Forecast, Insight, Level, PlanFixes, PlanItem, PlanNote, PlanTag, Skill, SkillLevel, WhyChip } from "../types";
 import { tag, type TagKind } from "./bits";
 import { html, raw, type SafeHtml } from "./html";
 import { icon, isIcon } from "./icons";
@@ -19,6 +19,10 @@ export const TAG_OF: Record<PlanTag, { kind: TagKind; label: string; dot?: boole
   mock: { kind: "outline", label: "Mock", dot: false },
   check: { kind: "outline", label: "Check-in" },
 };
+
+/** A diagnostic verdict, the same on the results page and on Skills. */
+const PLACEMENT_TAG: Record<Level, [TagKind, string]> = { strong: ["pass", "Strong"], spotted: ["progress", "Spotted"], shaky: ["due", "Shaky"], "start here": ["new", "Start here"] };
+export const placementTag = (l: Level): SafeHtml => tag(...PLACEMENT_TAG[l]);
 
 export function reasonTag(t: PlanTag): SafeHtml {
   const o = TAG_OF[t];

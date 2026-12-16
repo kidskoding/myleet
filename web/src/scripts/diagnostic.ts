@@ -35,6 +35,7 @@ import type { Level } from "../lib/types";
 import { diff, kbd, modChip, plural, tag } from "../lib/ui/bits";
 import { html, raw, render, type SafeHtml } from "../lib/ui/html";
 import { icon } from "../lib/ui/icons";
+import { placementTag } from "../lib/ui/personal";
 import { leetcodeSlug } from "../components/workspace/statement";
 import { mountTarget } from "../components/diagnostic/Target";
 import { localDay } from "../lib/streak";
@@ -201,12 +202,6 @@ function codingView(s: DiagnosticState, grades: (Grade | null)[]): SafeHtml {
     </section>`;
 }
 
-const LEVEL: Record<Level, SafeHtml> = {
-  strong: tag("pass", "Strong"),
-  spotted: tag("progress", "Spotted"),
-  shaky: tag("due", "Shaky"),
-  "start here": tag("new", "Start here"),
-};
 
 const topicOf = (topic: string) => TOPICS.find((t) => t.id === topic || t.label.toLowerCase().replace(/[:,]/g, "") === topic);
 
@@ -250,7 +245,7 @@ function resultsView(t: TrainerApi, events: string): SafeHtml {
         const f = fmap[it.problem];
         const how = f ? findingText(f, label(it.topic)) : ({ skipped: `you chose "I don't know this yet"`, failed: "missed", hinted: "right, but slow or with help", spotted: "spotted the pattern right away", clean: "" }[it.outcome] ?? "");
         const mi = c.catalog.modules.findIndex((m) => m.id === topicOf(it.topic)?.module);
-        return html`<li class="rise" style="--i:${i}">${mi >= 0 ? modChip(mi) : html`<span></span>`}<span class="name">${label(it.topic)}</span><span class="src">${title(it.problem)}${how ? (f ? `. ${how}` : `, ${how}`) : ""}</span>${LEVEL[it.level]}</li>`;
+        return html`<li class="rise" style="--i:${i}">${mi >= 0 ? modChip(mi) : html`<span></span>`}<span class="name">${label(it.topic)}</span><span class="src">${title(it.problem)}${how ? (f ? `. ${how}` : `, ${how}`) : ""}</span>${placementTag(it.level)}</li>`;
       })}</ul>
     </section>
     <section class="dres-sec start-at" aria-labelledby="dr-week">
@@ -259,7 +254,7 @@ function resultsView(t: TrainerApi, events: string): SafeHtml {
       ${week ? html`<p>Your first week has ${plural(week.problems, "problem")} at ${plural(readPrefs().plan.dailyMinutes ?? 60, "minute")} a day. You can change the time after you sign up</p><div class="tech">${week.techniques.slice(0, 5).map((x) => tag("new", x))}</div>` : ""}
       ${firstNew.length ? html`<ol>${firstNew.map((x) => html`<li>${x.title}</li>`)}</ol>` : ""}
     </section>
-    <div class="next"><button class="btn btn-ghost btn-flush" type="button" data-retake>Take it again</button></div>
+    <div class="next"><button class="btn btn-ghost btn-flush" type="button" data-retake>Take it again</button>${me ? html`<a class="link" href="${ROUTES.skills}">See it on Skills</a>` : ""}</div>
     <aside class="l2 save" aria-labelledby="dr-save">
         <h2 id="dr-save">${me ? "Your plan is ready" : "Save this plan"}</h2>
         <p>${me ? "It starts with the patterns you missed" : "A free account keeps this plan and your progress on every device"}</p>
