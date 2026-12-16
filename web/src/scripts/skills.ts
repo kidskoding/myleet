@@ -1,8 +1,12 @@
-// Skills (/progress/skills): weak spots with their evidence and one next step each, and
-// the skill map of every technique. All text comes from the wasm skill model.
+// Skills (/progress/skills): weak spots with their evidence and one next step each, what
+// the diagnostic found per pattern, and the skill map of every technique. Weak spots come
+// from the wasm skill model; the diagnostic read comes from lib/skills-diagnostic.
 import { sentenceCase } from "../lib/display";
 import { planSettings } from "../lib/prefs";
 import { readEvents } from "../lib/progress";
+import { parseEvents } from "../lib/attempts";
+import { countsLine } from "../lib/diagnostic";
+import { diagnosticRead, UNSTARTED_PLACED, readFor, readForModule, showRead, sinceText, type DiagnosticRead, type TopicRead } from "../lib/skills-diagnostic";
 import { problemHref, ROUTES } from "../lib/routes";
 import { loadCatalog } from "../lib/catalog";
 import { bold } from "../lib/ui/emphasis";
@@ -10,11 +14,11 @@ import { dateOf, isoDay, weekdayIndex, DAY_LONG } from "../lib/schedule";
 import { actionHref, CARDS_SHOWN, causeCounts, CAUSE_WORD, inPlanOn, skillsState, spotList } from "../lib/skills-view";
 import { loadTrainer } from "../lib/trainer";
 import type { HabitStat, MistakeProfile, Plan, Skill, SkillAction } from "../lib/types";
-import { bar, tag } from "../lib/ui/bits";
+import { bar, plural, tag } from "../lib/ui/bits";
 import { html, render, type SafeHtml } from "../lib/ui/html";
 import { errorPanel } from "../lib/ui/overlay";
 import { icon, type IconName } from "../lib/ui/icons";
-import { confidence, LEVEL_WORD, LEVELS, levelIndex, trend } from "../lib/ui/personal";
+import { confidence, LEVEL_WORD, LEVELS, levelIndex, placementTag, trend } from "../lib/ui/personal";
 
 interface Ctx {
   skills: Skill[];
@@ -23,6 +27,9 @@ interface Ctx {
   mistakes: MistakeProfile | null;
   /** Problem id to title, for the problems a mistake showed up in. */
   titles: Map<string, string>;
+  /** The latest diagnostic, and `read` once paint decides the page should show it. */
+  all: DiagnosticRead | null;
+  read: DiagnosticRead | null;
 }
 
 const MODE_KEY = "myleet:skills-mode";
@@ -56,7 +63,10 @@ const ACTION_ICON: Record<SkillAction["kind"], IconName> = {
 
 function whenPlanned(c: Ctx, a: SkillAction): string | null {
   const d = inPlanOn(c.plan, a.problem);
-  if (!d) return null;
+  return d ? plannedText(c, d) : null;
+}
+
+function plannedText(c: Ctx, d: string): string {
   const diff = Math.round((dateOf(d).getTime() - dateOf(c.today).getTime()) / 86_400_000);
   const when = diff === 0 ? "for tonight" : diff === 1 ? "for tomorrow" : `for ${DAY_LONG[weekdayIndex(d)]}`;
   return diff === 0 ? `Planned ${when}. Starting it here is the same session` : `Planned ${when}. Starting it now moves it up`;
@@ -120,7 +130,8 @@ function skillMap(c: Ctx, low: boolean): SafeHtml {
   }
   return html`<div class="panel map" role="grid" aria-label="Skill map: every technique by module" data-map>${mods.map((m) => {
     const started = m.ts.filter((s) => (s.evidence.attempts ?? 0) > 0).length;
-    return html`<div class="mrow" role="row"><h3 role="rowheader">${m.title}<small>${started ? `${started} of ${m.ts.length} started` : "Not started"}</small></h3><div class="cells">${m.ts.map((s) => mapCell(s, low))}</div></div>`;
+    const placed = started ? undefined : readForModule(c.read, m.id);
+    return html`<div class="mrow" role="row"><h3 role="rowheader">${m.title}<small>${started ? `${started} of ${m.ts.length} started` : placed ? UNSTARTED_PLACED[placed.level] : "Not started"}</small></h3><div class="cells">${m.ts.map((s) => mapCell(s, low))}</div></div>`;
   })}</div>`;
 }
 
@@ -139,6 +150,7 @@ function detail(c: Ctx, s: Skill): SafeHtml {
   return html`<div class="dr-head"><div><h2 id="dt-h">${s.technique_title}</h2><p>${s.module_title}, technique ${s.technique_number} of ${s.techniques_in_module}. ${s.total} problems, ${s.seen} started</p></div><button type="button" class="icon-btn" data-close aria-label="Close (Esc)">${icon("x")}</button></div>
     <div class="lvlrow" aria-label="Level: ${LEVEL_WORD[s.level]}">${LEVELS.map((l, i) => html`<span class="${i === li ? "on" : ""}" style="--lvl:var(--lvl-${i})">${LEVEL_WORD[l]}</span>`)}</div>
     <div class="dmeta">${trend(s.trend, s.recent)}${confidence(s)}</div>
+    ${diagnosticNote(readFor(c.read, s))}
     ${s.diagnosis ? html`<div class="dsec"><h3>Diagnosis</h3><p class="diag">${s.diagnosis.replace(/\.$/, "")}</p></div>` : html`<div class="dsec"><p class="fineprint">Complete a few attempts to see which parts need practice</p></div>`}
     <div class="dsec"><h3>Where attempts went wrong</h3><div class="causes">${causeCounts(s).map(
       ([k, n]) => html`<div><span>${CAUSE_WORD[k]}</span>${bar([{ value: n / max, kind: "c" }])}<b>${n}</b></div>`,
@@ -156,6 +168,33 @@ function detail(c: Ctx, s: Skill): SafeHtml {
           (a) => html`<li>${icon(ACTION_ICON[a.kind])}<a href="${actionHref(s, a)}">${a.title}<small>${a.reason}.${whenPlanned(c, a) ? ` ${whenPlanned(c, a)}` : ""}</small></a><span class="m">${a.minutes}m</span></li>`,
         )}</ul></div>`
       : ""}`;
+}
+
+function diagnosticNote(r: TopicRead | undefined): SafeHtml {
+  if (!r) return html``;
+  const since = sinceText(r.since);
+  return html`<div class="dsec"><h3>Your diagnostic ${placementTag(r.level)}</h3><p class="diag">${r.text}, on ${r.problemTitle}</p>${since ? html`<p class="fineprint">${since}</p>` : ""}</div>`;
+}
+
+function diagnosticRow(c: Ctx, r: TopicRead): SafeHtml {
+  const s = r.step;
+  const since = sinceText(r.since);
+  return html`<li><div class="hb-main"><div class="spot-top">${placementTag(r.level)}</div><h3>${r.topic.label}<small>${r.problemTitle}</small></h3><p class="diag">${r.text}</p>${since ? html`<p class="hb-tip">${icon("repeat")}<span>${since}</span></p>` : ""}</div>
+    <div class="hb-probs"><h4>Next step</h4>${
+      s
+        ? html`<ul class="alts"><li>${icon(s.kind === "note" ? "book-open" : "arrow-right")}<a href="${s.href}">${s.title}<small>${s.planned ? plannedText(c, s.planned) : s.reason}</small></a><span class="m">${s.minutes}m</span></li></ul>`
+        : html`<p class="fineprint">You've tried every problem in this pattern. Your reviews keep it fresh</p>`
+    }</div></li>`;
+}
+
+/** What the diagnostic found per pattern: a first read before practice says more. */
+function diagnosticSection(c: Ctx): SafeHtml {
+  const r = c.read;
+  if (!r) return html``;
+  const n = (l: TopicRead["level"]) => r.topics.filter((t) => t.level === l).length;
+  const counts = countsLine({ strong: n("strong"), spotted: n("spotted"), shaky: n("shaky"), start: n("start here") });
+  return html`<section class="sec" id="diagnostic" aria-labelledby="dg-h"><div class="section-head"><h2 id="dg-h">From your diagnostic</h2><span class="meta">You took it on ${fmtDay(isoDay(new Date(r.at)))}, with ${counts}</span></div>
+    <ul class="panel habits">${r.topics.map((t) => diagnosticRow(c, t))}</ul></section>`;
 }
 
 function habitRow(c: Ctx, h: HabitStat): SafeHtml {
@@ -179,13 +218,15 @@ function paint(): void {
   const c = ctx;
   if (!el || !c) return;
   const state = skillsState(c.skills);
+  c.read = showRead(c.all, state === "empty" || state === "low-data", Date.now()) ? c.all : null;
   const recent = c.skills.reduce((n, s) => n + s.recent, 0);
   const total = c.skills.reduce((n, s) => n + (s.evidence.attempts ?? 0), 0);
   const back = html`<a class="back" href="${ROUTES.progress}">${icon("arrow-left")}Progress</a>`;
   if (state === "empty") {
     render(
       el,
-      html`${back}<header class="head"><div><h1>Skills</h1></div></header>
+      html`${back}<header class="head"><div><h1>Skills</h1>${c.read ? html`<p class="lede">Your diagnostic gave a first read on ${plural(c.read.topics.length, "pattern")}. Every attempt from here adds to it</p>` : ""}</div></header>
+      ${diagnosticSection(c)}
       <div class="panel empty"><div><h2>Weak spots show up after about 10 attempts</h2><p>You've made ${total} so far. Each attempt records how it went: clean, a hint, over time, or a miss, and where it went wrong. Once a technique has a few, this page says what's holding it back and what to do about it</p><div style="margin-top:var(--space-5)"><a class="btn btn-primary" href="${ROUTES.today}">Practice on Today</a></div></div>
         <div><h3>What it looks for</h3><ol><li><b>Can't start.</b> No test passed before you stopped</li><li><b>Wrong approach.</b> You needed a hint or a restart to find the idea</li><li><b>Edge cases.</b> Most tests passed; an empty input or a boundary failed</li><li><b>Too slow.</b> Clean, but past the time target</li><li><b>Forgetting.</b> Clean once, then missed on a later review</li></ol></div></div>
       ${mistakesSection(c)}
@@ -219,6 +260,7 @@ function paint(): void {
         <ol class="spots">${ordered.map((s, i) => spotCard(c, s, i, m === "module"))}</ol>
         ${spots.length > CARDS_SHOWN && !showAll ? html`<button type="button" class="btn btn-ghost spots-more" data-more>Show ${spots.length - CARDS_SHOWN} more</button>` : ""}</section>`}
     ${mistakesSection(c)}
+    ${diagnosticSection(c)}
     <section class="sec" aria-labelledby="map-h"><div class="section-head"><h2 id="map-h">Skill map</h2><span class="meta">${new Set(c.skills.map((s) => s.module)).size} modules, ${c.skills.length} techniques. Select a technique to see its attempt history</span></div>
       <div class="map-legend" aria-label="How to read the map"><span><i style="background:var(--lvl-0)"></i>New</span><span><i style="background:var(--lvl-1)"></i>Shaky</span><span><i style="background:var(--lvl-2)"></i>Building</span><span><i style="background:var(--lvl-3)"></i>Solid</span><span><i style="background:var(--lvl-4)"></i>Strong</span><span><i class="faint"></i>Fewer than 4 attempts: limited history</span><span class="weakw"><i class="wk"></i>Weak spot</span><span>${icon("trending-up")}Improving</span><span>${icon("trending-down")}Slipping</span></div>
       ${skillMap(c, low)}</section>`,
@@ -339,11 +381,17 @@ async function init(): Promise<void> {
     } catch {
       plan = null;
     }
-    ctx = { skills, plan, today: isoDay(now), mistakes, titles };
+    let all: DiagnosticRead | null = null;
+    try {
+      all = cat ? diagnosticRead(cat.catalog, t.placement(events).result?.items, parseEvents(events), plan) : null;
+    } catch {
+      all = null;
+    }
+    ctx = { skills, plan, today: isoDay(now), mistakes, titles, all, read: null };
     paint();
     const hash = decodeURIComponent(location.hash.slice(1));
     if (hash.includes("/")) openDetail(hash);
-    else if (hash === "mistakes") document.getElementById("mistakes")?.scrollIntoView({ block: "start" });
+    else if (hash === "mistakes" || hash === "diagnostic") document.getElementById(hash)?.scrollIntoView({ block: "start" });
   } catch {
     render(
       root(),
