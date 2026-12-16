@@ -306,6 +306,11 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 .sc { color: var(--syn-comment); font-style: italic; }
 .so { color: var(--syn-operator); }
 .sp { color: var(--syn-punct); }
+.sf { color: var(--syn-def); }
+.sy { color: var(--syn-type); }
+.sv { color: var(--syn-member); }
+.sa { color: var(--syn-param); }
+.se { color: var(--syn-escape); }
 .sd .sb, .sb .sd { color: var(--syn-def); }
 .cm-marks .cm-gutterElement { width: 16px; display: grid; place-items: center; cursor: default; }
 .cm-mark { display: block; width: 8px; height: 8px; border-radius: 50%; }

@@ -1,8 +1,8 @@
 // Builds the CodeMirror 6 editor for the learner's solution: the language, the token theme,
 // brackets, multi-cursor, smart indent, folding, search/replace, failing-test markers, and
 // optional Vim and minimap (loaded on demand, so they cost nothing when off). Python also
-// gets jedi smarts and ruff lint; JavaScript and TypeScript get CodeMirror's own completion, and C++
-// gets highlighting.
+// gets jedi smarts and ruff lint; JavaScript and TypeScript get CodeMirror's own completion.
+// Colors come from tree-sitter once its grammar loads (Neovim's rules), Lezer until then.
 
 import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap, startCompletion } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
@@ -43,6 +43,8 @@ import { failingLines, markers, setFailures, setLintLines, type FailMark } from 
 import type { EditorSettings } from "./settings";
 import { closeSmartsPopups, completionSource, kindColumn, showDocsAtCursor, smartsExtensions, type Smarts } from "./smarts";
 import { editorTheme } from "./theme";
+import { loadHighlighter, readyHighlighter } from "./treesitter/load";
+import { treeSitterHighlighting } from "./treesitter/plugin";
 
 export interface EditorOptions {
   parent: HTMLElement;
@@ -120,6 +122,7 @@ export function createEditor(o: EditorOptions): CodeEditor {
   const lazyC = new Compartment();
   const langC = new Compartment();
   const lintC = new Compartment();
+  const colorC = new Compartment();
   let forEachDiagnostic: typeof import("@codemirror/lint").forEachDiagnostic | null = null;
   let settings = o.settings;
   let vimOn = false;
@@ -137,7 +140,18 @@ export function createEditor(o: EditorOptions): CodeEditor {
           ]
         : autocompletion({ icons: false, activateOnTypingDelay: 60 });
 
-  const syntax = (l: Lang): Extension => (l === "python" ? [python(), dedentAfterExit, builtins] : l === "cpp" ? cpp() : javascript({ typescript: l === "typescript" }));
+  const syntax = (l: Lang): Extension => (l === "python" ? [python(), dedentAfterExit] : l === "cpp" ? cpp() : javascript({ typescript: l === "typescript" }));
+  const colors = (l: Lang): Extension => {
+    const hl = readyHighlighter(l);
+    return hl ? treeSitterHighlighting(hl) : [syntaxHighlighting(synHighlighter), l === "python" ? builtins : []];
+  };
+  let destroyed = false;
+  const upgradeColors = (l: Lang) => {
+    if (readyHighlighter(l)) return;
+    void loadHighlighter(l).then((hl) => {
+      if (hl && l === lang && !destroyed) view.dispatch({ effects: colorC.reconfigure(treeSitterHighlighting(hl)) });
+    });
+  };
   const lint = (): Extension => (lang === "python" && lintExt ? lintExt : []);
   const label = (l: Lang) => EditorView.contentAttributes.of({ "aria-label": `Code editor, ${LANGS[l].label}` });
 
@@ -155,7 +169,7 @@ export function createEditor(o: EditorOptions): CodeEditor {
       dropCursor(),
       EditorState.allowMultipleSelections.of(true),
       indentOnInput(),
-      syntaxHighlighting(synHighlighter),
+      colorC.of(colors(lang)),
       bracketMatching(),
       closeBrackets(),
       codeFolding({ placeholderText: "…" }),
@@ -202,6 +216,7 @@ export function createEditor(o: EditorOptions): CodeEditor {
   });
 
   const view = new EditorView({ state, parent: o.parent });
+  upgradeColors(lang);
   void Promise.all([import("@codemirror/search"), import("@codemirror/lint"), import("./lint")]).then(([s, cmLint, l]) => {
     forEachDiagnostic = cmLint.forEachDiagnostic;
     lintExt = l.ruffLinter(o.ruff, o.onLint);
@@ -242,12 +257,14 @@ export function createEditor(o: EditorOptions): CodeEditor {
       view.dispatch({
         effects: [
           langC.reconfigure([syntax(l), label(l)]),
+          colorC.reconfigure(colors(l)),
           completeC.reconfigure(completion(settings.autocomplete)),
           lintC.reconfigure(lint()),
           setLintLines.of(new Map()),
           setFailures.of([]),
         ],
       });
+      upgradeColors(l);
     },
     async applySettings(s) {
       settings = s;
@@ -327,7 +344,10 @@ export function createEditor(o: EditorOptions): CodeEditor {
     setReadOnly(on) {
       view.dispatch({ effects: roC.reconfigure(on ? [EditorState.readOnly.of(true), EditorView.editable.of(false)] : []) });
     },
-    destroy: () => view.destroy(),
+    destroy() {
+      destroyed = true;
+      view.destroy();
+    },
   };
   if (settings.vim || settings.minimap) void editor.applySettings(settings);
   return editor;
