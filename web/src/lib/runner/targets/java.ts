@@ -131,7 +131,7 @@ export function declaredTypes(code: string, name: string, count: number): string
     }
     if (types.length === count) found.push(types);
   }
-  return found.length === 1 ? found[0] : null;
+  return found.length === 1 ? found[0]! : null;
 }
 
 /**
