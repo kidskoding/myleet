@@ -383,6 +383,24 @@ describe("Java through the bridge", () => {
     expect(await message("reverse-bits", code)).toBe("OverflowError: a test passed 4294967295, which doesn't fit in an int. Try long");
   }, 60_000);
 
+  it("reads the starter's method when an overload of it comes first", async () => {
+    const code = [
+      "class Solution {",
+      "    private long reverseBits(long n, int bits) {",
+      "        long r = 0;",
+      "        for (int i = 0; i < bits; i++, n >>= 1) r = (r << 1) | (n & 1);",
+      "        return r;",
+      "    }",
+      "",
+      "    public long reverseBits(long n) {",
+      "        return reverseBits(n, 32);",
+      "    }",
+      "}",
+    ].join("\n");
+    const r = await run("java", "reverse-bits", code);
+    expect(r.passed).toBe(r.total);
+  }, 60_000);
+
   it("names runaway recursion", async () => {
     const code = "class Solution {\n    public int maxDepth(TreeNode root) {\n        return 1 + maxDepth(root);\n    }\n}";
     expect(await message("maximum-depth-of-binary-tree", code)).toMatch(/^StackOverflowError: /);

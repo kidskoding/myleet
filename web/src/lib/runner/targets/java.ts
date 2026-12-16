@@ -69,7 +69,7 @@ function sameField(t: Ty, v: string, was: string): string {
   if (t.k === "node" || (t.k === "opt" && t.of.k === "node")) return `${v} == ${was}`;
   // A list can change in place, so a tree with one never counts as unchanged.
   if (t.k === "list" || (t.k === "opt" && t.of.k === "list")) return "false";
-  return `Objects.equals(${v}, ${was})`;
+  return `java.util.Objects.equals(${v}, ${was})`;
 }
 
 function nodeType(n: NodeClass): string {
@@ -111,25 +111,27 @@ type Wide = "long" | "double" | null;
 
 const ints = (t: Ty): boolean => t.k === "int" || ((t.k === "list" || t.k === "opt") && ints(t.of));
 
-/** The parameter types the learner's own declaration of `name` gives, or null when it has none. */
-export function declaredTypes(code: string, name: string): string[] | null {
-  const m = new RegExp(`\\b${name}\\s*\\(([^()]*)\\)\\s*(?:throws\\s+[\\w.,\\s]+)?\\{`).exec(code);
-  if (!m) return null;
-  const types: string[] = [];
-  let depth = 0;
-  let at = 0;
-  const text = m[1] + ",";
-  for (let k = 0; k < text.length; k++) {
-    const ch = text[k];
-    if (ch === "<") depth++;
-    else if (ch === ">") depth--;
-    else if (ch === "," && depth === 0) {
-      const p = text.slice(at, k).replace(/@\w+/g, "").replace(/\bfinal\b/g, "").trim();
-      if (p) types.push(p.replace(/\s*\b\w+$/, ""));
-      at = k + 1;
+/** The parameter types of the learner's one declaration of `name` that takes `count` parameters. */
+export function declaredTypes(code: string, name: string, count: number): string[] | null {
+  const found: string[][] = [];
+  for (const m of code.matchAll(new RegExp(`\\b${name}\\s*\\(([^()]*)\\)\\s*(?:throws\\s+[\\w.,\\s]+)?\\{`, "g"))) {
+    const types: string[] = [];
+    let depth = 0;
+    let at = 0;
+    const text = m[1] + ",";
+    for (let k = 0; k < text.length; k++) {
+      const ch = text[k];
+      if (ch === "<") depth++;
+      else if (ch === ">") depth--;
+      else if (ch === "," && depth === 0) {
+        const p = text.slice(at, k).replace(/@\w+/g, "").replace(/\bfinal\b/g, "").trim();
+        if (p) types.push(p.replace(/\s*\b\w+$/, ""));
+        at = k + 1;
+      }
     }
+    if (types.length === count) found.push(types);
   }
-  return types;
+  return found.length === 1 ? found[0] : null;
 }
 
 /**
@@ -173,19 +175,19 @@ const returns = (t: Ty) => t.k !== "none";
 
 function callFunction(f: Fn, code: string): string {
   const name = javaName(f.name);
-  return [`  if (kind == 0 && name.equals("${f.name}")) {`, "    Solution s = new Solution();", ...call(f.params, false, (a) => `s.${name}(${a})`, returns(f.ret), declaredTypes(code, name)), "  }"].join("\n");
+  return [`  if (kind == 0 && name.equals("${f.name}")) {`, "    Solution s = new Solution();", ...call(f.params, false, (a) => `s.${name}(${a})`, returns(f.ret), declaredTypes(code, name, f.params.length)), "  }"].join("\n");
 }
 
 function construct(d: Design, code: string): string {
   return [
     `  if (kind == 1 && name.equals("${d.name}")) {`,
-    ...call(d.init, true, (a) => `new ${d.name}(${a})`, true, declaredTypes(code, d.name)),
+    ...call(d.init, true, (a) => `new ${d.name}(${a})`, true, declaredTypes(code, d.name, d.init.length)),
     "  }",
     ...d.methods.map((m) =>
       [
         `  if (kind == 2 && name.equals("${m.name}") && Myleet.handle(handle) instanceof ${d.name}) {`,
         `    ${d.name} o = (${d.name}) Myleet.handle(handle);`,
-        ...call(m.params, false, (a) => `o.${javaName(m.name)}(${a})`, returns(m.ret), declaredTypes(code, javaName(m.name))),
+        ...call(m.params, false, (a) => `o.${javaName(m.name)}(${a})`, returns(m.ret), declaredTypes(code, javaName(m.name), m.params.length)),
         "  }",
       ].join("\n"),
     ),
@@ -467,9 +469,9 @@ export function compileJava(code: string, spec: Spec, onProgress?: (p: BuildProg
 
 const TRAPS: [RegExp, string, string][] = [
   [/null pointer/i, "NullPointerException", "your code used something that is null, often a node past the end of a list or tree"],
-  [/array element access out of bounds|out of bounds/i, "ArrayIndexOutOfBoundsException", "an index past the end of an array"],
+  [/array element access out of bounds/i, "ArrayIndexOutOfBoundsException", "an index past the end of an array"],
   [/divide by zero|division by zero|remainder by zero/i, "ArithmeticException", "/ by zero"],
-  [/illegal cast|cast/i, "ClassCastException", "your code cast a value to a type it doesn't have"],
+  [/illegal cast/i, "ClassCastException", "your code cast a value to a type it doesn't have"],
 ];
 
 function trapMessage(e: unknown): { name: string; message: string } {

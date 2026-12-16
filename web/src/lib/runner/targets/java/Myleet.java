@@ -212,6 +212,10 @@ final class Myleet {
   // Readers, one per type a parameter or a node field can have.
 
   static int i(Parser P) {
+    if (P.lit("null")) {
+      fail("TypeError", "a test passed None where your code takes an int");
+      return 0;
+    }
     if (P.lit("true")) return 1;
     if (P.lit("false")) return 0;
     Num n = P.num();
@@ -228,6 +232,10 @@ final class Myleet {
   }
 
   static long l(Parser P) {
+    if (P.lit("null")) {
+      fail("TypeError", "a test passed None where your code takes a long");
+      return 0;
+    }
     if (P.lit("true")) return 1;
     if (P.lit("false")) return 0;
     Num n = P.num();
@@ -244,6 +252,10 @@ final class Myleet {
   }
 
   static double d(Parser P) {
+    if (P.lit("null")) {
+      fail("TypeError", "a test passed None where your code takes a double");
+      return 0;
+    }
     Num n = P.num();
     if (!n.ok) P.bad();
     return n.d;
@@ -900,6 +912,10 @@ final class Myleet {
   static final HashMap<String, String> HINTS = new HashMap<>();
 
   static {
+    HINTS.put("NullPointerException", "your code used something that is null, often a node past the end of a list or tree");
+    HINTS.put("ArrayIndexOutOfBoundsException", "an index past the end of an array");
+    HINTS.put("ArithmeticException", "/ by zero");
+    HINTS.put("ClassCastException", "your code cast a value to a type it doesn't have");
     HINTS.put("IndexOutOfBoundsException", "an index past the end of a list or string");
     HINTS.put("StringIndexOutOfBoundsException", "an index past the end of a string");
     HINTS.put("NoSuchElementException", "your code asked an empty collection for an element, often pop or peek on an empty stack or queue");
