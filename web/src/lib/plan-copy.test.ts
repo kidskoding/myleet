@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { memoryStorage } from "./memory-storage";
 import { catchUp, checkinDay, drawerLede, forecastLead, headCopy, onTrackLine, paceLine, proseMinutes, progressLine, weekRecap, weeklyCheckin } from "./plan-copy";
-import { recordPlanned, standing } from "./plan-progress";
+import { recordPlanned, standing, unplannedDay } from "./plan-progress";
 import type { Availability, Forecast, Plan } from "./types";
 
 beforeEach(() => {
@@ -123,6 +123,18 @@ describe("Plan copy", () => {
     expect(onTrackLine(s, "2026-12-15")).toBe("You've kept one of your last two sessions, and you're right on pace for Dec 15");
     expect(onTrackLine(s, "2026-12-15", "Meta")).toBe("You've kept one of your last two sessions, and you're right on pace for Meta on Dec 15");
     expect(catchUp(s)?.title).toBe("Saturday's session didn't happen");
+  });
+
+  it("reads a past day with no plan record from the event log", () => {
+    const t = (h: number, m = 0) => new Date(2026, 10, 13, h, m).toISOString();
+    const events = [
+      { t: t(19), kind: "started", problem: "a", attempt: "x", mode: "practice" },
+      { t: t(20, 10), kind: "passed", problem: "a", attempt: "x", mode: "practice" },
+    ]
+      .map((e) => JSON.stringify(e))
+      .join("\n");
+    expect(unplannedDay(events, "2026-11-13")).toBe("Practiced 1 h 10");
+    expect(unplannedDay(events, "2026-11-14")).toBe("No practice");
   });
 
   it("never counts a slipped day as kept, so the check-in and catch-up agree", () => {

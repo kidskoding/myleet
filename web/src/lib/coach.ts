@@ -135,7 +135,7 @@ function summaryText({ items, skills, daysLeft, now, leetcodeWeak, sets, focus, 
   const more = nNew - nTheme;
   const extra = more > 0 ? ` and then work through ${more === 1 ? "one more from another topic" : `${num(more)} more from other topics`}` : "";
   const run = reviews ? `warm up with ${reviews === 1 ? "a quick review" : `${num(reviews)} quick reviews`}, then work through ${work}${extra.replace(" and then work through", " and")}` : `start with ${work}${extra}`;
-  const move = outcome ? ` Solve ${nTheme === 1 ? "it" : "them"} cleanly and ${outcome}.` : "";
+  const move = outcome ? ` Solve ${nTheme === 1 ? "it" : "them"} cleanly and ${outcome}` : "";
   const why = out.join(" ");
   if (!(reviews || move || more > 0)) return why;
   // A short why (no recent miss) shares a paragraph with the plan; with a miss to explain, the plan gets its own.
@@ -181,7 +181,7 @@ export function personalCards(queue: TodayEntry[], skills: Skill[] | null, title
       kind: "weak",
       label: "Still building",
       title: weak.technique_title,
-      body: `It's still ${weak.level}${outcome ? `. A few clean solves and ${outcome}` : ""}.`,
+      body: `It's still ${weak.level}${outcome ? `. A few clean solves and ${outcome}` : ""}`,
       problem: null,
     });
   }
@@ -244,6 +244,12 @@ export function wrapUp(done: { clean: number; total: number; minutes: number }, 
 export function backlogLine(total: number, today: number): string {
   const take = today === 1 ? "the 1 review that has waited longest" : `the ${today} reviews that have waited longest`;
   return `You have ${total} reviews waiting, too many for one day. Today's session covers ${take}, and the rest spread over the next few days`;
+}
+
+/** The review count beside today's minutes. When more are due than today takes, it says so, so Today, Plan and Progress agree. */
+export function reviewCount(today: number, due: number): string {
+  if (due <= today) return `${today} ${today === 1 ? "review" : "reviews"} due`;
+  return `${today} of your ${due} due reviews`;
 }
 
 /** "Why this one" for a review: the last attempt and where a clean pass puts it. */

@@ -6,7 +6,7 @@
   height: var(--topbar-h);
   display: flex; align-items: center; gap: var(--space-6);
   padding-inline: max(var(--gutter), calc((100% - var(--content-max)) / 2 + var(--gutter)));
-  background: color-mix(in srgb, var(--ground) 78%, transparent);
+  background: color-mix(in srgb, var(--ground) 92%, transparent);
   backdrop-filter: blur(14px) saturate(160%);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
 }
@@ -100,7 +100,7 @@
     position: fixed; inset: auto 0 0 0; z-index: var(--z-sticky);
     height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
     padding-bottom: env(safe-area-inset-bottom);
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
     backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
     border-top: 1px solid var(--line);
   }
@@ -836,6 +836,8 @@ details.overlap summary { cursor: pointer; color: var(--accent); font-weight: 60
   .topbar :is(.icon-btn, .search-trigger, .streak, .avatar) { min-width: 44px; min-height: 44px; }
   .btn-sm { --h: 44px; }
 }
+/* A guest's streak chip, Sign in and Sign up don't fit a phone; the sign-up page links to sign in. */
+@media (max-width: 480px) { .topbar [data-signin-link="in"] { display: none; } }
 
 /* Company search dialog (mock page, interviews) */
 .company-picked { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); }

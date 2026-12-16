@@ -1,11 +1,10 @@
 ---
 // The problem workspace. Its own document: the workspace bar replaces the app's top bar,
 // and a full page load keeps the editor, runner and timer lifecycle simple.
-import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource-variable/geist/wght.css";
 import "@fontsource-variable/literata/opsz.css";
 import "@fontsource-variable/jetbrains-mono/wght.css";
-import "@fontsource-variable/jetbrains-mono/wght-italic.css";
-import archivoLatin from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
+import geistLatin from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import monoLatin from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -63,7 +62,7 @@ const canonical = new URL(Astro.url.pathname, site).href;
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={monoLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <script is:inline set:html={movedBootScript(site.origin)} />

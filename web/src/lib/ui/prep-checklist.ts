@@ -80,6 +80,8 @@ export function prepChecklist(pc: PrepCover, companies: ChecklistCompany[], drea
         : "";
   const row = (t: PrepTopic) => {
     const st = state(t);
+    // A topic with attempts behind it isn't starting; the plan is adding new work to it.
+    const begin = t.status === "started" ? "New work picks up" : "Practice starts";
     const text =
       st === "ready"
         ? t.from_leetcode
@@ -89,8 +91,8 @@ export function prepChecklist(pc: PrepCover, companies: ChecklistCompany[], drea
           ? `${t.status === "started" ? "In progress and solid" : "Solid"} by ${dayWord(t.ready_by as string)}`
           : st === "touched"
             ? dream
-              ? `Practice starts ${dayWord(t.practiced_by as string)}`
-              : `Practice starts ${dayWord(t.practiced_by as string)} but won't be solid by ${when}`
+              ? `${begin} ${dayWord(t.practiced_by as string)}`
+              : `${begin} ${dayWord(t.practiced_by as string)} but won't be solid by ${when}`
             : dream
               ? `The plan reaches it after ${when}`
               : `There's no room for it before ${when}`;
@@ -103,13 +105,13 @@ export function prepChecklist(pc: PrepCover, companies: ChecklistCompany[], drea
         : st === "soon"
           ? `by ${dayWord(t.ready_by as string)}`
           : st === "touched"
-            ? `starts ${dayWord(t.practiced_by as string)}`
+            ? `${t.status === "started" ? "more from" : "starts"} ${dayWord(t.practiced_by as string)}`
             : calm
               ? `after ${when}`
               : "no room";
     const mark = st === "soon" && t.status === "started" ? "half" : st;
     // What your results in a topic show, under its name, for any that isn't ready yet.
-    const why = !dream && st !== "ready" && t.why ? sentenceCase(t.why) : "";
+    const why = !dream && st !== "ready" && t.why ? t.why.charAt(0).toUpperCase() + t.why.slice(1) : "";
     return html`<li class="pg-t pg-${st}${calm ? " pg-later" : ""}" title="${why ? `${text}. ${why}` : text}"><span class="pg-mark pg-mark-${mark}" aria-hidden="true">${st === "ready" ? icon("check") : ""}</span><span class="pg-name">${sentenceCase(t.title)}</span>${pc.today === t.title && !tag.includes("today") ? html`<span class="pg-today">Today</span>` : ""}<span class="pg-when" aria-hidden="true">${tag}</span><span class="visually-hidden">${text}${why ? `. ${why}` : ""}</span>${why ? html`<span class="pg-why" aria-hidden="true">${why}</span>` : ""}</li>`;
   };
   // What's coming first, then what's ready, then what's further out.

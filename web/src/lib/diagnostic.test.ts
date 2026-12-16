@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { ItemProgress } from "./attempts";
-import { CODING_MAX, excerpt, findings, findingText, summaryLine, countsLine, gradeAnswer, gradeCoding, nextCoding, OPTIONS, placementItems, QUESTIONS, questions, QUICK_MS, topicById, topicProblems, type DiagnosticState, type Finding, type Grade } from "./diagnostic";
+import { CODING_MAX, excerpt, findings, findingText, startCopy, summaryLine, countsLine, gradeAnswer, gradeCoding, nextCoding, OPTIONS, placementItems, QUESTIONS, questions, QUICK_MS, topicById, topicProblems, type DiagnosticState, type Finding, type Grade } from "./diagnostic";
 import { ROOT } from "./test-util";
 import { createTrainer } from "./trainer";
 import type { Catalog } from "./types";
@@ -266,7 +266,27 @@ describe("countsLine", () => {
   });
 });
 
+describe("startCopy", () => {
+  it("leads with the interview when there is one, and with the module otherwise", () => {
+    const a = startCopy({ company: "Google", days: 21, module: "Sliding window" });
+    expect(a.heading).toBe("Your Google interview is in 21 days");
+    expect(a.body).toContain("Google's problems lean on");
+    expect(a.body).toContain("Sliding window is the first pattern you were unsure of");
+    expect(startCopy({ company: "Google", days: 1, module: null }).heading).toBe("Your Google interview is in 1 day");
+    expect(startCopy({ company: null, days: 21, module: "Sliding window" }).heading).toBe("Your first module: Sliding window");
+    expect(startCopy({ company: null, days: null, module: null }).body).toContain("asked most often");
+  });
+});
+
 describe("summaryLine", () => {
+  it("does not count a skipped coding problem as coded", () => {
+    const coded: Finding = { source: "coded", grade: "clean", mins: 3 };
+    const skipped: Finding = { source: "coded", grade: "skipped", mins: null };
+    expect(summaryLine([coded, coded, skipped])).toBe("You coded all 2 problems cleanly");
+  });
+  it("uses an before a vowel", () => {
+    expect(findingText({ source: "answered", grade: "failed" }, "Intervals: sort and sweep")).toContain("for an intervals");
+  });
   it("says more topics only after a coded problem", () => {
     const asked: Finding = { source: "answered", grade: "clean" };
     const coded: Finding = { source: "coded", grade: "clean", mins: 3 };

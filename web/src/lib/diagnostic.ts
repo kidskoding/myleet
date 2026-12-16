@@ -247,7 +247,7 @@ export function findingText(f: Finding, topic: string): string {
   if (f.grade === "clean") return `You spotted the ${t} pattern right away`;
   if (f.grade === "hinted") return `You found the ${t} pattern, but slowly`;
   if (f.grade === "skipped") return `You weren't sure which pattern fits ${t} problems`;
-  return `You picked the wrong pattern for a ${t} problem`;
+  return `You picked the wrong pattern for ${/^[aeiou]/i.test(t) ? "an" : "a"} ${t} problem`;
 }
 
 /** The verdict counts, e.g. "2 patterns strong, 3 spotted and 1 to start on". A verdict with none is left out. */
@@ -260,12 +260,32 @@ export function countsLine(n: { strong: number; spotted: number; shaky: number; 
 
 /** The results headline: what they coded comes first, pattern answers only fill in the rest. */
 export function summaryLine(fs: Finding[]): string {
-  const coded = fs.filter((f) => f.source === "coded");
-  const asked = fs.length - coded.length;
+  // "I don't know this yet" on a coding problem is a finding, but nothing was coded.
+  const coded = fs.filter((f) => f.source === "coded" && f.grade !== "skipped");
+  const asked = fs.filter((f) => f.source !== "coded").length;
   const clean = coded.filter((f) => f.grade === "clean").length;
   const code = !coded.length ? "" : clean === coded.length ? `You coded ${coded.length === 1 ? "your problem" : `all ${coded.length} problems`} cleanly` : `You coded ${coded.length} problem${coded.length === 1 ? "" : "s"}, and ${clean} went cleanly`;
   const rest = asked ? `${code ? "The pattern questions covered" : "Your pattern answers cover"} ${asked}${code ? " more" : ""} topic${asked === 1 ? "" : "s"}` : "";
   return [code, rest].filter(Boolean).join(". ");
+}
+
+/**
+ * The "where you start" block on the results. With an interview on the calendar the plan follows
+ * that company's list, so the block leads with the interview and names the weakest module second,
+ * so it never promises one module and then opens on another.
+ */
+export function startCopy(o: { company: string | null; days: number | null; module: string | null }): { heading: string; body: string } {
+  const mod = o.module;
+  if (o.company && o.days !== null && o.days >= 0) {
+    const when = o.days === 0 ? "today" : o.days === 1 ? "in 1 day" : `in ${o.days} days`;
+    return {
+      heading: `Your ${o.company} interview is ${when}`,
+      body: `Your plan starts on the topics ${o.company}'s problems lean on, and takes the ones you're least ready for first${mod ? `. ${mod} is the first pattern you were unsure of, and you'll reach it as the plan works through them` : ""}`,
+    };
+  }
+  return mod
+    ? { heading: `Your first module: ${mod}`, body: `It's the first pattern you marked "Start here" or got shaky on` }
+    : { heading: "Your first module: the core patterns", body: "Nothing came out shaky, so your plan starts with the patterns asked most often in interviews" };
 }
 
 /**

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { caseName, nextReason, planChange, resultNote, spacingNote, type NextFacts, type ResultFacts } from "./sheet-note";
+import { caseName, stripShared, nextReason, planChange, resultNote, spacingNote, type NextFacts, type ResultFacts } from "./sheet-note";
 import type { Plan } from "./types";
 
 const now = new Date(2026, 10, 15, 9);
@@ -44,11 +44,26 @@ describe("resultNote", () => {
   });
 });
 
+describe("a level that did not move", () => {
+  it("leaves the level out instead of calling it a gain", () => {
+    expect(resultNote(facts({ levelAfter: "solid", levelBefore: "solid" }))).not.toContain("solid");
+    expect(resultNote(facts({ levelAfter: "solid", levelBefore: "building" }))).toContain("Sliding window feels solid now");
+  });
+});
+
 describe("caseName", () => {
   it("humanizes test names and drops generic ones", () => {
     expect(caseName("test_single_element[2]")).toBe("the single element case");
     expect(caseName("test_edge_cases")).toBe("the edge cases");
     expect(caseName("test_example_1")).toBeNull();
+    expect(caseName("test_large_repeat_is_the_last_two_values")).toBe("a large input");
+  });
+  it("drops the function name every test in the run shares", () => {
+    const all = ["test_length_of_lis_empty", "test_length_of_lis_single", "test_length_of_lis_large_sorted[1]"];
+    const [first] = stripShared(["test_length_of_lis_empty"], all);
+    expect(caseName(first ?? "")).toBe("the empty case");
+    expect(stripShared(["test_a"], ["test_a"])).toEqual(["test_a"]);
+    expect(stripShared(["test_two_sum"], ["test_two_sum", "test_two_sum"])).toEqual(["sum"]);
   });
 });
 

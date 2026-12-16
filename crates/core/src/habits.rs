@@ -418,6 +418,30 @@ pub fn insights(
             ),
         });
     }
+    // 5. Attempts that weren't clean, this week against the week before.
+    let week = |from: i64, to: i64| {
+        let w: Vec<&Attempt> = attempts
+            .iter()
+            .filter(|a| (from..=to).contains(&age(a)))
+            .collect();
+        (w.len(), w.iter().filter(|a| !a.clean).count())
+    };
+    let ((n1, m1), (n0, m0)) = (week(0, 6), week(7, 13));
+    if n1 >= MIN_HOUR_ATTEMPTS && n0 >= MIN_HOUR_ATTEMPTS {
+        // Cross-multiplied so the rates compare without rounding.
+        let dir = match (m1 * n0).cmp(&(m0 * n1)) {
+            std::cmp::Ordering::Less => "down from",
+            std::cmp::Ordering::Greater => "up from",
+            std::cmp::Ordering::Equal => "the same as",
+        };
+        out.push(Insight {
+            kind: "not_clean".into(),
+            icon: if dir == "up from" { "trending-up" } else { "trending-down" }.into(),
+            text: format!(
+                "Not clean: **{m1} of {n1} attempts** this week, {dir} {m0} of {n0} the week before."
+            ),
+        });
+    }
     out.truncate(limit);
     out
 }
@@ -554,5 +578,36 @@ mod tests {
             assert!(!i.text.contains('%'), "counts, not percentages: {}", i.text);
         }
         assert_eq!(review_minutes(&c, &events), Some(8));
+    }
+
+    #[test]
+    fn insights_compare_unclean_attempts_week_over_week() {
+        let c = good_catalog();
+        let mut events = Vec::new();
+        for (i, d) in [2, 3, 4, 5, 6].into_iter().enumerate() {
+            events.extend(solve("p-one", &format!("a{i}"), at(11, d, 21, 0), 8, i < 3));
+        }
+        for (i, d) in [9, 10, 11, 12, 13].into_iter().enumerate() {
+            events.extend(solve(
+                "p-two",
+                &format!("b{i}"),
+                at(11, d, 21, 0),
+                8,
+                i == 0,
+            ));
+        }
+        let now = at(11, 14, 20, 0);
+        let ins = insights(&c, &events, now, &chicago(), 10);
+        let rate = ins
+            .iter()
+            .find(|i| i.kind == "not_clean")
+            .expect("clean rate");
+        assert_eq!(
+            rate.text,
+            "Not clean: **1 of 5 attempts** this week, down from 3 of 5 the week before."
+        );
+        // Too little data in either week stays quiet.
+        let few = insights(&c, &events[..events.len() - 6], now, &chicago(), 10);
+        assert!(few.iter().all(|i| i.kind != "not_clean"));
     }
 }

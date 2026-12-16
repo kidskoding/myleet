@@ -5,7 +5,7 @@ import { attempts, parseEvents } from "../../lib/attempts";
 import { companyLogo } from "../../lib/company-logos";
 import { topicName } from "../../lib/goals";
 import { forecastLead, headCopy, INSIGHTS_EMPTY, onTrackLine, paceLine, progressLine } from "../../lib/plan-copy";
-import { readLedger, standing } from "../../lib/plan-progress";
+import { readLedger, standing, unplannedDay } from "../../lib/plan-progress";
 import { readPrefs } from "../../lib/prefs";
 import { ROUTES } from "../../lib/routes";
 import { clock, dateOf, DAY_SHORT, fmtM, isoDay, minuteOf, span, weekdayIndex } from "../../lib/schedule";
@@ -342,7 +342,7 @@ export function Agenda(p: { s: PlanState; c: Ctx }) {
     const head = `${isToday ? "Today, " : ""}${DAY_SHORT[weekdayIndex(d.date)]} ${dateOf(d.date).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`;
     const busy = busyOn(d.date);
     const body = (): JSX.Element => {
-      if (before) return <div class="ag-empty">{was ? STATUS_TEXT[was.status] : "Nothing recorded"}</div>;
+      if (before) return <div class="ag-empty">{was ? STATUS_TEXT[was.status] : unplannedDay(c.events, d.date)}</div>;
       if (d.off) return <div class="ag-off">Day off. Its work moved to the next free windows</div>;
       return (
         <>

@@ -3,7 +3,7 @@
 // days are then compared with what was actually practised (from the event log).
 import { attempts, parseEvents, type Attempt } from "./attempts";
 import { addDays } from "./streak";
-import { isoDay, sittings } from "./schedule";
+import { fmtM, isoDay, sittings } from "./schedule";
 import type { Plan } from "./types";
 
 export type DayStatus = "done" | "partial" | "missed";
@@ -123,6 +123,26 @@ export function standing(plan: Plan, events: string, now: Date = new Date(), led
   const weekAgo = addDays(today, -7);
   const slipped = days.filter((d) => d.date >= weekAgo && (d.status === "missed" || (d.status === "partial" && d.practised < d.planned / 2)));
   return { kept, of, run: runOf(done, today), onPace: plan.summary.on_track, slipped, days };
+}
+
+let memo: { events: string; byDay: Map<string, number> } | null = null;
+
+/**
+ * What a past day shows when the ledger has no plan for it (a new device, or practice from before
+ * the plan existed): the minutes practised that day, taken from the event log.
+ */
+export function unplannedDay(events: string, date: string): string {
+  if (memo?.events !== events) {
+    const byDay = new Map<string, Attempt[]>();
+    for (const a of attempts(parseEvents(events))) {
+      if (a.end === null || !(a.passed || a.gaveUp)) continue;
+      const k = isoDay(new Date(a.end));
+      byDay.set(k, [...(byDay.get(k) ?? []), a]);
+    }
+    memo = { events, byDay: new Map([...byDay].map(([k, list]) => [k, Math.round(sittings(list).reduce((m, s) => m + Math.max(10, (s.end - s.start) / 60_000), 0))])) };
+  }
+  const mins = memo.byDay.get(date) ?? 0;
+  return mins ? `Practiced ${fmtM(mins)}` : "No practice";
 }
 
 /** Minutes the slipped days left undone, for the catch-up note. */

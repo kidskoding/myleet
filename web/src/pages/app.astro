@@ -192,8 +192,12 @@ import Base from "../layouts/Base.astro";
     .today .nextup .rail { order: 3; max-width: 220px; }
     .today .nextup .rail .guide-lbl { display: none; }
     .today .nextup .why { order: 2; grid-template-columns: 1fr 1fr; }
-    .today .nextup .why p { grid-column: 1 / -1; }
+    /* Start comes before the reason so it clears the tab bar on a short phone. */
+    .today .nextup .why p { grid-column: 1 / -1; order: 2; }
+    .today .nextup { margin-top: var(--space-5); }
     .today .nextup .why .btn { width: 100%; }
+    /* The streak already sits in the top bar on a phone. */
+    .today .greet .quiet { display: none; }
   }
 </style>
 

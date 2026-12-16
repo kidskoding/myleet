@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backlogLine, milestone, milestoneLine, momentum, onThisDay, personalCards, reviewWhy, todaySummary, wrapUp } from "./coach";
+import { backlogLine, reviewCount, milestone, milestoneLine, momentum, onThisDay, personalCards, reviewWhy, todaySummary, wrapUp } from "./coach";
 import type { Skill, SkillAttempt, State, TodayEntry } from "./types";
 
 const now = new Date(2026, 10, 15, 9);
@@ -86,7 +86,7 @@ describe("personal cards", () => {
     const skills = [skill({ history: [attempt({ problem: "a", date: "2026-11-13" })] }), skill({ technique_title: "Hashing", level: "solid", need: 0.1 })];
     expect(personalCards(q, skills, title, now)).toEqual([
       { kind: "resume", label: "Jump back in", title: "A", body: "Last time you passed 5 of 7 tests, 2 days ago", problem: "a" },
-      { kind: "weak", label: "Still building", title: "Sliding Window", body: "It's still shaky. A few clean solves and you'll stop needing hints on it.", problem: null },
+      { kind: "weak", label: "Still building", title: "Sliding Window", body: "It's still shaky. A few clean solves and you'll stop needing hints on it", problem: null },
     ]);
   });
   it("leaves the hero's problem and a flagged weak spot to their own cards", () => {
@@ -139,6 +139,14 @@ describe("reviewWhy", () => {
     const lc = { ...entry("lc", "review", { rung: 0 }, 20), why: "overdue 20d: 1-day review, you solved this on LeetCode 3 weeks ago, so let's see if it stuck" };
     expect(reviewWhy(lc, null, now)).toBe("You solved this on LeetCode 3 weeks ago, so let's see if it stuck, and a clean pass now starts to lock it in");
     expect(reviewWhy(entry("x", "review", { rung: 0 }, 2), null, now)).toBe("It came due 2 days ago, and a clean pass starts to lock it in");
+  });
+});
+
+describe("reviewCount", () => {
+  it("says how many of the due reviews today takes when it does not take them all", () => {
+    expect(reviewCount(3, 3)).toBe("3 reviews due");
+    expect(reviewCount(1, 1)).toBe("1 review due");
+    expect(reviewCount(3, 33)).toBe("3 of your 33 due reviews");
   });
 });
 

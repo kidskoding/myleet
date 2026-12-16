@@ -13,7 +13,6 @@ import {
   dueByDay,
   dueWithin,
   firstWhere,
-  insights,
   masteryCounts,
   milestoneList,
   monthGrid,
@@ -35,13 +34,12 @@ import { reminderSupport, requestReminderPermission } from "../lib/reminders";
 import { moduleHref, noteHref, problemHref, ROUTES } from "../lib/routes";
 import { addDays, localDay, recordStats, STREAK_MILESTONES } from "../lib/streak";
 import { loadTrainer, type TrainerApi } from "../lib/trainer";
-import type { ProblemMeta, Skill, State, Stats } from "../lib/types";
+import type { Insight, ProblemMeta, Skill, State, Stats } from "../lib/types";
 import { bar, formatDuration, formatMinutes, plural, tag } from "../lib/ui/bits";
 import { heatmap } from "../lib/ui/heatmap";
 import { signedIn } from "../lib/account";
 import { featureGate, gateSteps } from "../lib/ui/guest-gate";
 import { html, raw, render, type SafeHtml } from "../lib/ui/html";
-import { bold } from "../lib/ui/emphasis";
 import { icon } from "../lib/ui/icons";
 import { displayRung, ladder } from "../lib/ui/ladder";
 import { closeDialog, errorPanel, hideBanner, openDialog, showBanner, toast } from "../lib/ui/overlay";
@@ -49,13 +47,14 @@ import { signupHref } from "../lib/access";
 import { viewEvents } from "../lib/sample";
 import { syncHistory, type MockResult } from "../lib/mock";
 import { eventsBefore, lookbacks, mockTrend, shifts, snapshot, type Shift } from "../lib/since";
-import { LEVEL_WORD, levelIndex } from "../lib/ui/personal";
+import { insightList, LEVEL_WORD, levelIndex } from "../lib/ui/personal";
 
 const WEEKS = 48;
 const MILESTONE_SEEN = "myleet:milestone-seen";
 const CORE_MODULES = 13;
 const DAY_LIST_MAX = 8;
 const PRACTICE_MODES = new Set(["practice", "drill", "interview"]);
+const LONG_DAY_MINS = 180;
 
 interface Ctx {
   t: TrainerApi;
@@ -175,7 +174,9 @@ function dayList(c: Ctx, by: Map<string, DueItem[]>, day: string): SafeHtml {
   if (day < c.today) return html`${head}<p>Past day. Reviews show from today on</p>`;
   if (!items.length) return html`${head}<p>No reviews are due. You can work on new problems today</p>`;
   const more = items.length - DAY_LIST_MAX;
-  return html`${head}<p>${plural(items.length, "review")}, about ${formatMinutes(mins)}. Most overdue first</p>
+  // A backlog too long for one sitting is not today's workload, so it isn't priced in hours.
+  const lede = day === c.today && mins > LONG_DAY_MINS ? `${plural(items.length, "review")} are waiting, which is more than one sitting can hold. Today takes the ones that have waited longest, and the rest spread over the next few days` : `${plural(items.length, "review")}, about ${formatMinutes(mins)}. Most overdue first`;
+  return html`${head}<p>${lede}</p>
     <ol>${items.slice(0, DAY_LIST_MAX).map((x) => {
       const p = c.cat.byId.get(x.id);
       const late = x.overdue ? `, ${x.overdue === 1 ? "1 day" : `${x.overdue} days`} overdue` : "";
@@ -287,11 +288,14 @@ const LEVELS: [SkillLevel, string, number][] = [
   ["new", "New", 0],
 ];
 
-function skillsSection(c: Ctx, skills: Skill[] | null, atts: Attempt[]): SafeHtml {
-  const notes = insights(
-    atts.filter((a) => PRACTICE_MODES.has(a.mode)).map((a) => ({ ...a, clean: finishOf(a, targetSecs(c, a.problem)) === "clean" })),
-    c.now,
-  );
+function skillsSection(c: Ctx, skills: Skill[] | null): SafeHtml {
+  // The same list the Plan page shows its top three of, so the two pages can't disagree.
+  let notes: Insight[] = [];
+  try {
+    notes = c.t.habits(c.events, { now: c.now.getTime(), limit: 8 }).insights;
+  } catch {
+    notes = [];
+  }
   if (!skills) return html``;
   const spot = topWeakSpot(skills);
   const counts = new Map<SkillLevel, number>();
@@ -315,7 +319,7 @@ function skillsSection(c: Ctx, skills: Skill[] | null, atts: Attempt[]): SafeHtm
         <ul>${LEVELS.map(([k, label, pips]) => html`<li class="lv-${k}"><span class="pips" aria-hidden="true">${[1, 2, 3, 4].map((i) => html`<b class="${i <= pips ? "on" : ""}"></b>`)}</span>${label}<strong>${counts.get(k) ?? 0}</strong></li>`)}</ul>
       </div>
     </div>
-    ${notes.length ? html`<div class="panel ins-panel"><h3>Practice insights</h3><ul>${notes.map((n) => html`<li>${bold(n.text)}</li>`)}</ul></div>` : ""}
+    ${notes.length ? html`<div class="panel ins-panel" id="insights"><h3>Practice insights</h3>${insightList(notes)}</div>` : ""}
   </section>`;
 }
 
@@ -611,7 +615,7 @@ function renderAll(c: Ctx): void {
     ${overTimeSection(c, evs[0]?.t ?? null, skills, c.sample ? [] : syncHistory(evs).all)}
     ${calendarSection(c)}
     <div class="sec two">${modulesSection(c)}<div class="col">${weakSection(c)}${recentSection(c, atts)}</div></div>
-    ${skillsSection(c, skills, atts)}
+    ${skillsSection(c, skills)}
     ${notesSection(c)}
     ${milestonesSection(c, milestoneFacts(c, atts, best))}
     <section class="danger" aria-labelledby="rs">

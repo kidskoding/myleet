@@ -141,6 +141,7 @@ export async function resultExtras(c: Ctx & { snapshot: Plan | null; attempt: Re
       technique,
       cleanThisWeek: history.filter((h) => h.mark === "clean" && h.date >= addDays(today, -6)).length,
       levelAfter: fb?.after ?? null,
+      levelBefore: fb?.before ?? null,
       attempts: skill?.evidence.attempts ?? 0,
       priorEdge: edge ? { title: edge.title, date: edge.date } : null,
       company,
