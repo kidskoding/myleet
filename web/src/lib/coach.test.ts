@@ -51,6 +51,9 @@ describe("todaySummary", () => {
     expect(todaySummary({ items: [item("review", "Arrays"), item("new", "BFS")], skills: null, daysLeft: 6, now, prep })).toBe(
       "Today we'll start with one review to keep you on schedule, then work on graphs, which is one of the two Meta topics you still need. Your interview is 6 days away",
     );
+    expect(todaySummary({ items: [item("new", "BFS")], skills: null, daysLeft: 30, now, prep: { ...prep, early: true } })).toBe(
+      "Today we'll work on graphs, which is one of the two Meta topics you still need. Your interview is 30 days away. The plan started on Meta's topics early because three weeks at your pace wouldn't get them all ready",
+    );
     const done = { ...prep, topics: prep.topics.map((t) => ({ ...t, status: "ready" as const })), today: null };
     expect(todaySummary({ items: [item("new", "BFS"), item("new", "DFS")], skills: null, daysLeft: 6, now, prep: done })).toBe(
       "Every topic Meta leans on is ready, so today we'll work through two more problems from Meta's list. Your interview is 6 days away",

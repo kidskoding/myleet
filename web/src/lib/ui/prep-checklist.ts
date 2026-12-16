@@ -70,6 +70,14 @@ export function prepChecklist(pc: PrepCover, companies: ChecklistCompany[], drea
         : touched
           ? `${ready ? "Every other topic" : "Every topic"} gets practice by ${short(last("practiced_by") ?? pc.date)}, and more time each day would make ${touched === 1 ? "that one" : "them"} solid before ${when}`
           : `The plan makes ${ready ? "the rest" : "all of them"} solid by ${short(last("ready_by") ?? pc.date)}, ahead of ${when}`;
+  // When new work turns to this interview, said when that's still ahead or started early.
+  const start = dream
+    ? ""
+    : pc.starts && pc.starts > localDay()
+      ? `New work turns to these topics on ${short(pc.starts)}${pc.early ? ". That's earlier than usual, because three weeks at your pace wouldn't get them all ready" : ""}`
+      : pc.early && ready < n
+        ? "The plan started on them early because three weeks at your pace wouldn't get them all ready"
+        : "";
   const row = (t: PrepTopic) => {
     const st = state(t);
     const text =
@@ -100,7 +108,9 @@ export function prepChecklist(pc: PrepCover, companies: ChecklistCompany[], drea
               ? `after ${when}`
               : "no room";
     const mark = st === "soon" && t.status === "started" ? "half" : st;
-    return html`<li class="pg-t pg-${st}${calm ? " pg-later" : ""}" title="${text}"><span class="pg-mark pg-mark-${mark}" aria-hidden="true">${st === "ready" ? icon("check") : ""}</span><span class="pg-name">${sentenceCase(t.title)}</span>${pc.today === t.title && !tag.includes("today") ? html`<span class="pg-today">Today</span>` : ""}<span class="pg-when" aria-hidden="true">${tag}</span><span class="visually-hidden">${text}</span></li>`;
+    // What your results in a topic show, under its name, for any that isn't ready yet.
+    const why = !dream && st !== "ready" && t.why ? sentenceCase(t.why) : "";
+    return html`<li class="pg-t pg-${st}${calm ? " pg-later" : ""}" title="${why ? `${text}. ${why}` : text}"><span class="pg-mark pg-mark-${mark}" aria-hidden="true">${st === "ready" ? icon("check") : ""}</span><span class="pg-name">${sentenceCase(t.title)}</span>${pc.today === t.title && !tag.includes("today") ? html`<span class="pg-today">Today</span>` : ""}<span class="pg-when" aria-hidden="true">${tag}</span><span class="visually-hidden">${text}${why ? `. ${why}` : ""}</span>${why ? html`<span class="pg-why" aria-hidden="true">${why}</span>` : ""}</li>`;
   };
   // What's coming first, then what's ready, then what's further out.
   const rank: Record<State, number> = { soon: 0, touched: 1, late: 2, ready: 3 };
@@ -122,7 +132,7 @@ export function prepChecklist(pc: PrepCover, companies: ChecklistCompany[], drea
     <div class="pg-head"><h2 id="pg-h">${title}</h2></div>
     <p class="pg-count"><b>${ready} of ${n}</b> topics ready</p>
     <div class="pg-bar" role="progressbar" aria-label="Topics ready" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${ready}" aria-valuetext="${ready} of ${n} topics ready"><span style="width:${((ready / n) * 100).toFixed(0)}%"></span><span class="pg-soon" style="width:${((soon / n) * 100).toFixed(0)}%"></span><span class="pg-touched" style="width:${((touched / n) * 100).toFixed(0)}%"></span></div>
-    <p class="pg-lead">${lead}</p>
+    <p class="pg-lead">${start ? `${lead}. ${start}` : lead}</p>
     <ul class="pg-topics">${first.map(row)}</ul>
     ${rest.length ? html`<details class="pg-more" ${showAll ? "open" : ""}><summary>See all ${n} topics</summary><ul class="pg-topics">${rest.map(row)}</ul></details>` : ""}
   </section>`;

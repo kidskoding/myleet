@@ -41,7 +41,7 @@ import {
 } from "../lib/today";
 import { setupCard } from "../lib/setup";
 import { loadTrainer, type TrainerApi } from "../lib/trainer";
-import type { HabitStat, LeetcodeImport, Plan, PlanItem, PlanNote, PlanSession, ProblemMeta, Skill, State, TodayEntry } from "../lib/types";
+import type { HabitStat, LeetcodeImport, Plan, PlanItem, PlanNote, PlanSession, PrepCover, PrepTopic, ProblemMeta, Skill, State, TodayEntry } from "../lib/types";
 import { arrive, diff, keepArriving, formatDuration, formatMinutes, kbd, modChip, plural, queueRow, tag } from "../lib/ui/bits";
 import { bold, companyMarks, emphasize, markCompanies, type Marks } from "../lib/ui/emphasis";
 import { goalLine, goalReadiness, goalTitle, topicName, type GoalReady } from "../lib/goals";
@@ -215,8 +215,74 @@ function planInfo(c: Ctx): { panel: SafeHtml; inline: string } {
   };
 }
 
-/** How many of the plan's core topics are on pace for the date: the Plan page's forecast sentence and a meter. */
+/** A topic counts once it's ready now or the plan gets it ready before the interview. */
+const onPace = (t: PrepTopic) => t.status === "ready" || !!t.ready_by;
+
+/** "Graphs", "Graphs and Trees", "Graphs, Trees and Heaps" */
+const listOf = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
+
+/**
+ * Whether the plan gets an interview's checklist ready by its date, as a pace sentence:
+ * how many topics will be ready, which won't, and when prep for it starts.
+ */
+function paceLine(c: Ctx, pc: PrepCover): string {
+  const n = pc.topics.length;
+  const when = shortDate(pc.date);
+  const ready = pc.topics.filter(onPace).length;
+  const now = pc.topics.filter((t) => t.status === "ready").length;
+  const short = pc.topics.filter((t) => !onPace(t)).map((t) => sentenceCase(t.title));
+  const named = short.length > 3 ? [...short.slice(0, 2), plural(short.length - 2, "other")] : short;
+  const pace =
+    now === n
+      ? `All ${n} of ${pc.company}'s topics are ready`
+      : ready === n
+        ? `At your pace, all ${n} of ${pc.company}'s topics will be ready by ${when}`
+        : ready === 0
+          ? `At your pace, none of ${pc.company}'s ${n} topics will be ready by ${when}`
+          : `At your pace, ${ready} of ${pc.company}'s ${n} topics will be ready by ${when}, but ${listOf(named)} won't be`;
+  const sentences = [pace];
+  if (pc.starts && pc.starts > localDay(c.now)) sentences.push(`New work turns to these topics on ${shortDate(pc.starts)}${pc.early ? ". That's earlier than usual, because three weeks at your pace wouldn't get them all ready" : ""}`);
+  else if (pc.early && now < n) sentences.push("The plan started on them early because three weeks at your pace wouldn't get them all ready");
+  return sentences.join(". ");
+}
+
+/** The first topic that isn't on pace and what your results there show, for the line under the meter. */
+function weakestWhy(pc: PrepCover): string | null {
+  const t = pc.topics.find((t) => !onPace(t) && t.why) ?? pc.topics.find((t) => t.status !== "ready" && t.why);
+  return t?.why ? `${sentenceCase(t.title)} needs the most work. ${sentenceCase(t.why)}` : null;
+}
+
+/** An interview's checklist on Today: the share of its topics ready by the date, the pace sentence and what holds the weakest back. */
+function companyReadiness(c: Ctx, pc: PrepCover): SafeHtml {
+  const n = pc.topics.length;
+  const ready = pc.topics.filter(onPace).length;
+  const why = weakestWhy(pc);
+  return html`<div class="ready"><div class="ready-head"><h3>Ready for ${markCompanies(pc.company, marks(c))}</h3><span class="ready-pct">${ready} of ${n}</span></div>
+    <p class="ready-line">${paceLine(c, pc)}</p>
+    <div class="ready-bar" role="meter" aria-label="${pc.company} topics ready by ${shortDate(pc.date)}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${ready}"><span style="width:${((ready / n) * 100).toFixed(0)}%"></span></div>
+    ${why && ready < n ? html`<p class="fineprint">${why}</p>` : ""}</div>`;
+}
+
+/** Interviews after the nearest one, each with how many of its topics the plan gets ready by its date. */
+function laterInterviews(c: Ctx, date: string): SafeHtml {
+  const later = (c.plan?.readiness ?? []).filter((r) => r.date > date && r.topics.length);
+  if (!later.length) return html``;
+  return html`<ul class="goal-ready" aria-label="Readiness for your later interviews">${later.map((r) => {
+    const n = r.topics.length;
+    const ready = r.topics.filter(onPace).length;
+    return html`<li><span class="gr-name">${r.slug ? companyLogo(r.slug, "ready-logo") : ""}${r.company}, ${shortDate(r.date)}</span><span class="gr-n"><b>${ready}</b> of ${n} topics ready by then</span><span class="ready-bar" role="meter" aria-label="${r.company}: ${ready} of ${n} topics ready by ${shortDate(r.date)}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${ready}"><span style="width:${((ready / n) * 100).toFixed(0)}%"></span></span></li>`;
+  })}</ul>`;
+}
+
+/** How ready you'll be for the interview on `date`: its company's checklist when it has one, else the plan's core topics. */
 function readiness(c: Ctx, date: string): SafeHtml {
+  const pc = c.plan?.readiness?.find((r) => r.date === date && r.topics.length);
+  if (pc) return html`${companyReadiness(c, pc)}${laterInterviews(c, date)}`;
+  return html`${coreReadiness(c, date)}${laterInterviews(c, date)}`;
+}
+
+/** How many of the plan's core topics are on pace for the date: the Plan page's forecast sentence and a meter. */
+function coreReadiness(c: Ctx, date: string): SafeHtml {
   const fc = c.plan?.forecast ?? [];
   if (!fc.length || !c.plan) return html``;
   const ready = fc.filter((f) => f.behind_by === 0).length;
@@ -644,7 +710,8 @@ function paint(c: Ctx): void {
       // Once today's windows have passed the plan has no items for today; the queue still does.
       items: work.map((e) => planItem(c, e.problem) ?? queueItem(c, e)).filter((i) => i !== undefined),
       skills: c.skills ?? null,
-      daysLeft: c.plan?.interview_date ? (c.plan.summary.days_left ?? null) : null,
+      // Prep can run for a later interview than the nearest one, so count to the one it's for.
+      daysLeft: c.plan?.prep ? daysUntil(c.plan.prep.date, localDay(c.now)) : c.plan?.interview_date ? (c.plan.summary.days_left ?? null) : null,
       now: c.now,
       leetcodeWeak: c.leetcode?.weak,
       sets: Object.fromEntries((c.plan?.forecast ?? []).map((f) => [f.title, f.companies])),

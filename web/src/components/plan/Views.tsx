@@ -63,11 +63,14 @@ export function openSync(s: PlanState): void {
   });
 }
 
+/** The interview prep is running for, or else the soonest one in the plan, before its prep starts. */
+const interviewCover = (c: Ctx) => [c.plan.prep, ...(c.plan.readiness ?? [])].find((r) => !!r?.topics.length) ?? null;
+
 /** Before an interview with a company: its topics as a checklist, ready now or by when. */
 function prepGoal(c: Ctx): string {
   const named = (slugs: string[]) => slugs.map((slug) => ({ slug, name: companyTitle(c.cat.catalog.playlists, slug) ?? slug }));
-  const pc = c.plan.prep;
-  if (pc?.topics.length) {
+  const pc = interviewCover(c);
+  if (pc) {
     const slug = (c.plan.interviews ?? []).find((i) => i.date === pc.date)?.company;
     return String(prepChecklist(pc, slug ? named([slug]) : []));
   }
@@ -110,8 +113,8 @@ export function Head(p: { s: PlanState; c: Ctx }) {
   // startedAt is per device; the synced ledger's first day keeps "Day N" right on a new one.
   const first = [pr.startedAt, Object.keys(readLedger()).sort()[0]].filter((d): d is string => !!d && d <= c.plan.start).sort()[0];
   const prog = date ? progressLine(first ?? c.plan.start, date, c.plan.start) : null;
-  // During interview prep the checklist card says whether you'll be ready; a pace line would contradict it.
-  const track = c.plan.prep?.topics.length ? null : onTrackLine(standing(c.plan, c.events, c.now), date, company(c));
+  // With an interview's checklist showing, the card says whether you'll be ready; a pace line would contradict it.
+  const track = interviewCover(c) ? null : onTrackLine(standing(c.plan, c.events, c.now), date, company(c));
   return (
     <>
       <a class="back" href={ROUTES.today}>
