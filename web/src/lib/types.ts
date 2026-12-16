@@ -425,7 +425,8 @@ export interface Forecast {
   /** Started problems already on the mastered rung. */
   mastered_now?: number;
   projected: number;
-  status: "on_track" | "behind";
+  /** `open`: short of the goal when a plan with no date ends, which isn't late because it keeps going. */
+  status: "on_track" | "behind" | "open";
   behind_by: number;
   mastery: number;
   confidence: number;

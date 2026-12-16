@@ -72,6 +72,16 @@ export interface ForecastOpts {
 
 const shortDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
+/** A forecast row's status: behind at the date, still building on a plan with no date, or on track. */
+export function paceStatus(f: Forecast): SafeHtml {
+  if (f.status === "behind") return html`<span class="pace-st behind">${icon("trending-down")}Behind by ${f.behind_by}</span>`;
+  if (f.status === "open") {
+    const adds = f.projected > f.started_now;
+    return html`<span class="pace-st">${icon(adds ? "trending-up" : "clock-3")}${adds ? "Underway" : "Comes later"}</span>`;
+  }
+  return html`<span class="pace-st">${icon("circle-check")}On track</span>`;
+}
+
 /**
  * One row per target technique. "Behind by N" means short by N problems at the date if
  * you keep to the plan: the one definition used everywhere.
@@ -94,8 +104,8 @@ export function forecastRows(rows: Forecast[], o: ForecastOpts): SafeHtml {
     return html`<div class="fc-row${behind ? " is-behind" : ""}">
       <span class="nm">${sentenceCase(f.title)}${f.companies.length ? html`<small>${f.companies.slice(0, 2).join(", ")}</small>` : ""}</span>
       <div class="fc-bar" role="img" aria-label="${sentenceCase(f.title)}: ${f.started_now} started now, ${f.projected} ${when}, ${f.goal} needed"><span class="m" style="width:${pct(mastered)}"></span><span class="c" style="width:${pct(climbing)}"></span><span class="p" style="width:${pct(added)}"></span><i class="need" style="left:${pct(f.goal)}"></i></div>
-      ${behind ? html`<span class="pace-st behind">${icon("trending-down")}Behind by ${f.behind_by}</span>` : html`<span class="pace-st">${icon("circle-check")}On track</span>`}
-      ${behind ? html`<span class="detail"><span>${f.projected} of ${f.goal} ${when}</span>${fixLink}</span>` : ""}
+      ${paceStatus(f)}
+      ${behind || f.status === "open" ? html`<span class="detail"><span>${f.projected} of ${f.goal} ${when}</span>${fixLink}</span>` : ""}
     </div>`;
   })}`;
 }

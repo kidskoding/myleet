@@ -108,13 +108,20 @@ export function progressLine(startedAt: string, date: string, today: string): { 
 export function forecastLead(o: { forecast: Forecast[]; date: string | null; companies: string[]; weekday: number; closeAll: number | null }): string {
   const all = o.forecast;
   if (!all.length) return "";
-  const ready = all.filter((f) => f.behind_by === 0).length;
+  const ready = all.filter((f) => f.status === "on_track").length;
   const n = all.length;
   const one = o.companies.length === 1 ? o.companies[0] : null;
   const many = o.companies.length > 1;
   const by = o.date ? `by ${shortDate(o.date)}` : "in four weeks";
   if (ready === n) return `At this pace you'll be ready for all ${one ? `${n} of ${one}'s core topics` : many ? `${n} core topics your companies lean on` : `${n} core topics`} ${by}`;
   const of = one ? `${one}'s ${n} core topics` : many ? `the ${n} core topics your companies lean on` : `${n} core topics`;
+  if (!o.date) {
+    // No date to be late for: say how far four weeks get you, and that the plan keeps going.
+    const practiced = all.filter((f) => f.projected > 0 || f.status === "on_track").length;
+    const calm = "With no interview date set, nothing here is behind";
+    if (!practiced) return `Four weeks at your daily time won't get to ${of} yet. ${calm}, and the plan picks them up after that`;
+    return `In four weeks you'll have practiced ${practiced} of ${of}${ready ? `, and ${ready} of them will be at the plan's goal` : ""}. ${calm}, and the plan keeps working through the rest after that`;
+  }
   const extra = o.closeAll && o.closeAll > o.weekday ? ` Adding ${fmtM(o.closeAll - o.weekday)} on weekdays gets you to all of them` : "";
   if (!ready) return `None of ${of.replace(/^the /, "the ")} ${n === 1 ? "is" : "are"} on pace ${by} yet${extra ? `.${extra}` : ""}`;
   return `At this pace you'll be ready for ${ready} of ${of} ${by}${extra ? `.${extra}` : ""}`;
@@ -140,10 +147,12 @@ export const INSIGHTS_EMPTY =
 export function onTrackLine(s: Standing, date: string | null, company: string | null = null): string {
   if (!s.of) return "";
   const goal = date ? `${company ? `${company} on ` : ""}${shortDate(date)}` : "";
-  const pace = s.onPace ? (date ? `you're right on pace for ${goal}` : "you're on pace for the next four weeks") : date ? `a few topics are running behind for ${goal}` : "a few topics are running behind";
+  // Without a date nothing can run late, so only a dated plan that your daily time can't cover says so.
+  const short = !s.onPace && !!date;
+  const pace = !short ? (date ? `you're right on pace for ${goal}` : "you're on pace for the next four weeks") : `at your daily time a few topics won't be ready for ${goal}`;
   if (!s.kept) return `Your last ${s.of === 1 ? "session" : `${count(s.of)} sessions`} slipped by, so the work moved forward. Right now ${pace}`;
   const kept = s.kept === s.of ? `You've kept ${s.of === 1 ? "your first session" : `all ${count(s.of)} of your last sessions`}` : `You've kept ${count(s.kept)} of your last ${count(s.of)} sessions`;
-  return `${kept}, and ${pace}`;
+  return `${kept}, ${short ? "but" : "and"} ${pace}`;
 }
 
 /** "68 minutes", "about 3 hours": minutes inside a sentence. */
@@ -231,7 +240,7 @@ export function weeklyCheckin(o: { standing: Standing; today: string; windows: A
     : `This week's ${planned === 1 ? "session" : `${count(planned)} sessions`} slipped by, and their work moved forward${solved ? `. You still${solved.replace(" and", "")}` : ""}.`;
   const best = r?.best ? ` Your best moment: ${r.best.title}, clean ${r.best.days === 1 ? "a day" : `${count(r.best.days)} days`} after it got the better of you!` : "";
   const moved = list ? ` You moved forward on ${list}.` : "";
-  const pace = o.standing.onPace ? ` You're on pace${o.date ? ` for ${shortDate(o.date)}` : ""}.` : ` A few topics are behind${o.date ? ` for ${shortDate(o.date)}` : ""}.`;
+  const pace = o.standing.onPace || !o.date ? ` You're on pace${o.date ? ` for ${shortDate(o.date)}` : ""}.` : ` At your daily time a few topics won't be ready for ${shortDate(o.date)}.`;
   const focus = o.focus ? ` Next week leans on ${midSentence(o.focus)}, the topic furthest behind.` : "";
   return {
     key: o.today,

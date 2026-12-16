@@ -19,7 +19,7 @@ import { loadTrainer, type TrainerApi } from "../lib/trainer";
 import type { Playlist, Skill, State } from "../lib/types";
 import { bar, plural, tag } from "../lib/ui/bits";
 import { html, raw, render, type SafeHtml } from "../lib/ui/html";
-import { icon } from "../lib/ui/icons";
+import { paceStatus } from "../lib/ui/personal";
 import { toast } from "../lib/ui/overlay";
 
 interface Ctx {
@@ -283,10 +283,9 @@ function renderInPlan(c: Ctx, p: Playlist): void {
         fc.length
           ? html`<div class="fc">${fc.map((f) => {
               const goal = Math.max(1, f.goal);
-              const behind = f.status === "behind";
               return html`<div class="fc-row"><span class="nm">${sentenceCase(f.title)}</span>
-                <span class="pace-st${behind ? " behind" : ""}">${icon(behind ? "trending-down" : "circle-check")}${behind ? `Behind by ${f.behind_by}` : "On track"}</span>
-                <div class="bar" role="img" aria-label="${sentenceCase(f.title)}: ${f.started_now} started now, ${f.projected} by the date, ${f.goal} planned">${raw(
+                ${paceStatus(f)}
+                <div class="bar" role="img" aria-label="${sentenceCase(f.title)}: ${f.started_now} started now, ${f.projected} ${plan.interview_date ? "by the date" : "by the end of the plan"}, ${f.goal} planned">${raw(
                   `<span class="c" style="width:${Math.min(100, (f.started_now / goal) * 100).toFixed(1)}%"></span><span class="p" style="width:${Math.max(0, Math.min(100, ((f.projected - f.started_now) / goal) * 100)).toFixed(1)}%"></span>`,
                 )}</div>
                 <span class="detail">${f.started_now} started. ${f.projected >= f.goal ? `Plan goal of ${f.goal} met` : `${f.projected} of ${f.goal} by ${plan.interview_date ? shortDate(plan.interview_date) : "the end of the plan"}`}</span></div>`;

@@ -66,7 +66,7 @@ describe("Plan copy", () => {
   });
 
   it("groups the forecast into one sentence", () => {
-    const f = (behind: number) => ({ behind_by: behind, companies: ["Meta"] }) as Forecast;
+    const f = (behind: number) => ({ behind_by: behind, status: behind ? "behind" : "on_track", companies: ["Meta"] }) as Forecast;
     const forecast = [...Array.from({ length: 9 }, () => f(0)), ...Array.from({ length: 5 }, () => f(2))];
     expect(forecastLead({ forecast, date: "2026-12-15", companies: ["Meta"], weekday: 60, closeAll: 90 })).toBe(
       "At this pace you'll be ready for 9 of Meta's 14 core topics by Dec 15. Adding 30 min on weekdays gets you to all of them",
@@ -74,6 +74,20 @@ describe("Plan copy", () => {
     expect(forecastLead({ forecast: forecast.slice(0, 9), date: null, companies: [], weekday: 60, closeAll: null })).toBe(
       "At this pace you'll be ready for all 9 core topics in four weeks",
     );
+  });
+
+  it("never calls a plan with no date behind, however little time it has", () => {
+    const f = (projected: number, goal: number) => ({ behind_by: 0, status: projected >= goal ? "on_track" : "open", projected, goal, companies: [] }) as unknown as Forecast;
+    const forecast = [f(3, 3), f(2, 3), f(1, 3), f(0, 3)];
+    expect(forecastLead({ forecast, date: null, companies: [], weekday: 30, closeAll: null })).toBe(
+      "In four weeks you'll have practiced 3 of 4 core topics, and 1 of them will be at the plan's goal. With no interview date set, nothing here is behind, and the plan keeps working through the rest after that",
+    );
+    expect(forecastLead({ forecast: [f(0, 3), f(0, 3)], date: null, companies: ["Meta"], weekday: 15, closeAll: null })).toBe(
+      "Four weeks at your daily time won't get to Meta's 2 core topics yet. With no interview date set, nothing here is behind, and the plan picks them up after that",
+    );
+    const s = { kept: 4, of: 4, run: 0, onPace: false, slipped: [], days: [] } as never;
+    expect(onTrackLine(s, null)).toBe("You've kept all four of your last sessions, and you're on pace for the next four weeks");
+    expect(onTrackLine(s, "2026-12-15", "Meta")).toBe("You've kept all four of your last sessions, but at your daily time a few topics won't be ready for Meta on Dec 15");
   });
 
   it("talks about pace only once there's enough data", () => {
@@ -148,7 +162,7 @@ describe("Plan copy", () => {
     expect(r).toEqual({ solved: 2, clean: 2, best: { title: "Longest Substring", days: 3 } });
     const s = { kept: 3, of: 4, run: 0, onPace: false, slipped: [], days: [{ date: "2026-11-13", status: "done", planned: 60, practised: 60, sessions: 4, kept: 3 }] } as never;
     expect(weeklyCheckin({ standing: s, today: "2026-11-15", windows: [], topics: [], date: null, recap: r })?.body).toBe(
-      "This week you kept three of four sessions and solved two problems, all of them clean. Your best moment: Longest Substring, clean three days after it got the better of you! A few topics are behind. Keep this pace, add a little time, or adjust your practice schedule",
+      "This week you kept three of four sessions and solved two problems, all of them clean. Your best moment: Longest Substring, clean three days after it got the better of you! You're on pace. Keep this pace, add a little time, or adjust your practice schedule",
     );
     expect(proseMinutes(1)).toBe("1 minute");
     expect(proseMinutes(150)).toBe("about 3 hours");
