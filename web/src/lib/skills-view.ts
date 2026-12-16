@@ -17,7 +17,7 @@ export function skillsState(ts: Skill[]): SkillsState {
   return "default";
 }
 
-/** Weak spots by the model's priority, first reads (Watching) last. */
+/** Weak spots by the model's priority, first reads ("Early sign") last. */
 export function spotList(ts: Skill[]): Skill[] {
   return ts
     .filter((s) => s.weak_spot || s.watch)
@@ -25,7 +25,7 @@ export function spotList(ts: Skill[]): Skill[] {
 }
 
 export const CAUSE_WORD: Record<SkillCause, string> = {
-  cant_start: "Can't start",
+  cant_start: "Stuck at the start",
   wrong_approach: "Wrong approach",
   edge_cases: "Edge cases",
   too_slow: "Too slow",

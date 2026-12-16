@@ -37,7 +37,7 @@ pub type Cell = (u8, u8);
 pub struct Suggestion {
     pub windows: Vec<Window>,
     pub sessions: usize,
-    /// "You usually practice **9 to 10 pm on weekdays** and **Saturday mornings**, ..."
+    /// "Going by your last 12 sessions, you usually practice **9 to 10 pm on weekdays** ..."
     pub text: String,
 }
 
@@ -229,9 +229,9 @@ pub fn history(c: &Catalog, events: &[Event], now: Timestamp, tz: &TimeZone) -> 
             windows,
             sessions: ss.len(),
             text: format!(
-                "You usually practice {}, from your last {} sessions.",
-                phrases.join(" and "),
-                ss.len()
+                "Going by your last {} sessions, you usually practice {}.",
+                ss.len(),
+                phrases.join(" and ")
             ),
         });
     }
@@ -311,7 +311,7 @@ pub fn insights(
             kind: "hints".into(),
             icon: if dir == "down" { "trending-down" } else { "trending-up" }.into(),
             text: format!(
-                "Hints on {tech}: **{} of {} attempts** this week, {dir} from {} of {} the week before.",
+                "You needed help on **{} of {} {tech} attempts** this week, {dir} from {} of {} the week before",
                 w1.1, w1.0, w0.1, w0.0
             ),
         });
@@ -369,7 +369,9 @@ pub fn insights(
         out.push(Insight {
             kind: "clean_hour".into(),
             icon: "clock-3".into(),
-            text: format!("Your cleanest hour is **{when}**{mostly}: {k} of {n} clean passes."),
+            text: format!(
+                "Your cleanest hour is **{when}**{mostly}. In that hour, {k} of your {n} attempts were clean passes"
+            ),
         });
     }
 
@@ -387,14 +389,14 @@ pub fn insights(
                 out.push(Insight {
                     kind: "review_pace".into(),
                     icon: "gauge".into(),
-                    text: format!("Reviews take you **{m} min** against a {t} min target, so a session fits more of them."),
+                    text: format!("Reviews take you **{m} min** against a {t} min target, so a session fits more of them"),
                 });
             } else if f64::from(m) >= 1.2 * f64::from(t) {
                 out.push(Insight {
                     kind: "review_pace".into(),
                     icon: "gauge".into(),
                     text: format!(
-                        "Reviews take you **{m} min**, over the {t} min target. Sessions are sized from your time, not the target."
+                        "Reviews take you **{m} min**, over the {t} min target, so the plan sizes your sessions by your own time"
                     ),
                 });
             }
@@ -412,7 +414,7 @@ pub fn insights(
             kind: "volume".into(),
             icon: "calendar-check".into(),
             text: format!(
-                "This week: **{}**, against {} the week before.",
+                "You made **{}** this week, compared with {} the week before",
                 plural(this, "attempt"),
                 last
             ),
@@ -432,13 +434,14 @@ pub fn insights(
         let dir = match (m1 * n0).cmp(&(m0 * n1)) {
             std::cmp::Ordering::Less => "down from",
             std::cmp::Ordering::Greater => "up from",
-            std::cmp::Ordering::Equal => "the same as",
+            std::cmp::Ordering::Equal => "the same rate as",
         };
         out.push(Insight {
             kind: "not_clean".into(),
             icon: if dir == "up from" { "trending-up" } else { "trending-down" }.into(),
             text: format!(
-                "Not clean: **{m1} of {n1} attempts** this week, {dir} {m0} of {n0} the week before."
+                "This week **{m1} of your {n1} attempts** {}n't clean, {dir} {m0} of {n0} the week before",
+                if m1 == 1 { "was" } else { "were" }
             ),
         });
     }
@@ -544,7 +547,7 @@ mod tests {
         assert_eq!(s.windows[1].days, vec!["sat".to_string()]);
         assert_eq!(
             s.text,
-            "You usually practice **9 to 10 pm on weekdays** and **Saturday mornings**, from your last 12 sessions."
+            "Going by your last 12 sessions, you usually practice **9 to 10 pm on weekdays** and **Saturday mornings**."
         );
         let few = history(&c, &events[..12], at(11, 14, 20, 0), &chicago());
         assert!(few.suggestion.is_none() && !few.cells.is_empty());
@@ -570,7 +573,7 @@ mod tests {
         let hints = ins.iter().find(|i| i.kind == "hints").expect("hint trend");
         assert_eq!(
             hints.text,
-            "Hints on one: **1 of 3 attempts** this week, down from 3 of 3 the week before."
+            "You needed help on **1 of 3 one attempts** this week, down from 3 of 3 the week before"
         );
         assert!(ins.len() <= 3);
         for i in &ins {
@@ -604,7 +607,7 @@ mod tests {
             .expect("clean rate");
         assert_eq!(
             rate.text,
-            "Not clean: **1 of 5 attempts** this week, down from 3 of 5 the week before."
+            "This week **1 of your 5 attempts** wasn't clean, down from 3 of 5 the week before"
         );
         // Too little data in either week stays quiet.
         let few = insights(&c, &events[..events.len() - 6], now, &chicago(), 10);

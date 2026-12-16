@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { memoryStorage } from "./memory-storage";
-import { catchUp, checkinDay, drawerLede, forecastLead, headCopy, onTrackLine, paceLine, proseMinutes, progressLine, weekRecap, weeklyCheckin } from "./plan-copy";
+import { catchUp, checkinDay, drawerLede, forecastLead, headCopy, onTrackLine, paceLine, proseMinutes, weekRecap, weeklyCheckin } from "./plan-copy";
 import { recordPlanned, standing, unplannedDay } from "./plan-progress";
 import type { Availability, Forecast, Plan } from "./types";
 
@@ -102,10 +102,6 @@ describe("Plan copy", () => {
     expect(drawerLede({ sessions: 5, cells, suggestion: null })).toBe("You've been solving weekday evenings around 8 pm, so we started there. Change anything and your plan reshapes as you go");
   });
 
-  it("counts days through the plan", () => {
-    expect(progressLine("2026-11-12", "2026-12-12", "2026-11-15")).toEqual({ text: "Day 4 of 30 · 27 days to Dec 12", share: 4 / 30 });
-  });
-
   it("records planned days and tells kept from missed", () => {
     recordPlanned(plan({ start: "2026-11-13", days: [day("2026-11-13", 60)] as never }));
     recordPlanned(plan({ start: "2026-11-14", days: [day("2026-11-14", 60)] as never }));
@@ -122,7 +118,7 @@ describe("Plan copy", () => {
     expect([s.kept, s.of]).toEqual([1, 2]);
     expect(onTrackLine(s, "2026-12-15")).toBe("You've kept one of your last two sessions, and you're right on pace for Dec 15");
     expect(onTrackLine(s, "2026-12-15", "Meta")).toBe("You've kept one of your last two sessions, and you're right on pace for Meta on Dec 15");
-    expect(catchUp(s)?.title).toBe("Saturday's session didn't happen");
+    expect(catchUp(s)?.title).toBe("Saturday's session didn't happen.");
   });
 
   it("reads a past day with no plan record from the event log", () => {
@@ -133,7 +129,7 @@ describe("Plan copy", () => {
     ]
       .map((e) => JSON.stringify(e))
       .join("\n");
-    expect(unplannedDay(events, "2026-11-13")).toBe("Practiced 1 h 10");
+    expect(unplannedDay(events, "2026-11-13")).toBe("Practiced 1 h 10 min");
     expect(unplannedDay(events, "2026-11-14")).toBe("No practice");
   });
 

@@ -96,14 +96,6 @@ function headText(o: Parameters<typeof headCopy>[0]): HeadCopy {
   return { title: company ? `Your road to ${company}${you}` : `Your road to ${shortDate(date)}${you}`, lede: `${when[0]?.toUpperCase()}${when.slice(1)} ${planned}${after}${topics.length ? ` Extra time goes to ${names(topics)}.` : ""}` };
 }
 
-/** "Day 4 of 30 · 26 days to Dec 15", and the share done, for the progress line. */
-export function progressLine(startedAt: string, date: string, today: string): { text: string; share: number } {
-  const total = Math.max(1, daysUntil(date, startedAt));
-  const day = Math.min(total, Math.max(1, daysUntil(today, startedAt) + 1));
-  const left = Math.max(0, daysUntil(date, today));
-  return { text: `Day ${day} of ${total} · ${left === 1 ? "1 day" : `${left} days`} to ${shortDate(date)}`, share: day / total };
-}
-
 /** The grouped forecast sentence. */
 export function forecastLead(o: { forecast: Forecast[]; date: string | null; companies: string[]; weekday: number; closeAll: number | null }): string {
   const all = o.forecast;
@@ -130,7 +122,7 @@ export function forecastLead(o: { forecast: Forecast[]; date: string | null; com
 /** "You solve mediums in about 22 minutes, a bit faster than the 25-minute target." */
 export function paceLine(pace: Plan["pace"], targets: Record<"easy" | "medium" | "hard", number>): string {
   const sample = pace.sample ?? 0;
-  if (sample < 5) return `After ${sample ? "a few more" : "a few"} solves we'll size sessions to your own speed. Until then they use the ${targets.medium}-minute target for mediums.`;
+  if (sample < 5) return `After ${sample ? "a few more" : "a few"} solves we'll size sessions to your own speed. Until then they use the ${targets.medium}-minute target for mediums`;
   const level = (["medium", "easy", "hard"] as const).find((d) => pace.median_secs[d]);
   if (!level) return "Sessions are sized from your own times and update after every solve";
   const mins = Math.round((pace.median_secs[level] ?? 0) / 60);
@@ -174,7 +166,8 @@ export function catchUp(s: Standing): CatchUp | null {
   const last = days.at(-1);
   if (!last) return null;
   const minutes = missedMinutes(s);
-  const title = days.length === 1 ? `${dayWord(last.date)}'s session didn't happen` : `${count(days.length)} sessions slipped this week`.replace(/^./, (c) => c.toUpperCase());
+  // A full sentence, so the note reads "Saturday's session didn't happen. Its reviews moved..."
+  const title = days.length === 1 ? `${dayWord(last.date)}'s session didn't happen.` : `${count(days.length)} sessions slipped this week.`.replace(/^./, (c) => c.toUpperCase());
   return {
     key: last.date,
     title,

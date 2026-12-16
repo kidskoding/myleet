@@ -4,8 +4,8 @@ import { cachedMe } from "../../lib/account";
 import { attempts, parseEvents } from "../../lib/attempts";
 import { companyLogo } from "../../lib/company-logos";
 import { topicName } from "../../lib/goals";
-import { forecastLead, headCopy, INSIGHTS_EMPTY, onTrackLine, paceLine, progressLine } from "../../lib/plan-copy";
-import { readLedger, standing, unplannedDay } from "../../lib/plan-progress";
+import { forecastLead, headCopy, INSIGHTS_EMPTY, onTrackLine, paceLine } from "../../lib/plan-copy";
+import { standing, unplannedDay } from "../../lib/plan-progress";
 import { readPrefs } from "../../lib/prefs";
 import { ROUTES } from "../../lib/routes";
 import { clock, dateOf, DAY_SHORT, fmtM, isoDay, minuteOf, span, weekdayIndex } from "../../lib/schedule";
@@ -110,9 +110,6 @@ export function Head(p: { s: PlanState; c: Ctx }) {
     today: c.plan.start,
     nextAfter: later ? { company: later.name ?? null, date: later.date } : null,
   });
-  // startedAt is per device; the synced ledger's first day keeps "Day N" right on a new one.
-  const first = [pr.startedAt, Object.keys(readLedger()).sort()[0]].filter((d): d is string => !!d && d <= c.plan.start).sort()[0];
-  const prog = date ? progressLine(first ?? c.plan.start, date, c.plan.start) : null;
   // With an interview's checklist showing, the card says whether you'll be ready; a pace line would contradict it.
   const track = interviewCover(c) ? null : onTrackLine(standing(c.plan, c.events, c.now), date, company(c));
   return (
@@ -124,16 +121,6 @@ export function Head(p: { s: PlanState; c: Ctx }) {
         <div class="ph-copy">
           <h1>{raw(markCompanies(copy.title, m))}</h1>
           <p class="lede">{raw(emphasize(copy.lede, companies, m))}</p>
-          <Show when={prog}>
-            {(pg) => (
-              <div class="plan-progress">
-                <span class="pp-text">{pg().text}</span>
-                <span class="pp-bar" role="progressbar" aria-label="Plan progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(pg().share * 100)}>
-                  <span style={{ width: `${(pg().share * 100).toFixed(1)}%` }} />
-                </span>
-              </div>
-            )}
-          </Show>
           <Show when={track}>{(t) => <p class="on-track">{raw(markCompanies(t(), m))}</p>}</Show>
         </div>
         <div class="head-actions">
@@ -343,7 +330,7 @@ export function Agenda(p: { s: PlanState; c: Ctx }) {
     const busy = busyOn(d.date);
     const body = (): JSX.Element => {
       if (before) return <div class="ag-empty">{was ? STATUS_TEXT[was.status] : unplannedDay(c.events, d.date)}</div>;
-      if (d.off) return <div class="ag-off">Day off. Its work moved to the next free windows</div>;
+      if (d.off) return <div class="ag-off">This day is off, and its work moved to the next free windows</div>;
       return (
         <>
           {isToday

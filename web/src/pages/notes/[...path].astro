@@ -57,7 +57,7 @@ const first = md.replace(/^#.*$/m, "").split(/\n\s*\n/).map((s) => s.trim()).fin
 const description = first.replace(/[*_`[\]]/g, "").replace(/\(https?:[^)]*\)/g, "").slice(0, 155);
 ---
 
-<Base title={title} nav="learn" description={description || `${title}: a myleet note.`} ogType="article">
+<Base title={title} nav="learn" description={description || `${title}, a note in the myleet curriculum`} ogType="article">
   <div class="page notes-page" data-note-page data-path={note.path} data-prose-words={r.prose} data-code-words={r.code} data-minutes={minutes}>
     <div class="reader">
       <nav class="toc" aria-label="On this note">

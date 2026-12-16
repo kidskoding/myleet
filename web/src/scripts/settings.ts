@@ -128,7 +128,7 @@ function paintMethods(): void {
           ? `${me?.user.email}, one-time sign-in links`
           : `Connected, ${me?.user.email}`
         : p.id === "email"
-          ? "Sign in with a one-time link to your email; no password"
+          ? "Sign in with a one-time link sent to your email, so there's no password to remember"
           : `Uses ${me?.user.email}. Accounts link by verified email`;
       const action = on
         ? have.size === 1

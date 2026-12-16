@@ -181,7 +181,7 @@ export function personalCards(queue: TodayEntry[], skills: Skill[] | null, title
       kind: "weak",
       label: "Still building",
       title: weak.technique_title,
-      body: `It's still ${weak.level}${outcome ? `. A few clean solves and ${outcome}` : ""}`,
+      body: `It's still ${weak.level}${outcome ? `. After a few clean solves ${outcome}` : ""}`,
       problem: null,
     });
   }

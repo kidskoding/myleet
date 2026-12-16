@@ -257,7 +257,7 @@ function renderMap(c: Ctx): void {
 function emptyCopy(due: number): SafeHtml {
   if (query.trim()) return html`<h2>No problem matches “${query.trim()}”</h2><p>Filters match problem titles. Try part of the name, or clear the filter</p><div class="actions"><button class="btn btn-secondary" type="button" data-clear>Clear filter</button></div>`;
   if (mode === "weak")
-    return html`<h2>No weak spots right now</h2><p>A technique becomes a weak spot when you've started its problems but mostly not passed them cleanly. Everything you've started is on track.${due ? ` The Due filter has ${due} ${due === 1 ? "review" : "reviews"} waiting` : ""}</p>${due ? html`<div class="actions"><button class="btn btn-secondary" type="button" data-set-mode="due">Show due reviews</button></div>` : ""}`;
+    return html`<h2>No weak spots right now</h2><p>A technique becomes a weak spot when you've started its problems but mostly not passed them cleanly. Everything you've started is on track${due ? `. The Due filter has ${due} ${due === 1 ? "review" : "reviews"} waiting` : ""}</p>${due ? html`<div class="actions"><button class="btn btn-secondary" type="button" data-set-mode="due">Show due reviews</button></div>` : ""}`;
   if (mode === "due") return html`<h2>Nothing due</h2><p>Every review is on schedule. Each clean pass levels a problem up, and it comes back after about 1, 3, 7, 14, then 30 days, sooner for topics that slip and later for ones you keep</p><div class="actions"><button class="btn btn-secondary" type="button" data-set-mode="all">Show all modules</button></div>`;
   return html`<h2>You have started every problem</h2><p>Use the Due filter to find your next reviews</p>`;
 }

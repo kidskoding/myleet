@@ -67,7 +67,7 @@ function todayExample(company: string | null, slug: string | null): SafeHtml {
       <div class="eg-ready"><div class="eg-ready-top"><span class="eg-ready-h">Ready for <span class="co-inline">${logo}${co}</span></span><strong>62%</strong></div><div class="eg-bar"><span style="width:62%"></span></div></div>
       <ul class="eg-queue">
         ${row("Longest Substring Without Repeating Characters", "due", "Review", "You needed a hint here 6 days ago, so a clean pass puts it one step from mastered")}
-        ${row("Minimum Window Substring", "weak", "Weak spot", "The shrink step you missed on Tuesday, one level harder")}
+        ${row("Minimum Window Substring", "weak", "Weak spot", "It drills the shrink step you missed on Tuesday, one level harder")}
         ${row("Sliding Window Maximum", "new", "New", "Next in sliding window, and it shows up in " + co + "'s set")}
       </ul>
     </div>

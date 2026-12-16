@@ -165,11 +165,17 @@ pub fn why(
     let tech = &c.technique_of(it.problem).title;
     let skill = report.of(it.problem);
     if it.kind == Kind::Review {
-        let stage = crate::schedule::mastery_stage(it.state.rung);
-        let base = if it.overdue_days > 0 {
-            format!("overdue {}d, {stage}", it.overdue_days)
-        } else {
-            format!("due today, {stage}")
+        let stage = match it.state.rung {
+            i32::MIN..=0 => "you only just learned it",
+            1 => "it's still settling in",
+            2 => "it's getting solid",
+            3 => "it's mastered",
+            _ => "it's locked in",
+        };
+        let base = match it.overdue_days {
+            0 => format!("This review is due today, and {stage}"),
+            1 => format!("This review is a day overdue, and {stage}"),
+            n => format!("This review is {n} days overdue, and {stage}"),
         };
         return match lc.get(&it.problem.id) {
             Some(n) => format!("{base}, {}", crate::reason::leetcode_clause(*n)),

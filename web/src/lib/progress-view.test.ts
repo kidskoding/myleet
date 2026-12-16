@@ -123,15 +123,17 @@ describe("milestones", () => {
     expect(list[0]).toMatchObject({ name: "First clean pass", label: "earned" });
     expect(list[1]).toMatchObject({ name: "Every core module started", label: "next", detail: "12 of 13 started" });
     expect(list.filter((m) => m.label === "next")).toHaveLength(2);
-    expect(list.find((m) => m.name === "30-day streak")?.detail).toBe("After 7");
+    expect(list.find((m) => m.name === "30-day streak")?.detail).toBe("Comes after the 7-day streak");
     expect(list.find((m) => m.name === "7-day streak")?.detail).toBe("5 days to go");
+    // A 7-day streak that ran through a rest day has no 7-day run in the heatmap, but it's reached.
+    expect(milestoneList({ ...f, streak: 7 }).find((m) => m.name === "7-day streak")?.day).not.toBeNull();
   });
 });
 
 describe("streakNext", () => {
   it("names the rest day and the next milestone", () => {
-    expect(streakNext(13, 30, ["2026-11-06"])).toBe("Next milestone: 30 days, 17 to go. Any practice counts, and Friday was your rest day.");
-    expect(streakNext(3, 7, [])).toBe("Next milestone: 7 days, 4 to go. Any practice counts, and one rest day a week won't break it.");
+    expect(streakNext(13, 30, ["2026-11-06"])).toBe("Next milestone: 30 days, 17 to go. Any practice counts, and Friday was your rest day");
+    expect(streakNext(3, 7, [])).toBe("Next milestone: 7 days, 4 to go. Any practice counts, and one rest day a week won't break it");
     expect(streakNext(0, 7, [])).toContain("Practice one problem today to start one.");
   });
 });

@@ -1085,7 +1085,7 @@ mod tests {
             p["summary"]["headline"]
                 .as_str()
                 .unwrap()
-                .starts_with("14 days to Nov 28")
+                .starts_with("You have 14 days until Nov 28")
         );
         assert!(
             t.plan_json("", "{\"interview_date\":\"x\"}", now, CHICAGO)
@@ -1123,7 +1123,10 @@ mod tests {
             &t.today_json(&passed_two_sum(), ms_of("2026-10-21T15:00:00Z"), CHICAGO, 0)
                 .unwrap(),
         );
-        assert_eq!(today[0]["why"], "due today, just learned");
+        assert_eq!(
+            today[0]["why"],
+            "This review is due today, and you only just learned it"
+        );
 
         assert_eq!(three["level"], "solid");
         assert_eq!(three["sureness"], "first_read");

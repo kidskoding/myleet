@@ -190,7 +190,7 @@ function codingView(s: DiagnosticState, grades: (Grade | null)[]): SafeHtml {
   return html`${steps(`Problem ${Math.min(done + 1, s.coding.length)} of up to ${CODING_MAX}`, CODING_MAX, done, true)}
     <section class="q" aria-labelledby="dc-h">
       <h1 id="dc-h" tabindex="-1">${done ? "Next problem" : "Now a real problem"}</h1>
-      <p class="sub">${s.coding.some((c) => c.company) ? html`One comes from your ${runCompany(s)?.title} set, in a pattern you weren't sure about.` : "Picked from a pattern you weren't sure about."} Solve it as you would in an interview, with the timer on and no notes. Submit when you're done, or choose <strong>I don't know this yet</strong> in the editor</p>
+      <p class="sub">${s.coding.some((c) => c.company) ? html`One comes from your ${runCompany(s)?.title} set, in a pattern you weren't sure about.` : "It comes from a pattern you weren't sure about."} Solve it as you would in an interview, with the timer on and no notes. Submit when you're done, or choose <strong>I don't know this yet</strong> in the editor</p>
       <ol class="warm">${s.coding.map((c, i) => {
         const g = grades[i];
         const p = cat?.byId.get(c.problem);

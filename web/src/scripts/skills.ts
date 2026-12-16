@@ -89,7 +89,7 @@ function attemptStrip(s: Skill): SafeHtml {
 
 function spotCard(c: Ctx, s: Skill, i: number, compact: boolean): SafeHtml {
   const first = !s.weak_spot && s.watch;
-  const tags = html`${first ? html`<span class="tag watch">Watching</span>` : tag("weak", "Weak spot")}${s.cause ? html`<span class="tag cause">${CAUSE_WORD[s.cause]}</span>` : ""}${trend(s.trend, s.recent)}${confidence(s)}`;
+  const tags = html`${first ? html`<span class="tag watch">Early sign</span>` : tag("weak", "Weak spot")}${s.cause ? html`<span class="tag cause">${CAUSE_WORD[s.cause]}</span>` : ""}${trend(s.trend, s.recent, !!s.weak_spot)}${confidence(s)}`;
   const title = html`<h3 id="sp-${i}"><button type="button" data-open="${keyOf(s)}">${sentenceCase(s.technique_title)}</button><small>${sentenceCase(s.module_title)}</small></h3>`;
   if (compact) {
     return html`<li><article class="panel spot compact${first ? " lowconf" : ""}" aria-labelledby="sp-${i}" tabindex="-1" data-spot="${keyOf(s)}"><div><div class="spot-top">${tags}</div>${title}</div><button type="button" class="btn btn-ghost btn-sm" data-open="${keyOf(s)}">Details</button></article></li>`;
@@ -149,7 +149,7 @@ function mapCell(s: Skill, low: boolean): SafeHtml {
   const faint = tries > 0 && tries < 4;
   const lvl = (s.evidence.attempts ?? 0) > 0 ? Math.max(1, levelIndex(s.level)) : 0;
   const weak = s.weak_spot && !low;
-  const label = `${s.technique_title}: ${lvl ? LEVEL_WORD[s.level] : "not started"}${faint ? `, only ${tries} ${tries === 1 ? "try" : "tries"}` : ""}${s.trend === "improving" ? ", improving" : s.trend === "slipping" ? ", slipping" : ""}${weak ? ", weak spot" : ""}`;
+  const label = `${sentenceCase(s.technique_title)}: ${lvl ? LEVEL_WORD[s.level] : "not started"}${faint ? `, only ${tries} ${tries === 1 ? "try" : "tries"}` : ""}${s.trend === "improving" ? ", improving" : s.trend === "slipping" ? ", slipping" : ""}${weak ? ", weak spot" : ""}`;
   return html`<button type="button" role="gridcell" class="cell${faint ? " faint" : ""}${lvl ? "" : " new"}" data-l="${lvl}" data-open="${keyOf(s)}" aria-label="${label}" aria-pressed="${openKey === keyOf(s) ? "true" : "false"}" tabindex="-1">
     <span class="n">${sentenceCase(s.technique_title)}</span>
     <span class="l">${lvl ? html`<span class="pips" aria-hidden="true"><b></b><b></b><b></b><b></b></span>${LEVEL_WORD[s.level]}` : "New"}${faint ? `, ${tries} ${tries === 1 ? "try" : "tries"}` : ""}${
@@ -168,7 +168,7 @@ function skillMap(c: Ctx, low: boolean): SafeHtml {
   return html`<div class="panel map" role="grid" aria-label="Skill map: every technique by module" data-map>${mods.map((m) => {
     const started = m.ts.filter((s) => (s.evidence.attempts ?? 0) > 0).length;
     const placed = started ? undefined : readForModule(c.read, m.id);
-    return html`<div class="mrow" role="row"><h3 role="rowheader">${m.title}<small>${started ? `${started} of ${m.ts.length} started` : placed ? UNSTARTED_PLACED[placed.level] : "Not started"}</small></h3><div class="cells">${m.ts.map((s) => mapCell(s, low))}</div></div>`;
+    return html`<div class="mrow" role="row"><h3 role="rowheader">${sentenceCase(m.title)}<small>${started ? `${started} of ${m.ts.length} started` : placed ? UNSTARTED_PLACED[placed.level] : "Not started"}</small></h3><div class="cells">${m.ts.map((s) => mapCell(s, low))}</div></div>`;
   })}</div>`;
 }
 
@@ -184,7 +184,7 @@ function detail(c: Ctx, s: Skill): SafeHtml {
     d.setDate(start.getDate() + i * 7);
     return i === 0 || d.getDate() <= 7 ? d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) : String(d.getDate());
   };
-  return html`<div class="dr-head"><div><h2 id="dt-h">${s.technique_title}</h2><p>${s.module_title}, technique ${s.technique_number} of ${s.techniques_in_module}. ${s.total} problems, ${s.seen} started</p></div><button type="button" class="icon-btn" data-close aria-label="Close (Esc)">${icon("x")}</button></div>
+  return html`<div class="dr-head"><div><h2 id="dt-h">${sentenceCase(s.technique_title)}</h2><p>Technique ${s.technique_number} of ${s.techniques_in_module} in ${midSentence(s.module_title)}. You've started ${s.seen} of its ${s.total} problems</p></div><button type="button" class="icon-btn" data-close aria-label="Close (Esc)">${icon("x")}</button></div>
     <div class="lvlrow" aria-label="Level: ${LEVEL_WORD[s.level]}">${LEVELS.map((l, i) => html`<span class="${i === li ? "on" : ""}" style="--lvl:var(--lvl-${i})">${LEVEL_WORD[l]}</span>`)}</div>
     <div class="dmeta">${trend(s.trend, s.recent)}${confidence(s)}</div>
     ${diagnosticNote(readFor(c.read, s))}
@@ -202,7 +202,7 @@ function detail(c: Ctx, s: Skill): SafeHtml {
       : ""}
     ${s.actions.length
       ? html`<div class="dsec"><h3>Recommended practice</h3><ul class="alts">${s.actions.map(
-          (a) => html`<li>${icon(ACTION_ICON[a.kind])}<a href="${actionHref(s, a)}">${a.title}<small>${a.reason}.${whenPlanned(c, a) ? ` ${whenPlanned(c, a)}` : ""}</small></a><span class="m">${a.minutes}m</span></li>`,
+          (a) => html`<li>${icon(ACTION_ICON[a.kind])}<a href="${actionHref(s, a)}">${a.title}<small>${a.reason.replace(/\.$/, "")}${whenPlanned(c, a) ? `. ${whenPlanned(c, a)}` : ""}</small></a><span class="m">${a.minutes}m</span></li>`,
         )}</ul></div>`
       : ""}`;
 }
@@ -265,7 +265,7 @@ function paint(): void {
       html`${back}<header class="head"><div><h1>Skills</h1>${c.read ? html`<p class="lede">Your diagnostic gave a first read on ${plural(c.read.topics.length, "pattern")}. Every attempt from here adds to it</p>` : ""}</div></header>
       ${diagnosticSection(c)}
       <div class="panel empty"><div><h2>Weak spots show up after about 10 attempts</h2><p>You've made ${total} so far. Each attempt records how it went: clean, a hint, over time, or a miss, and where it went wrong. Once a technique has a few, this page says what's holding it back and what to do about it</p><div style="margin-top:var(--space-5)"><a class="btn btn-primary" href="${ROUTES.today}">Practice on Today</a></div></div>
-        <div><h3>What it looks for</h3><ol><li><b>Can't start.</b> No test passed before you stopped</li><li><b>Wrong approach.</b> You needed a hint or a restart to find the idea</li><li><b>Edge cases.</b> Most tests passed; an empty input or a boundary failed</li><li><b>Too slow.</b> Clean, but past the time target</li><li><b>Forgetting.</b> Clean once, then missed on a later review</li></ol></div></div>
+        <div><h3>What it looks for</h3><ol><li><b>Stuck at the start.</b> No test passed before you stopped</li><li><b>Wrong approach.</b> You needed a hint or a restart to find the idea</li><li><b>Edge cases.</b> Most tests passed; an empty input or a boundary failed</li><li><b>Too slow.</b> Clean, but past the time target</li><li><b>Forgetting.</b> Clean once, then missed on a later review</li></ol></div></div>
       ${mistakesSection(c)}
       ${skillMap(c, true)}`,
     );
@@ -280,19 +280,19 @@ function paint(): void {
   const watching = spots.length - confirmed;
   const planned = spots.filter((s) => s.actions[0] && inPlanOn(c.plan, s.actions[0].problem)).length;
   const meta = low
-    ? `Nothing confirmed yet, ${watching} to watch`
-    : `${confirmed} ${confirmed === 1 ? "weak spot" : "weak spots"}${watching ? ` and ${watching} to watch` : ""}.${planned ? ` Your plan already has the first step for ${planned}` : ""}`;
+    ? `Nothing is confirmed yet, but ${watching} ${watching === 1 ? "is" : "are"} worth watching`
+    : `You have ${confirmed} ${confirmed === 1 ? "weak spot" : "weak spots"}${watching ? ` and ${watching} more to watch` : ""}${planned ? `. Your plan already has the first step for ${planned === 1 ? "one of them" : `${planned} of them`}` : ""}`;
   render(
     el,
     html`${back}
     <header class="head"><div><h1>Skills</h1><p class="lede">${
       low
-        ? `Based on your ${recent} recent attempts. Each technique needs at least 4 attempts before it can be identified as a weak spot. Those with fewer attempts appear faded`
-        : `Recommended practice based on your ${recent} attempts over the last 6 weeks. These recommendations update after each attempt`
+        ? `This comes from your ${recent} recent attempts. A technique needs at least 4 attempts before it can count as a weak spot, so the ones with fewer look faded`
+        : `What to practice next, from your ${recent} attempts over the last 6 weeks. It updates after every attempt`
     }</p></div>
       <div class="seg" role="group" aria-label="Show"><button type="button" data-mode="weak" aria-pressed="${m === "weak"}">Weak spots first</button><button type="button" data-mode="module" aria-pressed="${m === "module"}">By module</button></div></header>
     ${state === "none-weak"
-      ? html`<div class="panel calm">${icon("circle-check")}<div><h2>No weak spots found</h2><p>Your latest attempt was a clean pass for every technique you have started. Your plan will continue with new topics and review drills</p></div><a class="btn btn-secondary" href="${ROUTES.plan}">See the plan</a></div>`
+      ? html`<div class="panel calm">${icon("circle-check")}<div><h2>No weak spots found</h2><p>Your latest attempt on every technique you've started was a clean pass, so your plan keeps going with new topics and reviews</p></div><a class="btn btn-secondary" href="${ROUTES.plan}">See the plan</a></div>`
       : html`<section class="sec" aria-labelledby="ws-h"><div class="section-head"><h2 id="ws-h">Your weak spots</h2><span class="meta">${meta}</span></div>
         <ol class="spots">${ordered.map((s, i) => spotCard(c, s, i, m === "module"))}</ol>
         ${spots.length > CARDS_SHOWN && !showAll ? html`<button type="button" class="btn btn-ghost spots-more" data-more>Show ${spots.length - CARDS_SHOWN} more</button>` : ""}</section>`}

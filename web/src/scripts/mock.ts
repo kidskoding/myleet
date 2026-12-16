@@ -603,7 +603,7 @@ function paintReady(l: MockLink): void {
   const mins = Math.round(roundSecs(l.n, ctx?.rules.round_secs ?? 2700) / 60);
   const set = company ? `from your ${sourceLabel({ source: "company", company: setupCompanies()[0] ?? null, companies: setupCompanies() })}` : "from across what you've covered";
   const txt = $("[data-ready-text]");
-  if (txt) txt.textContent = `${plural(l.n, "problem")} ${set}, with one ${mins}-minute timer for the whole round. Hints and technique labels stay hidden until you finish.`;
+  if (txt) txt.textContent = `${plural(l.n, "problem")} ${set}, with one ${mins}-minute timer for the whole round. Hints and technique labels stay hidden until you finish`;
   view("ready");
   $<HTMLButtonElement>("[data-begin]")?.focus();
 }

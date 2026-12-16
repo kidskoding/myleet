@@ -47,6 +47,9 @@ export function fmtM(m: number): string {
   return r % 60 ? `${Math.floor(r / 60)} h ${r % 60}` : `${r / 60} h`;
 }
 
+/** `fmtM` with a unit on the minutes too ("1 h 49 min"), for durations read on their own. */
+export const fmtMins = (m: number): string => fmtM(m).replace(/h (\d+)$/, "h $1 min");
+
 /** Minutes after local midnight of a timestamp. */
 export function minuteOf(ms: number): number {
   const d = new Date(ms);
