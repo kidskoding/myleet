@@ -1,0 +1,45 @@
+diff --git a/dist/index.d.ts b/dist/index.d.ts
+index 393a113d1fae76b668a10a4a6277babd0658211d..9b901e44686c6fcab3d5d5df85ef91b3b48c5e62 100644
+--- a/dist/index.d.ts
++++ b/dist/index.d.ts
+@@ -1,4 +1,4 @@
+-import { Facet } from '@codemirror/state';
++import { EditorState, Facet } from '@codemirror/state';
+ import { DOMEventMap, EditorView } from '@codemirror/view';
+ 
+ type Line = number;
+@@ -29,6 +29,15 @@ type Options = {
+      * color values.
+      */
+     gutters?: Array<Gutter>;
++    /**
++     * Sorted, non-overlapping spans whose `tags` is a CSS class string to color
++     * each with. Return null to fall back to the language's Lezer highlighting.
++     */
++    highlights?: ((state: EditorState) => ReadonlyArray<{
++        from: number;
++        to: number;
++        tags: string;
++    }> | null) | null;
+ };
+ 
+ interface MinimapConfig extends Omit<Options, "enabled"> {
+diff --git a/dist/index.js b/dist/index.js
+index c7c9a0406e1cfa2277ab6324fe47f70dd577e7c1..80bf1c7b39ae0c8bd6d96d76308fbcca3b0175a6 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -692,6 +692,14 @@ class TextState extends LineBasedState {
+         if (this.themeChanged()) {
+             this._fontInfoMap.clear();
+         }
++        /* Spans from the editor's own highlighter, when it supplies them */
++        const supplied = state.facet(Config).highlights;
++        const spans = supplied ? supplied(state) : null;
++        if (spans) {
++            this._previousTree = undefined;
++            this.updateMapImpl(state, spans);
++            return;
++        }
+         /* Incrementally parse the tree based on previous tree + changes */
+         let treeFragments = undefined;
+         if (this._previousTree && changes) {

@@ -20,7 +20,7 @@ import {
   syntaxHighlighting,
   syntaxTree,
 } from "@codemirror/language";
-import { Compartment, EditorSelection, EditorState, Prec, type Extension } from "@codemirror/state";
+import { Compartment, EditorSelection, EditorState, Facet, Prec, type Extension } from "@codemirror/state";
 import {
   Decoration,
   EditorView,
@@ -37,7 +37,7 @@ import {
   type ViewUpdate,
 } from "@codemirror/view";
 import { LANGS, type Lang } from "../langs";
-import { builtinSpans, synHighlighter } from "./highlight";
+import { builtinSpans, synHighlighter, treeSpans, type Span } from "./highlight";
 import type { LintReport } from "./lint";
 import type { RuffApi } from "./ruff-client";
 import { failingLines, markers, setFailures, setLintLines, type FailMark } from "./markers";
@@ -105,6 +105,13 @@ const builtins = ViewPlugin.fromClass(
   { decorations: (v) => v.decorations },
 );
 
+type MinimapSpans = (state: EditorState) => { from: number; to: number; tags: string }[];
+
+/** How the minimap colors the doc: the same spans the editor paints, so the two always agree. */
+const minimapColors = Facet.define<MinimapSpans, MinimapSpans | null>({ combine: (v) => v[0] ?? null });
+
+const asTags = (spans: Span[]) => spans.map((s) => ({ from: s.from, to: s.to, tags: s.cls }));
+
 /** After `return`, `pass`, `continue`, `break` or `raise`, the next line dedents. */
 const dedentAfterExit = indentService.of((cx, pos) => {
   // On Enter, `lineAt(pos, -1)` is the text before the simulated break.
@@ -144,7 +151,12 @@ export function createEditor(o: EditorOptions): CodeEditor {
   const syntax = (l: Lang): Extension => (l === "python" ? [python(), dedentAfterExit] : l === "cpp" ? cpp() : l === "java" ? java() : javascript({ typescript: l === "typescript" }));
   const colors = (l: Lang): Extension => {
     const hl = readyHighlighter(l);
-    return hl ? treeSitterHighlighting(hl) : [syntaxHighlighting(synHighlighter), l === "python" ? builtins : []];
+    if (hl) return [treeSitterHighlighting(hl), minimapColors.of((s) => asTags(hl.highlight(s.doc.toString())))];
+    return [
+      syntaxHighlighting(synHighlighter),
+      l === "python" ? builtins : [],
+      minimapColors.of((s) => asTags(treeSpans(s.doc.toString(), syntaxTree(s), l === "python"))),
+    ];
   };
   let destroyed = false;
   const upgradeColors = (l: Lang) => {
@@ -239,10 +251,11 @@ export function createEditor(o: EditorOptions): CodeEditor {
 
   async function minimapExtension(): Promise<Extension> {
     const m = await import("@replit/codemirror-minimap");
-    return m.showMinimap.compute(["doc"], () => ({
+    return m.showMinimap.compute(["doc", minimapColors], (s) => ({
       create: () => ({ dom: document.createElement("div") }),
       displayText: "blocks",
       showOverlay: "mouse-over",
+      highlights: s.facet(minimapColors),
     }));
   }
 

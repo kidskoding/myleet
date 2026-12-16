@@ -54,5 +54,8 @@
     "fake-indexeddb": "^6.2.8",
     "pyodide": "314.0.7",
     "vitest": "^5.1.0"
+  },
+  "patchedDependencies": {
+    "@replit/codemirror-minimap@0.5.2": "patches/@replit%2Fcodemirror-minimap@0.5.2.patch"
   }
 }
