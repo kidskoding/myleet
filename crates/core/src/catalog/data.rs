@@ -7,6 +7,7 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 
 use super::{Catalog, Difficulty, Module, Note, Playlist, PlaylistEntry, Problem, Technique};
+use crate::mistakes::Habit;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct CatalogData {
@@ -61,6 +62,9 @@ pub struct ProblemData {
     pub technique: usize,
     pub has_solution: bool,
     pub dir: String,
+    /// Edge cases the tests check, from their names.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub checks: Vec<Habit>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -154,6 +158,7 @@ impl Catalog {
                     technique: p.technique,
                     has_solution: p.has_solution,
                     dir: rel(root, &p.dir),
+                    checks: p.checks.clone(),
                 })
                 .collect(),
             playlists: self
@@ -223,6 +228,7 @@ impl Catalog {
                 module: p.module,
                 technique: p.technique,
                 has_solution: p.has_solution,
+                checks: p.checks,
             })
             .collect();
         let modules = d

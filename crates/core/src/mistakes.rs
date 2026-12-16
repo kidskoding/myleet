@@ -95,6 +95,34 @@ impl Habit {
         }
     }
 
+    /// A habit a test's name can show, so a problem can be picked to practise it.
+    pub fn checkable(self) -> bool {
+        matches!(
+            self,
+            Habit::Empty
+                | Habit::Single
+                | Habit::Duplicates
+                | Habit::Negatives
+                | Habit::Zeros
+                | Habit::NoAnswer
+                | Habit::Slow
+        )
+    }
+
+    /// Chip text for a problem picked to practise this habit.
+    pub fn chip(self) -> &'static str {
+        match self {
+            Habit::Empty => "Has an empty input test",
+            Habit::Single => "Has a one-element test",
+            Habit::Duplicates => "Has a duplicates test",
+            Habit::Negatives => "Has a negative numbers test",
+            Habit::Zeros => "Has a zeros test",
+            Habit::NoAnswer => "Has a no-answer test",
+            Habit::Slow => "Has a large input test",
+            Habit::Hang | Habit::Index | Habit::Recursion | Habit::Missing => "",
+        }
+    }
+
     /// The case a test checks, mid-sentence: "an empty input".
     pub fn case(self) -> &'static str {
         match self {
@@ -261,6 +289,23 @@ pub fn habit_of(test: &str, how: &str) -> Option<Habit> {
     }
 }
 
+/// The habits a problem's tests check, from their names, in `Habit` order.
+pub fn checks<'a>(tests: impl IntoIterator<Item = &'a str>) -> Vec<Habit> {
+    let mut out: Vec<Habit> = tests
+        .into_iter()
+        .filter_map(|t| {
+            if is_large(t) {
+                Some(Habit::Slow)
+            } else {
+                named_case(t)
+            }
+        })
+        .collect();
+    out.sort();
+    out.dedup();
+    out
+}
+
 /// `(test, how)` pairs from a `tests_failed` event.
 pub fn failed_tests(e: &Event) -> Vec<(&str, &str)> {
     e.data.get(TESTS).map_or_else(Vec::new, |s| {
@@ -295,7 +340,38 @@ pub struct Profile {
     pub problems: usize,
 }
 
+impl HabitStat {
+    /// Why a problem that tests this case is worth doing now, mid-sentence: "it tests an
+    /// empty input, a case you missed in 3 problems this week".
+    pub fn because(&self) -> String {
+        let (n, when) = if self.week > 0 {
+            (self.week, "this week")
+        } else {
+            (self.month, "in the last four weeks")
+        };
+        let problems = if n == 1 {
+            "1 problem".to_string()
+        } else {
+            format!("{n} problems")
+        };
+        match self.habit {
+            Habit::Slow => format!(
+                "it has a large input test, and your answer was too slow for one in {problems} {when}"
+            ),
+            h => format!(
+                "it tests {}, a case you missed in {problems} {when}",
+                h.case()
+            ),
+        }
+    }
+}
+
 impl Profile {
+    /// The habit new problems lean toward: the most pressing one a test name can show.
+    pub fn steer(&self) -> Option<&HabitStat> {
+        self.habits.iter().find(|h| h.habit.checkable())
+    }
+
     pub fn get(&self, h: Habit) -> Option<&HabitStat> {
         self.habits.iter().find(|s| s.habit == h)
     }
@@ -536,5 +612,41 @@ mod tests {
         let p = profile(&ev, t(0));
         let order: Vec<Habit> = p.habits.iter().map(|h| h.habit).collect();
         assert_eq!(order, [Habit::Negatives, Habit::Empty]);
+    }
+
+    #[test]
+    fn checks_come_from_test_names() {
+        assert_eq!(
+            checks([
+                "test_example",
+                "test_large_n",
+                "test_empty_list",
+                "test_all_negative",
+                "test_empty_string"
+            ]),
+            [Habit::Empty, Habit::Negatives, Habit::Slow]
+        );
+    }
+
+    #[test]
+    fn because_counts_this_week_first() {
+        let stat = |habit, week, month| HabitStat {
+            habit,
+            label: String::new(),
+            week,
+            month,
+            fixed: 0,
+            problems: vec![],
+            text: String::new(),
+            tip: String::new(),
+        };
+        assert_eq!(
+            stat(Habit::Empty, 1, 3).because(),
+            "it tests an empty input, a case you missed in 1 problem this week"
+        );
+        assert_eq!(
+            stat(Habit::Slow, 0, 2).because(),
+            "it has a large input test, and your answer was too slow for one in 2 problems in the last four weeks"
+        );
     }
 }

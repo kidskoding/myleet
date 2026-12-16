@@ -10,6 +10,7 @@ use jiff::{SignedDuration, Timestamp};
 use serde::{Deserialize, Serialize};
 
 use crate::catalog::{Catalog, Difficulty, Problem};
+use crate::mistakes::{self, HabitStat};
 use crate::progress::{Event, kind};
 use crate::schedule::{self, Attempt, Outcome, RUNGS, State, Status, local_day};
 
@@ -308,6 +309,8 @@ pub struct Report {
     /// Curriculum techniques in reading order (bank modules excluded).
     pub techniques: Vec<Skill>,
     pub modules: Vec<ModuleSkill>,
+    /// The repeated mistake new problems lean toward, if any.
+    pub steer: Option<HabitStat>,
     index: HashMap<(usize, usize), usize>,
 }
 
@@ -467,20 +470,20 @@ pub fn assess(
     }
 
     let today = local_day(now, tz);
-    let mut report = Report::default();
+    let mut report = Report {
+        steer: mistakes::profile(events, now).steer().cloned(),
+        ..Report::default()
+    };
     for (mi, m) in c.modules.iter().enumerate().filter(|(_, m)| !m.bank) {
         let (mut w_sum, mut m_sum) = (0.0, 0.0);
         for (ti, t) in m.techniques.iter().enumerate() {
             let scored = by_tech.remove(&(mi, ti)).unwrap_or_default();
-            let skill = build(
-                c,
-                (mi, ti),
-                t.note.as_ref(),
-                &t.problems,
-                &scored,
-                states,
-                today,
-            );
+            let mut skill = build(c, (mi, ti), &t.problems, &scored, states, today);
+            let steer = report.steer.as_ref();
+            if let Some(h) = steer {
+                lean_toward(c, &mut skill.unseen, h);
+            }
+            skill.actions = actions(c, &skill, t.note.as_ref(), &scored, steer);
             w_sum += skill.confidence;
             m_sum += skill.mastery * skill.confidence;
             report.index.insert((mi, ti), report.techniques.len());
@@ -525,7 +528,6 @@ fn mark_of(s: &Scored) -> (Mark, String) {
 fn build(
     c: &Catalog,
     (module, technique): (usize, usize),
-    note: Option<&std::path::PathBuf>,
     problems: &[usize],
     scored: &[Scored],
     states: &HashMap<String, State>,
@@ -667,8 +669,35 @@ fn build(
             (difficulty_rank(p.difficulty), p.order)
         });
     }
-    skill.actions = actions(c, &skill, note, scored);
     skill
+}
+
+/// How far down the unseen list a problem that tests the steered case may jump.
+const STEER_REACH: usize = 3;
+
+/// Moves a problem that tests `h` to the front of `unseen`, from the next few at the same
+/// difficulty, so the ramp from easy to hard stays as it was.
+fn lean_toward(c: &Catalog, unseen: &mut Vec<usize>, h: &HabitStat) {
+    let Some(&first) = unseen.first() else { return };
+    let tests = |i: usize| c.problems()[i].checks.contains(&h.habit);
+    if tests(first) {
+        return;
+    }
+    let level = c.problems()[first].difficulty;
+    if let Some(at) = (1..unseen.len().min(STEER_REACH))
+        .find(|&j| c.problems()[unseen[j]].difficulty == level && tests(unseen[j]))
+    {
+        let p = unseen.remove(at);
+        unseen.insert(0, p);
+    }
+}
+
+/// `reason`, plus why the problem suits the steered habit when it tests that case.
+fn with_habit(reason: String, p: &Problem, steer: Option<&HabitStat>) -> String {
+    match steer.filter(|h| p.checks.contains(&h.habit)) {
+        Some(h) => format!("{reason}, and {}", h.because()),
+        None => reason,
+    }
 }
 
 fn latest<'s, 'a>(scored: &'s [Scored<'a>], f: impl Fn(&Scored) -> bool) -> Option<&'s Scored<'a>> {
@@ -772,6 +801,7 @@ fn actions(
     s: &Skill,
     note: Option<&std::path::PathBuf>,
     scored: &[Scored],
+    steer: Option<&HabitStat>,
 ) -> Vec<Action> {
     let tech = &c.modules[s.module].techniques[s.technique].title;
     let e = &s.evidence;
@@ -855,14 +885,18 @@ fn actions(
                 ActionKind::Warmup,
                 p,
                 format!("Warm-up: {}", p.title),
-                format!("The easiest unseen {} problem first", mid_sentence(tech)),
+                with_habit(
+                    format!("The easiest unseen {} problem first", mid_sentence(tech)),
+                    p,
+                    steer,
+                ),
             ));
         } else if s.cause.is_none() {
             out.push(act(
                 ActionKind::Next,
                 p,
                 format!("Next: {}", p.title),
-                format!("Next in {}", mid_sentence(tech)),
+                with_habit(format!("Next in {}", mid_sentence(tech)), p, steer),
             ));
         }
     }
@@ -990,7 +1024,7 @@ mod tests {
 
     use super::*;
     use crate::progress::mode;
-    use crate::testutil::{chicago, good_catalog};
+    use crate::testutil::{chicago, good_catalog, steered_catalog};
 
     fn at(day: i8, hour: i8) -> Timestamp {
         jiff::civil::date(2026, 10, day)
@@ -1461,6 +1495,43 @@ mod tests {
                 best_passed: 7,
                 best_total: 8
             }
+        );
+    }
+
+    fn missed_empty(t: Timestamp) -> Vec<Event> {
+        ["two-sum", "p-three"]
+            .iter()
+            .enumerate()
+            .map(|(i, p)| {
+                ev(
+                    t,
+                    kind::TESTS_FAILED,
+                    p,
+                    &format!("a{i}"),
+                    &[("via", "run"), ("tests", "test_empty_list:wrong")],
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn new_problems_lean_toward_the_case_you_keep_missing() {
+        let c = steered_catalog();
+        let now = at(14, 12);
+        let order = |events: &[Event]| {
+            let r = assess(&c, events, &HashMap::new(), now, &chicago());
+            let s = r.get(0, 0).unwrap().clone();
+            (c.problems()[s.unseen[0]].id.clone(), s.actions)
+        };
+        assert_eq!(order(&[]).0, "p-one");
+        let (first, actions) = order(&missed_empty(at(13, 12)));
+        assert_eq!(first, "p-two");
+        assert!(
+            actions[0]
+                .reason
+                .ends_with("it tests an empty input, a case you missed in 2 problems this week"),
+            "{}",
+            actions[0].reason
         );
     }
 }

@@ -255,6 +255,7 @@ impl Loader<'_> {
             order: 0,
             module: 0,
             technique: 0,
+            checks: test_checks(&pd.path.join("test_problem.py")),
         })
     }
 
@@ -473,6 +474,16 @@ pub fn load(root: &Path) -> Result<Catalog, LoadError> {
     } else {
         Err(LoadError(l.errs))
     }
+}
+
+/// The edge cases a problem's tests check, from the names of its `def test_` functions.
+fn test_checks(path: &Path) -> Vec<myleet_core::mistakes::Habit> {
+    let text = fs::read_to_string(path).unwrap_or_default();
+    myleet_core::mistakes::checks(text.lines().filter_map(|l| {
+        let name = l.strip_prefix("def ")?;
+        let end = name.find('(')?;
+        name[..end].starts_with("test_").then(|| &name[..end])
+    }))
 }
 
 #[cfg(test)]

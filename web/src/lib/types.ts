@@ -44,6 +44,8 @@ export interface ProblemMeta {
   /** Index into that module's `techniques`. */
   technique: number;
   has_solution: boolean;
+  /** Edge cases its tests check, from their names. */
+  checks?: Habit[];
   dir: string;
 }
 
