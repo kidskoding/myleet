@@ -102,7 +102,10 @@
       "module": 0,
       "technique": 0,
       "has_solution": true,
-      "dir": "curriculum/01_alpha/techniques/01_one/001_p_one"
+      "dir": "curriculum/01_alpha/techniques/01_one/001_p_one",
+      "checks": [
+        "negatives"
+      ]
     },
     {
       "id": "p-two",
@@ -120,7 +123,10 @@
       "module": 0,
       "technique": 0,
       "has_solution": false,
-      "dir": "curriculum/01_alpha/techniques/01_one/002_p_two"
+      "dir": "curriculum/01_alpha/techniques/01_one/002_p_two",
+      "checks": [
+        "negatives"
+      ]
     },
     {
       "id": "p-three",
@@ -140,7 +146,10 @@
       "module": 0,
       "technique": 1,
       "has_solution": false,
-      "dir": "curriculum/01_alpha/techniques/02_two/001_p_three"
+      "dir": "curriculum/01_alpha/techniques/02_two/001_p_three",
+      "checks": [
+        "negatives"
+      ]
     },
     {
       "id": "two-sum",
@@ -160,7 +169,10 @@
       "module": 1,
       "technique": 0,
       "has_solution": false,
-      "dir": "curriculum/02_beta/techniques/01_three/001_two_sum"
+      "dir": "curriculum/02_beta/techniques/01_three/001_two_sum",
+      "checks": [
+        "negatives"
+      ]
     },
     {
       "id": "logger-rate-limiter",
@@ -180,7 +192,10 @@
       "module": 2,
       "technique": 0,
       "has_solution": true,
-      "dir": "bank/01_design/001_logger_rate_limiter"
+      "dir": "bank/01_design/001_logger_rate_limiter",
+      "checks": [
+        "duplicates"
+      ]
     }
   ],
   "playlists": [

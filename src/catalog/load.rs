@@ -233,6 +233,7 @@ impl Loader<'_> {
             }
         }
         let difficulty = difficulty.filter(|_| ok)?;
+        let checks = test_checks(&pf.id, &pd.path.join("test_problem.py"));
         let say_aloud = if pf.say_aloud.is_empty() {
             DEFAULT_SAY_ALOUD.iter().map(|s| s.to_string()).collect()
         } else {
@@ -255,6 +256,7 @@ impl Loader<'_> {
             order: 0,
             module: 0,
             technique: 0,
+            checks,
         })
     }
 
@@ -473,6 +475,19 @@ pub fn load(root: &Path) -> Result<Catalog, LoadError> {
     } else {
         Err(LoadError(l.errs))
     }
+}
+
+/// The edge cases a problem's tests check, from the names of its `def test_` functions.
+fn test_checks(id: &str, path: &Path) -> Vec<myleet_core::mistakes::Habit> {
+    let text = fs::read_to_string(path).unwrap_or_default();
+    myleet_core::mistakes::checks(
+        id,
+        text.lines().filter_map(|l| {
+            let name = l.strip_prefix("def ")?;
+            let end = name.find('(')?;
+            name[..end].starts_with("test_").then(|| &name[..end])
+        }),
+    )
 }
 
 #[cfg(test)]

@@ -12,8 +12,8 @@ use myleet_core::placement::{self, ItemResult};
 use myleet_core::progress::{self, Event, kind, mode};
 use myleet_core::schedule::{self, Attempt, State, Status};
 use myleet_core::{
-    checkpoint, godur, habits, ical, interview, leetcode, planner, savestate, session, skills,
-    stats,
+    checkpoint, godur, habits, ical, interview, leetcode, mistakes, planner, savestate, session,
+    skills, stats,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -315,6 +315,11 @@ impl Trainer {
             "insights": habits::insights(&self.catalog, &evs, now, &tz, limit as usize),
         })
         .to_string())
+    }
+
+    fn mistakes_json(&self, jsonl: &str, now_ms: f64) -> Res {
+        let p = mistakes::profile(&events(jsonl), instant(now_ms)?);
+        Ok(json!(p).to_string())
     }
 
     fn feedback_json(&self, jsonl: &str, attempt: &str, now_ms: f64, tz: &str) -> Res {
@@ -658,6 +663,11 @@ impl Trainer {
         limit: u32,
     ) -> Result<String, JsError> {
         js(self.habits_json(events_jsonl, now_ms, tz, limit))
+    }
+
+    /// How the learner's code tends to fail, from the tests that failed in four weeks.
+    pub fn mistakes(&self, events_jsonl: &str, now_ms: f64) -> Result<String, JsError> {
+        js(self.mistakes_json(events_jsonl, now_ms))
     }
 
     /// What attempt `attempt` changed for its technique, or `null`.

@@ -20,6 +20,7 @@ use jiff::{SignedDuration, Timestamp, ToSpan};
 use serde::{Deserialize, Serialize};
 
 use crate::catalog::{Catalog, Difficulty, Problem};
+use crate::mistakes::HabitStat;
 use crate::progress::{Event, kind, mode};
 use crate::reason::{self, Facts};
 use crate::schedule::{self, Attempt, Outcome, RUNGS, State, Status, local_day};
@@ -1037,7 +1038,16 @@ impl Ctx<'_> {
                 .median_secs
                 .get(p.difficulty.as_str())
                 .map(|s| (p.difficulty.as_str().to_string(), (*s as u32).div_ceil(60))),
+            habit: self.steer_for(p).map(HabitStat::because),
         }
+    }
+
+    /// The repeated mistake `p` has a test for, when it's the one new problems lean toward.
+    fn steer_for(&self, p: &Problem) -> Option<&HabitStat> {
+        self.report
+            .steer
+            .as_ref()
+            .filter(|h| p.checks.contains(&h.habit))
     }
 
     fn new_item(&self, p: &Problem, weak_mods: &HashMap<String, &'static str>) -> PlanItem {
@@ -1093,6 +1103,11 @@ impl Ctx<'_> {
             chips.insert(0, chip("building-2", format!("On the {} list", pp.title)));
             chips.truncate(3);
         }
+        push_chip(
+            &mut chips,
+            self.steer_for(p)
+                .map(|h| chip("circle-alert", h.habit.chip().to_string())),
+        );
         push_chip(&mut chips, self.company_chip(p));
         let mut reason = reason::build(&self.facts(p, skill.is_some_and(Skill::warming_up)));
         if let Some(pp) = listed {

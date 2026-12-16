@@ -5,6 +5,7 @@ use jiff::civil::Date;
 use jiff::tz::TimeZone;
 
 use crate::catalog::{Catalog, Difficulty, Problem};
+use crate::mistakes::HabitStat;
 use crate::progress::Event;
 use crate::schedule::{State, Status, local_day};
 use crate::skills::{self, ActionKind, Report};
@@ -68,6 +69,8 @@ const WEAK_SHARE: f64 = 0.5;
 /// Days since the last finish before a problem is a "cold redo".
 const COLD_DAYS: i64 = 7;
 const DEFAULT_KEEP_SHARP_SLOTS: u32 = 3;
+/// Keep-sharp score for a problem that tests the case the learner keeps missing.
+const STEER_BONUS: f64 = 3.0;
 
 fn midnight(d: Date, tz: &TimeZone) -> Timestamp {
     d.to_zoned(tz.clone()).expect("local midnight").timestamp()
@@ -140,7 +143,7 @@ pub fn today<'a>(
         } else {
             new_per_day
         };
-        out = pick_keep_sharp(c, states, today, tz, slots as usize);
+        out = pick_keep_sharp(c, states, today, tz, slots as usize, report.steer.as_ref());
     }
     let lc = crate::leetcode::solved_days(events, states, today, tz);
     for it in &mut out {
@@ -180,6 +183,28 @@ pub fn why(
     }) {
         return a.reason.clone();
     }
+    let base = why_new(c, it, report, weak, tech, today, tz);
+    match report
+        .steer
+        .as_ref()
+        .filter(|h| !base.is_empty() && it.problem.checks.contains(&h.habit))
+    {
+        Some(h) => format!("{base}, and {}", h.because()),
+        None => base,
+    }
+}
+
+/// The reason line for a new or keep-sharp item, from why it was picked.
+fn why_new(
+    c: &Catalog,
+    it: &Item,
+    report: &Report,
+    weak: &HashMap<String, &'static str>,
+    tech: &str,
+    today: Date,
+    tz: &TimeZone,
+) -> String {
+    let skill = report.of(it.problem);
     let days_ago = it
         .state
         .last_finished
@@ -274,6 +299,9 @@ fn pick_new<'a>(
                 continue;
             }
             if !seen {
+                if let Some(h) = &report.steer {
+                    skills::lean_toward(&mut cand.unseen, |p| *p, h);
+                }
                 if weak_mods.contains_key(&m.id) {
                     cand.reason = Reason::Weak;
                     cand.struggle = 1.0;
@@ -349,6 +377,7 @@ fn pick_keep_sharp<'a>(
     today: Date,
     tz: &TimeZone,
     slots: usize,
+    steer: Option<&HabitStat>,
 ) -> Vec<Item<'a>> {
     if slots == 0 {
         return vec![];
@@ -378,6 +407,9 @@ fn pick_keep_sharp<'a>(
         } else if struggle >= WEAK_SHARE || st.fails > 0 {
             reason = Reason::KeepSharp;
             score += 4.0;
+        }
+        if steer.is_some_and(|h| p.checks.contains(&h.habit)) {
+            score += STEER_BONUS;
         }
         // Slight preference for medium, the usual interview difficulty.
         if p.difficulty == Difficulty::Medium {
@@ -581,6 +613,35 @@ mod tests {
             new_ids(&queue(&c, &HashMap::new(), 3)),
             ["p-one", "p-three", "two-sum"],
             "a fresh start samples one problem per technique"
+        );
+    }
+
+    #[test]
+    fn new_leans_toward_the_case_you_keep_missing_and_says_why() {
+        let c = crate::testutil::steered_catalog();
+        let now = mid(14);
+        let events: Vec<Event> = ["two-sum", "p-three"]
+            .iter()
+            .map(|p| {
+                let mut e = event(
+                    now - SignedDuration::from_hours(12),
+                    kind::TESTS_FAILED,
+                    mode::PRACTICE,
+                    [("tests".to_string(), "test_empty_list:wrong".to_string())].into(),
+                );
+                e.problem = p.to_string();
+                e.attempt = format!("a-{p}");
+                e
+            })
+            .collect();
+        let items = today(&c, &HashMap::new(), now, &chicago(), 1, &events);
+        assert_eq!(items[0].problem.id, "p-two");
+        assert!(
+            items[0].why.ends_with(
+                ", and it tests an empty input, a case you missed in 2 problems this week"
+            ),
+            "{}",
+            items[0].why
         );
     }
 

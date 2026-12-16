@@ -44,6 +44,8 @@ export interface ProblemMeta {
   /** Index into that module's `techniques`. */
   technique: number;
   has_solution: boolean;
+  /** Edge cases its tests check, from their names. */
+  checks?: Habit[];
   dir: string;
 }
 
@@ -199,6 +201,7 @@ export type EventKind =
   | "reset"
   | "say_aloud_checked"
   | "timer_restarted"
+  | "tests_failed"
   | "placement_done"
   | "checkpoint_done"
   | "leetcode_imported"
@@ -365,6 +368,32 @@ export interface Habits {
     suggestion: { windows: Availability[]; sessions: number; text: string } | null;
   };
   insights: Insight[];
+}
+
+// crates/core/src/mistakes.rs
+export type Habit = "empty" | "single" | "duplicates" | "negatives" | "zeros" | "no_answer" | "slow" | "hang" | "index" | "recursion" | "missing";
+
+export interface HabitStat {
+  habit: Habit;
+  label: string;
+  /** Problems that showed it in the last 7 days. */
+  week: number;
+  /** Problems that showed it in the last 28 days. */
+  month: number;
+  /** Of `month`, problems passed later in the same attempt. */
+  fixed: number;
+  /** Problem ids, most recent first. */
+  problems: string[];
+  /** Plain text with `**bold**` around the count. */
+  text: string;
+  tip: string;
+}
+
+export interface MistakeProfile {
+  /** Seen in at least two problems in four weeks, the most pressing first. */
+  habits: HabitStat[];
+  /** Problems with a recorded test failure in four weeks. */
+  problems: number;
 }
 
 export type SkillLevel = "new" | "shaky" | "building" | "solid" | "strong";

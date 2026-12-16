@@ -30,6 +30,8 @@ pub struct Facts {
     pub days_left: Option<i64>,
     /// Difficulty word and the learner's median minutes for it.
     pub pace: Option<(String, u32)>,
+    /// The repeated mistake this problem's tests check, as a clause from `HabitStat::because`.
+    pub habit: Option<String>,
 }
 
 fn ago(n: i64) -> String {
@@ -140,7 +142,7 @@ pub fn build(f: &Facts) -> String {
         format!("this is next up in {}", f.tech)
     };
 
-    let mut more: Vec<String> = Vec::new();
+    let mut more: Vec<String> = f.habit.iter().cloned().collect();
     let shows_up = |co: &str, n: usize| {
         let n = if n == 1 {
             "one".to_string()
@@ -348,5 +350,20 @@ mod tests {
             ..base()
         };
         assert_eq!(build(&f), "This is next up in hashing.");
+    }
+
+    #[test]
+    fn a_repeated_mistake_comes_before_the_company() {
+        let f = Facts {
+            company: Some(("Stripe".into(), 3)),
+            habit: Some(
+                "it tests an empty input, a case you missed in 2 problems this week".into(),
+            ),
+            ..base()
+        };
+        assert_eq!(
+            build(&f),
+            "This is next up in hashing. It tests an empty input, a case you missed in 2 problems this week. Hashing shows up in 3 of Stripe's problems."
+        );
     }
 }

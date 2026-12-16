@@ -6,6 +6,8 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
+use crate::mistakes::Habit;
+
 pub use data::{
     CatalogData, EntryData, ModuleData, NoteData, PlaylistData, ProblemData, TechniqueData,
 };
@@ -102,6 +104,8 @@ pub struct Problem {
     pub module: usize,
     pub technique: usize,
     pub has_solution: bool,
+    /// Edge cases the tests check, from their names.
+    pub checks: Vec<Habit>,
 }
 
 impl Problem {

@@ -19,6 +19,24 @@ pub fn good_catalog() -> Catalog {
     Catalog::from_json(GOOD_JSON, PathBuf::new()).unwrap_or_else(|e| panic!("{e}"))
 }
 
+/// The fixture with one more easy problem in technique one, `p-two`, that has an
+/// empty input test.
+pub fn steered_catalog() -> Catalog {
+    let mut v: serde_json::Value = serde_json::from_str(GOOD_JSON).unwrap();
+    for p in v["problems"].as_array_mut().unwrap() {
+        let two = p["id"] == "p-two";
+        p["checks"] = if two {
+            serde_json::json!(["empty"])
+        } else {
+            serde_json::json!([])
+        };
+        if two {
+            p["difficulty"] = serde_json::json!("easy");
+        }
+    }
+    Catalog::from_json(&v.to_string(), std::path::PathBuf::new()).unwrap()
+}
+
 fn chicago_at(day: i8, hour: i8) -> Timestamp {
     jiff::civil::date(2026, 10, day)
         .at(hour, 0, 0, 0)

@@ -44,6 +44,7 @@ import { fetchProblem, loadCatalog } from "../../lib/catalog";
 import { draftId, LANG_ORDER, LANGS, pythonOnly, starterFor, type Lang } from "../../lib/langs";
 import { readPrefs, updatePrefs } from "../../lib/prefs";
 import { appendEvent, loadDraft, readEvents, saveDraft, type Draft } from "../../lib/progress";
+import { failedTests } from "../../lib/mistakes";
 import { getRunner, PYODIDE_URL, stoppedOnLargeInput, type RunInput, type RunResult } from "../../lib/runner";
 import type { TrainerApi } from "../../lib/trainer";
 import type { Mode, Plan, ProblemFiles, ProblemMeta, State } from "../../lib/types";
@@ -659,6 +660,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     setRunning(false);
     showResults(r, code, cases, submit);
     const green = r.total > 0 && r.passed === r.total;
+    if (!green) await attempt.failed(failedTests(r), submit ? "submit" : "run").catch(() => {});
     if (submit) await finishSubmit(r, code, green);
     else report("run", r);
   }

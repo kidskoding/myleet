@@ -19,7 +19,7 @@ Parent flows can also call `mountWorkspace(root, { mode, targetSecs, backHref, o
 | Timer target                                    | problem target                                                                                                                                                                                                                                                   | `targetSecs`, else `interview_rules().round_secs` | problem target                                          |
 | Back arrow                                      | `/app`                                                                                                                                                                                                                                                           | `/app`                                            | placement `/onboarding?step=warm-up`, checkpoint `/app` |
 
-Run never records anything in any mode.
+In every mode, a Run or Submit with failing tests records `tests_failed` (`via`, `tests`) for an opened, unfinished attempt, with only the tests that hadn't failed yet in that attempt. The mistake profile reads it (`crates/core/src/mistakes.rs`). Run records nothing else, and it never opens an attempt.
 
 ## Exam completion contract
 

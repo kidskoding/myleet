@@ -41,6 +41,7 @@ import { heatmap } from "../lib/ui/heatmap";
 import { signedIn } from "../lib/account";
 import { featureGate, gateSteps } from "../lib/ui/guest-gate";
 import { html, render, type SafeHtml } from "../lib/ui/html";
+import { bold } from "../lib/ui/emphasis";
 import { icon } from "../lib/ui/icons";
 import { displayRung, ladder } from "../lib/ui/ladder";
 import { closeDialog, errorPanel, hideBanner, openDialog, showBanner, toast } from "../lib/ui/overlay";
@@ -73,7 +74,6 @@ const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySe
 const shortDay = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 const longDay = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
 const dayOf = (ms: number) => localDay(new Date(ms));
-const bold = (s: string): SafeHtml => html`${s.split("**").map((p, i) => (i % 2 ? html`<strong>${p}</strong>` : p))}`;
 
 function where(c: Ctx, p: ProblemMeta | undefined): string {
   if (!p) return "";

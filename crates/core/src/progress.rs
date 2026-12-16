@@ -18,6 +18,8 @@ pub mod kind {
     pub const RESET: &str = "reset";
     pub const SAY_ALOUD_CHECKED: &str = "say_aloud_checked";
     pub const TIMER_RESTARTED: &str = "timer_restarted";
+    /// Tests that failed on a Run or Submit, newly in this attempt (see `mistakes`).
+    pub const TESTS_FAILED: &str = "tests_failed";
     /// The new-user diagnostic finished or was skipped.
     pub const PLACEMENT_DONE: &str = "placement_done";
     pub const CHECKPOINT_DONE: &str = "checkpoint_done";
@@ -41,7 +43,7 @@ pub mod mode {
 }
 
 /// Data keys: test_run passed,total; passed elapsed_ms; say_aloud_checked item;
-/// hint_revealed penalty_ms (interview mode).
+/// hint_revealed penalty_ms (interview mode); tests_failed via, tests.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Event {
     #[serde(

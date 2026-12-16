@@ -103,6 +103,22 @@ describe("attempt recording", () => {
     }
   });
 
+  it("records each failing test once per attempt, and nothing before an attempt opens or after it ends", async () => {
+    const h = harness();
+    await h.a.failed([{ name: "test_empty", how: "wrong" }], "run");
+    expect(h.store.text).toBe("");
+    await h.a.open();
+    await h.a.failed([{ name: "test_empty", how: "wrong" }], "run");
+    await h.a.failed([{ name: "test_empty", how: "wrong" }, { name: "test_large_n", how: "slow" }], "submit");
+    await h.a.failed([], "run");
+    await h.a.submit(6, 6, 60_000);
+    await h.a.failed([{ name: "test_single", how: "wrong" }], "run");
+    expect(h.kinds().map((e) => e.kind)).toEqual(["opened", "tests_failed", "tests_failed", "test_run", "passed"]);
+    expect(h.kinds()[1]?.data).toEqual({ via: "run", tests: "test_empty:wrong" });
+    expect(h.kinds()[2]?.data).toEqual({ via: "submit", tests: "test_large_n:slow" });
+    expect(h.state()).toMatchObject({ clean_passes: 1, attempts: 1 });
+  });
+
   it("drills record a pass without moving the ladder", async () => {
     const first = harness();
     await first.a.submit(6, 6, 60_000);
