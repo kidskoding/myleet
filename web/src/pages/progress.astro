@@ -122,6 +122,15 @@ import Base from "../layouts/Base.astro";
   .progress .pips b.on { background: var(--ink-2); }
   .progress .lv-solid .pips b.on, .progress .lv-strong .pips b.on { background: var(--pass-solid); }
   .progress .ins-panel { margin-top: var(--space-5); }
+  .progress .over .col { display: grid; gap: var(--space-5); }
+  .progress .over .mods { padding: 0; margin-top: var(--space-2); }
+  .progress .over .mod .lbl { font-weight: 600; font-size: var(--text-sm); }
+  .progress .over .lvls .weak-lede { margin-top: var(--space-2); }
+  .progress .shifts { list-style: none; padding: 0; margin-top: var(--space-3); }
+  .progress .shifts li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-2) 0; font-size: var(--text-sm); font-weight: 600; }
+  .progress .shifts li + li { border-top: 1px solid var(--line); }
+  .progress .shifts .shift { font-size: var(--text-xs); }
+  .progress .over .lvls > .link { display: inline-block; margin-top: var(--space-3); }
   .progress .ins-panel ul { margin-top: var(--space-2); padding-left: 1.2em; font-size: var(--text-sm); color: var(--ink-2); display: grid; gap: var(--space-1); }
   .progress .ins-panel strong { color: var(--ink); }
 

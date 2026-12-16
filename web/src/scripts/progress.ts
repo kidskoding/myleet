@@ -40,13 +40,16 @@ import { bar, formatDuration, formatMinutes, plural, tag } from "../lib/ui/bits"
 import { heatmap } from "../lib/ui/heatmap";
 import { signedIn } from "../lib/account";
 import { featureGate, gateSteps } from "../lib/ui/guest-gate";
-import { html, render, type SafeHtml } from "../lib/ui/html";
+import { html, raw, render, type SafeHtml } from "../lib/ui/html";
 import { bold } from "../lib/ui/emphasis";
 import { icon } from "../lib/ui/icons";
 import { displayRung, ladder } from "../lib/ui/ladder";
 import { closeDialog, errorPanel, hideBanner, openDialog, showBanner, toast } from "../lib/ui/overlay";
 import { signupHref } from "../lib/access";
 import { viewEvents } from "../lib/sample";
+import { syncHistory, type MockResult } from "../lib/mock";
+import { eventsBefore, lookbacks, mockTrend, shifts, snapshot, type Shift } from "../lib/since";
+import { LEVEL_WORD, levelIndex } from "../lib/ui/personal";
 
 const WEEKS = 48;
 const MILESTONE_SEEN = "myleet:milestone-seen";
@@ -316,6 +319,104 @@ function skillsSection(c: Ctx, skills: Skill[] | null, atts: Attempt[]): SafeHtm
   </section>`;
 }
 
+interface OverRow {
+  label: string;
+  counts: ReturnType<typeof masteryCounts>;
+}
+
+interface Over {
+  key: string;
+  rows: OverRow[];
+  since: string | null;
+  shifts: Shift[];
+}
+
+let overCache: Over | null = null;
+
+/** Standing now and 4, 8 and 12 weeks back, and how each topic's level moved since the oldest. */
+function overTime(c: Ctx, first: number | null, skills: Skill[] | null): Over {
+  const key = `${c.today}|${c.events.length}`;
+  if (overCache?.key === key) return overCache;
+  const backs = lookbacks(first, c.today);
+  const rows: OverRow[] = [{ label: "Now", counts: masteryCounts(c.cat.catalog, c.states) }];
+  let moved: Shift[] = [];
+  try {
+    for (const b of backs) rows.push({ label: b.weeks === 1 ? "A week ago" : `${b.weeks} weeks ago`, counts: masteryCounts(c.cat.catalog, c.t.states(eventsBefore(c.events, b.cutoff))) });
+    const oldest = backs[backs.length - 1];
+    if (oldest && skills) {
+      const was = eventsBefore(c.events, oldest.cutoff);
+      moved = shifts(snapshot(c.t.skills(was, planSettings(), { now: oldest.cutoff }).techniques, {}), snapshot(skills, {}));
+    }
+  } catch {
+    moved = [];
+  }
+  const oldest = backs[backs.length - 1];
+  overCache = { key, rows, since: oldest ? dayOf(oldest.cutoff) : null, shifts: moved };
+  return overCache;
+}
+
+/** "Since Nov 18 you started 24 more problems and mastered 6" for the oldest row against now. */
+function overLede(o: Over): string {
+  const now = o.rows[0]?.counts;
+  const then = o.rows[o.rows.length - 1]?.counts;
+  if (!now || !then || !o.since) return "";
+  const started = (k: typeof now) => k.mastered + k.climbing + k.started;
+  const more = started(now) - started(then);
+  const mastered = now.mastered - then.mastered;
+  const parts = [more > 0 ? `started ${plural(more, "more problem")}` : "", mastered > 0 ? `mastered ${mastered}` : ""].filter(Boolean);
+  return parts.length ? `Since ${shortDay(o.since)} you ${parts.join(" and ")}` : `You haven't started or mastered a new problem since ${shortDay(o.since)}`;
+}
+
+const lvl = (l: Shift["from"]) => raw(`var(--lvl-${levelIndex(l)})`);
+
+function overTimeSection(c: Ctx, first: number | null, skills: Skill[] | null, mocks: MockResult[]): SafeHtml {
+  const o = overTime(c, first, skills);
+  if (o.rows.length < 2) return html``;
+  const startedOf = (k: OverRow["counts"]) => k.mastered + k.climbing + k.started;
+  const max = Math.max(1, ...o.rows.map((r) => startedOf(r.counts)));
+  const ups = o.shifts.filter((x) => x.up).length;
+  const shown = o.shifts.slice(0, 6);
+  const trend = mockTrend(mocks);
+  return html`<section class="sec" aria-labelledby="ot">
+    <div class="section-head"><h2 id="ot">Over time</h2><span class="meta">Track length is problems started</span></div>
+    <div class="skills over">
+      <div class="panel weak">
+        <p class="weak-lede">${overLede(o)}</p>
+        <ol class="mods">${o.rows.map((r) => {
+          const n = startedOf(r.counts);
+          const f = (x: number) => x / Math.max(1, n);
+          return html`<li class="mod"><span class="lbl">${r.label}</span><span class="ct">${r.counts.mastered} mastered of ${n} started</span>
+            <div class="track" style="width:${((n / max) * 100).toFixed(1)}%">${bar(
+              [
+                { value: f(r.counts.mastered), kind: "m" },
+                { value: f(r.counts.climbing), kind: "c" },
+                { value: f(r.counts.started), kind: "s" },
+              ],
+              `${r.label}: ${r.counts.mastered} mastered, ${r.counts.climbing} leveling up, ${r.counts.started} started`,
+            )}</div></li>`;
+        })}</ol>
+        <div class="legend"><span><i class="lg-m"></i>Mastered</span><span><i class="lg-c"></i>Leveling up</span><span><i class="lg-s"></i>Started</span></div>
+      </div>
+      <div class="col">
+        <div class="panel lvls">
+          <h3>Topics since ${shortDay(o.since ?? c.today)}</h3>
+          ${shown.length
+            ? html`<p class="weak-lede">${ups ? `${plural(ups, "topic")} moved up a level${o.shifts.length > ups ? `, and ${o.shifts.length - ups} slipped back` : ""}` : `${plural(o.shifts.length, "topic")} slipped back a level`}</p>
+              <ul class="shifts">${shown.map(
+                (x) => html`<li><span>${sentenceCase(x.title)}</span><span class="shift"><span class="lv lv-from" style="--lvl:${lvl(x.from)}">${LEVEL_WORD[x.from]}</span>${icon("arrow-right")}<span class="lv lv-to" style="--lvl:${lvl(x.to)}">${LEVEL_WORD[x.to]}</span></span></li>`,
+              )}</ul>${o.shifts.length > shown.length ? html`<a class="link text-small" href="/progress/skills">All skills</a>` : ""}`
+            : html`<p class="weak-lede">No topic has changed level since then. A level moves once a few attempts show a clear pattern</p>`}
+        </div>
+        <div class="panel lvls">
+          <h3>Mock interviews</h3>
+          <p class="weak-lede">${trend ?? "You haven't finished a mock interview yet. A mock is a timed round of one to three problems with no technique labels"}</p>
+          <a class="link text-small" href="${ROUTES.mock}">${trend ? "See every round" : "Start a mock"}</a>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
 function notesSection(c: Ctx): SafeHtml {
   const all = allAnnotations();
   if (!all.length) return html``;
@@ -507,6 +608,7 @@ function renderAll(c: Ctx): void {
     <div class="top">${streakPanel(c, best)}${masteryPanel(c)}</div>
     <div data-remind>${remindPanel()}</div>
     ${heatSection(c)}
+    ${overTimeSection(c, evs[0]?.t ?? null, skills, c.sample ? [] : syncHistory(evs).all)}
     ${calendarSection(c)}
     <div class="sec two">${modulesSection(c)}<div class="col">${weakSection(c)}${recentSection(c, atts)}</div></div>
     ${skillsSection(c, skills, atts)}

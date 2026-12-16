@@ -15,6 +15,9 @@ import {
   problemResult,
   readHistory,
   readRound,
+  resultData,
+  resultsIn,
+  syncHistory,
   roundSecs,
   saveResult,
   writeRound,
@@ -125,6 +128,22 @@ describe("storage", () => {
     saveResult(res);
     saveResult({ ...res, id: "2" });
     expect(readHistory().map((m) => m.id)).toEqual(["2", "1"]);
+  });
+
+  it("reads rounds from the account's events and finds the ones only this device has", () => {
+    const res = (id: string, end: number) => ({ id, start: end - 1, end, secs: 60, source: "mixed" as const, company: null, timeUp: false, problems: [] });
+    const line = (m: ReturnType<typeof res>) => ({ kind: "mock_done", data: resultData(m) });
+    const events = [line(res("a", 10)), { kind: "passed", data: {} }, { kind: "mock_done", data: { result: "{oops" } }, line({ ...res("a", 10), timeUp: true }), line(res("b", 30))];
+    expect(resultsIn(events).map((m) => [m.id, m.timeUp])).toEqual([
+      ["b", false],
+      ["a", true],
+    ]);
+    saveResult(res("local", 20));
+    saveResult(res("b", 30));
+    const { all, missing } = syncHistory(events);
+    expect(all.map((m) => m.id)).toEqual(["b", "local", "a"]);
+    expect(missing.map((m) => m.id)).toEqual(["local"]);
+    expect(readHistory().map((m) => m.id)).toEqual(["b", "local", "a"]);
   });
 });
 

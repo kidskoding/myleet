@@ -200,6 +200,7 @@ pub fn attempts(events: &[Event], target: impl Fn(&str) -> SignedDuration) -> Ve
             || e.mode == mode::CHECKPOINT
             || e.kind == kind::PLACEMENT_DONE
             || e.kind == kind::CHECKPOINT_DONE
+            || e.kind == kind::MOCK_DONE
             || e.mode == mode::LEETCODE
         {
             continue;
@@ -647,6 +648,22 @@ mod tests {
             ),
             (2, 1, 1, mins(5))
         );
+    }
+
+    #[test]
+    fn mock_summary_is_not_an_attempt() {
+        let mut events = clean_pass(at(1, 10, 0));
+        events.push(Event {
+            time: at(1, 11, 0),
+            kind: kind::MOCK_DONE.into(),
+            problem: String::new(),
+            attempt: String::new(),
+            mode: mode::INTERVIEW.into(),
+            data: data(&[("result", "{}")]),
+        });
+        assert_eq!(attempts(&events, target).len(), 1);
+        let states = compute(&events, target, |_| None, &chicago());
+        assert_eq!(states.keys().collect::<Vec<_>>(), ["p"]);
     }
 
     #[test]

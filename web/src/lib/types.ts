@@ -206,7 +206,8 @@ export type EventKind =
   | "checkpoint_done"
   | "leetcode_imported"
   | "leetcode_solved"
-  | "leetcode_disconnected";
+  | "leetcode_disconnected"
+  | "mock_done";
 export type Mode = "practice" | "drill" | "interview" | "placement" | "checkpoint" | "leetcode";
 
 // Planner and skills shapes: crates/wasm README, "Planner and skills".

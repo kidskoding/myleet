@@ -54,7 +54,9 @@ Conventions:
 
 Event kinds and modes are the strings in `myleet_core::progress::{kind, mode}`, such as `opened`,
 `test_run` (`data: {passed, total}`), `passed` (`data: {elapsed_ms}`) and `gave_up`, in mode
-`practice`, `drill` or `interview`.
+`practice`, `drill` or `interview`. A finished mock round adds one `mock_done` line in mode
+`interview` whose `data.result` is the round's summary as JSON; it is not an attempt, since the
+round's problems are recorded on their own attempts.
 
 ## Planner and skills
 

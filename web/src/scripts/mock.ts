@@ -19,9 +19,11 @@ import {
   readHistory,
   readRound,
   readMockLink,
+  resultData,
   roundSecs,
   type MockLink,
   saveResult,
+  syncHistory,
   writeRound,
   type Checks,
   type MockResult,
@@ -58,6 +60,18 @@ const CHECKS: [string, string][] = [
 ];
 
 let ctx: Ctx | null = null;
+
+const summaryLine = (c: Ctx, m: MockResult): string => c.t.eventLine({ kind: "mock_done", problem: "", attempt: "", mode: "interview", data: resultData(m), now: m.end });
+
+/** Rounds finished here before they synced go into the events now, so every device sees them. */
+async function recordMissing(c: Ctx): Promise<void> {
+  const { missing } = syncHistory(parseEvents(c.events));
+  try {
+    for (const m of missing) c.events = await appendEvent(summaryLine(c, m));
+  } catch {
+    // They stay on this device and the next visit tries again.
+  }
+}
 let round: Round | null = null;
 let tickTimer: ReturnType<typeof setInterval> | undefined;
 let announced = new Set<number>();
@@ -454,6 +468,11 @@ async function record(): Promise<void> {
   const end = r.end ?? Date.now();
   const result: MockResult = { id: r.id, start: r.start, end, secs: r.secs, source: r.source, company: r.company, ...(r.companies ? { companies: r.companies } : {}), timeUp: r.overtime || end > r.start + r.secs * 1000, problems: results, ...(r.session ? { session: r.session } : {}) };
   saveResult(result);
+  try {
+    c.events = await appendEvent(summaryLine(c, result));
+  } catch {
+    // This device keeps the round; the next visit here records it for the account.
+  }
   writeRound(null);
   round = null;
   recordStats(c.t.stats(c.events));
@@ -540,6 +559,7 @@ async function init(): Promise<void> {
     const [t, cat, events] = await Promise.all([loadTrainer(), loadCatalog(), readEvents()]);
     ctx = { t, cat, events, rules: t.interviewRules() };
     if (events.trim()) recordStats(t.stats(events));
+    await recordMissing(ctx);
   } catch (e) {
     view("setup");
     const el = $("[data-setup-err]");
@@ -683,6 +703,7 @@ for (const ev of ["myleet:auth", "myleet:synced"])
   addEventListener(ev, async () => {
     if (!root() || !ctx || $("[data-view=setup]")?.hidden || round) return;
     ctx.events = await readEvents();
+    await recordMissing(ctx);
     paintSetup(ctx);
   });
 document.addEventListener("astro:before-swap", () => {
