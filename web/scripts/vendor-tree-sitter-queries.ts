@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const OUT = fileURLToPath(new URL("../src/lib/editor/treesitter/queries", import.meta.url));
-const LANGS: Record<string, string> = { python: "python", javascript: "javascript", typescript: "typescript", cpp: "cpp" };
+const LANGS: Record<string, string> = { python: "python", javascript: "javascript", typescript: "typescript", cpp: "cpp", java: "java" };
 
 const repo = process.argv[2] ?? "";
 if (!repo) throw new Error("usage: bun scripts/vendor-tree-sitter-queries.ts <nvim-treesitter checkout>");

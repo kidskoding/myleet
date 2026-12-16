@@ -1,6 +1,6 @@
 // Loads tree-sitter and one language's grammar in the browser, only when that language is
 // picked. The runtime (about 85 KB compressed) and each grammar (Python about 65 KB, JavaScript
-// 50 KB, TypeScript 135 KB, C++ 275 KB) are separate files the browser caches for a year. Until a load
+// 50 KB, TypeScript 135 KB, C++ 275 KB, Java 50 KB) are separate files the browser caches for a year. Until a load
 // finishes, or if it fails, the editor keeps its Lezer colors.
 
 import type { Lang } from "../../langs";
@@ -27,6 +27,10 @@ const GRAMMARS: Record<Lang, Grammar> = {
   cpp: {
     wasm: () => import("tree-sitter-cpp/tree-sitter-cpp.wasm?url"),
     query: () => import("./queries/cpp.scm?raw"),
+  },
+  java: {
+    wasm: () => import("tree-sitter-java/tree-sitter-java.wasm?url"),
+    query: () => import("./queries/java.scm?raw"),
   },
 };
 

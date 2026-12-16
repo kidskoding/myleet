@@ -220,6 +220,7 @@ pub enum Language {
     Javascript,
     Typescript,
     Cpp,
+    Java,
 }
 
 /// One line of "Change plan" history; devices union these by `date|kind|text`.
@@ -1159,6 +1160,12 @@ mod tests {
                 .unwrap()
                 .language,
             Some(Language::Cpp)
+        );
+        assert_eq!(
+            serde_json::from_str::<SettingsPatch>(r#"{"language":"java"}"#)
+                .unwrap()
+                .language,
+            Some(Language::Java)
         );
         let cleared = s
             .apply(patch(r#"{"weekend_minutes":null,"goal":null}"#))

@@ -17,6 +17,7 @@
     "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/commands": "^6.11.1",
     "@codemirror/lang-cpp": "^6.0.3",
+    "@codemirror/lang-java": "^6.0.3",
     "@codemirror/lang-javascript": "^6.2.5",
     "@codemirror/lang-python": "^6.2.1",
     "@codemirror/language": "^6.13.1",
@@ -39,6 +40,7 @@
     "solid-js": "^1.9.20",
     "sucrase": "^3.35.1",
     "tree-sitter-cpp": "0.23.4",
+    "tree-sitter-java": "0.23.5",
     "tree-sitter-javascript": "0.25.0",
     "tree-sitter-python": "0.25.0",
     "tree-sitter-typescript": "0.23.2",
@@ -46,6 +48,7 @@
     "web-tree-sitter": "0.27.3"
   },
   "devDependencies": {
+    "@browserrun/java": "0.1.0",
     "@types/node": "^26.6.6",
     "@yowasp/clang": "22.0.0-git20695-13",
     "fake-indexeddb": "^6.2.8",
