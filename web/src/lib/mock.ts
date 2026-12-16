@@ -1,6 +1,7 @@
 // Mock interview rounds: picking problems, the round clock, and what each problem's
 // result records. The workspace (`/p/<id>?mode=interview`) never records `passed` or
 // `gave_up` in a round; the round owns the outcome (components/workspace/README.md).
+import type { Ev } from "./attempts";
 import type { Catalog, EventKind, Mode, State } from "./types";
 
 /** Mirrors `WorkspaceReport` in components/workspace/mount.ts. */
@@ -280,8 +281,47 @@ function write(key: string, v: unknown): void {
 
 export const readRound = (): Round | null => read<Round | null>(ROUND_KEY, null);
 export const writeRound = (r: Round | null): void => write(ROUND_KEY, r);
+/** This device's copy of every round, newest first; `syncHistory` fills it from the account's events. */
 export const readHistory = (): MockResult[] => read<MockResult[]>(HISTORY_KEY, []);
 export const saveResult = (m: MockResult): void => write(HISTORY_KEY, [m, ...readHistory().filter((x) => x.id !== m.id)]);
+
+/** The `mock_done` line's data: the round's summary, so it travels with the account's events. */
+export const resultData = (m: MockResult): Record<string, string> => ({ result: JSON.stringify(m) });
+
+function asResult(v: unknown): MockResult | null {
+  const m = v as Partial<MockResult> | null;
+  if (!m || typeof m.id !== "string" || typeof m.start !== "number" || typeof m.end !== "number" || !Array.isArray(m.problems)) return null;
+  return m as MockResult;
+}
+
+/** Rounds recorded in events.jsonl, newest first; a later line for the same round wins. */
+export function resultsIn(events: Pick<Ev, "kind" | "data">[]): MockResult[] {
+  const by = new Map<string, MockResult>();
+  for (const e of events) {
+    if (e.kind !== "mock_done") continue;
+    try {
+      const m = asResult(JSON.parse(e.data["result"] ?? ""));
+      if (m) by.set(m.id, m);
+    } catch {
+      // An unreadable summary skips one round, never the history.
+    }
+  }
+  return [...by.values()].sort((a, b) => b.end - a.end);
+}
+
+/**
+ * Every round on the account and this device, newest first, and the device-only ones the
+ * events don't hold yet (rounds from before mocks synced) so the caller can record them.
+ * Refreshes this device's copy, which the plan reads synchronously.
+ */
+export function syncHistory(events: Pick<Ev, "kind" | "data">[]): { all: MockResult[]; missing: MockResult[] } {
+  const recorded = resultsIn(events);
+  const ids = new Set(recorded.map((m) => m.id));
+  const missing = readHistory().filter((m) => asResult(m) && !ids.has(m.id));
+  const all = [...recorded, ...missing].sort((a, b) => b.end - a.end);
+  write(HISTORY_KEY, all);
+  return { all, missing };
+}
 
 /** A planned mock from the calendar: how many problems, which company set, and the plan session it fills. */
 export interface MockLink {

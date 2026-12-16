@@ -29,6 +29,9 @@ pub mod kind {
     pub const LEETCODE_SOLVED: &str = "leetcode_solved";
     /// The learner disconnected LeetCode; earlier import events no longer count.
     pub const LEETCODE_DISCONNECTED: &str = "leetcode_disconnected";
+    /// A finished mock round: its summary as JSON in `result`, so it syncs with the account.
+    /// The round's own problems are recorded on their attempts; this line is not one.
+    pub const MOCK_DONE: &str = "mock_done";
 }
 
 pub mod mode {

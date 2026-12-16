@@ -9,10 +9,11 @@ import { sentenceCase } from "../lib/display";
 import { companyLogo } from "../lib/company-logos";
 import { guestMode, resultsLine, todayInvite, todayResults, WELCOME_KEY } from "../lib/ui/guest-gate";
 import { viewEvents } from "../lib/sample";
-import { checkpointResults, doneToday, parseEvents, runProgress, type DoneItem } from "../lib/attempts";
+import { attempts as toAttempts, checkpointResults, doneToday, parseEvents, runProgress, type DoneItem, type Ev } from "../lib/attempts";
 import { loadCatalog, type LoadedCatalog } from "../lib/catalog";
 import { MOCK_LEAD_MIN, mockState } from "../lib/mock-today";
-import { mockHref, readHistory } from "../lib/mock";
+import { mockHref, readHistory, syncHistory, type MockResult } from "../lib/mock";
+import { dayStart, eventsBefore, gains, lastSessionDay, sinceLine, snapshot } from "../lib/since";
 import { addMove, clock, fmtM, midSentence, minuteOf, moveFor } from "../lib/schedule";
 import { daysUntil, paceRows, shortDate } from "../lib/plan";
 import { dropPastInterviews, nextInterview, planSettings, readPrefs, updatePrefs } from "../lib/prefs";
@@ -580,6 +581,36 @@ function welcome(main: HTMLElement, hasDiagnostic: boolean): void {
   main.querySelector(".greet")?.append(p);
 }
 
+let sinceCache: { key: string; line: { text: string; topics: string[] } | null } | null = null;
+
+/** How things stood at `cutoff`, replayed from the events before it. */
+function snapAt(c: Ctx, cutoff: number) {
+  const before = eventsBefore(c.events, cutoff);
+  return snapshot(c.t.skills(before, planSettings(), { now: cutoff }).techniques, c.t.states(before));
+}
+
+/** What moved up on the last practice day, or failing that over the past week. Cached per events and day. */
+function sinceLast(c: Ctx, evs: Ev[], mocks: MockResult[]): { text: string; topics: string[] } | null {
+  const today = localDay(c.now);
+  const key = `${today}|${c.events.length}`;
+  if (sinceCache?.key === key) return sinceCache.line;
+  let line: { text: string; topics: string[] } | null = null;
+  try {
+    const day = lastSessionDay(toAttempts(evs), today);
+    if (day) {
+      const title = (id: string) => meta(c.cat, id)?.title ?? id;
+      const end = snapAt(c, dayStart(today));
+      line = sinceLine({ day, now: c.now, gains: gains(snapAt(c, dayStart(day)), end), title, mocks });
+      const weekStart = addDays(today, -7);
+      if (!line && day > weekStart) line = sinceLine({ day, now: c.now, gains: gains(snapAt(c, dayStart(weekStart)), end), title, lead: "This past week" });
+    }
+  } catch {
+    line = null;
+  }
+  sinceCache = { key, line };
+  return line;
+}
+
 function paint(c: Ctx): void {
   const main = $("[data-today-main]");
   const aside = $("[data-today-aside]");
@@ -594,6 +625,7 @@ function paint(c: Ctx): void {
   const stats = c.t.stats(c.events);
   if (!c.sample) recordStats(stats);
   const evs = parseEvents(c.events);
+  const mocks = c.sample ? [] : syncHistory(evs).all;
   const done = doneToday(evs, (id) => meta(c.cat, id)?.time_target_secs ?? 0, c.now);
   const doneIds = new Set(done.map((d) => d.problem));
   let entries = c.t.today(c.events, { newPerDay: prefs.newPerDay + extra }).filter((e) => !doneIds.has(e.problem));
@@ -718,10 +750,11 @@ function paint(c: Ctx): void {
       focus: focusByTechnique(c),
       prep: c.plan?.prep,
     });
+    const since = c.sample ? null : sinceLast(c, evs, mocks);
     const cards = personalCards(work, c.skills ?? null, (id) => meta(c.cat, id)?.title ?? id, c.now, first.problem);
     const quiet = [onThisDay(work, c.skills ?? null, c.now), c.sample ? null : milestoneNote(states, c.now), c.sample ? null : momentum(streakNow(readStreak(), c.now).n, readStreak().rests)].filter(Boolean);
     body = html`<section aria-labelledby="greet">
-      <div class="greet"><h1 id="greet">${hello}</h1>${noteHtml}${statusHtml}${[backlogNote || summary || "", trackLine].filter(Boolean).join("\n\n").split("\n\n").filter(Boolean).map((para) => html`<p>${emphasize(para, [...companyNames(c), ...topicNames(c)], marks(c))}</p>`)}${quiet.length ? html`<p class="quiet">${quiet.join(" · ")}</p>` : ""}<p class="meta">${parts} · About ${formatMinutes(mins(work))}${fromPlan ? sessionTimes(c, new Set(work.map((e) => e.problem))) : ""}</p><p class="countdown-inline">${plan.inline}</p></div>
+      <div class="greet"><h1 id="greet">${hello}</h1>${noteHtml}${statusHtml}${since ? html`<p>${emphasize(since.text, since.topics, marks(c))}</p>` : ""}${[backlogNote || summary || "", trackLine].filter(Boolean).join("\n\n").split("\n\n").filter(Boolean).map((para) => html`<p>${emphasize(para, [...companyNames(c), ...topicNames(c)], marks(c))}</p>`)}${quiet.length ? html`<p class="quiet">${quiet.join(" · ")}</p>` : ""}<p class="meta">${parts} · About ${formatMinutes(mins(work))}${fromPlan ? sessionTimes(c, new Set(work.map((e) => e.problem))) : ""}</p><p class="countdown-inline">${plan.inline}</p></div>
       ${cardsRow(cards)}
       <div data-mock-card></div>
       ${nextUp(c, first)}

@@ -1,7 +1,9 @@
 import { createMemo, createSignal, Match, onCleanup, onMount, Show, Switch } from "solid-js";
 import { takePending } from "../../lib/access";
 import { signedIn } from "../../lib/account";
+import { parseEvents } from "../../lib/attempts";
 import { loadCatalog } from "../../lib/catalog";
+import { syncHistory } from "../../lib/mock";
 import { dropPastInterviews, onPrefsChange, planSettings, readPrefs, updatePrefs } from "../../lib/prefs";
 import { readEvents } from "../../lib/progress";
 import { DEFAULT_WINDOWS, fmtM, isoDay, minuteOf } from "../../lib/schedule";
@@ -67,6 +69,7 @@ export default function PlanApp() {
         s.setStatus("gate");
         return;
       }
+      syncHistory(parseEvents(events));
       const now = new Date();
       const plan = t.plan(events, planSettings(), { now: now.getTime() });
       let habits: Habits | null = null;
@@ -107,6 +110,7 @@ export default function PlanApp() {
     const c = s.ctx();
     if (!c) return;
     c.events = await readEvents();
+    syncHistory(parseEvents(c.events));
     c.now = new Date();
     try {
       c.habits = c.t.habits(c.events, { now: c.now.getTime(), limit: 3 });
