@@ -39,7 +39,7 @@ function liveContent() {
 }
 
 export default defineConfig({
-  site: "https://myleet.anirudhkonidala.workers.dev",
+  site: "https://myleet.dev",
   output: "static",
   outDir: "dist",
   trailingSlash: "ignore",
@@ -51,7 +51,7 @@ export default defineConfig({
     worker: { format: "es" },
     plugins: [liveContent()],
     // Dev has no Worker; problem statements are public and cached, so borrow production's.
-    server: { proxy: { "/api/statement": { target: "https://myleet.anirudhkonidala.workers.dev", changeOrigin: true } } },
+    server: { proxy: { "/api/statement": { target: "https://myleet.dev", changeOrigin: true } } },
   },
   integrations: [solidJs()],
 });

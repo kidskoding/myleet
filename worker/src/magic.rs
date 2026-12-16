@@ -130,10 +130,7 @@ mod tests {
         assert!(print_link_instead("http://localhost:8787", false));
         assert!(print_link_instead("http://127.0.0.1:8787", false));
         assert!(!print_link_instead("http://localhost:8787", true));
-        assert!(!print_link_instead(
-            "https://myleet.anirudhkonidala.workers.dev",
-            false
-        ));
+        assert!(!print_link_instead("https://myleet.dev", false));
         assert!(!print_link_instead("https://localhost:8787", false));
         assert!(!print_link_instead("http://localhost.evil.com", false));
         assert!(!print_link_instead("http://127.0.0.10:8787", false));

@@ -8,6 +8,7 @@ import TabBar from "../components/shell/TabBar.astro";
 import TopBar, { type NavKey } from "../components/shell/TopBar.astro";
 import { flavorTokens, SITE_FLAVOR, THEME_BOOT } from "../lib/flavors";
 import { GATE_BOOT } from "../lib/gate";
+import { movedBootScript } from "../lib/moved";
 import "@catppuccin/palette/css/catppuccin.css";
 import "../styles/flavors.css";
 import "../styles/tokens.css";
@@ -44,7 +45,7 @@ const {
   gated = false,
 } = Astro.props;
 
-const site = Astro.site ?? new URL("https://myleet.anirudhkonidala.workers.dev");
+const site = Astro.site ?? new URL("https://myleet.dev");
 const fullTitle = title === "myleet" ? title : `${title} · myleet`;
 const canonical = new URL(Astro.url.pathname, site).href;
 const image = new URL(ogImage, site).href;
@@ -80,6 +81,8 @@ const chrome = shell === "app" || shell === "public" || shell === "focused";
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
+    <!-- Pages on the old address carry this browser's progress over to myleet.dev first. -->
+    <script is:inline set:html={movedBootScript(site.origin)} />
     <!-- Before first paint: flavor, accent, in-app reduced motion and the signed-in flag, so nothing flashes. -->
     <script is:inline set:html={THEME_BOOT} />
     {gated && <script is:inline set:html={GATE_BOOT} />}
