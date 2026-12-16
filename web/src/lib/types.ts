@@ -468,6 +468,8 @@ export interface Plan {
   prep?: PrepCover | null;
   /** With no interview prep running: the dream companies' topics as a checklist through the plan's last day. */
   dream?: PrepCover | null;
+  /** Every upcoming interview inside the plan, soonest first, each with its own checklist. */
+  readiness?: PrepCover[];
 }
 
 export interface SkillAction {
@@ -551,6 +553,8 @@ export interface PrepTopic {
   ready_by: string | null;
   practiced_by?: string | null;
   from_leetcode: boolean;
+  /** For a topic that isn't ready: what your results there show, like "a review there is due". */
+  why?: string | null;
 }
 
 /** The interview today's new work prepares for: its topic checklist and list coverage. */
@@ -561,4 +565,10 @@ export interface PrepCover {
   planned: number;
   topics: PrepTopic[];
   today?: string | null;
+  /** The company's playlist slug; empty on the dream checklist. */
+  slug?: string;
+  /** The first day new work goes to this interview's list. */
+  starts?: string;
+  /** Prep starts earlier than the usual three weeks because that isn't enough at your pace. */
+  early?: boolean;
 }

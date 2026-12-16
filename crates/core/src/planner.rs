@@ -470,11 +470,18 @@ pub struct Plan {
     /// projected over the plan's days. `date` is the plan's last day.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dream: Option<PrepCover>,
+    /// Every upcoming interview with a company list, soonest first: its checklist against
+    /// its own date, and when its prep starts.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub readiness: Vec<PrepCover>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PrepCover {
     pub company: String,
+    /// The company's slug; empty on the dream checklist.
+    #[serde(default)]
+    pub slug: String,
     pub date: String,
     /// List problems not yet solved when the plan was made.
     pub left: usize,
@@ -486,6 +493,12 @@ pub struct PrepCover {
     /// The topic today's first new work is on, when it's one still to get ready.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub today: Option<String>,
+    /// The first day new work goes to this interview's list; empty on the dream checklist.
+    #[serde(default)]
+    pub starts: String,
+    /// Prep starts earlier than the usual three weeks because that isn't enough at your pace.
+    #[serde(default)]
+    pub early: bool,
 }
 
 impl PrepCover {
@@ -512,6 +525,10 @@ pub struct PrepTopic {
     pub practiced_by: Option<String>,
     /// Ready because of your LeetCode history rather than practice here.
     pub from_leetcode: bool,
+    /// What your results there show, for a topic that isn't ready: "2 of your tries there
+    /// failed on edge cases, and a review there is due".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub why: Option<String>,
 }
 
 /// A re-plan note: what changed, in counts, and what it means for the date.
@@ -703,12 +720,15 @@ struct Chosen {
     effect: Effect,
 }
 
-/// The interview being prepared for: the nearest one with a company within `PREP_DAYS`.
+/// An upcoming interview with a company list, prepared for in the `lead` days before it.
 struct Prep {
     title: String,
+    slug: String,
     date: Date,
     /// The company's list, most asked first.
     problems: Vec<usize>,
+    /// Days before the date its prep starts: `PREP_DAYS`, or more when that isn't enough.
+    lead: i64,
 }
 
 impl Prep {
@@ -733,8 +753,9 @@ impl Prep {
     }
 }
 
-/// Every upcoming interview with a company list, soonest first.
-fn preps_for(c: &Catalog, settings: &Settings, today: Date) -> Vec<Prep> {
+/// Every upcoming interview with a company list, soonest first. `leads[i]` overrides the
+/// i-th one's `PREP_DAYS`.
+fn preps_for(c: &Catalog, settings: &Settings, today: Date, leads: &[i64]) -> Vec<Prep> {
     let mut out: Vec<Prep> = settings
         .interviews
         .iter()
@@ -747,12 +768,17 @@ fn preps_for(c: &Catalog, settings: &Settings, today: Date) -> Vec<Prep> {
                 .find(|pl| company_slug(&pl.id) == slug || pl.id == *slug)?;
             Some(Prep {
                 title: pl.title.clone(),
+                slug: slug.clone(),
                 date,
                 problems: pl.entries.iter().filter_map(|e| e.problem).collect(),
+                lead: PREP_DAYS,
             })
         })
         .collect();
     out.sort_by_key(|pp| pp.date);
+    for (pp, &l) in out.iter_mut().zip(leads) {
+        pp.lead = l.max(PREP_DAYS);
+    }
     out
 }
 
@@ -813,12 +839,11 @@ enum Undo {
     Problem(usize, usize, bool),
 }
 
-/// The interview a day prepares for: the soonest one after it, within `PREP_DAYS`.
+/// The interview a day prepares for: the soonest one after it whose prep has started.
 fn prep_on(preps: &[Prep], day: Date) -> Option<usize> {
     preps
         .iter()
-        .position(|pp| day < pp.date)
-        .filter(|&i| days_between(day, preps[i].date) <= PREP_DAYS)
+        .position(|pp| day < pp.date && days_between(day, pp.date) <= pp.lead)
 }
 
 struct Ctx<'a> {
@@ -1290,6 +1315,24 @@ fn merge(ws: Vec<(u32, u32)>) -> Vec<(u32, u32)> {
     out
 }
 
+/// Plans built to size interview prep: one, then up to three more while an interview's
+/// topics still don't fit before its date.
+const LEAD_PASSES: usize = 4;
+
+/// How one interview's prep went in a plan: topic problems still unplaced by its date,
+/// the ones placed, and the prep days they were placed over.
+struct Shortfall {
+    need: usize,
+    placed: usize,
+    days: i64,
+    lead: i64,
+    /// Days from today to the interview: the longest the lead can be.
+    until: i64,
+}
+
+/// The plan, with an interview's prep started early when three weeks at your pace leave
+/// its topics short: the problems it fell short by, at the rate its prep placed them,
+/// become extra days at the front, and the plan that gets the most topics ready wins.
 fn build(
     c: &Catalog,
     events: &[Event],
@@ -1298,6 +1341,49 @@ fn build(
     tz: &TimeZone,
     tz_name: &str,
 ) -> Result<Plan, String> {
+    let score = |plan: &Plan| plan.readiness.iter().map(PrepCover::covered).sum::<usize>();
+    let (plan, mut short) = build_with(c, events, settings, now, tz, tz_name, &[])?;
+    let mut best = (score(&plan), plan);
+    for _ in 1..LEAD_PASSES {
+        let leads: Vec<i64> = short
+            .iter()
+            .map(|s| {
+                if s.need == 0 || s.lead >= s.until {
+                    return s.lead;
+                }
+                let rate = if s.placed > 0 && s.days > 0 {
+                    s.placed as f64 / s.days as f64
+                } else {
+                    f64::from(settings.new_per_day.max(1))
+                };
+                (s.lead + (s.need as f64 / rate).ceil() as i64).min(s.until)
+            })
+            .collect();
+        if leads.iter().zip(&short).all(|(l, s)| *l == s.lead) {
+            break;
+        }
+        // An earlier start only wins when it gets more of the topics ready in time, so
+        // `early` never gives a reason for a start that changed nothing.
+        let (next, next_short) = build_with(c, events, settings, now, tz, tz_name, &leads)?;
+        let scored = score(&next);
+        if scored > best.0 {
+            best = (scored, next);
+        }
+        short = next_short;
+    }
+    Ok(best.1)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_with(
+    c: &Catalog,
+    events: &[Event],
+    settings: &Settings,
+    now: Timestamp,
+    tz: &TimeZone,
+    tz_name: &str,
+    leads: &[i64],
+) -> Result<(Plan, Vec<Shortfall>), String> {
     validate_windows(&settings.availability)?;
     for i in &settings.interviews {
         i.date
@@ -1336,7 +1422,7 @@ fn build(
     let today = local_day(now, tz);
     let interview = interview.filter(|d| *d > today);
     let lc_days = crate::leetcode::solved_days(events, &states, today, tz);
-    let preps = preps_for(c, settings, today);
+    let preps = preps_for(c, settings, today, leads);
     let ctx = Ctx {
         lc_days: &lc_days,
         prep: prep_on(&preps, today).map(|i| &preps[i]),
@@ -1351,9 +1437,12 @@ fn build(
     };
     // The plan keeps going after an interview: at least four weeks, and past the date
     // when it's sooner, so practice carries on (toward the next interview, if any).
+    // It runs through every interview with a company too, so each gets its prep.
     let rolling = add_days(today, DEFAULT_DAYS);
     let end = interview
-        .map_or(rolling, |d| d.max(rolling))
+        .into_iter()
+        .chain(preps.last().map(|pp| pp.date))
+        .fold(rolling, Date::max)
         .min(add_days(today, MAX_DAYS));
     // Every upcoming interview, so each day paces toward the next one on or after it.
     let mut upcoming: Vec<Date> = settings
@@ -1596,6 +1685,9 @@ fn build(
     }
     let prep_left = prep_qs.clone();
     let mut prep_today: Option<usize> = None;
+    let mut prep_days = vec![0i64; preps.len()];
+    // Topic problems each interview's own prep placed, for the pace its lead is sized by.
+    let mut prep_own = vec![0usize; preps.len()];
     // Targeted drills from the skill model, most needed technique first.
     let mut pending: Vec<(f64, usize, usize)> = Vec::new();
     for (ti, t) in techs.iter().enumerate() {
@@ -1836,6 +1928,9 @@ fn build(
         let mut placed_new = 0;
         let active = prep_on(&preps, day);
         let mut prep_undo: Vec<(usize, Undo)> = Vec::new();
+        if let Some(a) = active.filter(|_| !review_only) {
+            prep_days[a] += 1;
+        }
 
         if !review_only {
             let slots =
@@ -1992,6 +2087,7 @@ fn build(
                         let mq = &mut mods[at];
                         mq.need -= 1;
                         mq.placed += 1;
+                        prep_own[a] += 1;
                         if day < preps[a].date {
                             mq.first.get_or_insert(day);
                         }
@@ -2213,6 +2309,7 @@ fn build(
                     Undo::Problem(i, pi, warm) => {
                         let t = &mut prep_topics[a][i];
                         t.placed -= 1;
+                        prep_own[a] -= 1;
                         if let Some(m) = prep_mods[a].iter_mut().find(|m| m.module == t.module) {
                             m.need += 1;
                             m.placed -= 1;
@@ -2247,6 +2344,37 @@ fn build(
                     _ => None,
                 })
             });
+        }
+        // New work for another interview's topics, or before its prep starts, counts toward
+        // its checklist too: practice is practice, whichever list put it here.
+        for ch in chosen.iter().take(fitted) {
+            let (ti, pi) = match ch.effect {
+                Effect::New(Some(ti), pi) => (ti, Some(pi)),
+                Effect::Note(ti) => (ti, None),
+                _ => continue,
+            };
+            for b in (0..preps.len()).filter(|&b| Some(b) != active && day < preps[b].date) {
+                let Some(t) = prep_topics[b].iter_mut().find(|t| t.ti == ti) else {
+                    continue;
+                };
+                let Some(pi) = pi else {
+                    t.note_done = true;
+                    continue;
+                };
+                t.warm_done = true;
+                t.list.retain(|&q| q != pi);
+                t.placed += 1;
+                if let Some(m) = prep_mods[b].iter_mut().find(|m| m.module == t.module) {
+                    m.placed += 1;
+                    m.first.get_or_insert(day);
+                    if m.need > 0 {
+                        m.need -= 1;
+                        if m.need == 0 {
+                            m.ready_by = Some(day);
+                        }
+                    }
+                }
+            }
         }
         let mut chosen: Vec<Option<Chosen>> = chosen.into_iter().map(Some).collect();
         for ch in chosen.iter_mut().skip(fitted).rev() {
@@ -2426,76 +2554,129 @@ fn build(
         today,
         interview,
     );
-    let prep = prep_on(&preps, today).map(|i| {
-        let pp = &preps[i];
-        let ids: HashSet<&str> = prep_left[i]
+    // Each interview's checklist; the one today's new work is for is also `prep`.
+    let now_ts = now;
+    let readiness: Vec<PrepCover> = preps
+        .iter()
+        .enumerate()
+        .filter(|(_, pp)| pp.date <= end)
+        .map(|(i, pp)| {
+            let ids: HashSet<&str> = prep_left[i]
+                .iter()
+                .map(|&pi| c.problems()[pi].id.as_str())
+                .collect();
+            let date = pp.date.to_string();
+            PrepCover {
+                company: pp.title.clone(),
+                slug: pp.slug.clone(),
+                left: ids.len(),
+                planned: days
+                    .iter()
+                    .filter(|d| d.date < date)
+                    .flat_map(|d| d.sessions.iter().flat_map(|s| &s.items))
+                    .filter(|it| {
+                        it.kind == ItemKind::New
+                            && it.problem.as_deref().is_some_and(|id| ids.contains(id))
+                    })
+                    .count(),
+                topics: prep_mods[i]
+                    .iter()
+                    .map(|m| PrepTopic {
+                        module: c.modules[m.module].id.clone(),
+                        title: c.modules[m.module].title.clone(),
+                        status: if m.ready_now {
+                            "ready"
+                        } else if m.started {
+                            "started"
+                        } else {
+                            "new"
+                        }
+                        .into(),
+                        ready_by: m.ready_by.map(|d| d.to_string()),
+                        practiced_by: m.first.map(|d| d.to_string()),
+                        from_leetcode: m.from_leetcode,
+                        why: if m.ready_now {
+                            None
+                        } else {
+                            topic_why(
+                                c,
+                                &report,
+                                &states,
+                                now_ts,
+                                m.module,
+                                prep_topics[i]
+                                    .iter()
+                                    .filter(|t| t.module == m.module)
+                                    .map(|t| techs[t.ti].skill),
+                            )
+                        },
+                    })
+                    .collect(),
+                today: (prep_on(&preps, today) == Some(i))
+                    .then(|| prep_today.map(|m| c.modules[m].title.clone()))
+                    .flatten(),
+                starts: add_days(pp.date, -pp.lead).max(today).to_string(),
+                early: pp.lead > PREP_DAYS,
+                date,
+            }
+        })
+        .collect();
+    let prep = prep_on(&preps, today).and_then(|i| {
+        let date = preps[i].date.to_string();
+        readiness
             .iter()
-            .map(|&pi| c.problems()[pi].id.as_str())
-            .collect();
-        let date = pp.date.to_string();
-        PrepCover {
-            company: pp.title.clone(),
-            left: ids.len(),
-            planned: days
-                .iter()
-                .filter(|d| d.date < date)
-                .flat_map(|d| d.sessions.iter().flat_map(|s| &s.items))
-                .filter(|it| {
-                    it.kind == ItemKind::New
-                        && it.problem.as_deref().is_some_and(|id| ids.contains(id))
-                })
-                .count(),
-            topics: prep_mods[i]
-                .iter()
-                .map(|m| PrepTopic {
-                    module: c.modules[m.module].id.clone(),
-                    title: c.modules[m.module].title.clone(),
-                    status: if m.ready_now {
-                        "ready"
-                    } else if m.started {
-                        "started"
-                    } else {
-                        "new"
-                    }
-                    .into(),
-                    ready_by: m.ready_by.map(|d| d.to_string()),
-                    practiced_by: m.first.map(|d| d.to_string()),
-                    from_leetcode: m.from_leetcode,
-                })
-                .collect(),
-            today: prep_today.map(|m| c.modules[m].title.clone()),
-            date,
-        }
+            .find(|r| r.slug == preps[i].slug && r.date == date)
+            .cloned()
     });
+    let short: Vec<Shortfall> = preps
+        .iter()
+        .enumerate()
+        .map(|(i, pp)| Shortfall {
+            // An interview past the plan's end has no checklist, so it never pulls prep earlier.
+            need: if pp.date > end {
+                0
+            } else {
+                prep_mods[i].iter().map(|m| m.need).sum()
+            },
+            placed: prep_own[i],
+            days: prep_days[i],
+            lead: pp.lead,
+            until: days_between(today, pp.date),
+        })
+        .collect();
     let dream = if prep.is_none() {
         dream_cover(c, &rel, &report, lc.as_ref(), &days, settings)
     } else {
         None
     };
-    Ok(Plan {
-        version: 1,
-        generated_ms: now.as_millisecond(),
-        tz: tz_name.to_string(),
-        start: today.to_string(),
-        end: days.last().map_or(today.to_string(), |d| d.date.clone()),
-        interview_date: interview.map(|d| d.to_string()),
-        interviews: settings
-            .interviews
-            .iter()
-            .filter(|i| i.date >= today.to_string())
-            .map(|i| Interview {
-                name: i.company.as_deref().and_then(|s| company_name(c, s)),
-                ..i.clone()
-            })
-            .collect(),
-        pace,
-        days,
-        forecast,
-        summary,
-        notes: Vec::new(),
-        dream,
-        prep,
-    })
+    Ok((
+        Plan {
+            version: 1,
+            generated_ms: now.as_millisecond(),
+            tz: tz_name.to_string(),
+            start: today.to_string(),
+            end: days.last().map_or(today.to_string(), |d| d.date.clone()),
+            interview_date: interview.map(|d| d.to_string()),
+            interviews: settings
+                .interviews
+                .iter()
+                .filter(|i| i.date >= today.to_string())
+                .map(|i| Interview {
+                    name: i.company.as_deref().and_then(|s| company_name(c, s)),
+                    ..i.clone()
+                })
+                .collect(),
+            pace,
+            days,
+            forecast,
+            summary,
+            notes: Vec::new(),
+            dream,
+            prep,
+            readiness,
+        },
+        short,
+    ))
 }
 
 fn weekday_long(d: Date) -> &'static str {
@@ -2666,17 +2847,68 @@ fn dream_cover(
                 ready_by: if need == 0 { None } else { ready_by },
                 practiced_by: if need == 0 { None } else { first },
                 from_leetcode: need == 0 && lc_ready,
+                why: None,
             }
         })
         .collect();
     Some(PrepCover {
         company: and_list(&names),
+        slug: String::new(),
         date: days.last().map(|d| d.date.clone()).unwrap_or_default(),
         left: 0,
         planned: 0,
         topics,
         today: None,
+        starts: String::new(),
+        early: false,
     })
+}
+
+/// What your results show about a topic that isn't ready yet: the cause most tries on its
+/// weakest listed technique ran into, and its reviews that are due.
+fn topic_why(
+    c: &Catalog,
+    report: &Report,
+    states: &HashMap<String, State>,
+    now: Timestamp,
+    module: usize,
+    skills: impl Iterator<Item = usize>,
+) -> Option<String> {
+    let weakest = skills
+        .map(|i| &report.techniques[i])
+        .filter(|s| s.evidence.attempts > 0)
+        .min_by(|a, b| a.mastery.total_cmp(&b.mastery));
+    let cause = weakest.and_then(|s| {
+        let k = s.cause?;
+        let n = s.cause_count(k);
+        let what = match k {
+            Cause::CantStart => "stalled before a test passed",
+            Cause::WrongApproach => "needed a hint or a restart to find the approach",
+            Cause::EdgeCases => "failed on edge cases",
+            Cause::TooSlow => "ran over the time target",
+            Cause::Forgetting => "slipped after an earlier clean pass",
+        };
+        match n {
+            0 => None,
+            1 => Some(format!("a try there {what}")),
+            n => Some(format!("{n} of your tries there {what}")),
+        }
+    });
+    let due = states
+        .iter()
+        .filter(|(id, st)| {
+            st.due.is_some_and(|d| d <= now) && c.problem(id).is_some_and(|p| p.module == module)
+        })
+        .count();
+    let due = match due {
+        0 => None,
+        1 => Some("a review there is due".to_string()),
+        n => Some(format!("{n} reviews there are due")),
+    };
+    match (cause, due) {
+        (Some(a), Some(b)) => Some(format!("{a}, and {b}")),
+        (a, b) => a.or(b),
+    }
 }
 
 /// The company whose interview is `COMPANY_MOCK_DAYS` after `day`: that day gets its mock.
@@ -4448,6 +4680,116 @@ mod tests {
         let s = settings(r#"{"interviews":[{"date":"2026-11-21","company":"meta"}]}"#);
         let pc = run(&events, &s, at(11, 16, 8)).prep.unwrap();
         assert_eq!(pc.topics[0].status, "ready", "{pc:?}");
+    }
+
+    #[test]
+    fn every_interview_gets_its_own_checklist_and_date() {
+        let s = settings(
+            r#"{"interviews":[{"date":"2027-01-20","company":"stripe"},{"date":"2026-11-25","company":"meta"}]}"#,
+        );
+        let p = run(&[], &s, at(11, 16, 8));
+        let r: Vec<_> = p
+            .readiness
+            .iter()
+            .map(|r| (r.slug.as_str(), r.date.as_str(), r.starts.as_str(), r.early))
+            .collect();
+        assert_eq!(
+            r,
+            [
+                ("meta", "2026-11-25", "2026-11-16", false),
+                ("stripe", "2027-01-20", "2026-12-30", false)
+            ]
+        );
+        // The plan runs through the later interview, so its prep is planned too.
+        assert!(p.end.as_str() >= "2027-01-19", "{}", p.end);
+        assert_eq!(p.prep.as_ref().map(|c| c.slug.as_str()), Some("meta"));
+        assert!(p.readiness[0].today.is_some() && p.readiness[1].today.is_none());
+    }
+
+    /// The fixture with six more Beta problems, all on Meta's list, and a few more Alpha
+    /// ones, so a topic takes several problems to get solid.
+    fn deep_catalog() -> Catalog {
+        let mut v: serde_json::Value = serde_json::from_str(crate::testutil::GOOD_JSON).unwrap();
+        let problems = v["problems"].as_array_mut().unwrap();
+        let base = problems.len();
+        let sum = problems[3].clone();
+        let one = problems[0].clone();
+        for i in 0..6 {
+            let mut p = sum.clone();
+            p["id"] = serde_json::json!(format!("beta-{i}"));
+            p["title"] = serde_json::json!(format!("Beta {i}"));
+            p["leetcode"] = serde_json::json!(9000 + i + base);
+            p["url"] = serde_json::json!(format!("https://leetcode.com/problems/beta-{i}"));
+            problems.push(p);
+        }
+        for i in 0..6 {
+            let mut p = one.clone();
+            p["id"] = serde_json::json!(format!("alpha-{i}"));
+            p["title"] = serde_json::json!(format!("Alpha {i}"));
+            p["leetcode"] = serde_json::json!(9000 + i + base);
+            p["url"] = serde_json::json!(format!("https://leetcode.com/problems/alpha-{i}"));
+            problems.push(p);
+        }
+        let entries = v["playlists"][0]["entries"].as_array_mut().unwrap();
+        for i in 0..6 {
+            entries.push(serde_json::json!({
+                "title": format!("Beta {i}"),
+                "url": format!("https://leetcode.com/problems/beta-{i}"),
+                "problem": base + i,
+            }));
+        }
+        Catalog::from_json(&v.to_string(), std::path::PathBuf::new()).unwrap()
+    }
+
+    #[test]
+    fn prep_starts_early_when_three_weeks_are_not_enough() {
+        let c = deep_catalog();
+        let go = |json: &str| {
+            plan(
+                &c,
+                &[],
+                &settings(json),
+                at(11, 16, 8),
+                &chicago(),
+                "America/Chicago",
+            )
+            .unwrap()
+        };
+        // Days off fill most of the usual three weeks.
+        let off: Vec<String> = (0..19)
+            .map(|i| add_days(Date::constant(2026, 11, 30), i).to_string())
+            .collect();
+        let p = go(&format!(
+            r#"{{"interviews":[{{"date":"2026-12-20","company":"meta"}}],"new_per_day":1,"daily_minutes":20,"focus_topics":["alpha"],"days_off":{off:?}}}"#
+        ));
+        // One free day in the window can't make Beta solid, so its prep starts now.
+        let r = &p.readiness[0];
+        assert!(r.early, "{r:?}");
+        assert_eq!(r.starts, "2026-11-16");
+        assert_eq!(r.covered(), r.topics.len(), "{r:?}");
+        assert_eq!(p.prep.as_ref(), Some(r), "today's new work is Meta's");
+
+        // With the days free, three weeks are enough and prep starts on time.
+        let p = go(
+            r#"{"interviews":[{"date":"2026-12-20","company":"meta"}],"new_per_day":1,"daily_minutes":20,"focus_topics":["alpha"]}"#,
+        );
+        let r = &p.readiness[0];
+        assert!(!r.early, "{r:?}");
+        assert_eq!(r.starts, "2026-11-29");
+        assert!(p.prep.is_none());
+    }
+
+    #[test]
+    fn a_topic_that_isnt_ready_says_what_your_results_show() {
+        // A pass a month ago with a review due since, then a give-up.
+        let mut events = pass("two-sum", "a1", at(10, 10, 9), 30);
+        events.extend(gave_up("two-sum", "a2", at(11, 12, 9)));
+        let s = settings(r#"{"interviews":[{"date":"2026-11-25","company":"meta"}]}"#);
+        let p = run(&events, &s, at(11, 16, 8));
+        let t = &p.readiness[0].topics[0];
+        assert_ne!(t.status, "ready", "{t:?}");
+        let why = t.why.as_deref().expect("a reason");
+        assert!(why.contains("review"), "{why}");
     }
 
     #[test]

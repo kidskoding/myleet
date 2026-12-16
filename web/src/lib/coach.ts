@@ -77,9 +77,12 @@ function summaryText({ items, skills, daysLeft, now, leetcodeWeak, sets, focus, 
     const co = prep.company;
     const left = prep.topics.filter((t) => t.status !== "ready").length;
     const first = reviews ? `start with ${num(reviews)} ${reviews === 1 ? "review" : "reviews"} to keep you on schedule, then ` : "";
-    const soon = daysLeft !== null && daysLeft > 0 ? ` Your interview is ${days(daysLeft)} away.` : "";
+    // Named, since with more than one interview this one may not be the nearest.
+    const soon = daysLeft !== null && daysLeft > 0 ? ` Your ${co} interview is ${days(daysLeft)} away.` : "";
+    // Prep that began before the usual three weeks says why, so the early start isn't a surprise.
+    const early = prep.early && left ? ` The plan started on ${co}'s topics early because three weeks at your pace wouldn't get them all ready.` : "";
     if (prep.today && left)
-      return `Today we'll ${first}work on ${midSentence(prep.today)}, which is ${left === 1 ? `the last ${co} topic you still need` : `one of the ${num(left)} ${co} topics you still need`}.${soon}`;
+      return `Today we'll ${first}work on ${midSentence(prep.today)}, which is ${left === 1 ? `the last ${co} topic you still need` : `one of the ${num(left)} ${co} topics you still need`}.${soon}${early}`;
     if (!left)
       return `Every topic ${co} leans on is ready, so today we'll ${first}work through ${num(nNew)} more ${nNew === 1 ? "problem" : "problems"} from ${co}'s list.${soon}`;
   }

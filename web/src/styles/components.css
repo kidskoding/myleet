@@ -989,6 +989,7 @@ details.overlap summary { cursor: pointer; color: var(--accent); font-weight: 60
 .pg-t { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto 5.5rem; align-items: center; column-gap: var(--space-2); min-height: 34px; border-top: 1px solid var(--line); }
 .pg-name { font-weight: 550; font-size: var(--text-sm); color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pg-when { grid-column: 4; justify-self: end; font-size: var(--text-xs); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pg-why { grid-column: 2 / -1; margin: -4px 0 var(--space-2); font-size: var(--text-xs); line-height: 1.4; color: var(--ink-3); text-wrap: pretty; }
 .pg-today { grid-column: 3; font-size: var(--text-2xs, 0.6875rem); font-weight: 700; padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
 /* Status marks: filled check when ready, half when in progress, a ring when not started. */
 .pg-mark { display: grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--ink-3); }
