@@ -126,7 +126,7 @@ def _graph(x):
     return nodes
 
 
-def _keep_graph(x, fresh):
+def _keep_graph(x, fresh, used):
     """`{"#": key, "i": 0}` when the target should keep the nodes reachable from `x`, adding
     them to `fresh`; else None."""
     if not getattr(_target(), "keepsTrees", False):
@@ -135,7 +135,11 @@ def _keep_graph(x, fresh):
     if nodes is None or len(nodes) < KEEP_MIN:
         return None
     if len(_state.graphs) >= KEEP_MAX:
-        _forget_graph(next(iter(_state.graphs)))
+        # Only a graph this payload doesn't name can go.
+        old = next((k for k in _state.graphs if k not in fresh and k not in used), None)
+        if old is None:
+            return None
+        _forget_graph(old)
     key = _state.next_key
     _state.next_key += 1
     _state.graphs[key] = nodes
@@ -185,12 +189,13 @@ def _snapshot(x):
     return (out if type(x) is list else tuple(out)), n
 
 
-def _keep(x, fresh):
+def _keep(x, fresh, used):
     """`{"#": key}` when the target keeps `x` (adding it to `fresh` if the target needs the
     values), or None to send `x` as is."""
     kept = _state.kept
     e = kept.get(id(x))
     if e is not None and x == e[1]:
+        used.add(e[2])
         return {"#": e[2]}
     s = _snapshot(x)
     if s is None or s[1] < KEEP_MIN:
@@ -199,7 +204,11 @@ def _keep(x, fresh):
         return None
     if e is None:
         if len(kept) >= KEEP_MAX:
-            _forget([next(iter(kept))])
+            # Only a list this payload doesn't name can go.
+            old = next((i for i, k in kept.items() if k[2] not in fresh and k[2] not in used), None)
+            if old is None:
+                return None
+            _forget([old])
         e = kept[id(x)] = [x, s[0], _state.next_key, None]
         _state.next_key += 1
     else:
@@ -226,6 +235,7 @@ def _encode(values):
             return [val(e) for e in x]
         m = _state.member.get(id(x))
         if m is not None:
+            used.add(m[0])
             return {"#": m[0], "i": m[1]}
         k = ids.get(id(x))
         if k is None:
@@ -235,10 +245,14 @@ def _encode(values):
         return {"@": k}
 
     fresh = {}
+    used = set()
     out = []
     for v in values:
         t = type(v)
-        r = None if t in _PRIM else _keep(v, fresh) if t in _SEQ else None if id(v) in _state.member else _keep_graph(v, fresh)
+        if t in _PRIM or id(v) in _state.member:
+            r = None
+        else:
+            r = _keep(v, fresh, used) if t in _SEQ else _keep_graph(v, fresh, used)
         out.append(val(v) if r is None else r)
     nodes = []
     i = 0
