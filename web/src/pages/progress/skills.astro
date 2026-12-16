@@ -54,6 +54,16 @@ import Base from "../../layouts/Base.astro";
   .step .btn small { display: block; font-weight: 500; opacity: .85; font-size: var(--text-xs); }
   .step .btn .icon { flex: none; }
   .step p { font-size: var(--text-xs); color: var(--ink-3); }
+  .habits { list-style: none; margin: 0; padding: 0 var(--space-6); display: grid; }
+  .habits > li { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--space-4) var(--space-8); padding: var(--space-6) 0; }
+  .habits > li + li { border-top: 1px solid var(--line); }
+  .habits h3 { font-size: var(--text-md); }
+  .habits h3 small { font-size: var(--text-sm); color: var(--ink-3); font-weight: 550; margin-left: var(--space-2); font-variant-numeric: tabular-nums; }
+  .habits .diag strong { font-weight: 650; }
+  .hb-tip { margin-top: var(--space-3); display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--text-sm); color: var(--ink-2); max-width: 60ch; }
+  .hb-tip .icon { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--ink-3); }
+  .hb-probs { display: grid; gap: var(--space-2); align-content: start; padding-left: var(--space-6); border-left: 1px solid var(--line); }
+  .hb-probs h4 { font-size: var(--text-sm); font-weight: 650; }
   .alts { list-style: none; padding: 0; margin: 0; display: grid; font-size: var(--text-sm); }
   .alts li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: var(--space-2); align-items: start; padding: var(--space-2) 0; border-top: 1px solid var(--line); }
   .alts li .icon { width: 16px; height: 16px; color: var(--ink-2); margin-top: 2px; }
@@ -132,9 +142,13 @@ import Base from "../../layouts/Base.astro";
   @media (max-width: 1100px) {
     .spot { grid-template-columns: 1fr; }
     .act { padding-left: 0; border-left: 0; padding-top: var(--space-5); border-top: 1px solid var(--line); }
+    .habits > li { grid-template-columns: 1fr; }
+    .hb-probs { padding-left: 0; border-left: 0; }
   }
   @media (max-width: 760px) {
     .spot { padding: var(--space-5); }
+    .habits { padding: 0 var(--space-5); }
+    .habits > li { padding: var(--space-5) 0; }
     .diag { font-size: var(--text-base); }
     .mrow { grid-template-columns: 1fr; gap: var(--space-2); }
     .cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }

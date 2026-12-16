@@ -1,7 +1,7 @@
 import { companyLogo, hasLogo } from "../company-logos";
 import { companySlug } from "../catalog";
 import type { Playlist } from "../types";
-import { esc, raw, type SafeHtml } from "./html";
+import { esc, html, raw, type SafeHtml } from "./html";
 
 /** Company title to its logo slug, for the companies a note may name; "" for a company with no real logo. */
 export type Marks = Record<string, string>;
@@ -63,3 +63,8 @@ export function linkCompanies(text: string, links: { title: string; slug: string
   return raw(s.replace(/\u0000(\d+)\u0000/g, (_m, i: string) => marks[Number(i)] ?? ""));
 }
 
+
+/** Renders `**bold**` spans from core text, escaping everything else. */
+export function bold(text: string): SafeHtml {
+  return html`${text.split("**").map((p, i) => (i % 2 ? html`<strong>${p}</strong>` : p))}`;
+}

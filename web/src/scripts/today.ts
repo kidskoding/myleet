@@ -41,9 +41,9 @@ import {
 } from "../lib/today";
 import { setupCard } from "../lib/setup";
 import { loadTrainer, type TrainerApi } from "../lib/trainer";
-import type { LeetcodeImport, Plan, PlanItem, PlanNote, PlanSession, ProblemMeta, Skill, State, TodayEntry } from "../lib/types";
+import type { HabitStat, LeetcodeImport, Plan, PlanItem, PlanNote, PlanSession, ProblemMeta, Skill, State, TodayEntry } from "../lib/types";
 import { arrive, diff, keepArriving, formatDuration, formatMinutes, kbd, modChip, plural, queueRow, tag } from "../lib/ui/bits";
-import { companyMarks, emphasize, markCompanies, type Marks } from "../lib/ui/emphasis";
+import { bold, companyMarks, emphasize, markCompanies, type Marks } from "../lib/ui/emphasis";
 import { goalLine, goalReadiness, goalTitle, topicName, type GoalReady } from "../lib/goals";
 import { lastCleanSet } from "../lib/companies";
 import { html, render, type SafeHtml } from "../lib/ui/html";
@@ -254,6 +254,21 @@ function weakPanel(c: Ctx, skip: string | null): SafeHtml {
             : ""
       }</li>`;
     })}</ul></section>`;
+}
+
+/** The test cases this learner keeps failing, from their recent runs, with what to check next time. */
+function mistakesPanel(c: Ctx): SafeHtml {
+  if (c.sample) return html``;
+  let habits: HabitStat[] = [];
+  try {
+    habits = c.t.mistakes(c.events, { now: c.now.getTime() }).habits.slice(0, 2);
+  } catch {
+    return html``;
+  }
+  if (!habits.length) return html``;
+  return html`<section class="panel" aria-labelledby="tmk">
+    <div class="section-head"><h2 id="tmk">Mistakes you repeat</h2><a class="link text-small" href="${ROUTES.skills}#mistakes">All mistakes</a></div>
+    <ul class="wsmini">${habits.map((h) => html`<li><span class="t">${h.label}</span><p>${bold(h.text)}</p><p class="tip">${h.tip}</p></li>`)}</ul></section>`;
 }
 
 function weekPanel(c: Ctx): SafeHtml {
@@ -662,7 +677,7 @@ function paint(c: Ctx): void {
   const next = queueFirst(entries, skipped);
   const nm = next ? meta(c.cat, next) : undefined;
   const skipKey = nm ? `${c.cat.catalog.modules[nm.module]?.id}/${c.cat.catalog.modules[nm.module]?.techniques[nm.technique]?.id}` : null;
-  render(aside, first ? html`` : html`${setupPanel(setup, "side")}${plan.panel}${weakPanel(c, skipKey)}${checkinPanel(c)}${weekPanel(c)}${budgetPanel(budget, planned, fromPlan !== null, c.now)}`);
+  render(aside, first ? html`` : html`${setupPanel(setup, "side")}${plan.panel}${weakPanel(c, skipKey)}${mistakesPanel(c)}${checkinPanel(c)}${weekPanel(c)}${budgetPanel(budget, planned, fromPlan !== null, c.now)}`);
   banners(Object.keys(states).length, Object.keys(stats.heatmap).length, c.sample === true);
 }
 

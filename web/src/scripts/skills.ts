@@ -3,11 +3,13 @@
 import { sentenceCase } from "../lib/display";
 import { planSettings } from "../lib/prefs";
 import { readEvents } from "../lib/progress";
-import { ROUTES } from "../lib/routes";
+import { problemHref, ROUTES } from "../lib/routes";
+import { loadCatalog } from "../lib/catalog";
+import { bold } from "../lib/ui/emphasis";
 import { dateOf, isoDay, weekdayIndex, DAY_LONG } from "../lib/schedule";
 import { actionHref, CARDS_SHOWN, causeCounts, CAUSE_WORD, inPlanOn, skillsState, spotList } from "../lib/skills-view";
 import { loadTrainer } from "../lib/trainer";
-import type { Plan, Skill, SkillAction } from "../lib/types";
+import type { HabitStat, MistakeProfile, Plan, Skill, SkillAction } from "../lib/types";
 import { bar, tag } from "../lib/ui/bits";
 import { html, render, type SafeHtml } from "../lib/ui/html";
 import { errorPanel } from "../lib/ui/overlay";
@@ -18,6 +20,9 @@ interface Ctx {
   skills: Skill[];
   plan: Plan | null;
   today: string;
+  mistakes: MistakeProfile | null;
+  /** Problem id to title, for the problems a mistake showed up in. */
+  titles: Map<string, string>;
 }
 
 const MODE_KEY = "myleet:skills-mode";
@@ -153,6 +158,22 @@ function detail(c: Ctx, s: Skill): SafeHtml {
       : ""}`;
 }
 
+function habitRow(c: Ctx, h: HabitStat): SafeHtml {
+  const more = h.week && h.week !== h.month ? `${h.month} problems in four weeks` : "";
+  return html`<li><div class="hb-main"><h3>${h.label}${more ? html`<small>${more}</small>` : ""}</h3><p class="diag">${bold(h.text)}</p><p class="hb-tip">${icon("lightbulb")}<span>${h.tip}</span></p></div>
+    <div class="hb-probs"><h4>Recent problems</h4><ul class="alts">${h.problems.slice(0, 3).map(
+      (id) => html`<li>${icon("repeat")}<a href="${problemHref(id)}">${c.titles.get(id) ?? id}</a><span></span></li>`,
+    )}</ul></div></li>`;
+}
+
+/** Test cases that failed in two or more problems lately, from the names of the failed tests. */
+function mistakesSection(c: Ctx): SafeHtml {
+  const habits = c.mistakes?.habits ?? [];
+  if (!habits.length) return html``;
+  return html`<section class="sec" id="mistakes" aria-labelledby="mk-h"><div class="section-head"><h2 id="mk-h">Mistakes you repeat</h2><span class="meta">Test cases that failed in at least two problems over the last four weeks</span></div>
+    <ul class="panel habits">${habits.map((h) => habitRow(c, h))}</ul></section>`;
+}
+
 function paint(): void {
   const el = root();
   const c = ctx;
@@ -167,6 +188,7 @@ function paint(): void {
       html`${back}<header class="head"><div><h1>Skills</h1></div></header>
       <div class="panel empty"><div><h2>Weak spots show up after about 10 attempts</h2><p>You've made ${total} so far. Each attempt records how it went: clean, a hint, over time, or a miss, and where it went wrong. Once a technique has a few, this page says what's holding it back and what to do about it</p><div style="margin-top:var(--space-5)"><a class="btn btn-primary" href="${ROUTES.today}">Practice on Today</a></div></div>
         <div><h3>What it looks for</h3><ol><li><b>Can't start.</b> No test passed before you stopped</li><li><b>Wrong approach.</b> You needed a hint or a restart to find the idea</li><li><b>Edge cases.</b> Most tests passed; an empty input or a boundary failed</li><li><b>Too slow.</b> Clean, but past the time target</li><li><b>Forgetting.</b> Clean once, then missed on a later review</li></ol></div></div>
+      ${mistakesSection(c)}
       ${skillMap(c, true)}`,
     );
     return;
@@ -196,6 +218,7 @@ function paint(): void {
       : html`<section class="sec" aria-labelledby="ws-h"><div class="section-head"><h2 id="ws-h">Your weak spots</h2><span class="meta">${meta}</span></div>
         <ol class="spots">${ordered.map((s, i) => spotCard(c, s, i, m === "module"))}</ol>
         ${spots.length > CARDS_SHOWN && !showAll ? html`<button type="button" class="btn btn-ghost spots-more" data-more>Show ${spots.length - CARDS_SHOWN} more</button>` : ""}</section>`}
+    ${mistakesSection(c)}
     <section class="sec" aria-labelledby="map-h"><div class="section-head"><h2 id="map-h">Skill map</h2><span class="meta">${new Set(c.skills.map((s) => s.module)).size} modules, ${c.skills.length} techniques. Select a technique to see its attempt history</span></div>
       <div class="map-legend" aria-label="How to read the map"><span><i style="background:var(--lvl-0)"></i>New</span><span><i style="background:var(--lvl-1)"></i>Shaky</span><span><i style="background:var(--lvl-2)"></i>Building</span><span><i style="background:var(--lvl-3)"></i>Solid</span><span><i style="background:var(--lvl-4)"></i>Strong</span><span><i class="faint"></i>Fewer than 4 attempts: limited history</span><span class="weakw"><i class="wk"></i>Weak spot</span><span>${icon("trending-up")}Improving</span><span>${icon("trending-down")}Slipping</span></div>
       ${skillMap(c, low)}</section>`,
@@ -300,8 +323,15 @@ async function init(): Promise<void> {
   if (!root()) return;
   showAll = false;
   try {
-    const [t, events] = await Promise.all([loadTrainer(), readEvents()]);
+    const [t, events, cat] = await Promise.all([loadTrainer(), readEvents(), loadCatalog().catch(() => null)]);
     const now = new Date();
+    let mistakes: MistakeProfile | null = null;
+    try {
+      mistakes = t.mistakes(events, { now: now.getTime() });
+    } catch {
+      mistakes = null;
+    }
+    const titles = new Map((cat?.catalog.problems ?? []).map((p) => [p.id, p.title]));
     const skills = t.skills(events, planSettings(), { now: now.getTime() }).techniques;
     let plan: Plan | null = null;
     try {
@@ -309,10 +339,11 @@ async function init(): Promise<void> {
     } catch {
       plan = null;
     }
-    ctx = { skills, plan, today: isoDay(now) };
+    ctx = { skills, plan, today: isoDay(now), mistakes, titles };
     paint();
     const hash = decodeURIComponent(location.hash.slice(1));
     if (hash.includes("/")) openDetail(hash);
+    else if (hash === "mistakes") document.getElementById("mistakes")?.scrollIntoView({ block: "start" });
   } catch {
     render(
       root(),

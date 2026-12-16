@@ -1,11 +1,14 @@
 // One attempt at a problem, recorded as events.jsonl lines the same way the Rust trainer
 // did: `opened` on the first real action, `hint_revealed`, `solution_peeked`,
 // `say_aloud_checked`, `timer_restarted`, and on Submit `test_run` then `passed`
-// (with `elapsed_ms`) or, after a confirm, `gave_up`. Run never records anything.
+// (with `elapsed_ms`) or, after a confirm, `gave_up`. A Run or Submit with failing tests
+// also records `tests_failed` with the tests that failed for the first time in this
+// attempt; Run records nothing else.
 //
 // Exam modes (interview, placement, checkpoint) never record `passed`, `gave_up` or
 // `left`: the parent flow owns the outcome and reads it from the workspace report.
 
+import { testsValue, type FailedTest } from "../mistakes";
 import type { EventKind, Mode } from "../types";
 
 export interface AttemptDeps {
@@ -33,6 +36,7 @@ export class Attempt {
   /** The latest events text after this attempt's last write, if any. */
   events: string | null = null;
   private queue: Promise<unknown> = Promise.resolve();
+  private failedSeen = new Set<string>();
 
   constructor(
     readonly problem: string,
@@ -84,6 +88,19 @@ export class Attempt {
     await this.open();
     if (!this.end) this.restarts++;
     await this.write("timer_restarted");
+  }
+
+  /**
+   * Failing tests from a Run or Submit, for the mistake profile. Only an opened, unfinished
+   * attempt records them, so a Run never opens an attempt (leaving would then count), and
+   * each test is recorded once per attempt however many times it fails.
+   */
+  async failed(tests: FailedTest[], via: "run" | "submit"): Promise<void> {
+    if (!this.id || this.end) return;
+    const fresh = tests.filter((t) => !this.failedSeen.has(t.name));
+    if (!fresh.length) return;
+    for (const t of fresh) this.failedSeen.add(t.name);
+    await this.write("tests_failed", { via, tests: testsValue(fresh) });
   }
 
   /** Submit's run. Returns true when this attempt now records a pass. */
