@@ -52,15 +52,16 @@ function callFunction(f: Fn): string {
 }
 
 function construct(d: Design): string {
-  const locals = d.init.map((p, i) => `    ${cppType(p.ty, isCharGrid(p))} a${i} = Conv<${cppType(p.ty, isCharGrid(p))}>::read(P);`);
+  const locals = d.init.map((p, i) => `    ${cppType(p.ty, isCharGrid(p))} a${i} = read_arg<${cppType(p.ty, isCharGrid(p))}>(P, kept[${i}]);`);
   const args = d.init.map((_, i) => `a${i}`).join(", ");
   const deep = d.init.some((p) => p.ty.k === "list" || p.ty.k === "node" || (p.ty.k === "opt" && p.ty.of.k === "node"));
   const back = deep
-    ? `      W.key("a");\n      W.s += '[';\n${d.init.map((p, i) => `${i ? "      W.s += ',';\n" : ""}      Conv<${cppType(p.ty, isCharGrid(p))}>::write(W, a${i});`).join("\n")}\n      W.s += ']';`
+    ? `      W.key("a");\n      W.s += '[';\n${d.init.map((_, i) => `${i ? "      W.s += ',';\n" : ""}      write_arg(W, a${i}, kept[${i}]);`).join("\n")}\n      W.s += ']';`
     : "";
   const sep = d.init.map((_, i) => (i ? "    P.expect(',');" : "")).filter(Boolean);
   return [
     `  if (kind == 1 && name == "${d.name}") {`,
+    `    const void* kept[${d.init.length + 1}] = {};`,
     "    P.expect('[');",
     ...locals.flatMap((l, i) => (sep[i - 1] ? [sep[i - 1]!, l] : [l])),
     "    P.expect(']');",
@@ -104,7 +105,8 @@ function harness(spec: Spec): string {
     "std::vector<myleet::TypeInfo>& myleet::types() {",
     "  static std::vector<TypeInfo> t = {",
     ...spec.nodes.map(
-      (n) => `    {"${n.name}", []() -> void* { return NodeType<${n.name}>::make(); }, &NodeType<${n.name}>::read_field},`,
+      (n) =>
+        `    {"${n.name}", []() -> void* { return NodeType<${n.name}>::make(); }, &NodeType<${n.name}>::read_field, sizeof(${n.name}), std::is_trivially_copyable_v<${n.name}>},`,
     ),
     "  };",
     "  return t;",
@@ -339,6 +341,12 @@ interface Exports {
   myleet_reply_len(): number;
   myleet_used_ms(): number;
   myleet_ub(): number;
+  myleet_keep(key: number, buf: number, len: number): void;
+  myleet_forget(key: number): void;
+}
+
+class KeptKey {
+  constructor(readonly key: number) {}
 }
 
 /** A fresh instance per run, so one run's globals and handles never leak into the next. */
@@ -367,7 +375,42 @@ export function loadCpp(module: WebAssembly.Module): Target {
   let budget: number | null = null;
   const MARK = Object.freeze({});
 
-  function invoke(kind: Kind, name: string, handle: number, payload: string): string {
+  // The kept lists' JSON (see bridge.py), and which of them the current instance has.
+  const keptJson = new Map<number, string>();
+  let loaded = new Set<number>();
+
+  function load(payload: string, keep: string | null | undefined): number[] {
+    const k = keep ? (JSON.parse(keep) as { c?: Record<string, string>; x?: number[] }) : {};
+    for (const [key, json] of Object.entries(k.c ?? {})) {
+      keptJson.set(Number(key), json);
+      loaded.delete(Number(key));
+    }
+    for (const m of payload.matchAll(/\{"#":\s*(\d+)[,}]/g)) {
+      const key = Number(m[1]);
+      const json = keptJson.get(key);
+      if (loaded.has(key) || json === undefined) continue;
+      const body = enc.encode(json);
+      const buf = ex.myleet_alloc(body.length);
+      new Uint8Array(ex.memory.buffer, buf, body.length).set(body);
+      ex.myleet_keep(key, buf, body.length);
+      loaded.add(key);
+    }
+    return k.x ?? [];
+  }
+
+  function invoke(kind: Kind, name: string, handle: number, payload: string, keep?: string | null): string {
+    const drops = load(payload, keep);
+    try {
+      return call(kind, name, handle, payload);
+    } finally {
+      for (const key of drops) {
+        keptJson.delete(key);
+        if (loaded.delete(key)) ex.myleet_forget(key);
+      }
+    }
+  }
+
+  function call(kind: Kind, name: string, handle: number, payload: string): string {
     printed = [];
     const body = enc.encode(`${name}\0${payload}`);
     let raw: string;
@@ -382,6 +425,7 @@ export function loadCpp(module: WebAssembly.Module): Target {
       const err = trapMessage(e, said, cString(ex.memory, ex.myleet_ub()));
       // A trap can leave memory half-written; later calls get a clean instance.
       start();
+      loaded = new Set();
       return JSON.stringify({ error: err, out: said });
     }
     const out = JSON.stringify(dec.decode(new Uint8Array(printed)));
@@ -391,16 +435,22 @@ export function loadCpp(module: WebAssembly.Module): Target {
 
   const target: Target = {
     last: "",
+    keepsTrees: true,
     startTest(name, budgetMs) {
       used = 0;
       budget = name.startsWith("test_large_") ? (budgetMs ?? null) : null;
     },
+    ref(key) {
+      return keptJson.has(key) ? new KeptKey(key) : null;
+    },
     fast(kind, name, handle, ...args) {
-      const payload = `{"n":[],"v":[${args.map(prim).join(",")}]}`;
+      const payload = `{"n":[],"v":[${args.map((x) => (x instanceof KeptKey ? `{"#":${x.key}}` : prim(x))).join(",")}]}`;
       const reply = invoke(kind, name, handle, payload);
-      const r = JSON.parse(reply) as { out?: string; n?: unknown[]; v?: { r?: unknown; h?: unknown; a?: unknown } };
+      const r = JSON.parse(reply) as { out?: string; n?: unknown[]; v?: { r?: unknown; h?: unknown; a?: unknown[] } };
       const v = r.v?.[kind === "new" ? "h" : "r"];
-      const simple = !r.out && r.v && !r.n?.length && !("a" in r.v) && (v === null || typeof v !== "object") && (typeof v !== "number" || Number.isSafeInteger(v) || !Number.isInteger(v));
+      // Primitive arguments and unchanged kept lists need nothing copied back.
+      const same = !r.v?.a || r.v.a.every((x) => x === null || typeof x !== "object");
+      const simple = !r.out && r.v && !r.n?.length && same && (v === null || typeof v !== "object") && (typeof v !== "number" || Number.isSafeInteger(v) || !Number.isInteger(v));
       if (simple) return v ?? undefined;
       target.last = reply;
       return MARK;

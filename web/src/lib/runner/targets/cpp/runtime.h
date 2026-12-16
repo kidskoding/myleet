@@ -7,6 +7,7 @@
 #include <cctype>
 #include <cerrno>
 #include <cmath>
+#include <concepts>
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
@@ -327,6 +328,52 @@ template <class T> struct Conv<std::optional<T>> {
   }
 };
 
+// Lists, trees and linked lists the tests pass again and again (see bridge.py), as JSON by key.
+inline std::unordered_map<int, std::string> kept_json;
+
+// A kept tree or linked list. The learner gets these very nodes, so after each call their bytes
+// are compared with `snap` to see whether the code changed them. A node type that isn't plain
+// bytes can't be compared, so its tree counts as changed after every call.
+struct Graph {
+  std::vector<Made> nodes;
+  std::vector<size_t> sizes;
+  std::string snap;
+  bool plain = true;
+  bool alive = true;
+  int checked = 0;  // the call after which `snap` last matched
+};
+inline std::unordered_map<int, Graph> graphs;
+inline std::unordered_map<const void*, std::pair<int, int>> graph_at;  // node -> key, index
+inline std::vector<int> call_graphs;  // the kept trees this call was handed
+inline int calls = 0;
+
+inline bool in_call(int k) {
+  for (int c : call_graphs)
+    if (c == k) return true;
+  return false;
+}
+
+// Key and index of a node from a kept tree that this call was handed and left as it was.
+inline std::pair<int, int> kept_node(const void* p) {
+  if (graph_at.empty()) return {-1, -1};
+  auto it = graph_at.find(p);
+  if (it == graph_at.end() || !in_call(it->second.first)) return {-1, -1};
+  auto g = graphs.find(it->second.first);
+  return g != graphs.end() && g->second.alive ? it->second : std::pair<int, int>{-1, -1};
+}
+
+Graph* use_graph(int k);
+
+template <class T> T* graph_node(int k, int i) {
+  Graph* g = use_graph(k);
+  if (!g || i < 0 || (size_t)i >= g->nodes.size()) return fail("RuntimeError", "the runner lost a tree it was keeping"), nullptr;
+  if (std::strcmp(g->nodes[i].type, NodeType<T>::name) != 0) {
+    fail("TypeError", std::string("a test passed a ") + g->nodes[i].type + " where your code takes a " + NodeType<T>::name);
+    return nullptr;
+  }
+  return (T*)g->nodes[i].ptr;
+}
+
 template <class T> T* node_at(int k) {
   if (k < 0) return nullptr;
   if ((size_t)k >= made.size()) made.resize(k + 1, Made{nullptr, nullptr});
@@ -348,12 +395,26 @@ template <class T> struct Conv<T*, std::enable_if_t<std::is_class_v<T>>> {
     std::string k = P.str();
     P.expect(':');
     auto n = P.num();
+    if (k == "#" && n.whole) {
+      // A node of a kept tree: `{"#": key, "i": index}`.
+      P.expect(',');
+      if (P.str() != "i") return P.bad(), nullptr;
+      P.expect(':');
+      auto i = P.num();
+      P.expect('}');
+      if (!i.whole) return P.bad(), nullptr;
+      return graph_node<T>((int)n.i, (int)i.i);
+    }
     P.expect('}');
     if (k != "@" || !n.whole) return P.bad(), nullptr;
     return node_at<T>((int)n.i);
   }
   static void write(Writer& W, T* v) {
     if (!v) return W.raw("null");
+    if (auto g = kept_node(v); g.first >= 0) {
+      W.s += "{\"#\":" + std::to_string(g.first) + ",\"i\":" + std::to_string(g.second) + "}";
+      return;
+    }
     auto it = W.ids.find(v);
     int id;
     if (it != W.ids.end()) id = it->second;
@@ -373,13 +434,13 @@ struct TypeInfo {
   const char* name;
   void* (*make)();
   FieldReader read_field;
+  size_t size;
+  bool plain;  // trivially copyable, so its bytes tell whether a call changed it
 };
 std::vector<TypeInfo>& types();  // generated: one entry per node class
 
-inline void read_table(Parser& P) {
-  P.expect('{');
-  if (P.str() != "n") return P.bad();
-  P.expect(':');
+// Reads `[{"t": name, "f": {fields}}, ...]` into `made`.
+inline void read_nodes(Parser& P) {
   P.expect('[');
   int k = 0;
   if (!P.eat(']')) {
@@ -418,13 +479,103 @@ inline void read_table(Parser& P) {
     } while (P.eat(',') && P.p < P.end);
     P.expect(']');
   }
+}
+
+inline void read_table(Parser& P) {
+  P.expect('{');
+  if (P.str() != "n") return P.bad();
+  P.expect(':');
+  read_nodes(P);
   P.expect(',');
   if (P.str() != "v") return P.bad();
   P.expect(':');
 }
 
+inline void drop_graph(int k) {
+  auto it = graphs.find(k);
+  if (it == graphs.end()) return;
+  for (auto& m : it->second.nodes) graph_at.erase(m.ptr);
+  graphs.erase(it);
+}
+
+inline std::string snapshot(const Graph& g) {
+  std::string s;
+  for (size_t i = 0; i < g.nodes.size(); i++) s.append((const char*)g.nodes[i].ptr, g.sizes[i]);
+  return s;
+}
+
+inline bool unchanged(const Graph& g) {
+  if (!g.plain) return false;
+  const char* p = g.snap.data();
+  for (size_t i = 0; i < g.nodes.size(); i++) {
+    if (std::memcmp(p, g.nodes[i].ptr, g.sizes[i]) != 0) return false;
+    p += g.sizes[i];
+  }
+  return true;
+}
+
+// Makes the nodes of the tree kept under `k` from its JSON, `{"n": table}`.
+inline Graph* build_graph(int k) {
+  drop_graph(k);
+  auto json = kept_json.find(k);
+  if (json == kept_json.end()) return nullptr;
+  std::vector<Made> outer;
+  std::swap(outer, made);
+  auto outer_origin = std::move(origin);
+  origin.clear();
+  Parser Q{json->second.data(), json->second.data() + json->second.size()};
+  Q.expect('{');
+  if (Q.str() != "n") Q.bad();
+  Q.expect(':');
+  read_nodes(Q);
+  Graph g;
+  g.nodes = std::move(made);
+  made = std::move(outer);
+  origin = std::move(outer_origin);
+  if (failed()) return nullptr;
+  for (size_t i = 0; i < g.nodes.size(); i++) {
+    const TypeInfo* ti = nullptr;
+    for (auto& x : types())
+      if (x.name == g.nodes[i].type) ti = &x;
+    if (!ti || !g.nodes[i].ptr) return fail("RuntimeError", "the runner lost a tree it was keeping"), nullptr;
+    g.sizes.push_back(ti->size);
+    g.plain = g.plain && ti->plain;
+    graph_at[g.nodes[i].ptr] = {k, (int)i};
+  }
+  g.snap = snapshot(g);
+  g.checked = calls - 1;
+  return &(graphs[k] = std::move(g));
+}
+
+// The tree kept under `k`, built on first use. If other calls ran since it was last checked,
+// code from one of them may have held on to it and changed it, so it is checked again.
+inline Graph* use_graph(int k) {
+  auto it = graphs.find(k);
+  Graph* g = it == graphs.end() ? build_graph(k) : &it->second;
+  if (!g || in_call(k)) return g;
+  if (g->checked != calls - 1 && !unchanged(*g)) g = build_graph(k);
+  if (g) call_graphs.push_back(k);
+  return g;
+}
+
+// After a call: the keys of the trees it changed, which the tests take back and forget.
+inline std::vector<int> check_graphs() {
+  std::vector<int> changed;
+  for (int k : call_graphs) {
+    auto it = graphs.find(k);
+    if (it == graphs.end()) continue;
+    if (unchanged(it->second)) it->second.checked = calls;
+    else {
+      it->second.alive = false;
+      changed.push_back(k);
+    }
+  }
+  return changed;
+}
+
 // Writes `{"n": table, "v": {values}}`: the values first, since they find the nodes.
 template <class Fn> std::string reply(Fn write_values) {
+  std::vector<int> changed = check_graphs();
   Writer W;
   W.s = "{";
   write_values(W);
@@ -441,12 +592,24 @@ template <class Fn> std::string reply(Fn write_values) {
     table += "{\"t\":\"";
     table += W.types[i];
     table += '"';
+    auto g = graph_at.find(node);
     auto o = origin.find(node);
-    if (o != origin.end()) table += ",\"o\":" + std::to_string(o->second);
+    // A node of a tree the call changed goes back to the tests' own node.
+    if (g != graph_at.end() && in_call(g->second.first))
+      table += ",\"k\":[" + std::to_string(g->second.first) + "," + std::to_string(g->second.second) + "]";
+    else if (o != origin.end()) table += ",\"o\":" + std::to_string(o->second);
     table += ",\"f\":" + W.s + "}";
   }
   table += ']';
-  return "{\"n\":" + table + ",\"v\":" + values + "}";
+  std::string x;
+  for (int k : changed) {
+    x += x.empty() ? ",\"x\":[" : ",";
+    x += std::to_string(k);
+    drop_graph(k);
+    kept_json.erase(k);
+  }
+  if (!x.empty()) x += ']';
+  return "{\"n\":" + table + ",\"v\":" + values + x + "}";
 }
 
 inline double used_ms = 0;
@@ -469,28 +632,79 @@ template <class... A> struct AnyDeep<std::tuple<A...>> {
   static constexpr bool value = (deep<A> || ... || false);
 };
 
-template <class Tuple, size_t... I> void read_args(Parser& P, Tuple& t, std::index_sequence<I...>) {
+// Kept lists (see bridge.py): the values read from each one's JSON once per type, so a call
+// that names one copies it instead of parsing it.
+inline std::vector<void (*)(int)> kept_erasers;
+
+template <class T> std::unordered_map<int, T>& kept_as() {
+  static std::unordered_map<int, T> m;
+  static bool listed = (kept_erasers.push_back([](int k) { kept_as<T>().erase(k); }), true);
+  (void)listed;
+  return m;
+}
+
+inline void forget_kept(int k) {
+  kept_json.erase(k);
+  drop_graph(k);
+  for (auto erase : kept_erasers) erase(k);
+}
+
+// An argument, or a copy of the kept list it names as `{"#": key}`. `kept` points at that
+// list, so the reply can skip an argument the call left as it was.
+template <class T> T read_arg(Parser& P, const void*& kept) {
+  kept = nullptr;
+  // A kept tree's node names its tree itself.
+  if constexpr (is_node_ptr<T>) return Conv<T>::read(P);
+  const char* at = P.p;
+  if (!(P.eat('{') && P.lit("\"#\""))) {
+    P.p = at;
+    return Conv<T>::read(P);
+  }
+  P.expect(':');
+  int k = Conv<int>::read(P);
+  P.expect('}');
+  auto& m = kept_as<T>();
+  auto it = m.find(k);
+  if (it == m.end()) {
+    auto json = kept_json.find(k);
+    if (json == kept_json.end()) return fail("RuntimeError", "the runner lost a list it was keeping"), T{};
+    Parser Q{json->second.data(), json->second.data() + json->second.size()};
+    T v = Conv<T>::read(Q);
+    if (failed()) return v;
+    it = m.emplace(k, std::move(v)).first;
+  }
+  kept = &it->second;
+  return it->second;
+}
+
+template <class T> void write_arg(Writer& W, const T& v, const void* kept) {
+  if constexpr (std::equality_comparable<T>)
+    if (kept && *(const T*)kept == v) return W.raw("null");
+  Conv<T>::write(W, v);
+}
+
+template <class Tuple, size_t... I> void read_args(Parser& P, Tuple& t, const void** kept, std::index_sequence<I...>) {
   P.expect('[');
   bool first = true;
-  auto one = [&](auto& slot) {
+  auto one = [&](auto& slot, const void*& k) {
     if (!first) P.expect(',');
     first = false;
-    slot = Conv<std::decay_t<decltype(slot)>>::read(P);
+    slot = read_arg<std::decay_t<decltype(slot)>>(P, k);
   };
-  (one(std::get<I>(t)), ...);
+  (one(std::get<I>(t), kept[I]), ...);
   P.expect(']');
 }
 
-template <class Tuple, size_t... I> void write_args(Writer& W, Tuple& t, std::index_sequence<I...>) {
+template <class Tuple, size_t... I> void write_args(Writer& W, Tuple& t, const void** kept, std::index_sequence<I...>) {
   W.key("a");
   W.s += '[';
   bool first = true;
-  auto one = [&](auto& v) {
+  auto one = [&](auto& v, const void* k) {
     if (!first) W.s += ',';
     first = false;
-    Conv<std::decay_t<decltype(v)>>::write(W, v);
+    write_arg(W, v, k);
   };
-  (one(std::get<I>(t)), ...);
+  (one(std::get<I>(t), kept[I]), ...);
   W.s += ']';
 }
 
@@ -507,7 +721,8 @@ template <class Obj, class F> std::string call(Obj* obj, F f, Parser& P) {
   using Args = typename M::Args;
   using Idx = std::make_index_sequence<std::tuple_size_v<Args>>;
   Args args;
-  read_args(P, args, Idx{});
+  const void* kept[std::tuple_size_v<Args> + 1] = {};
+  read_args(P, args, kept, Idx{});
   if (failed()) return "";
   auto invoke = [&](auto&... a) -> decltype(auto) {
     if constexpr (std::is_member_function_pointer_v<F>) return (obj->*f)(a...);
@@ -522,7 +737,7 @@ template <class Obj, class F> std::string call(Obj* obj, F f, Parser& P) {
     return reply([&](Writer& W) {
       W.key("r");
       W.raw("null");
-      if constexpr (any_deep) write_args(W, args, Idx{});
+      if constexpr (any_deep) write_args(W, args, kept, Idx{});
     });
   } else {
     std::decay_t<typename M::Ret> r = std::apply(invoke, args);
@@ -531,7 +746,7 @@ template <class Obj, class F> std::string call(Obj* obj, F f, Parser& P) {
     return reply([&](Writer& W) {
       W.key("r");
       Conv<std::decay_t<typename M::Ret>>::write(W, r);
-      if constexpr (any_deep) write_args(W, args, Idx{});
+      if constexpr (any_deep) write_args(W, args, kept, Idx{});
     });
   }
 }
@@ -582,6 +797,13 @@ extern "C" [[noreturn]] void myleet_abort(const char* format, ...) {
 }
 
 extern "C" __attribute__((export_name("myleet_ub"))) const char* myleet_ub() { return myleet::ub; }
+// `buf` holds a kept list's JSON (see bridge.py), which `{"#": key}` arguments then name.
+extern "C" __attribute__((export_name("myleet_keep"))) void myleet_keep(int key, char* buf, int len) {
+  myleet::forget_kept(key);
+  myleet::kept_json.emplace(key, std::string(buf, len));
+  std::free(buf);
+}
+extern "C" __attribute__((export_name("myleet_forget"))) void myleet_forget(int key) { myleet::forget_kept(key); }
 extern "C" __attribute__((export_name("myleet_used_ms"))) double myleet_used_ms() { return myleet::used_ms; }
 extern "C" __attribute__((export_name("myleet_reply_len"))) int myleet_reply_len() { return (int)myleet::out.size(); }
 
@@ -594,6 +816,8 @@ extern "C" __attribute__((export_name("myleet_invoke"))) const char* myleet_invo
   error_message.clear();
   made.clear();
   origin.clear();
+  call_graphs.clear();
+  calls++;
   used_ms = 0;
   std::string name(buf);
   size_t at = name.size() + 1;

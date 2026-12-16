@@ -124,6 +124,128 @@ describe("bridge errors", () => {
   });
 });
 
+// Big arguments cross once and stay with the code (see bridge.py), so these check that a
+// change on either side between calls still reaches the other.
+const KEPT_STARTER = `from tree_node import TreeNode
+
+
+def bump(nums: list[int]) -> int:
+    raise NotImplementedError
+
+
+def second(nums: list[int]) -> int:
+    raise NotImplementedError
+
+
+def root_val(root: TreeNode | None) -> int:
+    raise NotImplementedError
+
+
+def bump_root(root: TreeNode | None) -> TreeNode | None:
+    raise NotImplementedError
+
+
+def last_left(root: TreeNode | None) -> TreeNode | None:
+    raise NotImplementedError
+
+
+def sum_firsts(a: list[int], b: list[int], c: list[int], d: list[int], e: list[int], f: list[int], g: list[int], h: list[int], i: list[int]) -> int:
+    raise NotImplementedError
+
+
+def sum_roots(a: TreeNode | None, b: TreeNode | None, c: TreeNode | None, d: TreeNode | None, e: TreeNode | None, f: TreeNode | None, g: TreeNode | None, h: TreeNode | None, i: TreeNode | None) -> int:
+    raise NotImplementedError
+`;
+
+const KEPT_TESTS = `from solution import bump, bump_root, last_left, root_val, second, sum_firsts, sum_roots
+from tree_node import TreeNode
+
+
+def test_lists_changed_on_either_side():
+    nums = list(range(1000))
+    for i in range(5):
+        assert second(nums) == 1
+        assert bump(nums) == i + 1
+    assert nums[0] == 5
+    nums[1] = 99
+    assert second(nums) == 99
+
+
+def test_trees_changed_on_either_side():
+    nodes = [TreeNode(i) for i in range(1000)]
+    for a, b in zip(nodes, nodes[1:]):
+        a.left = b
+    root = nodes[0]
+    for i in range(5):
+        assert root_val(root) == i
+        assert bump_root(root) is root
+    assert root.val == 5
+    root.val = 40
+    assert root_val(root) == 40
+    assert last_left(root) is nodes[-1]
+    nodes[-1].left = TreeNode(7)
+    assert last_left(root).val == 7
+    assert last_left(nodes[500]) is nodes[-1].left
+
+
+def chain(val):
+    nodes = [TreeNode(val) for _ in range(300)]
+    for a, b in zip(nodes, nodes[1:]):
+        a.left = b
+    return nodes[0]
+
+
+def test_more_big_arguments_than_the_bridge_keeps():
+    lists = [[k] * 300 for k in range(9)]
+    trees = [chain(k) for k in range(9)]
+    for _ in range(2):
+        assert sum_firsts(*lists) == 36
+        assert sum_roots(*trees) == 36
+    lists = lists[:1] + [[k] * 300 for k in range(10, 18)]
+    trees = trees[:1] + [chain(k) for k in range(10, 18)]
+    assert sum_firsts(*lists) == 108
+    assert sum_roots(*trees) == 108
+`;
+
+const KEPT_CODE = {
+  javascript: `
+function bump(nums) { return ++nums[0]; }
+function second(nums) { return nums[1]; }
+function rootVal(root) { return root.val; }
+function bumpRoot(root) { root.val++; return root; }
+function lastLeft(root) { while (root.left) root = root.left; return root; }
+function sumFirsts(a, b, c, d, e, f, g, h, i) { return [a, b, c, d, e, f, g, h, i].reduce((s, l) => s + l[0], 0); }
+function sumRoots(a, b, c, d, e, f, g, h, i) { return [a, b, c, d, e, f, g, h, i].reduce((s, r) => s + r.val, 0); }`,
+  cpp: `
+class Solution {
+public:
+    int bump(vector<int>& nums) { return ++nums[0]; }
+    int second(vector<int>& nums) { return nums[1]; }
+    int rootVal(TreeNode* root) { return root->val; }
+    TreeNode* bumpRoot(TreeNode* root) { root->val++; return root; }
+    TreeNode* lastLeft(TreeNode* root) { while (root->left) root = root->left; return root; }
+    int sumFirsts(vector<int>& a, vector<int>& b, vector<int>& c, vector<int>& d, vector<int>& e, vector<int>& f, vector<int>& g, vector<int>& h, vector<int>& i) {
+        return a[0] + b[0] + c[0] + d[0] + e[0] + f[0] + g[0] + h[0] + i[0];
+    }
+    int sumRoots(TreeNode* a, TreeNode* b, TreeNode* c, TreeNode* d, TreeNode* e, TreeNode* f, TreeNode* g, TreeNode* h, TreeNode* i) {
+        return a->val + b->val + c->val + d->val + e->val + f->val + g->val + h->val + i->val;
+    }
+};`,
+};
+
+describe("arguments the bridge keeps between calls", () => {
+  for (const [lang, code] of Object.entries(KEPT_CODE) as ["javascript" | "cpp", string][]) {
+    it(`carries changes both ways in ${lang}`, async () => {
+      const r = await runTests(py, KEPT_TESTS, code, undefined, await loadForeign(lang, code, KEPT_STARTER));
+      expect(r.tests.map((t) => `${t.name}: ${t.outcome} ${t.message ?? ""}`.trim())).toEqual([
+        "test_lists_changed_on_either_side: passed",
+        "test_trees_changed_on_either_side: passed",
+        "test_more_big_arguments_than_the_bridge_keeps: passed",
+      ]);
+    }, 60_000);
+  }
+});
+
 describe("C++ through the bridge", () => {
   for (const [id, code] of Object.entries(CPP_SOLUTIONS)) {
     it(`passes ${id}`, async () => {

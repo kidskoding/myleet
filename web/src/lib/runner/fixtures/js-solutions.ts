@@ -234,6 +234,24 @@ class BSTIterator {
     next() { const n = this.st.pop(); this.push(n.right); return n.val; }
     hasNext() { return this.st.length > 0; }
 }`,
+  // Their large tests call the code thousands of times with one big grid or tree.
+  "search-a-2d-matrix": `
+function searchMatrix(matrix, target) {
+    const m = matrix.length, n = m ? matrix[0].length : 0;
+    let lo = 0, hi = m * n - 1;
+    while (lo <= hi) {
+        const mid = (lo + hi) >> 1, v = matrix[Math.floor(mid / n)][mid % n];
+        if (v === target) return true;
+        if (v < target) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return false;
+}`,
+  "search-in-a-binary-search-tree": `
+function searchInBst(root, val) {
+    while (root && root.val !== val) root = val < root.val ? root.left : root.right;
+    return root;
+}`,
   "permutations": `
 function permute(nums) {
     if (nums.length <= 1) return [nums.slice()];
