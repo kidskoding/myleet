@@ -1341,15 +1341,9 @@ fn build(
     tz: &TimeZone,
     tz_name: &str,
 ) -> Result<Plan, String> {
-    let score = |plan: &Plan, short: &[Shortfall]| {
-        let ready: usize = plan.readiness.iter().map(PrepCover::covered).sum();
-        (
-            ready,
-            std::cmp::Reverse(short.iter().map(|s| s.need).sum::<usize>()),
-        )
-    };
+    let score = |plan: &Plan| plan.readiness.iter().map(PrepCover::covered).sum::<usize>();
     let (plan, mut short) = build_with(c, events, settings, now, tz, tz_name, &[])?;
-    let mut best = (score(&plan, &short), plan);
+    let mut best = (score(&plan), plan);
     for _ in 1..LEAD_PASSES {
         let leads: Vec<i64> = short
             .iter()
@@ -1368,9 +1362,10 @@ fn build(
         if leads.iter().zip(&short).all(|(l, s)| *l == s.lead) {
             break;
         }
-        // An earlier start only wins when it gets more of the topics ready in time.
+        // An earlier start only wins when it gets more of the topics ready in time, so
+        // `early` never gives a reason for a start that changed nothing.
         let (next, next_short) = build_with(c, events, settings, now, tz, tz_name, &leads)?;
-        let scored = score(&next, &next_short);
+        let scored = score(&next);
         if scored > best.0 {
             best = (scored, next);
         }
@@ -2626,12 +2621,23 @@ fn build_with(
             }
         })
         .collect();
-    let prep = prep_on(&preps, today).and_then(|i| readiness.get(i).cloned());
+    let prep = prep_on(&preps, today).and_then(|i| {
+        let date = preps[i].date.to_string();
+        readiness
+            .iter()
+            .find(|r| r.slug == preps[i].slug && r.date == date)
+            .cloned()
+    });
     let short: Vec<Shortfall> = preps
         .iter()
         .enumerate()
         .map(|(i, pp)| Shortfall {
-            need: prep_mods[i].iter().map(|m| m.need).sum(),
+            // An interview past the plan's end has no checklist, so it never pulls prep earlier.
+            need: if pp.date > end {
+                0
+            } else {
+                prep_mods[i].iter().map(|m| m.need).sum()
+            },
             placed: prep_own[i],
             days: prep_days[i],
             lead: pp.lead,

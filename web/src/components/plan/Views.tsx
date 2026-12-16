@@ -71,7 +71,7 @@ function prepGoal(c: Ctx): string {
   const named = (slugs: string[]) => slugs.map((slug) => ({ slug, name: companyTitle(c.cat.catalog.playlists, slug) ?? slug }));
   const pc = interviewCover(c);
   if (pc) {
-    const slug = (c.plan.interviews ?? []).find((i) => i.date === pc.date)?.company;
+    const slug = pc.slug || (c.plan.interviews ?? []).find((i) => i.date === pc.date)?.company;
     return String(prepChecklist(pc, slug ? named([slug]) : []));
   }
   const dream = c.plan.dream;
