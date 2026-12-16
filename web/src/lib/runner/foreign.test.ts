@@ -124,6 +124,92 @@ describe("bridge errors", () => {
   });
 });
 
+// Big arguments cross once and stay with the code (see bridge.py), so these check that a
+// change on either side between calls still reaches the other.
+const KEPT_STARTER = `from tree_node import TreeNode
+
+
+def bump(nums: list[int]) -> int:
+    raise NotImplementedError
+
+
+def second(nums: list[int]) -> int:
+    raise NotImplementedError
+
+
+def root_val(root: TreeNode | None) -> int:
+    raise NotImplementedError
+
+
+def bump_root(root: TreeNode | None) -> TreeNode | None:
+    raise NotImplementedError
+
+
+def last_left(root: TreeNode | None) -> TreeNode | None:
+    raise NotImplementedError
+`;
+
+const KEPT_TESTS = `from solution import bump, bump_root, last_left, root_val, second
+from tree_node import TreeNode
+
+
+def test_lists_changed_on_either_side():
+    nums = list(range(1000))
+    for i in range(5):
+        assert second(nums) == 1
+        assert bump(nums) == i + 1
+    assert nums[0] == 5
+    nums[1] = 99
+    assert second(nums) == 99
+
+
+def test_trees_changed_on_either_side():
+    nodes = [TreeNode(i) for i in range(1000)]
+    for a, b in zip(nodes, nodes[1:]):
+        a.left = b
+    root = nodes[0]
+    for i in range(5):
+        assert root_val(root) == i
+        assert bump_root(root) is root
+    assert root.val == 5
+    root.val = 40
+    assert root_val(root) == 40
+    assert last_left(root) is nodes[-1]
+    nodes[-1].left = TreeNode(7)
+    assert last_left(root).val == 7
+    assert last_left(nodes[500]) is nodes[-1].left
+`;
+
+const KEPT_CODE = {
+  javascript: `
+function bump(nums) { return ++nums[0]; }
+function second(nums) { return nums[1]; }
+function rootVal(root) { return root.val; }
+function bumpRoot(root) { root.val++; return root; }
+function lastLeft(root) { while (root.left) root = root.left; return root; }`,
+  cpp: `
+class Solution {
+public:
+    int bump(vector<int>& nums) { return ++nums[0]; }
+    int second(vector<int>& nums) { return nums[1]; }
+    int rootVal(TreeNode* root) { return root->val; }
+    TreeNode* bumpRoot(TreeNode* root) { root->val++; return root; }
+    TreeNode* lastLeft(TreeNode* root) { while (root->left) root = root->left; return root; }
+};`,
+};
+
+describe("arguments the bridge keeps between calls", () => {
+  for (const [lang, code] of Object.entries(KEPT_CODE) as ["javascript" | "cpp", string][]) {
+    it(`carries changes both ways in ${lang}`, async () => {
+      const r = await runTests(py, KEPT_TESTS, code, undefined, await loadForeign(lang, code, KEPT_STARTER));
+      expect(r.tests.map((t) => `${t.name}: ${t.outcome} ${t.message ?? ""}`.trim())).toEqual([
+        "test_lists_changed_on_either_side: passed",
+        "test_trees_changed_on_either_side: passed",
+      ]);
+    }, 60_000);
+  }
+});
+
 describe("C++ through the bridge", () => {
   for (const [id, code] of Object.entries(CPP_SOLUTIONS)) {
     it(`passes ${id}`, async () => {
