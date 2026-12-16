@@ -10,8 +10,10 @@ import type { ProblemFiles } from "../types";
 import { bootPython, runTests } from "./engine";
 import { loadForeign } from "./foreign";
 import { CPP_SOLUTIONS } from "./fixtures/cpp-solutions";
+import { JAVA_SOLUTIONS } from "./fixtures/java-solutions";
 import { JS_SOLUTIONS, TS_SOLUTIONS } from "./fixtures/js-solutions";
 import { useClang } from "./targets/cpp";
+import { useJavac } from "./targets/java";
 
 const problem = (id: string) => JSON.parse(readFileSync(join(ROOT, "public/data/problems", `${id}.json`), "utf8")) as ProblemFiles;
 const libDir = join(ROOT, "public/data/lib");
@@ -22,11 +24,13 @@ let py: PyodideAPI;
 beforeAll(async () => {
   // The site loads the compiler from a CDN; the tests use the copy bun installed.
   useClang(pathToFileURL(join(ROOT, "node_modules/@yowasp/clang/gen/bundle.js")).href);
+  const javac = join(ROOT, "node_modules/@browserrun/java/");
+  useJavac(async (f) => new Uint8Array(readFileSync(join(javac, f))));
   py = await loadPyodide({ packageCacheDir: join(ROOT, "node_modules/.cache/pyodide") });
   await bootPython(py, lib);
 }, 180_000);
 
-async function run(lang: "javascript" | "typescript" | "cpp", id: string, code: string) {
+async function run(lang: "javascript" | "typescript" | "cpp" | "java", id: string, code: string) {
   const p = problem(id);
   return runTests(py, p.test, code, undefined, await loadForeign(lang, code, p.starter));
 }
@@ -231,10 +235,24 @@ public:
         return a->val + b->val + c->val + d->val + e->val + f->val + g->val + h->val + i->val;
     }
 };`,
+  java: `
+class Solution {
+    public int bump(int[] nums) { return ++nums[0]; }
+    public int second(int[] nums) { return nums[1]; }
+    public int rootVal(TreeNode root) { return root.val; }
+    public TreeNode bumpRoot(TreeNode root) { root.val++; return root; }
+    public TreeNode lastLeft(TreeNode root) { while (root.left != null) root = root.left; return root; }
+    public int sumFirsts(int[] a, int[] b, int[] c, int[] d, int[] e, int[] f, int[] g, int[] h, int[] i) {
+        return a[0] + b[0] + c[0] + d[0] + e[0] + f[0] + g[0] + h[0] + i[0];
+    }
+    public int sumRoots(TreeNode a, TreeNode b, TreeNode c, TreeNode d, TreeNode e, TreeNode f, TreeNode g, TreeNode h, TreeNode i) {
+        return a.val + b.val + c.val + d.val + e.val + f.val + g.val + h.val + i.val;
+    }
+}`,
 };
 
 describe("arguments the bridge keeps between calls", () => {
-  for (const [lang, code] of Object.entries(KEPT_CODE) as ["javascript" | "cpp", string][]) {
+  for (const [lang, code] of Object.entries(KEPT_CODE) as ["javascript" | "cpp" | "java", string][]) {
     it(`carries changes both ways in ${lang}`, async () => {
       const r = await runTests(py, KEPT_TESTS, code, undefined, await loadForeign(lang, code, KEPT_STARTER));
       expect(r.tests.map((t) => `${t.name}: ${t.outcome} ${t.message ?? ""}`.trim())).toEqual([
@@ -304,6 +322,98 @@ describe("C++ through the bridge", () => {
     // Two Sum's large input is small enough that a C++ brute force finishes near the budget, so this uses one it can't.
     const brute = "class Solution {\npublic:\n    bool containsDuplicate(vector<int>& nums) {\n        for (int i = 0; i < (int)nums.size(); i++)\n            for (int j = i + 1; j < (int)nums.size(); j++)\n                if (nums[i] == nums[j]) return true;\n        return false;\n    }\n};";
     const r = await run("cpp", "contains-duplicate", brute);
+    expect(r.timedOut).toBe(true);
+    expect(r.stoppedIn).toMatch(/^test_large_/);
+  }, 60_000);
+});
+
+describe("Java through the bridge", () => {
+  for (const [id, code] of Object.entries(JAVA_SOLUTIONS)) {
+    it(`passes ${id}`, async () => {
+      const r = await run("java", id, code);
+      expect(r.tests.filter((t) => t.outcome !== "passed").map((t) => `${t.name}: ${t.message}`)).toEqual([]);
+      expect(r.error).toBeNull();
+      expect(r.total).toBeGreaterThan(0);
+      expect(r.timedOut).toBe(false);
+    }, 60_000);
+  }
+
+  const twoSum = (body: string) => `class Solution {\n    public int[] twoSum(int[] nums, int target) {\n${body}\n    }\n}`;
+  const message = async (id: string, code: string) => (await run("java", id, code)).tests.find((t) => t.outcome !== "passed")?.message ?? "";
+
+  it("reads an untouched starter as not started", async () => {
+    const r = await run("java", "two-sum", starterFor("java", problem("two-sum").starter));
+    expect(r.passed).toBe(0);
+    expect(r.notStarted).toBe(true);
+  }, 60_000);
+
+  it("shows a compile error with its line", async () => {
+    const code = twoSum("        return new int[] {;");
+    const f = failures(await run("java", "two-sum", code), code, true)[0];
+    expect(f?.error).toMatch(/^CompileError: .* \(line 3\)$/);
+  }, 60_000);
+
+  it("says when a method takes the wrong number of parameters", async () => {
+    const code = "class Solution {\n    public int[] twoSum(int[] nums) {\n        return new int[] {0, 1};\n    }\n}";
+    expect((await run("java", "two-sum", code)).output).toContain("E   CompileError: twoSum should take 2 parameters, like the starter code\n");
+  }, 60_000);
+
+  it("recovers when the compiler itself gives up", async () => {
+    const bad = twoSum('        @SuppressWarnings("unchecked") int x = 0;\n        return new int[] {x, 1};');
+    expect((await run("java", "two-sum", bad)).output).toContain("CompileError: ");
+    const r = await run("java", "two-sum", JAVA_SOLUTIONS["two-sum"]!);
+    expect(r.passed).toBe(r.total);
+  }, 60_000);
+
+  it("names a null pointer dereference", async () => {
+    const code = "class Solution {\n    public ListNode reverseList(ListNode head) {\n        return head.next.next.next.next;\n    }\n}";
+    expect(await message("reverse-linked-list", code)).toMatch(/^NullPointerException: /);
+  }, 60_000);
+
+  it("names an index past the end of an array", async () => {
+    expect(await message("two-sum", twoSum("        return new int[] {nums[nums.length + 5], 0};"))).toMatch(/^ArrayIndexOutOfBoundsException: /);
+  }, 60_000);
+
+  it("names an exception the code throws", async () => {
+    expect(await message("two-sum", twoSum('        throw new IllegalStateException("no pair");'))).toBe("IllegalStateException: no pair");
+  }, 60_000);
+
+  it("suggests long when a test passes a number past an int", async () => {
+    const code = "class Solution {\n    public int reverseBits(int n) {\n        return n;\n    }\n}";
+    expect(await message("reverse-bits", code)).toBe("OverflowError: a test passed 4294967295, which doesn't fit in an int. Try long");
+  }, 60_000);
+
+  it("reads the starter's method when an overload of it comes first", async () => {
+    const code = [
+      "class Solution {",
+      "    private long reverseBits(long n, int bits) {",
+      "        long r = 0;",
+      "        for (int i = 0; i < bits; i++, n >>= 1) r = (r << 1) | (n & 1);",
+      "        return r;",
+      "    }",
+      "",
+      "    public long reverseBits(long n) {",
+      "        return reverseBits(n, 32);",
+      "    }",
+      "}",
+    ].join("\n");
+    const r = await run("java", "reverse-bits", code);
+    expect(r.passed).toBe(r.total);
+  }, 60_000);
+
+  it("names runaway recursion", async () => {
+    const code = "class Solution {\n    public int maxDepth(TreeNode root) {\n        return 1 + maxDepth(root);\n    }\n}";
+    expect(await message("maximum-depth-of-binary-tree", code)).toMatch(/^StackOverflowError: /);
+  }, 60_000);
+
+  it("shows what the code printed", async () => {
+    const r = await run("java", "two-sum", twoSum('        System.out.println("size " + nums.length);\n        return new int[] {9, 9};'));
+    expect(r.output).toContain("size 4");
+  }, 60_000);
+
+  it("calls a brute force on a large input too slow", async () => {
+    const brute = "class Solution {\n    public boolean containsDuplicate(int[] nums) {\n        for (int i = 0; i < nums.length; i++)\n            for (int j = i + 1; j < nums.length; j++)\n                if (nums[i] == nums[j]) return true;\n        return false;\n    }\n}";
+    const r = await run("java", "contains-duplicate", brute);
     expect(r.timedOut).toBe(true);
     expect(r.stoppedIn).toMatch(/^test_large_/);
   }, 60_000);

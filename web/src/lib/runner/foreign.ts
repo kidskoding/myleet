@@ -15,6 +15,11 @@ export async function loadForeign(lang: Exclude<Lang, "python">, code: string, p
     const c = await compileCpp(code, spec, onBuild);
     return c.error === null ? { ...base, target: loadCpp(c.module), error: null } : { ...base, target: null, error: c.error };
   }
+  if (lang === "java") {
+    const { compileJava, loadJava } = await import("./targets/java");
+    const c = await compileJava(code, spec, onBuild);
+    return c.error === null ? { ...base, target: loadJava(c), error: null } : { ...base, target: null, error: c.error };
+  }
   let js = code;
   if (lang === "typescript") {
     const stripped = await stripTypes(code);

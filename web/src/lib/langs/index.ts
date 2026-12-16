@@ -2,10 +2,11 @@
 // is called from those same Python tests through the runner's bridge, so grading is the same.
 
 import { cppName, cppNodeStruct, cppParam, cppType } from "../runner/targets/cpp-types";
+import { javaName, javaNodeClass, javaParam, javaReturn } from "../runner/targets/java-types";
 import { jsNodeClass } from "../runner/targets/js";
 import { camel, parseSpec, type Design, type Fn, type NodeClass, type Param, type Spec, type Ty } from "./spec";
 
-export type Lang = "python" | "javascript" | "typescript" | "cpp";
+export type Lang = "python" | "javascript" | "typescript" | "cpp" | "java";
 
 export interface LangInfo {
   id: Lang;
@@ -28,9 +29,11 @@ export const LANGS: Record<Lang, LangInfo> = {
   javascript: { id: "javascript", label: "JavaScript", file: "solution.js", runtime: "JavaScript in your browser", budgetMs: 250 },
   typescript: { id: "typescript", label: "TypeScript", file: "solution.ts", runtime: "TypeScript in your browser", budgetMs: 250 },
   cpp: { id: "cpp", label: "C++", file: "solution.cpp", runtime: "C++20, clang in your browser", budgetMs: 250, compiled: true },
+  // Java's boxed collections are slower here; a LinkedHashMap LRU Cache takes about 200 ms.
+  java: { id: "java", label: "Java", file: "Solution.java", runtime: "Java 21, TeaVM in your browser", budgetMs: 400, compiled: true },
 };
 
-export const LANG_ORDER: Lang[] = ["python", "javascript", "typescript", "cpp"];
+export const LANG_ORDER: Lang[] = ["python", "javascript", "typescript", "cpp", "java"];
 
 export function isLang(x: unknown): x is Lang {
   return typeof x === "string" && Object.hasOwn(LANGS, x);
@@ -128,12 +131,33 @@ function cppStarter(spec: Spec, head: string | null, ind: string): string {
   return [...(head ? [`// ${head}`, ""] : []), ...nodes, ...blocks.flatMap((b, i) => (i ? ["", ...b] : b)), ""].join("\n");
 }
 
+function javaMember(name: string, params: Param[], ret: Ty | null, ind: string): string[] {
+  const head = `public ${ret ? `${javaReturn(ret)} ` : ""}${name}(${params.map(javaParam).join(", ")}) {`;
+  return [`${ind}${head}`, `${ind}${ind}// Time:`, `${ind}${ind}// Space:`, `${ind}}`];
+}
+
+function javaClass(name: string, members: string[][]): string[] {
+  return [`class ${name} {`, ...members.flatMap((m, i) => (i ? ["", ...m] : m)), "}"];
+}
+
+function javaStarter(spec: Spec, head: string | null, ind: string): string {
+  const nodes = spec.nodes.length
+    ? ["/**", " * Defined for you:", " *", spec.nodes.map((n) => javaNodeClass(n, ind).split("\n").map((l) => ` * ${l}`).join("\n")).join("\n *\n"), " */", ""]
+    : [];
+  const blocks = [
+    ...spec.designs.map((d) => javaClass(d.name, [javaMember(d.name, d.init, null, ind), ...d.methods.map((m) => javaMember(javaName(m.name), m.params, m.ret, ind))])),
+    ...(spec.functions.length ? [javaClass("Solution", spec.functions.map((f) => javaMember(javaName(f.name), f.params, f.ret, ind)))] : []),
+  ];
+  return [...(head ? [`// ${head}`, ""] : []), ...nodes, ...blocks.flatMap((b, i) => (i ? ["", ...b] : b)), ""].join("\n");
+}
+
 /** The starter code in a language, generated from the Python starter's signatures. */
 export function starterFor(lang: Lang, pyStarter: string, indent = 4): string {
   if (lang === "python") return pyStarter;
   const spec: Spec = parseSpec(pyStarter);
   if (spec.pythonOnly) return pyStarter;
   if (lang === "cpp") return cppStarter(spec, title(pyStarter), " ".repeat(indent));
+  if (lang === "java") return javaStarter(spec, title(pyStarter), " ".repeat(indent));
   const ind = " ".repeat(indent);
   const ts = lang === "typescript";
   const head = title(pyStarter);

@@ -4,6 +4,7 @@ import { Language, Parser, Query } from "web-tree-sitter";
 import { beforeAll, describe, expect, it } from "vitest";
 import { TreeSitterHighlighter } from "./highlighter";
 import cppQuery from "./queries/cpp.scm?raw";
+import javaQuery from "./queries/java.scm?raw";
 import javascriptQuery from "./queries/javascript.scm?raw";
 import pythonQuery from "./queries/python.scm?raw";
 import typescriptQuery from "./queries/typescript.scm?raw";
@@ -32,6 +33,7 @@ let python: TreeSitterHighlighter;
 let javascript: TreeSitterHighlighter;
 let typescript: TreeSitterHighlighter;
 let cpp: TreeSitterHighlighter;
+let java: TreeSitterHighlighter;
 
 beforeAll(async () => {
   await Parser.init({ wasmBinary: new Uint8Array(readFileSync(require.resolve("web-tree-sitter/web-tree-sitter.wasm"))).buffer });
@@ -39,6 +41,7 @@ beforeAll(async () => {
   javascript = await highlighter("tree-sitter-javascript/tree-sitter-javascript.wasm", javascriptQuery);
   typescript = await highlighter("tree-sitter-typescript/tree-sitter-typescript.wasm", typescriptQuery);
   cpp = await highlighter("tree-sitter-cpp/tree-sitter-cpp.wasm", cppQuery);
+  java = await highlighter("tree-sitter-java/tree-sitter-java.wasm", javaQuery);
 });
 
 describe("tree-sitter colors", () => {
@@ -74,5 +77,9 @@ describe("tree-sitter colors", () => {
   it("colors a C++ solution class", () => {
     const code = "class Solution {\npublic:\n    int count(vector<int>& nums, int k) {\n        return nums.size() + k;\n    }\n};\n";
     expect(classes(cpp, code, ["class", "Solution", "public", "int", "count", "vector", "k", "size"])).toEqual(["sk", "sy", "sk", "sk", "sd", "sy", "sa", "sf"]);
+  });
+  it("colors a Java solution class", () => {
+    const code = "class Solution {\n    public int count(List<Integer> nums, int k) {\n        return nums.size() + k;\n    }\n}\n";
+    expect(classes(java, code, ["class", "Solution", "public", "int", "count", "List", "k", "size"])).toEqual(["sk", "sy", "sk", "sk", "sd", "sy", "sa", "sf"]);
   });
 });
