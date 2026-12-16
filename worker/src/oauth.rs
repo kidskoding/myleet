@@ -274,7 +274,7 @@ pub struct Providers {
 }
 
 /// A config value counts once it is set and is not a `replace-...` or example.com
-/// placeholder from `wrangler.toml`.
+/// placeholder from `wrangler.jsonc`.
 pub fn configured(value: Option<&str>) -> bool {
     value
         .map(str::trim)

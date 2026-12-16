@@ -36,7 +36,7 @@ with native unit tests.
 | `src/moved.rs`     | Moving off workers.dev: sign-in forwards and progress hand-off      |
 | `build.rs`         | Bakes the company slugs from `../playlists` into the Worker         |
 | `migrations/`      | D1 schema, applied with `wrangler d1 migrations apply`              |
-| `wrangler.toml`    | Worker config: bindings, public vars, static assets                 |
+| `wrangler.jsonc`   | Worker config: bindings, public vars, static assets                 |
 
 ## Tooling
 
@@ -62,13 +62,13 @@ nix shell nixpkgs#openssl.dev nixpkgs#pkg-config --command cargo install --locke
 Do these once before the first deploy. All `wrangler` commands below need you to be
 logged in (`bunx wrangler login`).
 
-1. **Create the D1 database** and put its id in `wrangler.toml` (`database_id`):
+1. **Create the D1 database** and put its id in `wrangler.jsonc` (`database_id`):
 
    ```sh
    bunx wrangler d1 create myleet
    ```
 
-2. **Create the KV namespace** and put its id in `wrangler.toml` (`kv_namespaces.id`):
+2. **Create the KV namespace** and put its id in `wrangler.jsonc` (`kv_namespaces.id`):
 
    ```sh
    bunx wrangler kv namespace create STATEMENTS
@@ -81,10 +81,10 @@ logged in (`bunx wrangler login`).
    bun run migrate:local    # local dev database
    ```
 
-4. **Set `SITE_ORIGIN`** in `wrangler.toml` to the site's origin, for example
+4. **Set `SITE_ORIGIN`** in `wrangler.jsonc` to the site's origin, for example
    `https://myleet.dev` (scheme and host, no trailing slash). OAuth callbacks, magic
    links, CORS and the CSRF check all use it. The domain has to be a zone in the same
-   Cloudflare account as the Worker: `routes` in `wrangler.toml` attaches it as a custom
+   Cloudflare account as the Worker: `routes` in `wrangler.jsonc` attaches it as a custom
    domain on deploy, and Cloudflare issues its certificate.
 
 5. **Register a GitHub OAuth app** at GitHub, Settings, Developer settings, OAuth Apps,
@@ -112,7 +112,7 @@ logged in (`bunx wrangler login`).
 
 7. **Set up Resend** for magic-link email: add and verify your sending domain at
    [resend.com](https://resend.com), create an API key with sending access, and set
-   `EMAIL_FROM` in `wrangler.toml` to an address on that domain, for example
+   `EMAIL_FROM` in `wrangler.jsonc` to an address on that domain, for example
    `myleet <login@myleet.dev>`.
 
 8. **Set the secrets.** Each command prompts for the value; secrets never go in the
