@@ -477,4 +477,69 @@ class Solution {
         }
     }
 }`,
+  "reverse-bits": `
+class Solution {
+    public long reverseBits(long n) {
+        long r = 0;
+        for (int i = 0; i < 32; i++) {
+            r = (r << 1) | (n & 1);
+            n >>= 1;
+        }
+        return r;
+    }
+}`,
+  "successful-pairs-of-spells-and-potions": `
+class Solution {
+    public int[] successfulPairs(int[] spells, int[] potions, long success) {
+        Arrays.sort(potions);
+        int m = potions.length;
+        int[] out = new int[spells.length];
+        for (int i = 0; i < spells.length; i++) {
+            int lo = 0, hi = m;
+            while (lo < hi) {
+                int mid = (lo + hi) >>> 1;
+                if ((long) spells[i] * potions[mid] >= success) hi = mid;
+                else lo = mid + 1;
+            }
+            out[i] = m - lo;
+        }
+        return out;
+    }
+}`,
+  "best-position-for-a-service-centre": `
+class Solution {
+    public double getMinDistSum(double[][] positions) {
+        double x = 0, y = 0;
+        for (double[] p : positions) {
+            x += p[0];
+            y += p[1];
+        }
+        x /= positions.length;
+        y /= positions.length;
+        double best = total(positions, x, y);
+        double step = 100;
+        double[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (step > 1e-7) {
+            boolean moved = false;
+            for (double[] d : dirs) {
+                double v = total(positions, x + d[0] * step, y + d[1] * step);
+                if (v < best) {
+                    best = v;
+                    x += d[0] * step;
+                    y += d[1] * step;
+                    moved = true;
+                    break;
+                }
+            }
+            if (!moved) step /= 2;
+        }
+        return best;
+    }
+
+    private double total(double[][] positions, double x, double y) {
+        double s = 0;
+        for (double[] p : positions) s += Math.sqrt((p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y));
+        return s;
+    }
+}`,
 };

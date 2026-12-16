@@ -107,15 +107,61 @@ function nodeType(n: NodeClass): string {
 const deep = (t: Ty): boolean => t.k === "list" || t.k === "node" || (t.k === "opt" && deep(t.of));
 const kept = (t: Ty): boolean => t.k === "list" || (t.k === "opt" && t.of.k === "list");
 
+type Wide = "long" | "double" | null;
+
+const ints = (t: Ty): boolean => t.k === "int" || ((t.k === "list" || t.k === "opt") && ints(t.of));
+
+/** The parameter types the learner's own declaration of `name` gives, or null when it has none. */
+export function declaredTypes(code: string, name: string): string[] | null {
+  const m = new RegExp(`\\b${name}\\s*\\(([^()]*)\\)\\s*(?:throws\\s+[\\w.,\\s]+)?\\{`).exec(code);
+  if (!m) return null;
+  const types: string[] = [];
+  let depth = 0;
+  let at = 0;
+  const text = m[1] + ",";
+  for (let k = 0; k < text.length; k++) {
+    const ch = text[k];
+    if (ch === "<") depth++;
+    else if (ch === ">") depth--;
+    else if (ch === "," && depth === 0) {
+      const p = text.slice(at, k).replace(/@\w+/g, "").replace(/\bfinal\b/g, "").trim();
+      if (p) types.push(p.replace(/\s*\b\w+$/, ""));
+      at = k + 1;
+    }
+  }
+  return types;
+}
+
+/**
+ * Where the starter says int but the learner declared long or double, as LeetCode's own Java
+ * does for numbers past an int, the harness reads that wider type.
+ */
+function widths(params: Param[], declared: string[] | null): Wide[] {
+  return params.map((p, i) => {
+    const d = declared?.[i];
+    if (!d || !ints(p.ty)) return null;
+    if (/\b(?:long|Long)\b/.test(d)) return "long";
+    if (/\b(?:double|Double)\b/.test(d)) return "double";
+    return null;
+  });
+}
+
+function widen(code: string, wide: Wide | undefined): string {
+  if (wide === "long") return code.replace(/Myleet\.(o?)i(a?)\(/g, "Myleet.$1l$2(").replace(/\bint\b/g, "long").replace(/\bInteger\b/g, "Long");
+  if (wide === "double") return code.replace(/Myleet\.(o?)i(a?)\(/g, "Myleet.$1d$2(").replace(/\bint\b/g, "double").replace(/\bInteger\b/g, "Double");
+  return code;
+}
+
 /** Reads the call's arguments into a0, a1, ... and hands Myleet the call. */
-function call(params: Param[], isNew: boolean, invoke: (args: string) => string, returns: boolean): string[] {
+function call(params: Param[], isNew: boolean, invoke: (args: string) => string, returns: boolean, declared: string[] | null): string[] {
   const lines = [`    Object[] kept = new Object[${params.length}];`];
+  const wide = widths(params, declared);
   params.forEach((p, i) => {
     const char = isCharGrid(p);
-    const ty = javaType(p.ty, char);
+    const ty = widen(javaType(p.ty, char), wide[i]);
     if (i) lines.push("    P.expect(',');");
-    const r = read(p.ty, "q", char, false);
-    lines.push(kept(p.ty) ? `    ${ty} a${i} = Myleet.arg(P, "${ty}", q -> ${r}, kept, ${i});` : `    ${ty} a${i} = ${read(p.ty, "P", char, false)};`);
+    const r = widen(read(p.ty, "q", char, false), wide[i]);
+    lines.push(kept(p.ty) ? `    ${ty} a${i} = Myleet.arg(P, "${ty}", q -> ${r}, kept, ${i});` : `    ${ty} a${i} = ${widen(read(p.ty, "P", char, false), wide[i])};`);
   });
   const args = params.map((_, i) => `a${i}`).join(", ");
   const deepArgs = params.map((p, i) => (deep(p.ty) ? `a${i}` : "null")).join(", ");
@@ -125,20 +171,21 @@ function call(params: Param[], isNew: boolean, invoke: (args: string) => string,
 
 const returns = (t: Ty) => t.k !== "none";
 
-function callFunction(f: Fn): string {
-  return [`  if (kind == 0 && name.equals("${f.name}")) {`, "    Solution s = new Solution();", ...call(f.params, false, (a) => `s.${javaName(f.name)}(${a})`, returns(f.ret)), "  }"].join("\n");
+function callFunction(f: Fn, code: string): string {
+  const name = javaName(f.name);
+  return [`  if (kind == 0 && name.equals("${f.name}")) {`, "    Solution s = new Solution();", ...call(f.params, false, (a) => `s.${name}(${a})`, returns(f.ret), declaredTypes(code, name)), "  }"].join("\n");
 }
 
-function construct(d: Design): string {
+function construct(d: Design, code: string): string {
   return [
     `  if (kind == 1 && name.equals("${d.name}")) {`,
-    ...call(d.init, true, (a) => `new ${d.name}(${a})`, true),
+    ...call(d.init, true, (a) => `new ${d.name}(${a})`, true, declaredTypes(code, d.name)),
     "  }",
     ...d.methods.map((m) =>
       [
         `  if (kind == 2 && name.equals("${m.name}") && Myleet.handle(handle) instanceof ${d.name}) {`,
         `    ${d.name} o = (${d.name}) Myleet.handle(handle);`,
-        ...call(m.params, false, (a) => `o.${javaName(m.name)}(${a})`, returns(m.ret)),
+        ...call(m.params, false, (a) => `o.${javaName(m.name)}(${a})`, returns(m.ret), declaredTypes(code, javaName(m.name))),
         "  }",
       ].join("\n"),
     ),
@@ -146,7 +193,7 @@ function construct(d: Design): string {
 }
 
 /** The class TeaVM starts from: the exports the runner calls, and this problem's dispatch. */
-function harness(spec: Spec): string {
+function harness(spec: Spec, code: string): string {
   NODE_NAMES = spec.nodes.map((n) => n.name);
   return [
     "import org.teavm.jso.JSExport;",
@@ -199,8 +246,8 @@ function harness(spec: Spec): string {
     "  }",
     "",
     "  static void dispatch(int kind, String name, int handle, Myleet.Parser P) {",
-    ...spec.functions.map(callFunction),
-    ...spec.designs.map(construct),
+    ...spec.functions.map((f) => callFunction(f, code)),
+    ...spec.designs.map((d) => construct(d, code)),
     '    Myleet.fail("NameError", name + " is not defined. Keep the name from the starter code");',
     "  }",
     "",
@@ -225,7 +272,7 @@ export function javaFiles(code: string, spec: Spec): Record<string, string> {
   const files: Record<string, string> = {
     [javaFileName(spec)]: javaSource(code),
     "Myleet.java": RUNTIME,
-    "MyleetMain.java": harness(spec),
+    "MyleetMain.java": harness(spec, code),
   };
   for (const n of spec.nodes) files[`${n.name}.java`] = `import java.util.*;\n\n${javaNodeClass(n, "  ")}\n`;
   return files;
@@ -302,6 +349,7 @@ let fetchFile: Fetch = cdnFetch;
 /** Tests load the npm package from disk instead of the CDN. */
 export function useJavac(read: (file: string) => Promise<Uint8Array>): void {
   fetchFile = async (file) => read(file);
+  pkg = undefined;
   javac = undefined;
 }
 
@@ -322,12 +370,22 @@ interface Javac {
   diags: Diagnostic[];
 }
 
+interface Package {
+  teavm: TeaVM;
+  wasm: Uint8Array;
+  sdk: Uint8Array;
+  classlib: Uint8Array;
+}
+
+let pkg: Promise<Package> | undefined;
 let javac: Promise<Javac> | undefined;
+// javac keeps about 4 MB from every compile, so it is made again from the same files this often.
+const COMPILES_PER_JAVAC = 25;
+let compiles = 0;
 const listeners = new Set<(p: BuildProgress) => void>();
 
-function loadJavac(onProgress?: (p: BuildProgress) => void): Promise<Javac> {
-  if (onProgress) listeners.add(onProgress);
-  javac ??= (async () => {
+function loadPackage(): Promise<Package> {
+  pkg ??= (async () => {
     const got: Record<string, [number, number]> = {};
     const report = () => {
       const [done, total] = Object.values(got).reduce(([d, t], [a, b]) => [d + a, t + b], [0, 0]);
@@ -346,6 +404,18 @@ function loadJavac(onProgress?: (p: BuildProgress) => void): Promise<Javac> {
     const [wasm, sdk, classlib, js] = files as [Uint8Array, Uint8Array, Uint8Array, Uint8Array];
     // Imported from the bytes just checked, so it is the reviewed build too.
     const teavm = (await import(/* @vite-ignore */ `data:text/javascript;base64,${base64(js)}`)) as TeaVM;
+    return { teavm, wasm, sdk, classlib };
+  })();
+  pkg.catch(() => (pkg = undefined));
+  return pkg;
+}
+
+function loadJavac(onProgress?: (p: BuildProgress) => void): Promise<Javac> {
+  if (onProgress) listeners.add(onProgress);
+  if (compiles >= COMPILES_PER_JAVAC) javac = undefined;
+  javac ??= (async () => {
+    compiles = 0;
+    const { teavm, wasm, sdk, classlib } = await loadPackage();
     const compiler = (await teavm.load(wasm)).exports.createCompiler();
     compiler.setSdk(new Int8Array(sdk.buffer, sdk.byteOffset, sdk.length));
     compiler.setTeaVMClasslib(new Int8Array(classlib.buffer, classlib.byteOffset, classlib.length));
@@ -368,6 +438,7 @@ export function compileJava(code: string, spec: Spec, onProgress?: (p: BuildProg
   if (hit) return hit;
   hit = (async (): Promise<Compiled> => {
     const { teavm, compiler, diags } = await loadJavac(onProgress);
+    compiles++;
     diags.length = 0;
     compiler.clearSourceFiles();
     compiler.clearOutputFiles();

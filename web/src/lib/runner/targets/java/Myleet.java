@@ -220,11 +220,27 @@ final class Myleet {
       return 0;
     }
     if (n.big || (n.whole && (n.i < Integer.MIN_VALUE || n.i > Integer.MAX_VALUE))) {
-      fail("OverflowError", "a test passed " + n.text + ", which doesn't fit in an int");
+      fail("OverflowError", "a test passed " + n.text + ", which doesn't fit in an int. Try long");
     } else if (!n.whole) {
       fail("TypeError", "a test passed " + n.text + ", which isn't a whole number, where your code takes an int");
     }
     return (int) n.i;
+  }
+
+  static long l(Parser P) {
+    if (P.lit("true")) return 1;
+    if (P.lit("false")) return 0;
+    Num n = P.num();
+    if (!n.ok) {
+      P.bad();
+      return 0;
+    }
+    if (n.big) {
+      fail("OverflowError", "a test passed " + n.text + ", which doesn't fit in a long");
+    } else if (!n.whole) {
+      fail("TypeError", "a test passed " + n.text + ", which isn't a whole number, where your code takes a long");
+    }
+    return n.i;
   }
 
   static double d(Parser P) {
@@ -255,6 +271,10 @@ final class Myleet {
 
   static Integer oi(Parser P) {
     return P.lit("null") ? null : i(P);
+  }
+
+  static Long ol(Parser P) {
+    return P.lit("null") ? null : l(P);
   }
 
   static Double od(Parser P) {
@@ -291,6 +311,21 @@ final class Myleet {
       do {
         if (n == v.length) v = Arrays.copyOf(v, n * 2);
         v[n++] = i(P);
+      } while (P.eat(',') && P.p < P.end);
+      P.expect(']');
+    }
+    return Arrays.copyOf(v, n);
+  }
+
+  static long[] la(Parser P) {
+    if (P.lit("null")) return null;
+    long[] v = new long[8];
+    int n = 0;
+    P.expect('[');
+    if (!P.eat(']')) {
+      do {
+        if (n == v.length) v = Arrays.copyOf(v, n * 2);
+        v[n++] = l(P);
       } while (P.eat(',') && P.p < P.end);
       P.expect(']');
     }
@@ -780,6 +815,7 @@ final class Myleet {
 
   static Object copy(Object v) {
     if (v instanceof int[]) return ((int[]) v).clone();
+    if (v instanceof long[]) return ((long[]) v).clone();
     if (v instanceof double[]) return ((double[]) v).clone();
     if (v instanceof boolean[]) return ((boolean[]) v).clone();
     if (v instanceof char[]) return ((char[]) v).clone();

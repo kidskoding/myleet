@@ -378,6 +378,11 @@ describe("Java through the bridge", () => {
     expect(await message("two-sum", twoSum('        throw new IllegalStateException("no pair");'))).toBe("IllegalStateException: no pair");
   }, 60_000);
 
+  it("suggests long when a test passes a number past an int", async () => {
+    const code = "class Solution {\n    public int reverseBits(int n) {\n        return n;\n    }\n}";
+    expect(await message("reverse-bits", code)).toBe("OverflowError: a test passed 4294967295, which doesn't fit in an int. Try long");
+  }, 60_000);
+
   it("names runaway recursion", async () => {
     const code = "class Solution {\n    public int maxDepth(TreeNode root) {\n        return 1 + maxDepth(root);\n    }\n}";
     expect(await message("maximum-depth-of-binary-tree", code)).toMatch(/^StackOverflowError: /);
