@@ -37,7 +37,7 @@ pub const TTL_SECS: u32 = 3600;
 pub const PER_IP_LIMIT: u32 = 30;
 /// A device that hasn't uploaded in this long and has nothing queued is forgotten.
 pub const FORGET_MS: u64 = 30 * 24 * 3_600_000;
-/// The cron expression in wrangler.toml that sends reminders.
+/// The cron expression in wrangler.jsonc that sends reminders.
 pub const CRON: &str = "*/5 * * * *";
 /// Rows the cron sends per run: one subrequest each, under the free plan's 50.
 pub const SEND_BATCH: u32 = 40;
