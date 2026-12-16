@@ -89,7 +89,7 @@ export interface GuestFirst {
 export function firstProblemCopy(f: Pick<GuestFirst, "title" | "started">): SafeHtml {
   return f.started
     ? html`Next in your plan is <strong>${f.title}</strong>. Everything you've solved so far moves to your account when you sign up`
-    : html`Your plan starts with <strong>${f.title}</strong>, and you can try it right now. Anything you solve here moves to your account when you sign up`;
+    : html`First up is <strong>${f.title}</strong>, and you can try it right now. Anything you solve here moves to your account when you sign up`;
 }
 
 export function todayResults(greet: string, line: string, first: GuestFirst | null = null): SafeHtml {

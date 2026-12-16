@@ -922,6 +922,7 @@ details.overlap summary { cursor: pointer; color: var(--accent); font-weight: 60
 .flow .gate-steps { grid-template-columns: 1fr; }
 /* A guest's first planned problem on their results, as the Today row they'll see after signing up */
 .gate-first { max-width: 640px; margin-top: var(--space-6); }
+.gate-first > p { color: var(--ink-2); }
 .gate-first .queue { margin-top: var(--space-3); }
 .gate .gate-first + p { margin-top: var(--space-6); color: var(--ink-2); }
 .gate-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); margin-top: var(--space-6); }

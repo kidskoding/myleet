@@ -53,7 +53,7 @@ describe("guest results", () => {
     expect(out).toContain("Create your free account to start your plan");
   });
   it("says solves carry over, and calls it next once they've practiced", () => {
-    expect(String(firstProblemCopy({ title: "Valid Anagram", started: false }))).toContain("Your plan starts with <strong>Valid Anagram</strong>, and you can try it right now");
+    expect(String(firstProblemCopy({ title: "Valid Anagram", started: false }))).toContain("First up is <strong>Valid Anagram</strong>, and you can try it right now");
     expect(String(firstProblemCopy({ title: "Two Sum", started: true }))).toContain("Next in your plan is <strong>Two Sum</strong>");
     expect(String(firstProblemCopy({ title: "Two Sum", started: true }))).toContain("moves to your account when you sign up");
   });
