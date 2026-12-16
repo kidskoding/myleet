@@ -129,7 +129,9 @@ export interface SinceInput {
 
 /** The line itself, with the topic titles to bold; null when nothing moved up. */
 export function sinceLine(input: SinceInput): { text: string; topics: string[] } | null {
-  const { day, now, gains: g, title } = input;
+  const { day, now, title } = input;
+  // A first try that lands on shaky is a start, not a move up, so it isn't called one.
+  const g = { ...input.gains, ups: input.gains.ups.filter((u) => !(u.from === "new" && u.to === "shaky")) };
   const said = [upsClause(g.ups), masteredClause(g.mastered, title)].filter(Boolean);
   const mock = mockSentence(input.mocks ?? [], day, now, said.length > 0);
   if (!said.length && !mock) return null;

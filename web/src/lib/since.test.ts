@@ -60,7 +60,7 @@ describe("sinceLine", () => {
     });
   });
   it("counts three or more topics and problems", () => {
-    const ups = [up("Hashing", "building", "strong"), up("Two Pointers", "shaky", "building"), up("Trees", "new", "shaky")];
+    const ups = [up("Hashing", "building", "strong"), up("Two Pointers", "shaky", "building"), up("Trees", "building", "solid")];
     expect(sinceLine({ day: "2026-12-14", now, title, gains: { ups, mastered: ["va", "ts", "cd"] } })?.text).toBe("On Monday you moved three topics up a level, including hashing, and mastered three problems");
     expect(sinceLine({ day: "2026-12-15", now, title, gains: { ups: ups.slice(0, 2), mastered: [] } })?.text).toBe("Yesterday you moved hashing and two pointers up a level");
   });
@@ -74,6 +74,10 @@ describe("sinceLine", () => {
     expect(sinceLine({ day: "2026-12-15", now, title, gains: { ups: [], mastered: [] } })).toBeNull();
     const mocks = [mock("2026-12-15", [true, false]), mock("2026-12-10", [true, true])];
     expect(sinceLine({ day: "2026-12-15", now, title, gains: { ups: [], mastered: [] }, mocks })).toBeNull();
+  });
+  it("doesn't count a first try that lands on shaky as a move up", () => {
+    expect(sinceLine({ day: "2026-12-15", now, title, gains: { ups: [up("Heaps", "new", "shaky")], mastered: [] } })).toBeNull();
+    expect(sinceLine({ day: "2026-12-15", now, title, gains: { ups: [up("Heaps", "new", "building")], mastered: [] } })?.text).toBe("Yesterday you moved heaps up from new to building");
   });
   it("takes a lead in place of the day", () => {
     expect(sinceLine({ day: "2026-12-15", now, title, lead: "This past week", gains: { ups: [up("Trees", "building", "solid")], mastered: [] } })?.text).toBe("This past week you moved trees up from building to solid");
