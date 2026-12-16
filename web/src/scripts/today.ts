@@ -580,9 +580,17 @@ function targetCompany(c: Ctx): string | null {
 /**
  * The problem a guest's plan opens with, picked by the same rule as a signed-in Today: today's
  * planned problems, then the queue, then the plan's next day. Their solves stay in this browser
- * and upload with the diagnostic when they sign up.
+ * and upload with the diagnostic when they sign up. Without a row the results still show.
  */
 function guestFirst(c: Ctx): GuestFirst | null {
+  try {
+    return pickGuestFirst(c);
+  } catch {
+    return null;
+  }
+}
+
+function pickGuestFirst(c: Ctx): GuestFirst | null {
   try {
     c.plan = c.t.plan(c.events, planSettings(), { now: c.now.getTime() });
   } catch {
