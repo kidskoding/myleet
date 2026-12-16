@@ -247,7 +247,7 @@ export function findingText(f: Finding, topic: string): string {
   if (f.grade === "clean") return `You spotted the ${t} pattern right away`;
   if (f.grade === "hinted") return `You found the ${t} pattern, but slowly`;
   if (f.grade === "skipped") return `You weren't sure which pattern fits ${t} problems`;
-  return `You picked the wrong pattern for ${/^[aeiou]/i.test(t) ? "an" : "a"} ${t} problem`;
+  return `You picked the wrong pattern for ${/^[aeio]/i.test(t) ? "an" : "a"} ${t} problem`;
 }
 
 /** The verdict counts, e.g. "2 patterns strong, 3 spotted and 1 to start on". A verdict with none is left out. */

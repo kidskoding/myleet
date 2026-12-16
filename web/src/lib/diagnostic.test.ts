@@ -286,6 +286,7 @@ describe("summaryLine", () => {
   });
   it("uses an before a vowel", () => {
     expect(findingText({ source: "answered", grade: "failed" }, "Intervals: sort and sweep")).toContain("for an intervals");
+    expect(findingText({ source: "answered", grade: "failed" }, "Union find")).toContain("for a union find");
   });
   it("says more topics only after a coded problem", () => {
     const asked: Finding = { source: "answered", grade: "clean" };

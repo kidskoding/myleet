@@ -293,7 +293,8 @@ function skillsSection(c: Ctx, skills: Skill[] | null): SafeHtml {
   let notes: Insight[] = [];
   try {
     notes = c.t.habits(c.events, { now: c.now.getTime(), limit: 8 }).insights;
-  } catch {
+  } catch (e) {
+    console.warn("Practice insights failed", e);
     notes = [];
   }
   if (!skills) return html``;
