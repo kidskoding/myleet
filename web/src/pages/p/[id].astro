@@ -17,6 +17,7 @@ import Workspace from "../../components/workspace/Workspace.astro";
 import { renderMarkdown } from "../../components/workspace/markdown";
 import { buildCatalog } from "../../lib/build-catalog";
 import { flavorTokens, SITE_FLAVOR, THEME_BOOT } from "../../lib/flavors";
+import { movedBootScript } from "../../lib/moved";
 import { ROUTES } from "../../lib/routes";
 import type { ProblemFiles, ProblemMeta } from "../../lib/types";
 
@@ -39,7 +40,7 @@ const files = JSON.parse(readFileSync(join(process.cwd(), "public/data/problems"
 const statementHtml = files.prompt.trim() ? renderMarkdown(files.prompt) : null;
 const title = `${problem.title} · myleet`;
 const description = `Practice ${problem.title} (LeetCode ${problem.leetcode}, ${problem.difficulty}) in Python with tests that run in your browser`;
-const site = Astro.site ?? new URL("https://myleet.anirudhkonidala.workers.dev");
+const site = Astro.site ?? new URL("https://myleet.dev");
 const canonical = new URL(Astro.url.pathname, site).href;
 ---
 
@@ -65,6 +66,7 @@ const canonical = new URL(Astro.url.pathname, site).href;
     <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={monoLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <script is:inline set:html={movedBootScript(site.origin)} />
     <script is:inline set:html={THEME_BOOT} />
   </head>
   <body>

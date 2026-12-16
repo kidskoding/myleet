@@ -16,6 +16,7 @@ use crate::calsync::{self, EventMap, Op, Remote};
 use crate::gcal;
 use crate::leetcode::{self, Outcome};
 use crate::magic;
+use crate::moved;
 use crate::oauth::{self, Failure, Profile, Provider};
 use crate::push;
 use crate::reports::{self, CompanyCount, ProblemCount};
@@ -76,6 +77,11 @@ async fn fetch(mut req: Request, env: Env, _ctx: Context) -> Result<Response> {
 
 async fn route(req: &mut Request, app: &App, origin: Option<&str>) -> Result<Response> {
     let method = req.method();
+    let path = req.path();
+    let legacy = app.env.var("LEGACY_ORIGIN").ok().map(|v| v.to_string());
+    if method == Method::Post && path == moved::HANDOFF_PATH {
+        return store_handoff(req, app, origin, legacy.as_deref()).await;
+    }
     let mutating = matches!(
         method,
         Method::Post | Method::Put | Method::Patch | Method::Delete
@@ -83,7 +89,20 @@ async fn route(req: &mut Request, app: &App, origin: Option<&str>) -> Result<Res
     if mutating && !session::origin_allowed(origin, &app.site) {
         return json_error("cross-site request refused", 403);
     }
-    let path = req.path();
+    if method == Method::Get {
+        let url = req.url()?;
+        if moved::on_legacy(url.host_str(), legacy.as_deref())
+            && let Some(to) = moved::forward(&path, url.query(), &app.site)
+        {
+            return redirect(&to, &[]);
+        }
+    }
+    if let Some(rest) = path.strip_prefix("/api/handoff/") {
+        return match method {
+            Method::Get => take_handoff(app, rest).await,
+            _ => json_error("method not allowed", 405),
+        };
+    }
     if let Some(id) = path.strip_prefix("/api/sessions/") {
         return match method {
             Method::Delete => delete_session(req, app, id).await,
@@ -914,6 +933,62 @@ async fn email_request(req: &mut Request, app: &App) -> Result<Response> {
     }
     // Same answer whether or not an account exists, so this cannot probe emails.
     json(&serde_json::json!({ "sent": true }), 202)
+}
+
+/// `POST /api/handoff`: a page on the old address leaves this browser's saved progress
+/// for the new address to pick up once (lib/moved.ts in the web app).
+async fn store_handoff(
+    req: &mut Request,
+    app: &App,
+    origin: Option<&str>,
+    legacy: Option<&str>,
+) -> Result<Response> {
+    if !legacy.is_some_and(|l| moved::store_allowed(origin, l)) {
+        return json_error("cross-site request refused", 403);
+    }
+    let body: serde_json::Value = match read_json(req, moved::MAX_BYTES).await? {
+        Ok(b) => b,
+        Err(res) => return Ok(res),
+    };
+    if !body.is_object() {
+        return json_error("expected an object", 400);
+    }
+    let ip = req
+        .headers()
+        .get("CF-Connecting-IP")?
+        .unwrap_or_else(|| "unknown".to_string());
+    let limits = [(
+        magic::rate_key("handoff", &ip, now_ms() / 1000),
+        moved::PER_IP_LIMIT,
+    )];
+    if !rate_limit(app, &limits).await? {
+        return json_error("too many hand-offs; try again later", 429);
+    }
+    let token = random_hex(session::TOKEN_BYTES)?;
+    app.env
+        .kv("STATEMENTS")?
+        .put(&moved::key(&token), body.to_string())?
+        .expiration_ttl(moved::TTL_SECS)
+        .execute()
+        .await?;
+    json(&serde_json::json!({ "token": token }), 201)
+}
+
+/// `GET /api/handoff/<token>`: hands the stored progress over once, then forgets it.
+async fn take_handoff(app: &App, rest: &str) -> Result<Response> {
+    let Some(token) = moved::token_in(rest) else {
+        return json_error("not found", 404);
+    };
+    let kv = app.env.kv("STATEMENTS")?;
+    let key = moved::key(token);
+    let Some(body) = kv.get(&key).text().await? else {
+        return json_error("not found", 404);
+    };
+    kv.delete(&key).await?;
+    let mut res = Response::ok(body)?;
+    res.headers_mut().set("Content-Type", "application/json")?;
+    res.headers_mut().set("Cache-Control", "no-store")?;
+    Ok(res)
 }
 
 /// Counts one request against every `(key, limit)`; `false` means refuse.

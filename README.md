@@ -14,7 +14,7 @@ around your interview date and free hours, and brings every problem back until y
 
 [![CI](https://img.shields.io/github/actions/workflow/status/kidskoding/myleet/ci.yml?branch=master&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=1e1e2e)](https://github.com/kidskoding/myleet/actions/workflows/ci.yml)
 [![Deploy](https://img.shields.io/github/actions/workflow/status/kidskoding/myleet/deploy.yml?branch=master&style=flat-square&label=deploy&logo=cloudflare&logoColor=white&labelColor=1e1e2e)](https://github.com/kidskoding/myleet/actions/workflows/deploy.yml)
-[![Live site](https://img.shields.io/badge/live%20site-myleet-cba6f7?style=flat-square&labelColor=1e1e2e)](https://myleet.anirudhkonidala.workers.dev)
+[![Live site](https://img.shields.io/badge/live%20site-myleet-cba6f7?style=flat-square&labelColor=1e1e2e)](https://myleet.dev)
 [![720 problems](https://img.shields.io/badge/problems-720-cba6f7?style=flat-square&labelColor=1e1e2e)](curriculum)
 [![285 company sets](https://img.shields.io/badge/company%20sets-285-cba6f7?style=flat-square&labelColor=1e1e2e)](playlists)
 [![License: MIT](https://img.shields.io/badge/license-MIT-cba6f7?style=flat-square&labelColor=1e1e2e)](LICENSE)
@@ -26,11 +26,11 @@ around your interview date and free hours, and brings every problem back until y
 [![Python (Pyodide)](https://img.shields.io/badge/Python-Pyodide-3776AB?style=flat-square&logo=python&logoColor=white&labelColor=1e1e2e)](https://pyodide.org)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare%20Workers-F38020?style=flat-square&logo=cloudflareworkers&logoColor=white)](worker)
 
-### [Try it at myleet.anirudhkonidala.workers.dev](https://myleet.anirudhkonidala.workers.dev)
+### [Try it at myleet.dev](https://myleet.dev)
 
-[How it works](https://myleet.anirudhkonidala.workers.dev/how-it-works) ·
+[How it works](https://myleet.dev/how-it-works) ·
 [Start here](guide/01_how_to_prep.md) ·
-[Privacy](https://myleet.anirudhkonidala.workers.dev/privacy) ·
+[Privacy](https://myleet.dev/privacy) ·
 [Report a bug](https://github.com/kidskoding/myleet/issues)
 
 <br>
@@ -173,7 +173,7 @@ Those are the standard gaps. Each topic's gaps then stretch or shrink with how m
 clean, as described on the How it works page.
 
 A missed review **stays due without losing its level**, and it waits at the top of Today until you get to it. The full
-rules, with a worked example, are on the [How it works](https://myleet.anirudhkonidala.workers.dev/how-it-works)
+rules, with a worked example, are on the [How it works](https://myleet.dev/how-it-works)
 page
 
 ## Curriculum
@@ -233,7 +233,7 @@ Your account stores your profile, your settings and your practice events, plus t
 is not uploaded. There are no ads, trackers or analytics. The LeetCode import reads public profile data (solved
 counts, topic counts and recent accepted problems) from a username you enter, and myleet never stores a LeetCode
 session or cookie. You can export or delete everything from Settings. The details are on the
-[Privacy](https://myleet.anirudhkonidala.workers.dev/privacy) page
+[Privacy](https://myleet.dev/privacy) page
 
 ## Development
 

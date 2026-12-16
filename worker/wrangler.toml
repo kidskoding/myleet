@@ -2,6 +2,11 @@ name = "myleet"
 main = "build/worker/shim.mjs"
 compatibility_date = "2026-11-01"
 
+# myleet.dev is a Cloudflare zone in the same account; deploy attaches it to this Worker.
+# workers.dev stays on for PR previews and for links and calendar feeds made before the move.
+workers_dev = true
+routes = [{ pattern = "myleet.dev", custom_domain = true }]
+
 # worker-build compiles the crate to wasm and writes build/. Installed on first use;
 # installing it needs OpenSSL headers (see README).
 [build]
@@ -39,7 +44,10 @@ LEETCODE_API_BASE = "https://alfa-leetcode-api.onrender.com"
 # "Find interviews in Google Calendar" reads events, a sensitive Google scope: keep "off"
 # until Google verifies the app, then set "on". Local dev has it either way.
 FIND_INTERVIEWS = "off"
-SITE_ORIGIN = "https://myleet.anirudhkonidala.workers.dev"
+SITE_ORIGIN = "https://myleet.dev"
+# The address before myleet.dev. Its pages forward themselves (web/src/lib/moved.ts) and
+# its sign-in links forward here (src/moved.rs); calendar feeds keep working on it.
+LEGACY_ORIGIN = "https://myleet.anirudhkonidala.workers.dev"
 GITHUB_CLIENT_ID = "Ov23lifOFJZIw2RR9RMi"
 GOOGLE_CLIENT_ID = "733376621529-ciu4sa3ce1gf6ap54o8r2u9qb68vpfp6.apps.googleusercontent.com"
-EMAIL_FROM = "myleet <login@myleet.example.com>"
+EMAIL_FROM = "myleet <login@myleet.dev>"

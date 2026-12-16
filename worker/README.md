@@ -33,6 +33,7 @@ with native unit tests.
 | `src/calsync.rs`   | Two-way sync: sealed tokens, event map, diff, moves and skips       |
 | `src/gcal.rs`      | Google Calendar OAuth, event and free/busy request and reply shapes |
 | `src/reports.rs`   | Interview report validation and the 3-reporter threshold            |
+| `src/moved.rs`     | Moving off workers.dev: sign-in forwards and progress hand-off      |
 | `build.rs`         | Bakes the company slugs from `../playlists` into the Worker         |
 | `migrations/`      | D1 schema, applied with `wrangler d1 migrations apply`              |
 | `wrangler.toml`    | Worker config: bindings, public vars, static assets                 |
@@ -82,7 +83,9 @@ logged in (`bunx wrangler login`).
 
 4. **Set `SITE_ORIGIN`** in `wrangler.toml` to the site's origin, for example
    `https://myleet.dev` (scheme and host, no trailing slash). OAuth callbacks, magic
-   links, CORS and the CSRF check all use it.
+   links, CORS and the CSRF check all use it. The domain has to be a zone in the same
+   Cloudflare account as the Worker: `routes` in `wrangler.toml` attaches it as a custom
+   domain on deploy, and Cloudflare issues its certificate.
 
 5. **Register a GitHub OAuth app** at GitHub, Settings, Developer settings, OAuth Apps,
    New OAuth App:
