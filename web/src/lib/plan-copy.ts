@@ -118,8 +118,8 @@ export function forecastLead(o: { forecast: Forecast[]; date: string | null; com
   if (!o.date) {
     // No date to be late for: say how far four weeks get you, and that the plan keeps going.
     const practiced = all.filter((f) => f.projected > 0).length;
-    const calm = "With no interview date nothing here is behind";
-    if (!practiced) return `Four weeks at your daily time doesn't reach ${of} yet. ${calm}, and the plan gets to them after that`;
+    const calm = "With no interview date set, nothing here is behind";
+    if (!practiced) return `Four weeks at your daily time won't get to ${of} yet. ${calm}, and the plan picks them up after that`;
     return `In four weeks you'll have practiced ${practiced} of ${of}${ready ? `, and ${ready} of them will be at the plan's goal` : ""}. ${calm}, and the plan keeps working through the rest after that`;
   }
   const extra = o.closeAll && o.closeAll > o.weekday ? ` Adding ${fmtM(o.closeAll - o.weekday)} on weekdays gets you to all of them` : "";

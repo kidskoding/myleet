@@ -80,10 +80,10 @@ describe("Plan copy", () => {
     const f = (projected: number, goal: number) => ({ behind_by: 0, status: projected >= goal ? "on_track" : "open", projected, goal, companies: [] }) as unknown as Forecast;
     const forecast = [f(3, 3), f(2, 3), f(1, 3), f(0, 3)];
     expect(forecastLead({ forecast, date: null, companies: [], weekday: 30, closeAll: null })).toBe(
-      "In four weeks you'll have practiced 3 of 4 core topics, and 1 of them will be at the plan's goal. With no interview date nothing here is behind, and the plan keeps working through the rest after that",
+      "In four weeks you'll have practiced 3 of 4 core topics, and 1 of them will be at the plan's goal. With no interview date set, nothing here is behind, and the plan keeps working through the rest after that",
     );
     expect(forecastLead({ forecast: [f(0, 3), f(0, 3)], date: null, companies: ["Meta"], weekday: 15, closeAll: null })).toBe(
-      "Four weeks at your daily time doesn't reach Meta's 2 core topics yet. With no interview date nothing here is behind, and the plan gets to them after that",
+      "Four weeks at your daily time won't get to Meta's 2 core topics yet. With no interview date set, nothing here is behind, and the plan picks them up after that",
     );
     const s = { kept: 4, of: 4, run: 0, onPace: false, slipped: [], days: [] } as never;
     expect(onTrackLine(s, null)).toBe("You've kept all four of your last sessions, and you're on pace for the next four weeks");
