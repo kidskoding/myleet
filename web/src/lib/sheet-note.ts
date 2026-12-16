@@ -21,6 +21,8 @@ export interface ResultFacts {
   /** Days until the next review of this problem. */
   reviewDays: number;
   levelAfter: SkillLevel | null;
+  /** The level before this attempt; when it equals `levelAfter` the note leaves the level out. */
+  levelBefore?: SkillLevel | null;
   /** Attempts on the technique so far; the level only gets a line from 3 up, before that it's a first read. */
   attempts: number;
   /** An earlier edge-case miss from another problem: its title and day. */
@@ -48,7 +50,23 @@ const LEVEL_CLAUSE: Partial<Record<SkillLevel, string>> = {
 export function caseName(test: string): string | null {
   const s = test.replace(/\[.*$/, "").replace(/^test_?/i, "").replace(/_/g, " ").trim().toLowerCase();
   if (!s || /^(case|example|sample|input|test)?\s*\d*$/.test(s)) return null;
+  // `test_large_*` names describe how the input was built, which reads as noise in a sentence.
+  if (/^large\b/.test(s)) return "a large input";
   return `the ${s}${/\bcases?$/.test(s) ? "" : " case"}`;
+}
+
+/**
+ * Drops the words every test name in the run starts with (`test_length_of_lis_`), so a failing
+ * `test_length_of_lis_empty` reads as "the empty case" and not "the length of lis empty case".
+ */
+export function stripShared(names: string[], all: string[]): string[] {
+  const words = all.map((n) => n.replace(/\[.*$/, "").split("_"));
+  if (words.length < 2) return names;
+  let k = 0;
+  // Stops one word short of the shortest name, so no name is stripped to nothing.
+  const max = Math.min(...words.map((w) => w.length)) - 1;
+  while (k < max && words.every((w) => w[k] === words[0]?.[k])) k++;
+  return names.map((n) => n.split("_").slice(k).join("_"));
 }
 
 /** Sentences joined with spaces; a lone sentence loses its period, per the UI copy rule. */
@@ -66,7 +84,10 @@ export function resultNote(f: ResultFacts): string | null {
   if (f.kind === "clean") {
     const n = Math.max(1, f.cleanThisWeek);
     const lead = tech ? `That's your ${ord(n)} clean ${tech} solve this week, which ${masteryAfter(f.reviewDays)}.` : `That was a clean pass, which ${masteryAfter(f.reviewDays)}.`;
-    const level = tech && f.attempts >= 3 && f.levelAfter && LEVEL_CLAUSE[f.levelAfter] ? `${tech.charAt(0).toUpperCase()}${tech.slice(1)} ${LEVEL_CLAUSE[f.levelAfter]}.` : "";
+    // An unchanged level is already stated in the sheet's "What this changes" panel.
+    const held = f.levelBefore === f.levelAfter && f.levelAfter !== "shaky";
+    const clause = f.levelAfter && !held ? LEVEL_CLAUSE[f.levelAfter] : null;
+    const level = tech && f.attempts >= 3 && clause ? `${tech.charAt(0).toUpperCase()}${tech.slice(1)} ${clause}.` : "";
     return join([lead, level, tie]);
   }
   if (f.kind === "hint") {

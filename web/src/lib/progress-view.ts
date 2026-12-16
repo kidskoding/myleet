@@ -1,9 +1,7 @@
 // Pure pieces of the Progress page: counts, streak runs, the heatmap's weeks, the review
 // calendar, milestones and insights. The wasm core owns scheduling; this only reports.
-import type { Attempt } from "./attempts";
 import { addDays, localDay } from "./streak";
 import { weekdayOf } from "./coach";
-import { span } from "./schedule";
 import type { Catalog, Module, Skill, State } from "./types";
 
 export type Standing = "mastered" | "climbing" | "started" | "unseen";
@@ -272,49 +270,6 @@ export function skillLevel(s: Pick<Skill, "mastery" | "evidence">): SkillLevel {
 /** A weak spot needs at least 4 attempts (the confidence table); highest priority first. */
 export function topWeakSpot(skills: Skill[]): Skill | null {
   return skills.filter((s) => s.weak && (s.evidence["attempts"] ?? 0) >= 4).sort((a, b) => b.priority - a.priority)[0] ?? null;
-}
-
-export interface Insight {
-  text: string;
-}
-
-const pct = (a: number, b: number) => (b ? a / b : 0);
-
-/**
- * Two honest comparisons from finished attempts: misses this week vs last week, and the
- * hour with the most clean passes over four weeks. Nothing below 5 attempts.
- */
-export function insights(atts: (Attempt & { clean: boolean })[], now: Date): Insight[] {
-  const done = atts.filter((a) => a.end !== null);
-  const week = 7 * 86_400_000;
-  const t = now.getTime();
-  const inWin = (from: number, to: number) => done.filter((a) => (a.end ?? 0) > t - from && (a.end ?? 0) <= t - to);
-  const out: Insight[] = [];
-  const thisW = inWin(week, 0);
-  const lastW = inWin(2 * week, week);
-  if (thisW.length >= 5 && lastW.length >= 5) {
-    const miss = (l: typeof done) => l.filter((a) => !a.clean).length;
-    const a = miss(thisW);
-    const b = miss(lastW);
-    const dir = pct(a, thisW.length) < pct(b, lastW.length) ? "down from" : pct(a, thisW.length) > pct(b, lastW.length) ? "up from" : "same as";
-    out.push({ text: `Not clean: **${a} of ${thisW.length} attempts** this week, ${dir} ${b} of ${lastW.length} last week` });
-  }
-  const month = inWin(4 * week, 0);
-  if (month.length >= 5) {
-    const by = new Map<number, { clean: number; all: number }>();
-    for (const a of month) {
-      const h = new Date(a.end ?? 0).getHours();
-      const v = by.get(h) ?? { clean: 0, all: 0 };
-      v.all++;
-      if (a.clean) v.clean++;
-      by.set(h, v);
-    }
-    const best = [...by.entries()].filter(([, v]) => v.all >= 3).sort((x, y) => y[1].clean - x[1].clean || pct(y[1].clean, y[1].all) - pct(x[1].clean, x[1].all))[0];
-    if (best && best[1].clean > 0) {
-      out.push({ text: `Your cleanest hour is **${span(best[0] * 60, best[0] * 60 + 60)}**: ${best[1].clean} of ${best[1].all} clean passes in the last four weeks` });
-    }
-  }
-  return out;
 }
 
 /** The line under the streak: the next milestone and how the rest day works. */

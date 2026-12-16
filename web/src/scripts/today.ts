@@ -25,7 +25,7 @@ import { planDayHref, problemHref, ROUTES, skillHref } from "../lib/routes";
 import { actionHref, inPlanOn } from "../lib/skills-view";
 import { addDays, localDay, readStreak, recordStats, streakNow } from "../lib/streak";
 import { forecastLead, planStatus, spreadDays, weekFocus } from "../lib/plan-copy";
-import { backlogLine, milestone, milestoneLine, momentum, onThisDay, personalCards, reviewWhy, todaySummary, wrapUp, type Card } from "../lib/coach";
+import { backlogLine, reviewCount, milestone, milestoneLine, momentum, onThisDay, personalCards, reviewWhy, todaySummary, wrapUp, type Card } from "../lib/coach";
 import {
   BUDGETS,
   EXTRA_NEW_FOR_LONG_DAY,
@@ -716,20 +716,9 @@ function paint(c: Ctx): void {
   }
   if (c.plan && !c.sample) saveRemindPlan(c.plan, MOCK_LEAD_MIN);
   const plan = planInfo(c);
-  const prep = c.plan?.prep;
-  // A topic that won't be ready in time is said here; the Plan page names the time that fixes it.
-  const solidLater = prep?.topics.filter((t) => t.status !== "ready" && !t.ready_by).length ?? 0;
-  const unpracticed = prep?.topics.filter((t) => t.status !== "ready" && !t.ready_by && !t.practiced_by).length ?? 0;
-  const short: PlanNote | null =
-    prep && solidLater
-      ? {
-          kind: "over_budget" as PlanNote["kind"],
-          title: `At your current pace, ${prep.topics.length - solidLater} of the ${prep.topics.length} topics ${prep.company} leans on will be solid by your interview.`,
-          body: unpracticed ? `${unpracticed === 1 ? "One topic won't" : `${unpracticed} topics won't`} get any practice before then, and more weekday time or another practice window would make room for them` : "Every topic still gets practice before then, and more weekday time or another practice window would make more of them solid",
-          actions: [],
-        }
-      : null;
-  const note = [...(short ? [short] : []), ...(c.plan?.notes ?? [])].find((n) => n.kind !== "date_passed" && !noteDismissed(n));
+  // The prep panel beside the queue already says which topics won't be ready in time, so the
+  // greeting doesn't repeat it as a warning.
+  const note = (c.plan?.notes ?? []).find((n) => n.kind !== "date_passed" && !noteDismissed(n));
   shownNote = note ?? null;
   const noteHtml = note ? replanNote(note, { marks: marks(c), dismiss: true, link: html`<a class="btn btn-ghost btn-sm" href="${ROUTES.plan}">See the plan</a>` }) : html``;
 
@@ -806,7 +795,7 @@ function paint(c: Ctx): void {
     </section>`;
   } else {
     const [first, ...rest] = queue as [TodayEntry, ...TodayEntry[]];
-    const parts = [nReview ? plural(nReview, "review") + (backlog ? " today" : " due") : "", nNew ? plural(nNew, "new problem") : ""].filter(Boolean).join(" and ");
+    const parts = [nReview ? reviewCount(nReview, reviews.length) : "", nNew ? plural(nNew, "new problem") : ""].filter(Boolean).join(" and ");
     const cleanCount = done.filter((d) => d.finish === "clean").length;
     const summary = todaySummary({
       // Once today's windows have passed the plan has no items for today; the queue still does.
@@ -894,8 +883,11 @@ function banners(practised: number, days: number, sample: boolean): void {
     });
   } else hideBanner("local");
   const prefs = readPrefs();
+  // On a phone an offer above a plan note pushes Start off the first screen, so offers wait for a day without a note.
+  const crowded = matchMedia("(max-width: 760px)").matches && document.querySelector(".greet .replan") !== null;
   // One offer at a time: the reminder line waits until the sign-in nudge is gone.
-  if (!nudge && days >= 3 && !prefs.reminders.on && reminderSupport() !== "unsupported" && reminderSupport() !== "denied") {
+  const remind = !crowded && !nudge && days >= 3 && !prefs.reminders.on && reminderSupport() !== "unsupported" && reminderSupport() !== "denied" && !bannerDismissed("remind");
+  if (remind) {
     const el = showBanner("remind", {
       icon: "bell",
       body: readRemindPlan()?.days.some((d) => d.sessions.length)
@@ -920,7 +912,8 @@ function banners(practised: number, days: number, sample: boolean): void {
     });
   }
   const install = (window as { __myleetInstall?: () => void }).__myleetInstall;
-  if (!nudge && install && days >= 3 && !bannerDismissed("install")) {
+  // One offer at a time: installing waits until the reminder question is answered.
+  if (!crowded && !nudge && !remind && install && days >= 3 && !bannerDismissed("install")) {
     const el = showBanner("install", {
       icon: "download",
       body: html`Install myleet for one-click practice and offline use`,

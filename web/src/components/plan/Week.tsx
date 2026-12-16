@@ -6,6 +6,7 @@ import { kbd, plural } from "../../lib/ui/bits";
 import { icon } from "../../lib/ui/icons";
 import { mixBar } from "../../lib/ui/personal";
 import { busyOn, dayName, FOLD, interviewsOn, isMock, ivLabel, lenOf, longDay, mockDone, offWindows, pastOf, startHref, STATUS_TEXT, type Grid, type Sitting } from "./model";
+import { unplannedDay } from "../../lib/plan-progress";
 import type { MoverApi } from "./move";
 import { raw } from "./raw";
 import type { PlanState } from "./state";
@@ -23,7 +24,7 @@ function DayHeader(p: { s: PlanState; d: PlanDay }) {
     if (!cx) return null;
     if (past()) {
       const w = was();
-      return w ? `${STATUS_TEXT[w.status]}, ${fmtM(w.practised)} of ${fmtM(w.planned)}` : "Nothing recorded";
+      return w ? `${STATUS_TEXT[w.status]}, ${fmtM(w.practised)} of ${fmtM(w.planned)}` : unplannedDay(cx.events, p.d.date);
     }
     if (p.d.off) return "Day off";
     const ivs = interviewsOn(cx.plan, p.d.date);

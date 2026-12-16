@@ -38,7 +38,7 @@
 .notes-page .prose blockquote { padding-left: var(--space-4); border-left: 2px solid var(--line-strong); color: var(--ink-2); }
 
 .notes-page .sk { color: var(--syn-keyword); } .notes-page .sd { color: var(--syn-def); font-weight: 600; } .notes-page .sb { color: var(--syn-builtin); }
-.notes-page .ss { color: var(--syn-string); } .notes-page .sn { color: var(--syn-number); } .notes-page .sc { color: var(--syn-comment); font-style: italic; }
+.notes-page .ss { color: var(--syn-string); } .notes-page .sn { color: var(--syn-number); } .notes-page .sc { color: var(--syn-comment); }
 .notes-page .so { color: var(--syn-operator); } .notes-page .sp { color: var(--syn-punct); }
 .notes-page .codeblock { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--code-bg); overflow: hidden; }
 .notes-page .codeblock .code-tools { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4); border-bottom: 1px solid var(--line); font-family: var(--font-ui); font-size: var(--text-xs); color: var(--ink-3); font-weight: 600; }

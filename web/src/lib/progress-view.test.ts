@@ -5,7 +5,6 @@ import {
   dueByDay,
   dueWithin,
   firstWhere,
-  insights,
   milestoneList,
   monthGrid,
   monthLabels,
@@ -126,21 +125,6 @@ describe("milestones", () => {
     expect(list.filter((m) => m.label === "next")).toHaveLength(2);
     expect(list.find((m) => m.name === "30-day streak")?.detail).toBe("After 7");
     expect(list.find((m) => m.name === "7-day streak")?.detail).toBe("5 days to go");
-  });
-});
-
-describe("insights", () => {
-  it("compares misses week over week with counts, and stays quiet with little data", () => {
-    const now = new Date("2026-11-14T20:00:00");
-    const day = 86_400_000;
-    const mk = (daysAgo: number, clean: boolean) => {
-      const end = now.getTime() - daysAgo * day;
-      return { id: "", problem: "", mode: "practice", start: end, end, passed: true, gaveUp: false, hints: 0, peeks: 0, elapsedMs: 1, clean };
-    };
-    const atts = [...[1, 1, 2, 3, 4].map((d, i) => mk(d, i > 0)), ...[8, 9, 9, 10, 11].map((d, i) => mk(d, i > 2))];
-    const out = insights(atts, now);
-    expect(out[0]?.text).toBe("Not clean: **1 of 5 attempts** this week, down from 3 of 5 last week");
-    expect(insights(atts.slice(0, 3), now)).toEqual([]);
   });
 });
 

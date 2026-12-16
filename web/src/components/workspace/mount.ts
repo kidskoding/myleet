@@ -50,7 +50,7 @@ import type { TrainerApi } from "../../lib/trainer";
 import type { Mode, PatternDrill, Plan, ProblemFiles, ProblemMeta, State } from "../../lib/types";
 import type { ResultAttempt, ResultExtras } from "../../lib/ui/workspace-personal";
 import { markCompanies } from "../../lib/ui/emphasis";
-import { spacingNote } from "../../lib/sheet-note";
+import { spacingNote, stripShared } from "../../lib/sheet-note";
 import { signupHref } from "../../lib/access";
 import { companyPracticeContext, type PracticeContext } from "../../lib/practice-context";
 import { ROUTES, skillHref } from "../../lib/routes";
@@ -756,6 +756,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   function closeResult(restoreFocus = false) {
     if (!resultOpen) return;
     resultOpen = false;
+    root.toggleAttribute("data-sheet", false);
     const el = resultSlot.firstElementChild as HTMLElement | null;
     tickPane.classList.remove("all-pass");
     if (!el) return;
@@ -865,7 +866,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     let extras: ResultExtras | null = null;
     if (mode === "practice" && opts.resultExtras && trainer) {
       const kind = !green ? "miss" : attempt.hints > 0 || attempt.peeks > 0 || attempt.restarts > 0 ? "hint" : over ? "over" : "clean";
-      const attemptFacts: ResultAttempt = { kind, passed: r.passed, total: r.total, failing: lastFails.map((f) => f.test), reviewDays: green && kind === "clean" ? days : 1, targetMins: Math.round(targetMs / 60_000) };
+      const attemptFacts: ResultAttempt = { kind, passed: r.passed, total: r.total, failing: stripShared(lastFails.map((f) => f.test), r.tests.map((t) => t.name)), reviewDays: green && kind === "clean" ? days : 1, targetMins: Math.round(targetMs / 60_000) };
       // Capped so a slow plan build never delays the sheet.
       extras = await Promise.race([
         opts.resultExtras({ problem: id, events, trainer, snapshot, attempt: attemptFacts }).catch(() => null),
@@ -895,6 +896,13 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       : nx
         ? h("a", { class: "btn btn-primary", href: nx.href }, h("span", { class: "nx-title" }, `Next: ${nx.title}`), " ", h("kbd", {}, "↵"))
         : h("a", { class: "btn btn-primary", href: nextHref() }, context ? `Back to ${context.title}` : "Next problem ", h("kbd", {}, "↵"));
+    // After a miss the useful next step is this problem again, so that leads and "Next" steps back.
+    const retry = !green && mode === "practice" ? h("button", { class: "btn btn-primary", type: "button", onclick: () => closeResult(true) }, "Try it again") : null;
+    if (retry) {
+      next.className = "btn btn-secondary";
+      // Enter now belongs to the focused retry button.
+      next.querySelector("kbd")?.remove();
+    }
     const sheet = h(
       "div",
       { class: "result", role: "status", "aria-live": "polite" },
@@ -912,6 +920,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       h(
         "div",
         { class: "acts" },
+        retry,
         next,
         end?.extra ? h("a", { class: "btn btn-secondary", href: end.extra.href }, `One more: ${end.extra.title}`) : null,
         nx ? h("p", { class: "nextwhy", html: markCompanies(nx.reason, extras?.marks ?? {}).value }) : null,
@@ -926,12 +935,13 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const show = () => {
       resultSlot.replaceChildren(sheet);
       resultOpen = true;
+      root.toggleAttribute("data-sheet", true);
       if (fell && green) renderLadder(lad, { rung: to, size: "lg", fell: from });
       else if (!green) renderLadder(lad, { rung: to, size: "lg", fell: from > 1 ? from : 0 });
       else if (mode === "drill") renderLadder(lad, { rung: to, size: "lg" });
       else setTimeout(() => climb(lad, from, to, { size: "lg" }), reduce ? 0 : 560);
       lad.setAttribute("aria-label", `${title}. ${extras?.note ?? body}`);
-      next.focus({ preventScroll: true });
+      (retry ?? next).focus({ preventScroll: true });
     };
     show();
     announce(`${title}. ${extras?.note ?? body}`);

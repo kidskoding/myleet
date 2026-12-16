@@ -141,7 +141,7 @@ export function paceLine(pace: Plan["pace"], targets: Record<"easy" | "medium" |
 }
 
 export const INSIGHTS_EMPTY =
-  "Patterns in your own solving show up here after a week or two of practice, each with the attempts behind it. Every solve you log this week counts toward the first one.";
+  "Patterns in your own solving show up here after a week or two of practice, each with the attempts behind it. Every solve you log this week counts toward the first one";
 
 /** "You've kept 3 of your last 4 sessions, and you're on pace for Dec 15." */
 export function onTrackLine(s: Standing, date: string | null, company: string | null = null): string {

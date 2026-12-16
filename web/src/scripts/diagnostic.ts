@@ -11,6 +11,7 @@ import {
   findings,
   findingText,
   type Finding,
+  startCopy,
   summaryLine,
   countsLine,
   gradeCoding,
@@ -25,7 +26,7 @@ import {
 } from "../lib/diagnostic";
 import { gateSteps, signupToToday } from "../lib/ui/guest-gate";
 import { sentenceCase } from "../lib/display";
-import { planWeeks } from "../lib/plan";
+import { daysUntil, planWeeks } from "../lib/plan";
 import { companySlug } from "../lib/catalog";
 import { planSettings, readPrefs } from "../lib/prefs";
 import { appendEvent, readEvents } from "../lib/progress";
@@ -152,8 +153,8 @@ function intro(): SafeHtml {
     <p class="lede">You'll code two or three real interview problems in about 15 minutes, and you <strong>don't need an account</strong></p>
     <div data-target-slot></div>
     ${gateSteps([
-      ["Two or three real problems", "You code them in the editor and run the tests, the way you would in an interview. This is what sets your starting point"],
-      [`${QUESTIONS} quick warm-up questions first`, "Each one shows a real problem and asks which pattern fits. Your answers only pick which problems you get"],
+      [`${QUESTIONS} quick warm-up questions`, "Each one shows a real problem and asks which pattern fits. Your answers only pick which problems you get"],
+      ["Then two or three real problems", "You code them in the editor and run the tests, the way you would in an interview. This is what sets your starting point"],
       ["Your starting point", "Nothing goes on a review schedule; it only decides what you study first"],
     ])}
     <div class="gate-actions"><button class="btn btn-primary btn-lg" type="button" data-start>Start ${kbd("enter")}</button><a class="link" href="${ROUTES.howItWorks}">How myleet works</a></div>
@@ -218,6 +219,8 @@ function resultsView(t: TrainerApi, events: string): SafeHtml {
   const firstNew = plan.days.flatMap((d) => d.sessions.flatMap((x) => x.items))
     .filter((x) => x.kind === "new" && x.problem)
     .slice(0, 3);
+  const next = (plan.interviews ?? []).find((i) => i.date === plan.interview_date);
+  const lead = startCopy({ company: next?.name ?? null, days: plan.interview_date ? daysUntil(plan.interview_date) : null, module: rec ? sentenceCase(rec.title) : null });
   const me = cachedMe();
   const cta = !me
     ? html`<a class="btn btn-primary btn-lg" href="${signupToToday()}">Create your free account to start your plan</a>`
@@ -249,9 +252,9 @@ function resultsView(t: TrainerApi, events: string): SafeHtml {
       })}</ul>
     </section>
     <section class="dres-sec start-at" aria-labelledby="dr-week">
-      <h2 class="sec" id="dr-week">${rec ? `Your first module: ${sentenceCase(rec.title)}` : "Your first module: the core patterns"}</h2>
-      <p>${rec ? html`It's the first pattern you marked "Start here" or got shaky on. <a class="link" href="${moduleHref(rec)}">Read its notes</a>` : "Nothing came out shaky, so your plan starts with the patterns asked most often in interviews"}</p>
-      ${week ? html`<p>Your first week has ${plural(week.problems, "problem")} at ${plural(readPrefs().plan.dailyMinutes ?? 60, "minute")} a day. You can change the time after you sign up</p><div class="tech">${week.techniques.slice(0, 5).map((x) => tag("new", x))}</div>` : ""}
+      <h2 class="sec" id="dr-week">${lead.heading}</h2>
+      <p>${lead.body}${rec ? html`. <a class="link" href="${moduleHref(rec)}">Read its notes</a>` : ""}</p>
+      ${week ? html`<p>Your first week has ${plural(week.problems, "problem")}, planned around ${plural(readPrefs().plan.dailyMinutes ?? 60, "minute")} a day. You can change the time after you sign up. Each new pattern opens with a note that teaches it, so you never have to solve one cold</p><div class="tech">${week.techniques.slice(0, 5).map((x) => tag("new", sentenceCase(x)))}</div>` : ""}
       ${firstNew.length ? html`<ol>${firstNew.map((x) => html`<li>${x.title}</li>`)}</ol>` : ""}
     </section>
     <div class="next"><button class="btn btn-ghost btn-flush" type="button" data-retake>Take it again</button>${me ? html`<a class="link" href="${ROUTES.skills}">See it on Skills</a>` : ""}</div>
