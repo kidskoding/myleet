@@ -481,7 +481,7 @@ pub fn assess(
             let mut skill = build(c, (mi, ti), &t.problems, &scored, states, today);
             let steer = report.steer.as_ref();
             if let Some(h) = steer {
-                lean_toward(c, &mut skill.unseen, h);
+                lean_toward(&mut skill.unseen, |&i| &c.problems()[i], h);
             }
             skill.actions = actions(c, &skill, t.note.as_ref(), &scored, steer);
             w_sum += skill.confidence;
@@ -677,16 +677,21 @@ const STEER_REACH: usize = 3;
 
 /// Moves a problem that tests `h` to the front of `unseen`, from the next few at the same
 /// difficulty, so the ramp from easy to hard stays as it was.
-fn lean_toward(c: &Catalog, unseen: &mut Vec<usize>, h: &HabitStat) {
-    let Some(&first) = unseen.first() else { return };
-    let tests = |i: usize| c.problems()[i].checks.contains(&h.habit);
-    if tests(first) {
+pub(crate) fn lean_toward<'c, T>(
+    unseen: &mut Vec<T>,
+    problem: impl Fn(&T) -> &'c Problem,
+    h: &HabitStat,
+) {
+    let Some(first) = unseen.first() else { return };
+    let tests = |p: &Problem| p.checks.contains(&h.habit);
+    if tests(problem(first)) {
         return;
     }
-    let level = c.problems()[first].difficulty;
-    if let Some(at) = (1..unseen.len().min(STEER_REACH))
-        .find(|&j| c.problems()[unseen[j]].difficulty == level && tests(unseen[j]))
-    {
+    let level = problem(first).difficulty;
+    if let Some(at) = (1..unseen.len().min(STEER_REACH)).find(|&j| {
+        let p = problem(&unseen[j]);
+        p.difficulty == level && tests(p)
+    }) {
         let p = unseen.remove(at);
         unseen.insert(0, p);
     }

@@ -299,9 +299,8 @@ fn pick_new<'a>(
                 continue;
             }
             if !seen {
-                // Reading order, except that the skill model may lean toward a missed case.
-                if let Some(s) = skill {
-                    cand.unseen = s.unseen.iter().map(|&i| &c.problems()[i]).collect();
+                if let Some(h) = &report.steer {
+                    skills::lean_toward(&mut cand.unseen, |p| *p, h);
                 }
                 if weak_mods.contains_key(&m.id) {
                     cand.reason = Reason::Weak;

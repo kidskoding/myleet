@@ -248,10 +248,29 @@ const NAME_WORDS: [(Habit, &[&str]); 6] = [
     ),
 ];
 
-/// The edge case a test's name says it checks, if any.
-pub fn named_case(test: &str) -> Option<Habit> {
+/// Leading words of a test name that only name the function under test, which often
+/// share words with the problem id ("test_contains_duplicate_empty" in contains-duplicate),
+/// so "duplicate" there names the problem, not the case. Each id word is dropped once.
+fn case_words<'a>(test: &'a str, problem: &str) -> Vec<&'a str> {
     let name = test.strip_prefix("test_").unwrap_or(test);
-    let parts: Vec<&str> = name.split('_').filter(|w| !w.is_empty()).collect();
+    let mut parts: Vec<&str> = name.split('_').filter(|w| !w.is_empty()).collect();
+    let stem = |w: &str| w.trim_end_matches('s').to_string();
+    let mut ids: Vec<String> = problem.split('-').map(stem).collect();
+    let mut skip = 0;
+    while let Some(w) = parts.get(skip) {
+        let Some(i) = ids.iter().position(|id| *id == stem(w)) else {
+            break;
+        };
+        ids.swap_remove(i);
+        skip += 1;
+    }
+    parts.drain(..skip);
+    parts
+}
+
+/// The edge case a test's name says it checks, if any, for a test of `problem`.
+pub fn named_case(test: &str, problem: &str) -> Option<Habit> {
+    let parts = case_words(test, problem);
     let has = |w: &str| match w.split_once('_') {
         Some((a, b)) => parts.windows(2).any(|p| p[0] == a && p[1] == b),
         None => parts.contains(&w),
@@ -270,7 +289,7 @@ pub fn is_large(test: &str) -> bool {
 /// The habit one failing test shows, from its name and how it failed. Timeouts say the
 /// most; then the case the name checks; then the error. A plain wrong answer on a test
 /// that names no case says nothing about a habit.
-pub fn habit_of(test: &str, how: &str) -> Option<Habit> {
+pub fn habit_of(test: &str, how: &str, problem: &str) -> Option<Habit> {
     let (class, note) = how.split_once(':').unwrap_or((how, ""));
     match class {
         "slow" => return Some(Habit::Slow),
@@ -278,7 +297,7 @@ pub fn habit_of(test: &str, how: &str) -> Option<Habit> {
         "hang" => return Some(Habit::Hang),
         _ => {}
     }
-    if let Some(h) = named_case(test) {
+    if let Some(h) = named_case(test, problem) {
         return Some(h);
     }
     match class {
@@ -289,15 +308,15 @@ pub fn habit_of(test: &str, how: &str) -> Option<Habit> {
     }
 }
 
-/// The habits a problem's tests check, from their names, in `Habit` order.
-pub fn checks<'a>(tests: impl IntoIterator<Item = &'a str>) -> Vec<Habit> {
+/// The habits `problem`'s tests check, from their names, in `Habit` order.
+pub fn checks<'a>(problem: &str, tests: impl IntoIterator<Item = &'a str>) -> Vec<Habit> {
     let mut out: Vec<Habit> = tests
         .into_iter()
         .filter_map(|t| {
             if is_large(t) {
                 Some(Habit::Slow)
             } else {
-                named_case(t)
+                named_case(t, problem)
             }
         })
         .collect();
@@ -405,7 +424,7 @@ pub fn profile(events: &[Event], now: Timestamp) -> Profile {
         problems.insert(e.problem.as_str());
         let fixed = passed.contains(e.attempt.as_str());
         for (test, how) in failed_tests(e) {
-            let Some(h) = habit_of(test, how) else {
+            let Some(h) = habit_of(test, how, &e.problem) else {
                 continue;
             };
             let s = by
@@ -501,58 +520,67 @@ mod tests {
 
     #[test]
     fn names_say_the_case() {
-        assert_eq!(named_case("test_max_profit_empty"), Some(Habit::Empty));
+        assert_eq!(named_case("test_max_profit_empty", "p"), Some(Habit::Empty));
         assert_eq!(
-            named_case("test_subsets_single_element"),
+            named_case("test_subsets_single_element", "p"),
             Some(Habit::Single)
         );
         assert_eq!(
-            named_case("test_sort_one_element_list"),
+            named_case("test_sort_one_element_list", "p"),
             Some(Habit::Single)
         );
         assert_eq!(
-            named_case("test_max_subarray_all_negative"),
+            named_case("test_max_subarray_all_negative", "p"),
             Some(Habit::Negatives)
         );
         assert_eq!(
-            named_case("test_network_delay_time_unreachable"),
+            named_case("test_network_delay_time_unreachable", "p"),
             Some(Habit::NoAnswer)
         );
         assert_eq!(
-            named_case("test_schedule_course_none_fit"),
+            named_case("test_schedule_course_none_fit", "p"),
             Some(Habit::NoAnswer)
         );
-        assert_eq!(named_case("test_count_all_equal"), Some(Habit::Duplicates));
-        assert_eq!(named_case("test_my_sqrt_zero"), Some(Habit::Zeros));
+        assert_eq!(
+            named_case("test_count_all_equal", "p"),
+            Some(Habit::Duplicates)
+        );
+        assert_eq!(named_case("test_my_sqrt_zero", "p"), Some(Habit::Zeros));
         // Whole words only: "one" alone and "examples" say nothing.
-        assert_eq!(named_case("test_min_cost_example_one"), None);
-        assert_eq!(named_case("test_singleton_pattern"), None);
-        assert_eq!(named_case("test_two_sum_normal"), None);
+        assert_eq!(named_case("test_min_cost_example_one", "p"), None);
+        assert_eq!(named_case("test_singleton_pattern", "p"), None);
+        assert_eq!(named_case("test_two_sum_normal", "p"), None);
     }
 
     #[test]
     fn how_it_failed_decides_first() {
-        assert_eq!(habit_of("test_large_all_ones", "slow"), Some(Habit::Slow));
-        assert_eq!(habit_of("test_large_all_ones", "hang"), Some(Habit::Slow));
-        assert_eq!(habit_of("test_normal", "hang"), Some(Habit::Hang));
         assert_eq!(
-            habit_of("test_trap_empty", "IndexError"),
+            habit_of("test_large_all_ones", "slow", "p"),
+            Some(Habit::Slow)
+        );
+        assert_eq!(
+            habit_of("test_large_all_ones", "hang", "p"),
+            Some(Habit::Slow)
+        );
+        assert_eq!(habit_of("test_normal", "hang", "p"), Some(Habit::Hang));
+        assert_eq!(
+            habit_of("test_trap_empty", "IndexError", "p"),
             Some(Habit::Empty)
         );
         assert_eq!(
-            habit_of("test_trap_normal", "IndexError"),
+            habit_of("test_trap_normal", "IndexError", "p"),
             Some(Habit::Index)
         );
         assert_eq!(
-            habit_of("test_depth", "RecursionError"),
+            habit_of("test_depth", "RecursionError", "p"),
             Some(Habit::Recursion)
         );
         assert_eq!(
-            habit_of("test_tree", "AttributeError:none"),
+            habit_of("test_tree", "AttributeError:none", "p"),
             Some(Habit::Missing)
         );
-        assert_eq!(habit_of("test_two_sum_normal", "wrong"), None);
-        assert_eq!(habit_of("test_large_wide", "wrong"), None);
+        assert_eq!(habit_of("test_two_sum_normal", "wrong", "p"), None);
+        assert_eq!(habit_of("test_large_wide", "wrong", "p"), None);
     }
 
     #[test]
@@ -617,15 +645,40 @@ mod tests {
     #[test]
     fn checks_come_from_test_names() {
         assert_eq!(
-            checks([
-                "test_example",
-                "test_large_n",
-                "test_empty_list",
-                "test_all_negative",
-                "test_empty_string"
-            ]),
+            checks(
+                "p",
+                [
+                    "test_example",
+                    "test_large_n",
+                    "test_empty_list",
+                    "test_all_negative",
+                    "test_empty_string"
+                ]
+            ),
             [Habit::Empty, Habit::Negatives, Habit::Slow]
         );
+    }
+
+    #[test]
+    fn the_function_name_is_not_a_case() {
+        let p = "contains-duplicate";
+        assert_eq!(named_case("test_contains_duplicate_true", p), None);
+        assert_eq!(
+            named_case("test_contains_duplicate_empty", p),
+            Some(Habit::Empty)
+        );
+        assert_eq!(
+            named_case("test_contains_duplicates_all_same", p),
+            Some(Habit::Duplicates)
+        );
+        let p = "single-number";
+        assert_eq!(named_case("test_single_number_basic", p), None);
+        assert_eq!(
+            named_case("test_single_number_single_element", p),
+            Some(Habit::Single)
+        );
+        assert_eq!(habit_of("test_single_number_basic", "wrong", p), None);
+        assert_eq!(checks("move-zeroes", ["test_move_zeroes_basic"]), []);
     }
 
     #[test]
