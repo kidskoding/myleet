@@ -53,6 +53,9 @@
       },
     },
   },
+  "patchedDependencies": {
+    "@replit/codemirror-minimap@0.5.2": "patches/@replit%2Fcodemirror-minimap@0.5.2.patch",
+  },
   "packages": {
     "@astral-sh/ruff-wasm-web": ["@astral-sh/ruff-wasm-web@0.17.5", "", {}, "sha512-ugERllbg4oEez5V4INemqLkQbMBx5hn78/OoeSpwDZ3Ew/cWdAUzKTT2TYZNLxu73SR0HELGF8CMs/ACXfy3xQ=="],
 

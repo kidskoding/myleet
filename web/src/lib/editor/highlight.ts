@@ -61,9 +61,14 @@ const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").rep
 
 /** Python colored by Lezer, for when no tree-sitter spans are at hand. */
 export function lezerSpans(code: string): Span[] {
-  const tree = parser.parse(code);
+  return treeSpans(code, parser.parse(code), true);
+}
+
+/** The classes the editor paints over `tree` on the Lezer path; builtins are Python's only. */
+export function treeSpans(code: string, tree: Tree, withBuiltins: boolean): Span[] {
   const spans: Span[] = [];
   highlightTree(tree, synHighlighter, (from, to, cls) => spans.push({ from, to, cls }));
+  if (!withBuiltins) return spans;
   const built = builtinSpans(code, tree);
   const byPos = new Map(built.map((s) => [s.from, s]));
   return [...spans.filter((s) => !byPos.has(s.from)), ...built].sort((a, b) => a.from - b.from);
