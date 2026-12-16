@@ -12,8 +12,8 @@ use myleet_core::placement::{self, ItemResult};
 use myleet_core::progress::{self, Event, kind, mode};
 use myleet_core::schedule::{self, Attempt, State, Status};
 use myleet_core::{
-    checkpoint, godur, habits, ical, interview, leetcode, mistakes, planner, savestate, session,
-    skills, stats,
+    checkpoint, godur, habits, ical, interview, leetcode, mistakes, pattern, planner, savestate,
+    session, skills, stats,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -320,6 +320,46 @@ impl Trainer {
     fn mistakes_json(&self, jsonl: &str, now_ms: f64) -> Res {
         let p = mistakes::profile(&events(jsonl), instant(now_ms)?);
         Ok(json!(p).to_string())
+    }
+
+    fn pattern_json(&self, jsonl: &str, now_ms: f64, tz: &str) -> Res {
+        let tz = zone(tz)?;
+        let evs = events(jsonl);
+        let states = self.compute(&evs, &tz);
+        let c = &self.catalog;
+        let Some(d) = pattern::current(c, &evs, &states, instant(now_ms)?) else {
+            return Ok("null".to_string());
+        };
+        let m = &c.modules[d.module];
+        let t = &m.techniques[d.technique];
+        let problem = |i: usize| {
+            let p = &c.problems()[i];
+            json!({"id": p.id, "title": p.title, "difficulty": p.difficulty})
+        };
+        Ok(json!({
+            "module": m.id,
+            "module_title": m.title,
+            "technique": t.id,
+            "technique_title": t.title,
+            "started_ms": d.started.as_millisecond(),
+            "need": d.need,
+            "streak": d.streak,
+            "stuck_ms": ms(d.stuck),
+            "problems": t.problems.len(),
+            "steps": d.steps.iter().map(|s| json!({
+                "problem": problem(s.problem),
+                "end_ms": s.end.as_millisecond(),
+                "passed": s.passed,
+                "clean": s.clean,
+            })).collect::<Vec<_>>(),
+            "next": d.next.as_ref().map(|n| json!({
+                "problem": problem(n.problem),
+                "mode": n.mode,
+                "reason": n.reason,
+                "note": n.note,
+            })),
+        })
+        .to_string())
     }
 
     fn feedback_json(&self, jsonl: &str, attempt: &str, now_ms: f64, tz: &str) -> Res {
@@ -668,6 +708,16 @@ impl Trainer {
     /// How the learner's code tends to fail, from the tests that failed in four weeks.
     pub fn mistakes(&self, events_jsonl: &str, now_ms: f64) -> Result<String, JsError> {
         js(self.mistakes_json(events_jsonl, now_ms))
+    }
+
+    /// The pattern drill in progress or finished last, or `null`.
+    pub fn pattern_drill(
+        &self,
+        events_jsonl: &str,
+        now_ms: f64,
+        tz: &str,
+    ) -> Result<String, JsError> {
+        js(self.pattern_json(events_jsonl, now_ms, tz))
     }
 
     /// What attempt `attempt` changed for its technique, or `null`.

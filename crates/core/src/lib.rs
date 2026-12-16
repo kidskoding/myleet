@@ -9,6 +9,7 @@ pub mod ical;
 pub mod interview;
 pub mod leetcode;
 pub mod mistakes;
+pub mod pattern;
 pub mod placement;
 pub mod planner;
 pub mod progress;

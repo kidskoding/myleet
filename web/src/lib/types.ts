@@ -207,7 +207,8 @@ export type EventKind =
   | "leetcode_imported"
   | "leetcode_solved"
   | "leetcode_disconnected"
-  | "mock_done";
+  | "mock_done"
+  | "pattern_drill";
 export type Mode = "practice" | "drill" | "interview" | "placement" | "checkpoint" | "leetcode";
 
 // Planner and skills shapes: crates/wasm README, "Planner and skills".
@@ -520,6 +521,32 @@ export interface Skill {
   clean_per_week: number[];
   technique_number: number;
   techniques_in_module: number;
+}
+
+/** A problem in a pattern drill, from trainer.patternDrill. */
+export interface DrillProblem {
+  id: string;
+  title: string;
+  difficulty: Difficulty;
+}
+
+/** The pattern drill in progress or finished last (crates/core pattern.rs). */
+export interface PatternDrill {
+  module: string;
+  module_title: string;
+  technique: string;
+  technique_title: string;
+  started_ms: number;
+  /** Clean passes in a row, on different problems, that end the drill. */
+  need: number;
+  streak: number;
+  /** When the streak reached `need`; null while the drill runs. */
+  stuck_ms: number | null;
+  /** Problems in the technique. */
+  problems: number;
+  steps: { problem: DrillProblem; end_ms: number; passed: boolean; clean: boolean }[];
+  /** Null once it stuck. `mode` is practice for a problem not started or due for review. */
+  next: { problem: DrillProblem; mode: "practice" | "drill"; reason: string; note: string | null } | null;
 }
 
 export interface Skills {

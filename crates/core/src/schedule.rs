@@ -201,6 +201,7 @@ pub fn attempts(events: &[Event], target: impl Fn(&str) -> SignedDuration) -> Ve
             || e.kind == kind::PLACEMENT_DONE
             || e.kind == kind::CHECKPOINT_DONE
             || e.kind == kind::MOCK_DONE
+            || e.kind == kind::PATTERN_DRILL
             || e.mode == mode::LEETCODE
         {
             continue;

@@ -18,6 +18,7 @@ import { addMove, clock, fmtM, midSentence, minuteOf, moveFor } from "../lib/sch
 import { daysUntil, paceRows, shortDate } from "../lib/plan";
 import { dropPastInterviews, nextInterview, planSettings, readPrefs, updatePrefs } from "../lib/prefs";
 import { appendEvent, readEvents } from "../lib/progress";
+import { drillKey, drillLine, drillNextHref, drillNoteHref, isRunning, justStuck, startDrill, stopDrill, streakText } from "../lib/pattern-drill";
 import { enablePush, pushSupported } from "../lib/push";
 import { readRemindPlan, reminderSupport, requestReminderPermission, saveRemindPlan } from "../lib/reminders";
 import { planDayHref, problemHref, ROUTES, skillHref } from "../lib/routes";
@@ -42,7 +43,7 @@ import {
 } from "../lib/today";
 import { setupCard } from "../lib/setup";
 import { loadTrainer, type TrainerApi } from "../lib/trainer";
-import type { HabitStat, LeetcodeImport, Plan, PlanItem, PlanNote, PlanSession, PrepCover, PrepTopic, ProblemMeta, Skill, State, TodayEntry } from "../lib/types";
+import type { HabitStat, LeetcodeImport, PatternDrill, Plan, PlanItem, PlanNote, PlanSession, PrepCover, PrepTopic, ProblemMeta, Skill, State, TodayEntry } from "../lib/types";
 import { arrive, diff, keepArriving, formatDuration, formatMinutes, kbd, modChip, plural, queueRow, tag } from "../lib/ui/bits";
 import { bold, companyMarks, emphasize, markCompanies, type Marks } from "../lib/ui/emphasis";
 import { goalLine, goalReadiness, goalTitle, topicName, type GoalReady } from "../lib/goals";
@@ -71,6 +72,17 @@ interface Ctx {
   skills?: Skill[] | null;
   /** The LeetCode import, when connected. */
   leetcode?: LeetcodeImport | null;
+}
+
+/** The pattern drill running, or the one that finished in the last day; null for a guest's example. */
+function currentDrill(c: Ctx): PatternDrill | null {
+  if (c.sample) return null;
+  try {
+    const d = c.t.patternDrill(c.events, { now: c.now.getTime() });
+    return isRunning(d) || justStuck(d, c.now.getTime()) ? d : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Today's plan item for a problem: its reason, tag and why chips. */
@@ -297,10 +309,31 @@ function coreReadiness(c: Ctx, date: string): SafeHtml {
     ${focus && ready < fc.length ? html`<p class="fineprint">Clean passes in ${midSentence(focus)} move this the most</p>` : ""}</div>`;
 }
 
-/** Up to two weak spots, never the one next-up already drills. */
-function weakPanel(c: Ctx, skip: string | null): SafeHtml {
+/** The pattern drill: where the streak stands, what comes next and why, or that it stuck. */
+function drillPanel(c: Ctx, d: PatternDrill | null): SafeHtml {
+  if (!d) return html``;
+  const pct = Math.round((d.streak / Math.max(1, d.need)) * 100);
+  const n = d.next;
+  const href = drillNextHref(d);
+  const note = drillNoteHref(d);
+  const mins = n ? Math.round((meta(c.cat, n.problem.id)?.time_target_secs ?? 1500) / 60) : 0;
+  return html`<section class="panel drillp" aria-labelledby="tpd">
+    <div class="section-head"><h2 id="tpd">Pattern drill</h2><span class="meta">${n ? streakText(d) : "Done"}</span></div>
+    <ul class="wsmini"><li><span class="t"><a href="${skillHref(d.module, d.technique)}">${sentenceCase(d.technique_title)}</a></span>
+      <p>${drillLine(d)}</p>
+      <div class="ready-bar" role="meter" aria-label="${streakText(d)}" aria-valuemin="0" aria-valuemax="${d.need}" aria-valuenow="${d.streak}"><span style="width:${pct}%"></span></div>
+      ${
+        n && href
+          ? html`<p class="tip">${note ? "Your last two tries weren't clean, so the note is worth a reread before the next one" : `Next is ${n.problem.title}. ${n.reason}`}</p>
+          <div class="actions">${note ? html`<a class="btn btn-secondary btn-sm" href="${note}">Read the note</a>` : ""}<a class="btn ${note ? "btn-ghost" : "btn-secondary"} btn-sm" href="${href}">${n.problem.title}, ${mins} min</a><button class="btn btn-ghost btn-sm" type="button" data-drill-stop="${drillKey(d)}">Stop the drill</button></div>`
+          : html`<div class="actions"><a class="btn btn-secondary btn-sm" href="${ROUTES.skills}">Pick another pattern</a></div>`
+      }</li></ul></section>`;
+}
+
+/** Up to two weak spots, never the one next-up or the pattern drill already works on. */
+function weakPanel(c: Ctx, skip: string | null, drill: PatternDrill | null): SafeHtml {
   const list = (c.skills ?? [])
-    .filter((s) => s.weak_spot && `${s.module}/${s.technique}` !== skip)
+    .filter((s) => s.weak_spot && `${s.module}/${s.technique}` !== skip && !(drill && drillKey(drill) === drillKey(s)))
     .sort((a, b) => b.priority - a.priority)
     .slice(0, 2);
   if (!list.length) return html``;
@@ -310,15 +343,17 @@ function weakPanel(c: Ctx, skip: string | null): SafeHtml {
   };
   return html`<section class="panel" aria-labelledby="tws">
     <div class="section-head"><h2 id="tws">Weak spots</h2><a class="link text-small" href="${ROUTES.skills}">All skills</a></div>
-    <ul class="wsmini">${list.map((s) => {
+    <ul class="wsmini">${list.map((s, i) => {
       const step = s.actions[0];
       const planned = step && inPlanOn(c.plan ?? null, step.problem) === localDay(c.now);
+      // One offer to drill, on the top weak spot, while no drill runs.
+      const offer = i === 0 && !drill && !c.sample ? html`<button class="btn btn-ghost btn-sm" type="button" data-drill-start="${drillKey(s)}">Drill this pattern</button>` : "";
       return html`<li><span class="t"><a href="${skillHref(s.module, s.technique)}">${s.technique_title}</a>${trend(s.trend, s.recent)}</span><p>${line(s)}</p>${
         planned
-          ? html`<span class="text-muted text-small">The next step is in today's plan</span>`
+          ? html`<span class="text-muted text-small">The next step is in today's plan</span>${offer}`
           : step
-            ? html`<a class="btn btn-secondary btn-sm" href="${actionHref(s, step)}">${step.title}, ${step.minutes} min</a>`
-            : ""
+            ? html`<div class="actions"><a class="btn btn-secondary btn-sm" href="${actionHref(s, step)}">${step.title}, ${step.minutes} min</a>${offer}</div>`
+            : offer
       }</li>`;
     })}</ul></section>`;
 }
@@ -776,8 +811,9 @@ function paint(c: Ctx): void {
   welcome(main, placement.done);
   const next = queueFirst(entries, skipped);
   const nm = next ? meta(c.cat, next) : undefined;
+  const drill = currentDrill(c);
   const skipKey = nm ? `${c.cat.catalog.modules[nm.module]?.id}/${c.cat.catalog.modules[nm.module]?.techniques[nm.technique]?.id}` : null;
-  render(aside, first ? html`` : html`${setupPanel(setup, "side")}${plan.panel}${weakPanel(c, skipKey)}${mistakesPanel(c)}${checkinPanel(c)}${weekPanel(c)}${budgetPanel(budget, planned, fromPlan !== null, c.now)}`);
+  render(aside, first ? html`` : html`${setupPanel(setup, "side")}${plan.panel}${drillPanel(c, drill)}${weakPanel(c, skipKey, drill)}${mistakesPanel(c)}${checkinPanel(c)}${weekPanel(c)}${budgetPanel(budget, planned, fromPlan !== null, c.now)}`);
   banners(Object.keys(states).length, Object.keys(stats.heatmap).length, c.sample === true);
 }
 
@@ -949,6 +985,30 @@ document.addEventListener("click", async (e) => {
     await appendEvent(ctx.t.placementSkip());
     const first = moduleOneStart(ctx.cat.catalog);
     void navigate(first ? problemHref(first) : ROUTES.today);
+    return;
+  }
+  const begin = t.closest<HTMLElement>("[data-drill-start]");
+  if (ctx && begin?.dataset.drillStart) {
+    let href: string | null = null;
+    try {
+      const d = await startDrill(ctx.t, begin.dataset.drillStart);
+      href = d && drillNextHref(d);
+    } catch {
+      toast("Couldn't start the drill. Try again");
+    }
+    if (href) void navigate(href);
+    else void refresh();
+    return;
+  }
+  const stop = t.closest<HTMLElement>("[data-drill-stop]");
+  if (ctx && stop?.dataset.drillStop) {
+    try {
+      await stopDrill(ctx.t, stop.dataset.drillStop);
+      toast("Drill stopped. Your attempts still count toward your skills");
+    } catch {
+      toast("Couldn't stop the drill. Try again");
+    }
+    void refresh();
     return;
   }
   if (t.closest("[data-setup-hide]")) {

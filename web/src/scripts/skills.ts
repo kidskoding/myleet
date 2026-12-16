@@ -10,10 +10,11 @@ import { diagnosticRead, UNSTARTED_PLACED, readFor, readForModule, showRead, sin
 import { problemHref, ROUTES } from "../lib/routes";
 import { loadCatalog } from "../lib/catalog";
 import { bold } from "../lib/ui/emphasis";
-import { dateOf, isoDay, weekdayIndex, DAY_LONG } from "../lib/schedule";
+import { dateOf, isoDay, midSentence, weekdayIndex, DAY_LONG } from "../lib/schedule";
 import { actionHref, CARDS_SHOWN, causeCounts, CAUSE_WORD, inPlanOn, skillsState, spotList } from "../lib/skills-view";
-import { loadTrainer } from "../lib/trainer";
-import type { HabitStat, MistakeProfile, Plan, Skill, SkillAction } from "../lib/types";
+import { loadTrainer, type TrainerApi } from "../lib/trainer";
+import type { HabitStat, MistakeProfile, PatternDrill, Plan, Skill, SkillAction } from "../lib/types";
+import { drillEvent, drillKey, drillNextHref, isRunning, startDrill, streakSentence } from "../lib/pattern-drill";
 import { bar, plural, tag } from "../lib/ui/bits";
 import { html, render, type SafeHtml } from "../lib/ui/html";
 import { errorPanel } from "../lib/ui/overlay";
@@ -30,6 +31,12 @@ interface Ctx {
   /** The latest diagnostic, and `read` once paint decides the page should show it. */
   all: DiagnosticRead | null;
   read: DiagnosticRead | null;
+  t: TrainerApi;
+  events: string;
+  /** The pattern drill in progress, if any. */
+  drill: PatternDrill | null;
+  /** Each technique's drill as it would start now, filled as cards first paint. */
+  previews: Map<string, PatternDrill | null>;
 }
 
 const MODE_KEY = "myleet:skills-mode";
@@ -102,9 +109,39 @@ function spotCard(c: Ctx, s: Skill, i: number, compact: boolean): SafeHtml {
             whenPlanned(c, step) ? html`<p>${whenPlanned(c, step)}</p>` : ""
           }</div>`
         : html`<p class="fineprint">Keep going: the next attempt sharpens this read</p>`}
-      ${alts.length ? html`<ul class="alts" aria-label="Other options">${alts.slice(0, 2).map((a) => html`<li>${icon(ACTION_ICON[a.kind])}<a href="${actionHref(s, a)}">${a.title}<small>${a.reason}</small></a><span class="m">${a.minutes}m</span></li>`)}</ul>` : ""}
+      ${altList(s, alts, drillRow(c, s))}
     </div>
   </article></li>`;
+}
+
+function altList(s: Skill, alts: SkillAction[], drill: SafeHtml | null): SafeHtml | "" {
+  const shown = alts.slice(0, 2);
+  if (!shown.length && !drill) return "";
+  return html`<ul class="alts" aria-label="Other options">${shown.map((a) => html`<li>${icon(ACTION_ICON[a.kind])}<a href="${actionHref(s, a)}">${a.title}<small>${a.reason}</small></a><span class="m">${a.minutes}m</span></li>`)}${drill ?? ""}</ul>`;
+}
+
+/** Problems from this technique until three clean passes in a row, or the drill already running on it. */
+function drillRow(c: Ctx, s: Skill): SafeHtml | null {
+  const key = drillKey(s);
+  const running = isRunning(c.drill) ? c.drill : null;
+  if (running && drillKey(running) === key) {
+    const href = drillNextHref(running);
+    return href && running.next
+      ? html`<li>${icon("target")}<a href="${href}">Continue the drill<small>${streakSentence(running)}. Next is ${running.next.problem.title}</small></a><span class="m"></span></li>`
+      : null;
+  }
+  if (!c.previews.has(key)) {
+    try {
+      c.previews.set(key, c.t.patternDrill(`${c.events}${drillEvent(c.t, key, "start")}\n`));
+    } catch {
+      c.previews.set(key, null);
+    }
+  }
+  const preview = c.previews.get(key) ?? null;
+  const href = preview && drillNextHref(preview);
+  if (!preview?.next || !href) return null;
+  const swap = running ? `. This replaces your ${midSentence(running.technique_title)} drill` : "";
+  return html`<li>${icon("target")}<a href="${href}" data-drill="${key}">Drill this pattern<small>You'll work through this pattern's problems until you pass ${preview.need} clean in a row, starting with ${preview.next.problem.title}${swap}</small></a><span class="m"></span></li>`;
 }
 
 function mapCell(s: Skill, low: boolean): SafeHtml {
@@ -309,6 +346,23 @@ function onClick(e: MouseEvent): void {
   const m = t.closest<HTMLElement>("[data-mode]");
   if (t.closest("[data-detail] [data-close]")) return closeDetail();
   if (open?.dataset.open) return openDetail(open.dataset.open);
+  const drill = t.closest<HTMLAnchorElement>("a[data-drill]");
+  if (drill && ctx && (e.metaKey || e.ctrlKey || e.shiftKey)) {
+    void startDrill(ctx.t, drill.dataset.drill ?? "").catch(() => undefined);
+    return;
+  }
+  if (drill && ctx && e.button === 0) {
+    e.preventDefault();
+    const c = ctx;
+    void startDrill(c.t, drill.dataset.drill ?? "")
+      .then((d) => {
+        location.href = (d && drillNextHref(d)) ?? drill.href;
+      })
+      .catch(() => {
+        location.href = drill.href;
+      });
+    return;
+  }
   if (m) {
     try {
       localStorage.setItem(MODE_KEY, m.dataset.mode ?? "weak");
@@ -387,7 +441,13 @@ async function init(): Promise<void> {
     } catch {
       all = null;
     }
-    ctx = { skills, plan, today: isoDay(now), mistakes, titles, all, read: null };
+    let drill: PatternDrill | null = null;
+    try {
+      drill = t.patternDrill(events, { now: now.getTime() });
+    } catch {
+      drill = null;
+    }
+    ctx = { skills, plan, today: isoDay(now), mistakes, titles, all, read: null, t, events, drill, previews: new Map() };
     paint();
     const hash = decodeURIComponent(location.hash.slice(1));
     if (hash.includes("/")) openDetail(hash);
@@ -403,6 +463,11 @@ async function init(): Promise<void> {
 }
 
 document.addEventListener("click", onClick);
+// A middle click opens the drill's link in a new tab, so the drill starts here first.
+document.addEventListener("auxclick", (e) => {
+  const drill = (e.target as Element).closest<HTMLAnchorElement>("a[data-drill]");
+  if (drill && ctx && e.button === 1) void startDrill(ctx.t, drill.dataset.drill ?? "").catch(() => undefined);
+});
 document.addEventListener("keydown", onKey);
 document.addEventListener("astro:page-load", () => void init());
 for (const ev of ["myleet:synced", "myleet:progress", "myleet:prefs"]) addEventListener(ev, () => root() && void init());
