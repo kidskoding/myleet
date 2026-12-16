@@ -45,6 +45,7 @@ import type { EditorSettings } from "./settings";
 import { closeSmartsPopups, completionSource, kindColumn, showDocsAtCursor, smartsExtensions, type Smarts } from "./smarts";
 import { editorTheme } from "./theme";
 import { loadHighlighter, readyHighlighter } from "./treesitter/load";
+import type { TreeSitterHighlighter } from "./treesitter/highlighter";
 import { treeSitterHighlighting } from "./treesitter/plugin";
 
 export interface EditorOptions {
@@ -149,9 +150,13 @@ export function createEditor(o: EditorOptions): CodeEditor {
         : autocompletion({ icons: false, activateOnTypingDelay: 60 });
 
   const syntax = (l: Lang): Extension => (l === "python" ? [python(), dedentAfterExit] : l === "cpp" ? cpp() : l === "java" ? java() : javascript({ typescript: l === "typescript" }));
+  const treeSitterColors = (hl: TreeSitterHighlighter): Extension => [
+    treeSitterHighlighting(hl),
+    minimapColors.of((s) => asTags(hl.highlight(s.doc.toString()))),
+  ];
   const colors = (l: Lang): Extension => {
     const hl = readyHighlighter(l);
-    if (hl) return [treeSitterHighlighting(hl), minimapColors.of((s) => asTags(hl.highlight(s.doc.toString())))];
+    if (hl) return treeSitterColors(hl);
     return [
       syntaxHighlighting(synHighlighter),
       l === "python" ? builtins : [],
@@ -162,7 +167,7 @@ export function createEditor(o: EditorOptions): CodeEditor {
   const upgradeColors = (l: Lang) => {
     if (readyHighlighter(l)) return;
     void loadHighlighter(l).then((hl) => {
-      if (hl && l === lang && !destroyed) view.dispatch({ effects: colorC.reconfigure(treeSitterHighlighting(hl)) });
+      if (hl && l === lang && !destroyed) view.dispatch({ effects: colorC.reconfigure(treeSitterColors(hl)) });
     });
   };
   const lint = (): Extension => (lang === "python" && lintExt ? lintExt : []);
