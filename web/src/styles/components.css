@@ -920,6 +920,10 @@ details.overlap summary { cursor: pointer; color: var(--accent); font-weight: 60
 @media (min-width: 900px) { .gate { max-width: none; } .gate-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* Inside a narrow flow (the diagnostic intro) the steps stack */
 .flow .gate-steps { grid-template-columns: 1fr; }
+/* A guest's first planned problem on their results, as the Today row they'll see after signing up */
+.gate-first { max-width: 640px; margin-top: var(--space-6); }
+.gate-first .queue { margin-top: var(--space-3); }
+.gate .gate-first + p { margin-top: var(--space-6); color: var(--ink-2); }
 .gate-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); margin-top: var(--space-6); }
 /* Long calls to action wrap on a phone instead of pushing the page sideways */
 .gate-actions .btn { max-width: 100%; height: auto; min-height: var(--h); padding-block: var(--space-2); white-space: normal; line-height: 1.25; text-align: center; }
