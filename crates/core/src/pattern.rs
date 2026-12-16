@@ -316,18 +316,32 @@ fn reason(c: &Catalog, d: &Drill, p: &Problem, g: Group, steer: Option<&HabitSta
         Group::Fresh => "You haven't tried this one yet".to_string(),
         Group::Passed => "You passed this one before, so it checks the idea held".to_string(),
     };
-    let after = d.steps.last().map(|l| {
+    let last = d.steps.last();
+    if last.is_some_and(|l| l.problem == p.order && !l.clean) {
+        return format!(
+            "This is another try at {}, since the last one wasn't clean",
+            p.title
+        );
+    }
+    let after = last.map(|l| {
         let prev = &c.problems()[l.problem];
-        let (was, now) = (rank(prev.difficulty), rank(p.difficulty));
-        match (l.clean, now.cmp(&was)) {
+        let slip = if l.passed {
+            format!("your pass on {} wasn't clean", prev.title)
+        } else {
+            format!("you missed {}", prev.title)
+        };
+        match (l.clean, rank(p.difficulty).cmp(&rank(prev.difficulty))) {
             (true, std::cmp::Ordering::Greater) => {
-                format!("A step up after your clean pass on {}", prev.title)
+                format!(
+                    "This one is a step up after your clean pass on {}",
+                    prev.title
+                )
             }
+            (true, _) => format!("Your clean pass on {} counts toward the streak", prev.title),
             (false, std::cmp::Ordering::Less) => {
-                format!("A step easier after the miss on {}", prev.title)
+                format!("This one is a step easier because {slip}")
             }
-            (false, _) => format!("{} comes back later in the drill", prev.title),
-            (true, _) => format!("Your clean pass on {} counts", prev.title),
+            (false, _) => format!("The streak starts over because {slip}"),
         }
     });
     let base = match after {
@@ -499,7 +513,7 @@ mod tests {
         assert_eq!(next_id(&c, &d), "p-two");
         assert_eq!(
             d.next.as_ref().unwrap().reason,
-            "A step up after your clean pass on P One. You haven't tried this one yet"
+            "This one is a step up after your clean pass on P One. You haven't tried this one yet"
         );
 
         events.extend(done("p-two", "a2", at(1, 10, 30), false));
@@ -508,7 +522,7 @@ mod tests {
         assert_eq!(next_id(&c, &d), "e-two");
         assert_eq!(
             d.next.as_ref().unwrap().reason,
-            "A step easier after the miss on P Two. You haven't tried this one yet"
+            "This one is a step easier because you missed P Two. You haven't tried this one yet"
         );
         assert_eq!(d.next.as_ref().unwrap().note, None);
     }
@@ -579,6 +593,20 @@ mod tests {
         assert_eq!((d.need, next_id(&c, &d).as_str()), (1, "p-three"));
         events.extend(done("p-three", "a1", at(1, 10, 5), true));
         assert!(drill(&c, &events, at(1, 11, 0)).unwrap().stuck.is_some());
+    }
+
+    #[test]
+    fn the_only_problem_left_comes_back_as_another_try() {
+        let c = catalog();
+        let mut events = vec![start(at(1, 10, 0), "alpha/two")];
+        events.extend(done("p-three", "a1", at(1, 10, 5), false));
+        let d = drill(&c, &events, at(1, 10, 20)).unwrap();
+        let n = d.next.unwrap();
+        assert_eq!(c.problems()[n.problem].id, "p-three");
+        assert_eq!(
+            n.reason,
+            "This is another try at P Three, since the last one wasn't clean"
+        );
     }
 
     #[test]

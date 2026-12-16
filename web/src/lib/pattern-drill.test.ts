@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { drillLine, drillNextHref, drillNoteHref, justStuck, isRunning, streakText } from "./pattern-drill";
+import { drillLine, drillNextHref, drillNoteHref, justStuck, isRunning, streakSentence, streakText } from "./pattern-drill";
 import type { PatternDrill } from "./types";
 
 const p = (id: string) => ({ id, title: id, difficulty: "easy" as const });
@@ -54,6 +54,7 @@ describe("pattern drill copy", () => {
     expect(drillLine(drill({ steps: [clean, clean], streak: 2 }))).toBe("1 more clean pass ends the drill");
     expect(drillLine(drill({ steps: [clean, miss], streak: 0 }))).toBe("The last try wasn't clean, so the streak starts over. 3 clean passes end it");
     expect(streakText(drill({ streak: 2 }))).toBe("2 of 3 clean in a row");
+    expect(streakSentence(drill({ streak: 2 }))).toBe("You have 2 of 3 clean passes in a row");
   });
 
   it("says when it stuck, for a day", () => {

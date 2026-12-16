@@ -324,7 +324,7 @@ function drillPanel(c: Ctx, d: PatternDrill | null): SafeHtml {
       <div class="ready-bar" role="meter" aria-label="${streakText(d)}" aria-valuemin="0" aria-valuemax="${d.need}" aria-valuenow="${d.streak}"><span style="width:${pct}%"></span></div>
       ${
         n && href
-          ? html`<p class="tip">${note ? "You missed the last two, so the note is worth a reread before the next one" : `Next is ${n.problem.title}. ${n.reason}`}</p>
+          ? html`<p class="tip">${note ? "Your last two tries weren't clean, so the note is worth a reread before the next one" : `Next is ${n.problem.title}. ${n.reason}`}</p>
           <div class="actions">${note ? html`<a class="btn btn-secondary btn-sm" href="${note}">Read the note</a>` : ""}<a class="btn ${note ? "btn-ghost" : "btn-secondary"} btn-sm" href="${href}">${n.problem.title}, ${mins} min</a><button class="btn btn-ghost btn-sm" type="button" data-drill-stop="${drillKey(d)}">Stop the drill</button></div>`
           : html`<div class="actions"><a class="btn btn-secondary btn-sm" href="${ROUTES.skills}">Pick another pattern</a></div>`
       }</li></ul></section>`;
@@ -989,16 +989,25 @@ document.addEventListener("click", async (e) => {
   }
   const begin = t.closest<HTMLElement>("[data-drill-start]");
   if (ctx && begin?.dataset.drillStart) {
-    const d = await startDrill(ctx.t, begin.dataset.drillStart);
-    const href = d && drillNextHref(d);
+    let href: string | null = null;
+    try {
+      const d = await startDrill(ctx.t, begin.dataset.drillStart);
+      href = d && drillNextHref(d);
+    } catch {
+      toast("Couldn't start the drill. Try again");
+    }
     if (href) void navigate(href);
     else void refresh();
     return;
   }
   const stop = t.closest<HTMLElement>("[data-drill-stop]");
   if (ctx && stop?.dataset.drillStop) {
-    await stopDrill(ctx.t, stop.dataset.drillStop);
-    toast("Drill stopped. Your attempts still count toward reviews and skills");
+    try {
+      await stopDrill(ctx.t, stop.dataset.drillStop);
+      toast("Drill stopped. Your attempts still count toward your skills");
+    } catch {
+      toast("Couldn't stop the drill. Try again");
+    }
     void refresh();
     return;
   }

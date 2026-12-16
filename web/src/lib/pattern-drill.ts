@@ -25,6 +25,9 @@ export const drillNoteHref = (d: PatternDrill): string | null => (d.next?.note ?
 /** "2 of 3 clean in a row". */
 export const streakText = (d: PatternDrill): string => `${d.streak} of ${d.need} clean in a row`;
 
+/** "You have 2 of 3 clean passes in a row", for copy that needs a whole sentence. */
+export const streakSentence = (d: PatternDrill): string => `You have ${d.streak} of ${d.need} clean ${d.need === 1 ? "pass" : "passes"} in a row`;
+
 /** One sentence on where the drill stands, for Today and the result sheet. */
 export function drillLine(d: PatternDrill): string {
   if (d.stuck_ms !== null) return `You passed ${d.need} problems clean in a row on ${midSentence(d.technique_title)}, so this pattern stuck`;

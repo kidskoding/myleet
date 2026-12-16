@@ -55,7 +55,7 @@ import { signupHref } from "../../lib/access";
 import { companyPracticeContext, type PracticeContext } from "../../lib/practice-context";
 import { ROUTES, skillHref } from "../../lib/routes";
 import { sentenceCase } from "../../lib/display";
-import { drillKey, drillLine, drillNextHref, isRunning, PATTERN_PARAM, streakText } from "../../lib/pattern-drill";
+import { drillKey, drillLine, drillNextHref, isRunning, PATTERN_PARAM, streakSentence, streakText } from "../../lib/pattern-drill";
 import { icon } from "./icons";
 import { climb, ladderRung, renderLadder } from "./ladder";
 import { setupPanes, type Panes } from "./panes";
@@ -780,12 +780,19 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     }
   }
 
-  function showDrillNav() {
-    const d = patternDrill();
-    if (!d || !isRunning(d) || context) return;
-    const nav = h("nav", { class: "practice-nav", "aria-label": "Pattern drill" },
+  /** The drill's name and streak in the bar, kept current after each submit. */
+  function showDrillNav(d: PatternDrill | null = patternDrill()) {
+    if (!d || context) return;
+    const position = isRunning(d) ? streakText(d) : "Done";
+    const shown = root.querySelector<HTMLElement>('.wbar [data-drill-nav] .practice-position');
+    if (shown) {
+      shown.textContent = position;
+      return;
+    }
+    if (!isRunning(d)) return;
+    const nav = h("nav", { class: "practice-nav", "aria-label": "Pattern drill", "data-drill-nav": "" },
       h("a", { class: "practice-source", href: skillHref(d.module, d.technique) }, `${sentenceCase(d.technique_title)} drill`),
-      h("span", { class: "practice-position" }, streakText(d)),
+      h("span", { class: "practice-position" }, position),
     );
     root.querySelector(".wbar")?.append(nav);
   }
@@ -876,8 +883,9 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const lad = h("span", { class: "ladder" });
     // A pattern drill picks its own next problem, and says so when three clean passes end it.
     const pd = patternDrill();
+    showDrillNav(pd);
     const pdHref = pd && drillNextHref(pd);
-    const drillNext = pd?.next && pdHref ? { href: pdHref, title: pd.next.problem.title, reason: `${streakText(pd)}. ${pd.next.reason}` } : null;
+    const drillNext = pd?.next && pdHref ? { href: pdHref, title: pd.next.problem.title, reason: `${streakSentence(pd)}. ${pd.next.reason}` } : null;
     const nx = context ? (context.next ? { ...context.next, reason: `Next in the ${context.title} set` } : null) : pd ? drillNext : extras?.next;
     const end = context || pd ? null : extras?.end;
     const next = pd && !drillNext
