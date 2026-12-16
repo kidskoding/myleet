@@ -1742,8 +1742,8 @@ fn build_with(
 
     let mut days = Vec::new();
     let mut day = today;
-    // Whether the last day with practice time placed new work, for short days' turns.
-    let mut last_had_new = false;
+    // Whether the last day with practice time had new work, for short days' turns.
+    let mut last_had_new = new_today > 0;
     while day < end {
         let off = days_off.contains(&day);
         let mut windows: Vec<(u32, u32)> = Vec::new();
@@ -1846,6 +1846,7 @@ fn build_with(
                 > 0;
         // A short day takes its turn at new work unless reviews have waited too long.
         let new_turn = cap < NEW_RESERVE_MIN_CAP
+            && !review_only
             && !last_had_new
             && new_left
             && due.first().is_none_or(|d| d.0 <= SHORT_DAY_SLIP_DAYS);
@@ -1861,7 +1862,7 @@ fn build_with(
 
         // 1. Due reviews, most overdue first. Ones that don't fit roll to the next day.
         let mut today_problems: HashSet<usize> = HashSet::new();
-        for (_, pi, s) in due {
+        for &(_, pi, s) in &due {
             let p = &c.problems()[pi];
             let m = ctx.review_minutes(p);
             if fits_review(used, m) {
@@ -2198,6 +2199,25 @@ fn build_with(
             }
         }
 
+        // A short day's turn at new work that found nothing to place goes back to its reviews.
+        let new_placed = chosen
+            .iter()
+            .any(|ch| matches!(ch.effect, Effect::New(..) | Effect::Note(_)));
+        if new_turn && !new_placed {
+            for &(_, pi, s) in &due {
+                let p = &c.problems()[pi];
+                let m = ctx.review_minutes(p);
+                if !today_problems.contains(&pi) && fits(used, m) {
+                    used += m;
+                    today_problems.insert(pi);
+                    chosen.push(Chosen {
+                        item: ctx.review(p, &s),
+                        effect: Effect::Review(pi),
+                    });
+                }
+            }
+        }
+
         // 5. One targeted drill (timed rep, edge-case redo, spaced redo) per day.
         if let Some(pos) = pending.iter().position(|&(t, a)| {
             let pi = report.techniques[techs[t].skill].actions[a]
@@ -2475,10 +2495,11 @@ fn build_with(
             });
         }
         if day_cap > 0 {
-            last_had_new = sessions
-                .iter()
-                .flat_map(|s| &s.items)
-                .any(|i| i.kind == ItemKind::New);
+            last_had_new = (day == today && new_today > 0)
+                || sessions
+                    .iter()
+                    .flat_map(|s| &s.items)
+                    .any(|i| matches!(i.kind, ItemKind::New | ItemKind::Note));
         }
         done_actions.sort_unstable();
         for pos in done_actions.into_iter().rev() {
@@ -2503,6 +2524,12 @@ fn build_with(
         day = add_days(day, 1);
     }
 
+    // A company interview on the calendar is a date too, even with no pacing date set.
+    let dated = interview.is_some()
+        || settings
+            .interviews
+            .iter()
+            .any(|i| i.date.parse::<Date>().is_ok_and(|d| d > today));
     let mut forecast = Vec::new();
     for t in techs.iter().filter(|t| t.goal > 0) {
         let s = &report.techniques[t.skill];
@@ -2514,7 +2541,7 @@ fn build_with(
         // Without a date there's nothing to be late for: a goal past the four weeks is
         // still open, not behind.
         let short = t.goal.saturating_sub(projected);
-        let behind_by = if interview.is_some() { short } else { 0 };
+        let behind_by = if dated { short } else { 0 };
         forecast.push(Coverage {
             module: m.id.clone(),
             technique: tech.id.clone(),
@@ -4141,6 +4168,58 @@ mod tests {
             .map(|i| i.kind)
             .collect();
         assert_eq!(first, vec![ItemKind::Review]);
+    }
+
+    #[test]
+    fn a_short_day_with_no_new_work_to_place_keeps_its_reviews() {
+        // A 15-minute window holds a review but no new problem, so the review due today stays on today.
+        let events = pass("p-one", "a", at(11, 13, 19), 10);
+        let s = settings(
+            r#"{"daily_minutes":15,"new_per_day":1,
+                "availability":[{"days":["mon","tue","wed","thu","fri","sat","sun"],"start":"19:00","end":"19:15"}]}"#,
+        );
+        let p = run(&events, &s, at(11, 14, 8));
+        assert!(
+            p.days[0]
+                .sessions
+                .iter()
+                .flat_map(|s| &s.items)
+                .any(|i| i.kind == ItemKind::Review),
+            "{:?}",
+            p.days[0]
+        );
+    }
+
+    #[test]
+    fn the_interview_day_warm_up_still_holds_a_due_review() {
+        let events = pass("p-one", "a", at(11, 15, 10), 10);
+        let s = settings(
+            r#"{"interviews":[{"date":"2026-11-16","company":"meta","time":"14:00"}],"new_per_day":1,
+                "availability":[{"days":["mon","tue","wed","thu","fri","sat","sun"],"start":"09:00","end":"17:00"}]}"#,
+        );
+        let p = run(&events, &s, at(11, 14, 8));
+        let day = p.days.iter().find(|d| d.date == "2026-11-16").unwrap();
+        assert!(
+            day.sessions
+                .iter()
+                .flat_map(|x| &x.items)
+                .any(|i| i.kind == ItemKind::Review),
+            "{day:?}"
+        );
+    }
+
+    #[test]
+    fn a_company_interview_on_the_calendar_can_still_be_behind() {
+        let s = settings(
+            r#"{"daily_minutes":10,"interviews":[{"date":"2026-11-30","company":null}],
+                "availability":[{"days":["sun"],"start":"10:00","end":"10:10"}]}"#,
+        );
+        let p = run(&[], &s, at(11, 14, 8));
+        assert!(
+            p.forecast.iter().any(|f| f.behind_by > 0),
+            "{:?}",
+            p.forecast
+        );
     }
 
     #[test]

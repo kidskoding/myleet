@@ -285,7 +285,7 @@ function renderInPlan(c: Ctx, p: Playlist): void {
               const goal = Math.max(1, f.goal);
               return html`<div class="fc-row"><span class="nm">${sentenceCase(f.title)}</span>
                 ${paceStatus(f)}
-                <div class="bar" role="img" aria-label="${sentenceCase(f.title)}: ${f.started_now} started now, ${f.projected} by the date, ${f.goal} planned">${raw(
+                <div class="bar" role="img" aria-label="${sentenceCase(f.title)}: ${f.started_now} started now, ${f.projected} ${plan.interview_date ? "by the date" : "by the end of the plan"}, ${f.goal} planned">${raw(
                   `<span class="c" style="width:${Math.min(100, (f.started_now / goal) * 100).toFixed(1)}%"></span><span class="p" style="width:${Math.max(0, Math.min(100, ((f.projected - f.started_now) / goal) * 100)).toFixed(1)}%"></span>`,
                 )}</div>
                 <span class="detail">${f.started_now} started. ${f.projected >= f.goal ? `Plan goal of ${f.goal} met` : `${f.projected} of ${f.goal} by ${plan.interview_date ? shortDate(plan.interview_date) : "the end of the plan"}`}</span></div>`;
