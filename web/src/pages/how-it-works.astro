@@ -112,6 +112,17 @@ import { ROUTES } from "../lib/routes";
   </ul>
   <p>The <a href={`${ROUTES.progress}/skills`}>Skills</a> page explains each diagnosis in plain words, with the evidence first, for example "You passed 2 of 6 grid DFS problems. 3 of the 4 misses failed on edge cases." After every attempt, the result sheet shows what that attempt changed in the diagnosis.</p>
 
+  <h2 id="pattern-drill">Pattern drills</h2>
+  <p>A weak spot usually means one pattern hasn't clicked yet, and a single redo rarely fixes that. A pattern drill gives you problems from that one technique, one after another, until you pass three clean in a row on three different problems. A technique with fewer than three problems ends at as many as it has. You can start one from any card on the <a href={`${ROUTES.progress}/skills`}>Skills</a> page or from your top weak spot on Today, and Today keeps it in view with your streak and the next problem until it ends. Only one drill runs at a time, so starting another replaces it, and you can stop it from Today whenever you like.</p>
+  <p>Each pick follows how the last one went:</p>
+  <ul>
+    <li>The first problem is easy. After a clean pass the next one is a step harder, up to hard, and after a miss it steps back down, so a rough patch doesn't leave you stuck on problems you can't finish yet.</li>
+    <li>At each difficulty, a problem you missed before comes first, then one you haven't tried, then one you passed long ago. A problem you already passed clean in this drill doesn't come back, and neither does the one you just missed, unless nothing else is left.</li>
+    <li>When one of your repeated mistakes points at a particular kind of test, such as an empty input, the problems you haven't tried that check for it come before the others you haven't tried.</li>
+    <li>After two misses in a row, Today suggests a reread of the technique's note before the next problem.</li>
+  </ul>
+  <p>Problems you haven't started or that are due for review open as normal practice, so they count toward your plan and review levels as usual. Problems that aren't due yet open as keep-sharp drills, which never move a review. Every attempt in a drill still counts toward your skill scores, and a drill that ends after three clean passes stays on Today for a day so you can see that the pattern stuck.</p>
+
   <h2 id="level">Finding your level</h2>
   <p>The <a href={ROUTES.diagnostic}>diagnostic</a> takes about 15 minutes and works without an account. It has two parts.</p>
   <p>First come eight multiple-choice questions. Each one shows a real problem from the curriculum and asks which of four patterns solves it. Six patterns are always asked: hashing, two pointers, sliding window, binary search, trees and graphs. The other two are drawn from stacks, heaps, dynamic programming and intervals. A right answer within 60 seconds counts as spotted, since you named the pattern but haven't coded it yet. A right answer that took longer counts as shaky, and a wrong answer or "I don't know this yet" means that pattern is where you start.</p>

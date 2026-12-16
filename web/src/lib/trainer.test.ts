@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ROOT } from "./test-util";
 import { moduleOneStart } from "./diagnostic";
+import { drillEvent } from "./pattern-drill";
 import { createTrainer } from "./trainer";
 
 const catalogText = readFileSync(join(ROOT, "public/data/catalog.json"), "utf8");
@@ -38,6 +39,17 @@ describe("trainer", () => {
     expect(t.placement("").needs).toBeTypeOf("boolean");
     expect(t.interviewPick("", 2, 7, { now: NOW, tz: "UTC" })).toHaveLength(2);
     expect(() => createTrainer("{")).toThrow();
+  });
+
+  it("runs a pattern drill from its start event to a first pick", () => {
+    expect(t.patternDrill("", { now: NOW })).toBeNull();
+    const start = drillEvent(t, "arrays_and_hashing/hashing", "start", NOW);
+    const d = t.patternDrill(`${start}\n`, { now: NOW + 1000 });
+    expect(d).toMatchObject({ module: "arrays_and_hashing", technique: "hashing", streak: 0, stuck_ms: null, need: 3 });
+    expect(d?.next?.problem.difficulty).toBe("easy");
+    expect(d?.next?.mode).toBe("practice");
+    const stopped = `${start}\n${drillEvent(t, "arrays_and_hashing/hashing", "stop", NOW + 2000)}\n`;
+    expect(t.patternDrill(stopped, { now: NOW + 3000 })).toBeNull();
   });
 
   it("counts a skipped diagnostic as done, starting at module 1", () => {

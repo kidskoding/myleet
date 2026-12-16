@@ -13,6 +13,7 @@ import type {
   AttemptFeedback,
   Habits,
   MistakeProfile,
+  PatternDrill,
   Plan,
   PlanFixes,
   PlanSettings,
@@ -60,6 +61,8 @@ export interface TrainerApi {
   habits(events: string, opts?: When & { limit?: number }): Habits;
   /** How the learner's code tends to fail, from the tests that failed in four weeks. */
   mistakes(events: string, opts?: When): MistakeProfile;
+  /** The pattern drill in progress or finished last, or null. */
+  patternDrill(events: string, opts?: When): PatternDrill | null;
   /** What one attempt changed for its technique; null when it isn't a finished attempt. */
   attemptFeedback(events: string, attempt: string, opts?: When): AttemptFeedback | null;
   /** Lines to append after fetching a LeetCode profile, plus the one-time summary. `reconnect` clears old markers first. */
@@ -102,6 +105,7 @@ export function createTrainer(catalogText: string, module?: WasmInput): TrainerA
     planFixes: (ev, settings, o = {}) => parse(t.plan_fixes(ev, settings ? JSON.stringify(settings) : "", now(o.now), o.tz ?? "")),
     habits: (ev, o = {}) => parse(t.habits(ev, now(o.now), o.tz ?? "", o.limit ?? 3)),
     mistakes: (ev, o = {}) => parse(t.mistakes(ev, now(o.now))),
+    patternDrill: (ev, o = {}) => parse(t.pattern_drill(ev, now(o.now), o.tz ?? "")),
     attemptFeedback: (ev, attempt, o = {}) => parse(t.attempt_feedback(ev, attempt, now(o.now), o.tz ?? "")),
     leetcodeImport: (ev, profile, o = {}) => parse(t.leetcode_import(ev, JSON.stringify(profile), now(o.now), o.tz ?? "", o.reconnect ?? false)),
     leetcode: (ev) => parse(t.leetcode(ev)),

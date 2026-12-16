@@ -47,13 +47,15 @@ import { appendEvent, loadDraft, readEvents, saveDraft, type Draft } from "../..
 import { failedTests } from "../../lib/mistakes";
 import { getRunner, PYODIDE_URL, stoppedOnLargeInput, type RunInput, type RunResult } from "../../lib/runner";
 import type { TrainerApi } from "../../lib/trainer";
-import type { Mode, Plan, ProblemFiles, ProblemMeta, State } from "../../lib/types";
+import type { Mode, PatternDrill, Plan, ProblemFiles, ProblemMeta, State } from "../../lib/types";
 import type { ResultAttempt, ResultExtras } from "../../lib/ui/workspace-personal";
 import { markCompanies } from "../../lib/ui/emphasis";
 import { spacingNote } from "../../lib/sheet-note";
 import { signupHref } from "../../lib/access";
 import { companyPracticeContext, type PracticeContext } from "../../lib/practice-context";
-import { ROUTES } from "../../lib/routes";
+import { ROUTES, skillHref } from "../../lib/routes";
+import { sentenceCase } from "../../lib/display";
+import { drillKey, drillLine, drillNextHref, isRunning, PATTERN_PARAM, streakText } from "../../lib/pattern-drill";
 import { icon } from "./icons";
 import { climb, ladderRung, renderLadder } from "./ladder";
 import { setupPanes, type Panes } from "./panes";
@@ -82,6 +84,8 @@ export interface MountOptions {
   /** Where the back arrow and "Back to Today" go. */
   backHref?: string;
   practiceContext?: PracticeContext;
+  /** The pattern drill (module/technique) this problem was opened from. */
+  patternDrill?: string;
   /**
    * Personalization hooks (the shared `lib/ui` reason line and "What this changes" renderers
    * plug in here). Without them the workspace writes a plain reason line and pace line.
@@ -128,7 +132,8 @@ export async function mountFromPage(personal: Pick<MountOptions, "renderReason" 
       a.title = `Back to ${context.title}`;
     }
   }
-  void mountWorkspace(root, { mode, backHref, ...personal, ...(context ? { practiceContext: context } : {}) });
+  const pattern = !context && (mode === "practice" || mode === "drill") ? q.get(PATTERN_PARAM) : null;
+  void mountWorkspace(root, { mode, backHref, ...personal, ...(context ? { practiceContext: context } : {}), ...(pattern ? { patternDrill: pattern } : {}) });
 }
 
 export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {}): Promise<void> {
@@ -228,6 +233,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       trainer = t;
       events = await readEvents();
       if (interview && !opts.targetSecs) targetMs = t.interviewRules().round_secs * 1000;
+      showDrillNav();
       return t;
     })
     .catch(() => null);
@@ -761,6 +767,29 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     if (restoreFocus) editor.focus();
   }
 
+  /** The pattern drill this problem was opened from, while it runs or right after this problem finished it. */
+  function patternDrill(): PatternDrill | null {
+    if (!opts.patternDrill || !trainer) return null;
+    try {
+      const d = trainer.patternDrill(events);
+      if (!d || drillKey(d) !== opts.patternDrill) return null;
+      // A finished drill counts here only when this problem's pass is the one that finished it.
+      return isRunning(d) || (d.steps.at(-1)?.problem.id === id && Date.now() - (d.stuck_ms ?? 0) < 3_600_000) ? d : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function showDrillNav() {
+    const d = patternDrill();
+    if (!d || !isRunning(d) || context) return;
+    const nav = h("nav", { class: "practice-nav", "aria-label": "Pattern drill" },
+      h("a", { class: "practice-source", href: skillHref(d.module, d.technique) }, `${sentenceCase(d.technique_title)} drill`),
+      h("span", { class: "practice-position" }, streakText(d)),
+    );
+    root.querySelector(".wbar")?.append(nav);
+  }
+
   function nextHref(): string {
     if (context) return context.next?.href ?? context.backHref;
     if (!trainer) return backHref;
@@ -845,9 +874,15 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const changes = h("div", { class: "changes", "data-changes": "" });
     if (opts.renderChanges && trainer) opts.renderChanges(changes, { problem: id, events, trainer, before, after });
     const lad = h("span", { class: "ladder" });
-    const nx = context ? (context.next ? { ...context.next, reason: `Next in the ${context.title} set` } : null) : extras?.next;
-    const end = context ? null : extras?.end;
-    const next = end
+    // A pattern drill picks its own next problem, and says so when three clean passes end it.
+    const pd = patternDrill();
+    const pdHref = pd && drillNextHref(pd);
+    const drillNext = pd?.next && pdHref ? { href: pdHref, title: pd.next.problem.title, reason: `${streakText(pd)}. ${pd.next.reason}` } : null;
+    const nx = context ? (context.next ? { ...context.next, reason: `Next in the ${context.title} set` } : null) : pd ? drillNext : extras?.next;
+    const end = context || pd ? null : extras?.end;
+    const next = pd && !drillNext
+      ? h("a", { class: "btn btn-primary", href: ROUTES.today }, "Back to Today ", h("kbd", {}, "↵"))
+      : end
       ? h("a", { class: "btn btn-primary", href: end.tomorrowHref }, "See tomorrow ", h("kbd", {}, "↵"))
       : nx
         ? h("a", { class: "btn btn-primary", href: nx.href }, h("span", { class: "nx-title" }, `Next: ${nx.title}`), " ", h("kbd", {}, "↵"))
@@ -862,6 +897,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
         h("h2", {}, title, mastered ? h("span", { class: "tag tag-pass mtag" }, "Mastered") : null),
         extras?.note ? h("p", { html: markCompanies(extras.note, extras.marks).value }) : h("p", {}, body),
         extras?.change ? h("p", { class: "adapt", html: markCompanies(extras.change, extras.marks).value }) : null,
+        pd && !drillNext ? h("p", { class: "adapt" }, drillLine(pd)) : null,
         changes,
         end ? h("p", { class: "endnote" }, end.text) : null,
       ),

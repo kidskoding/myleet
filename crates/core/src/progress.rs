@@ -32,6 +32,8 @@ pub mod kind {
     /// A finished mock round: its summary as JSON in `result`, so it syncs with the account.
     /// The round's own problems are recorded on their attempts; this line is not one.
     pub const MOCK_DONE: &str = "mock_done";
+    /// A pattern drill started or stopped (see `pattern`); not an attempt.
+    pub const PATTERN_DRILL: &str = "pattern_drill";
 }
 
 pub mod mode {

@@ -12,8 +12,10 @@ import { loadCatalog } from "../lib/catalog";
 import { bold } from "../lib/ui/emphasis";
 import { dateOf, isoDay, weekdayIndex, DAY_LONG } from "../lib/schedule";
 import { actionHref, CARDS_SHOWN, causeCounts, CAUSE_WORD, inPlanOn, skillsState, spotList } from "../lib/skills-view";
-import { loadTrainer } from "../lib/trainer";
-import type { HabitStat, MistakeProfile, Plan, Skill, SkillAction } from "../lib/types";
+import { loadTrainer, type TrainerApi } from "../lib/trainer";
+import type { HabitStat, MistakeProfile, PatternDrill, Plan, Skill, SkillAction } from "../lib/types";
+import { drillEvent, drillKey, drillNextHref, isRunning, startDrill, streakText } from "../lib/pattern-drill";
+import { midSentence } from "../lib/schedule";
 import { bar, tag } from "../lib/ui/bits";
 import { html, render, type SafeHtml } from "../lib/ui/html";
 import { errorPanel } from "../lib/ui/overlay";
@@ -30,6 +32,10 @@ interface Ctx {
   /** The latest diagnostic, and `read` once paint decides the page should show it. */
   all: DiagnosticRead | null;
   read: DiagnosticRead | null;
+  t: TrainerApi;
+  events: string;
+  /** The pattern drill in progress, if any. */
+  drill: PatternDrill | null;
 }
 
 const MODE_KEY = "myleet:skills-mode";
@@ -102,9 +108,31 @@ function spotCard(c: Ctx, s: Skill, i: number, compact: boolean): SafeHtml {
             whenPlanned(c, step) ? html`<p>${whenPlanned(c, step)}</p>` : ""
           }</div>`
         : html`<p class="fineprint">Keep going: the next attempt sharpens this read</p>`}
-      ${alts.length ? html`<ul class="alts" aria-label="Other options">${alts.slice(0, 2).map((a) => html`<li>${icon(ACTION_ICON[a.kind])}<a href="${actionHref(s, a)}">${a.title}<small>${a.reason}</small></a><span class="m">${a.minutes}m</span></li>`)}</ul>` : ""}
+      <ul class="alts" aria-label="Other options">${alts.slice(0, 2).map((a) => html`<li>${icon(ACTION_ICON[a.kind])}<a href="${actionHref(s, a)}">${a.title}<small>${a.reason}</small></a><span class="m">${a.minutes}m</span></li>`)}${drillRow(c, s)}</ul>
     </div>
   </article></li>`;
+}
+
+/** Problems from this technique until three clean passes in a row, or the drill already running on it. */
+function drillRow(c: Ctx, s: Skill): SafeHtml {
+  const key = drillKey(s);
+  const running = isRunning(c.drill) ? c.drill : null;
+  if (running && drillKey(running) === key) {
+    const href = drillNextHref(running);
+    return href && running.next
+      ? html`<li>${icon("target")}<a href="${href}">Continue the drill<small>${streakText(running)}. Next is ${running.next.problem.title}</small></a><span class="m"></span></li>`
+      : html``;
+  }
+  let preview: PatternDrill | null = null;
+  try {
+    preview = c.t.patternDrill(`${c.events}${drillEvent(c.t, key, "start")}\n`);
+  } catch {
+    return html``;
+  }
+  const href = preview && drillNextHref(preview);
+  if (!preview?.next || !href) return html``;
+  const swap = running ? `. This replaces your ${midSentence(running.technique_title)} drill` : "";
+  return html`<li>${icon("target")}<a href="${href}" data-drill="${key}">Drill this pattern<small>Problems from this pattern until you pass ${preview.need} clean in a row. The first is ${preview.next.problem.title}${swap}</small></a><span class="m"></span></li>`;
 }
 
 function mapCell(s: Skill, low: boolean): SafeHtml {
@@ -309,6 +337,19 @@ function onClick(e: MouseEvent): void {
   const m = t.closest<HTMLElement>("[data-mode]");
   if (t.closest("[data-detail] [data-close]")) return closeDetail();
   if (open?.dataset.open) return openDetail(open.dataset.open);
+  const drill = t.closest<HTMLAnchorElement>("a[data-drill]");
+  if (drill && ctx && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
+    e.preventDefault();
+    const c = ctx;
+    void startDrill(c.t, drill.dataset.drill ?? "")
+      .then((d) => {
+        location.href = (d && drillNextHref(d)) ?? drill.href;
+      })
+      .catch(() => {
+        location.href = drill.href;
+      });
+    return;
+  }
   if (m) {
     try {
       localStorage.setItem(MODE_KEY, m.dataset.mode ?? "weak");
@@ -387,7 +428,13 @@ async function init(): Promise<void> {
     } catch {
       all = null;
     }
-    ctx = { skills, plan, today: isoDay(now), mistakes, titles, all, read: null };
+    let drill: PatternDrill | null = null;
+    try {
+      drill = t.patternDrill(events, { now: now.getTime() });
+    } catch {
+      drill = null;
+    }
+    ctx = { skills, plan, today: isoDay(now), mistakes, titles, all, read: null, t, events, drill };
     paint();
     const hash = decodeURIComponent(location.hash.slice(1));
     if (hash.includes("/")) openDetail(hash);
