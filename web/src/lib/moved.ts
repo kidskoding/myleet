@@ -17,11 +17,14 @@ export function carried(key: string): boolean {
   return key.startsWith("myleet") && key !== "myleet:me";
 }
 
-/** Self-contained. The same page on the new address, with the hand-off token when there is one. */
+/** Self-contained. The same page on the new address, with this browser's own hand-off token and never one from the link. */
 export function movedUrl(site: string, path: string, search: string, hash: string, token: string | null): string {
-  let query = search;
-  if (token) query = (query ? query + "&" : "?") + "handoff=" + token;
-  return site + path + query + hash;
+  const parts = search
+    .replace(/^\?/, "")
+    .split("&")
+    .filter((p) => p && p.split("=")[0] !== "handoff");
+  if (token) parts.push("handoff=" + token);
+  return site + path + (parts.length ? "?" + parts.join("&") : "") + hash;
 }
 
 /** Self-contained. The token in a new-address URL, if it carries one. */
@@ -133,12 +136,15 @@ export function movedBoot(site: string, legacy: string, f: Fns): void {
 
   const token = location.origin === site ? f.handoffToken(location.search) : null;
   if (!token) return;
-  root.style.visibility = "hidden";
   const clean = () => {
     const u = new URL(location.href);
     u.searchParams.delete("handoff");
     location.replace(u.href);
   };
+  // Only the old page itself may hand progress over, so a token planted in a link is dropped unread.
+  const ref = document.referrer;
+  if (ref !== legacy && !ref.startsWith(legacy + "/")) return clean();
+  root.style.visibility = "hidden";
 
   const unpackLocal = (kv: Record<string, unknown>) => {
     for (const k of Object.keys(kv)) {

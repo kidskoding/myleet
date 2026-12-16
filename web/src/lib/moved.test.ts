@@ -21,11 +21,13 @@ function memoryStorage(): Storage {
   };
 }
 
-function page(href: string) {
+const FROM_OLD = `${LEGACY_ORIGIN}/`;
+
+function page(href: string, referrer = "") {
   const u = new URL(href);
   const replace = vi.fn<(to: string) => void>();
   vi.stubGlobal("location", { origin: u.origin, pathname: u.pathname, search: u.search, hash: u.hash, href, replace });
-  vi.stubGlobal("document", { documentElement: { style: { visibility: "" } } });
+  vi.stubGlobal("document", { referrer, documentElement: { style: { visibility: "" } } });
   return replace;
 }
 
@@ -83,6 +85,12 @@ describe("moved helpers", () => {
     expect(movedUrl(SITE, "/plan", "", "", null)).toBe("https://myleet.dev/plan");
     expect(movedUrl(SITE, "/p/two-sum", "?lang=java", "#notes", TOKEN)).toBe(`https://myleet.dev/p/two-sum?lang=java&handoff=${TOKEN}#notes`);
     expect(movedUrl(SITE, "/", "", "", TOKEN)).toBe(`https://myleet.dev/?handoff=${TOKEN}`);
+  });
+
+  it("drops a token that came in with the link", () => {
+    const planted = "cd".repeat(32);
+    expect(movedUrl(SITE, "/", `?handoff=${planted}`, "", null)).toBe("https://myleet.dev/");
+    expect(movedUrl(SITE, "/plan", `?a=1&handoff=${planted}&b=2`, "", TOKEN)).toBe(`https://myleet.dev/plan?a=1&b=2&handoff=${TOKEN}`);
   });
 
   it("reads only a well-formed token", () => {
@@ -144,7 +152,7 @@ describe("moving a browser over", () => {
     // The new address: a fresh browser profile for that origin.
     vi.stubGlobal("indexedDB", new IDBFactory());
     vi.stubGlobal("localStorage", memoryStorage());
-    const replace2 = page(`https://myleet.dev/plan?handoff=${TOKEN}`);
+    const replace2 = page(`https://myleet.dev/plan?handoff=${TOKEN}`, FROM_OLD);
     const fetcher = vi.fn(async () => new Response(body, { status: 200 }));
     vi.stubGlobal("fetch", fetcher);
     movedBoot(SITE, LEGACY_ORIGIN, fns);
@@ -164,7 +172,7 @@ describe("moving a browser over", () => {
     db.close();
     localStorage.setItem("myleet-theme", "latte");
     const handoff = { ls: { "myleet-theme": "mocha", "myleet:streak": "2" }, kv: { events: theirs, meta: { version: 1, dirty: false }, "draft:a": { code: "old", savedAt: 1 } } };
-    const replace = page(`https://myleet.dev/?handoff=${TOKEN}`);
+    const replace = page(`https://myleet.dev/?handoff=${TOKEN}`, FROM_OLD);
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(handoff), { status: 200 })));
     movedBoot(SITE, LEGACY_ORIGIN, fns);
     await settle();
@@ -185,11 +193,22 @@ describe("moving a browser over", () => {
   });
 
   it("opens the page anyway when the token was already used", async () => {
-    const replace = page(`https://myleet.dev/learn?handoff=${TOKEN}`);
+    const replace = page(`https://myleet.dev/learn?handoff=${TOKEN}`, FROM_OLD);
     vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 404 })));
     movedBoot(SITE, LEGACY_ORIGIN, fns);
     await settle();
     expect(replace).toHaveBeenCalledWith("https://myleet.dev/learn");
+  });
+
+  it("ignores a token that did not come from the old page", async () => {
+    const replace = page(`https://myleet.dev/plan?handoff=${TOKEN}`, "https://evil.example/");
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    movedBoot(SITE, LEGACY_ORIGIN, fns);
+    await settle();
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(localStorage.length).toBe(0);
+    expect(replace).toHaveBeenCalledWith("https://myleet.dev/plan");
   });
 
   it("does nothing on other addresses", async () => {
