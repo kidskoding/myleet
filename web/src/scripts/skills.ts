@@ -10,13 +10,12 @@ import { diagnosticRead, UNSTARTED_PLACED, readFor, readForModule, showRead, sin
 import { problemHref, ROUTES } from "../lib/routes";
 import { loadCatalog } from "../lib/catalog";
 import { bold } from "../lib/ui/emphasis";
-import { dateOf, isoDay, weekdayIndex, DAY_LONG } from "../lib/schedule";
+import { dateOf, isoDay, midSentence, weekdayIndex, DAY_LONG } from "../lib/schedule";
 import { actionHref, CARDS_SHOWN, causeCounts, CAUSE_WORD, inPlanOn, skillsState, spotList } from "../lib/skills-view";
 import { loadTrainer, type TrainerApi } from "../lib/trainer";
 import type { HabitStat, MistakeProfile, PatternDrill, Plan, Skill, SkillAction } from "../lib/types";
 import { drillEvent, drillKey, drillNextHref, isRunning, startDrill, streakText } from "../lib/pattern-drill";
-import { midSentence } from "../lib/schedule";
-import { bar, tag } from "../lib/ui/bits";
+import { bar, plural, tag } from "../lib/ui/bits";
 import { html, render, type SafeHtml } from "../lib/ui/html";
 import { errorPanel } from "../lib/ui/overlay";
 import { icon, type IconName } from "../lib/ui/icons";
@@ -253,7 +252,7 @@ function paint(): void {
   if (state === "empty") {
     render(
       el,
-      html`${back}<header class="head"><div><h1>Skills</h1>${c.read ? html`<p class="lede">Your diagnostic gave a first read on ${c.read.topics.length} patterns. Every attempt from here adds to it</p>` : ""}</div></header>
+      html`${back}<header class="head"><div><h1>Skills</h1>${c.read ? html`<p class="lede">Your diagnostic gave a first read on ${plural(c.read.topics.length, "pattern")}. Every attempt from here adds to it</p>` : ""}</div></header>
       ${diagnosticSection(c)}
       <div class="panel empty"><div><h2>Weak spots show up after about 10 attempts</h2><p>You've made ${total} so far. Each attempt records how it went: clean, a hint, over time, or a miss, and where it went wrong. Once a technique has a few, this page says what's holding it back and what to do about it</p><div style="margin-top:var(--space-5)"><a class="btn btn-primary" href="${ROUTES.today}">Practice on Today</a></div></div>
         <div><h3>What it looks for</h3><ol><li><b>Can't start.</b> No test passed before you stopped</li><li><b>Wrong approach.</b> You needed a hint or a restart to find the idea</li><li><b>Edge cases.</b> Most tests passed; an empty input or a boundary failed</li><li><b>Too slow.</b> Clean, but past the time target</li><li><b>Forgetting.</b> Clean once, then missed on a later review</li></ol></div></div>

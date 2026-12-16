@@ -81,6 +81,23 @@ describe("diagnostic read on Skills", () => {
     expect(c.problems.find((p) => p.id === stepFor(c, trees, "spotted", diag, 0, new Set(), null)!.problem)?.difficulty).toBe("medium");
     expect(c.problems.find((p) => p.id === stepFor(c, trees, "strong", diag, 0, new Set(), null)!.problem)?.difficulty).toBe("medium");
     expect(c.problems.find((p) => p.id === stepFor(c, trees, "strong", medium()[0]!.id, 0, new Set(), null)!.problem)?.difficulty).toBe("hard");
+    // With every easy one tried, a shaky pattern moves up a level rather than claiming nothing is left.
+    const up = stepFor(c, trees, "shaky", diag, 0, new Set(easy().map((p) => p.id)), null)!;
+    expect(c.problems.find((p) => p.id === up.problem)?.difficulty).toBe("medium");
+    expect(up.reason).toBe("One you haven't tried yet, to keep building the pattern");
+  });
+
+  it("calls a spotted answer answered, even when an abandoned run coded the same problem", () => {
+    const p = medium(window)[0]!.id;
+    const evs = [...run(T0 - 20 * 60_000, p, "placement", true, 9), done(T0)];
+    expect(findingOf({ problem: p, outcome: "spotted" }, evs, 0, T0).source).toBe("answered");
+  });
+
+  it("counts practice from older events with no mode, and leaves out imported solves", () => {
+    const e = easy()[0]!.id;
+    const evs = [done(T0), ...run(T0 + DAY, e, "", true, 3), ...run(T0 + 2 * DAY, e, "leetcode", true, 3)];
+    const read = diagnosticRead(c, [item("tree dfs or bfs", medium()[0]!.id, "failed", "start here")], evs, null)!;
+    expect(read.topics[0]!.since).toEqual({ attempts: 1, clean: 1 });
   });
 
   it("finds the read for a technique and a map row", () => {

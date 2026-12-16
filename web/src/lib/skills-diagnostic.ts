@@ -51,7 +51,8 @@ export interface DiagnosticRead {
   topics: TopicRead[];
 }
 
-const PRACTICE = new Set(["practice", "drill", "interview"]);
+/** Modes the core leaves out of practice history; anything else, older blank modes too, counts. */
+const NOT_PRACTICE = new Set(["placement", "checkpoint", "leetcode"]);
 const OUTCOME_GRADE: Record<string, Grade> = { clean: "clean", spotted: "clean", hinted: "hinted", failed: "failed", skipped: "skipped" };
 
 /** The diagnostic topic a result row names, or a stand-in built from its module for older runs. */
@@ -68,6 +69,7 @@ export const covers = (t: Topic, module: string, technique: string): boolean => 
 /** Coded or answered, from the placement attempts between the previous diagnostic and this one. */
 export function findingOf(it: Pick<Item, "problem" | "outcome">, evs: Ev[], from: number, to: number): Finding {
   const grade = OUTCOME_GRADE[it.outcome] ?? "failed";
+  if (it.outcome === "spotted") return { source: "answered", grade };
   const coded = attempts(evs)
     .filter((a) => a.mode === "placement" && a.problem === it.problem && a.start >= from && a.start <= to)
     .sort((a, b) => (b.end ?? b.start) - (a.end ?? a.start))[0];
@@ -88,9 +90,10 @@ function plannedIn(plan: Plan | null, ids: Set<string>): { problem: string; date
 
 const LEVELS: Difficulty[] = ["easy", "medium", "hard"];
 
-/** The first problem at `want` (or the nearest level below it) the learner hasn't tried. */
+/** The first problem at `want` the learner hasn't tried, else the nearest level below, then above. */
 function untried(c: Catalog, t: Topic, want: Difficulty, tried: Set<string>): ProblemMeta | null {
-  for (const level of LEVELS.slice(0, LEVELS.indexOf(want) + 1).reverse()) {
+  const i = LEVELS.indexOf(want);
+  for (const level of [...LEVELS.slice(0, i + 1).reverse(), ...LEVELS.slice(i + 1)]) {
     const p = topicProblems(c, t, [level]).find((x) => !tried.has(x.id));
     if (p) return p;
   }
@@ -125,7 +128,8 @@ export function stepFor(c: Catalog, t: Topic, level: Level, diagProblem: string,
         ? ["medium", "You named the pattern, so code one to show you can build it"]
         : ["easy", "Start with an easy one to make the pattern steady"];
   const p = untried(c, t, want, skip);
-  return p ? problemStep(p, reason, null) : null;
+  if (!p) return null;
+  return problemStep(p, p.difficulty === want ? reason : "One you haven't tried yet, to keep building the pattern", null);
 }
 
 /**
@@ -135,7 +139,7 @@ export function stepFor(c: Catalog, t: Topic, level: Level, diagProblem: string,
 export function practiceSince(evs: Ev[], ids: Set<string>, at: number, targetSecs: (id: string) => number): { attempts: number; clean: number } {
   const by = new Map<string, { problem: string; start: number; passed: boolean; gaveUp: boolean; left: boolean; ran: boolean; helped: boolean; ms: number | null }>();
   for (const e of evs) {
-    if (!e.attempt || !ids.has(e.problem) || !PRACTICE.has(e.mode)) continue;
+    if (!e.attempt || !ids.has(e.problem) || NOT_PRACTICE.has(e.mode)) continue;
     let a = by.get(e.attempt);
     if (!a) {
       if (e.t <= at) continue;
