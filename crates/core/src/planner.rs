@@ -44,8 +44,11 @@ const REVIEW_ONLY_DAYS: i64 = 2;
 /// Kept free of reviews each day (outside the review-only days) so a new problem always
 /// fits; a backlog then clears over a few more days instead of crowding out new work.
 const NEW_RESERVE_MINUTES: u32 = 25;
-/// Days shorter than this go to reviews alone, since one new problem would take most of it.
+/// Days shorter than this can't hold a review and a new problem, so they take turns: a day
+/// after one without new work keeps room for a new problem, and its reviews wait a day.
 const NEW_RESERVE_MIN_CAP: u32 = 45;
+/// On those short days, reviews overdue by more than this many days take the day back.
+const SHORT_DAY_SLIP_DAYS: i64 = 2;
 /// On an interview day with a known time: at most this much review, ending this long before it.
 const WARMUP_MINUTES: u32 = 20;
 const WARMUP_GAP_MINUTES: u32 = 60;
@@ -399,7 +402,8 @@ pub struct Coverage {
     #[serde(default)]
     pub mastered_now: usize,
     pub projected: usize,
-    /// `on_track` or `behind`.
+    /// `on_track`, `behind` (short at the interview date) or `open` (short at the end of a
+    /// plan with no date, which keeps going after it).
     pub status: String,
     pub behind_by: usize,
     pub mastery: f64,
@@ -1738,6 +1742,8 @@ fn build_with(
 
     let mut days = Vec::new();
     let mut day = today;
+    // Whether the last day with practice time placed new work, for short days' turns.
+    let mut last_had_new = false;
     while day < end {
         let off = days_off.contains(&day);
         let mut windows: Vec<(u32, u32)> = Vec::new();
@@ -1827,22 +1833,33 @@ fn build_with(
             .find(|d| **d >= day)
             .map(|d| days_between(day, *d));
         let review_only = days_left.is_some_and(|n| n <= REVIEW_ONLY_DAYS);
-        // Reviews leave room for one new problem, so every day mixes the two.
-        let review_cap = if review_only || cap < NEW_RESERVE_MIN_CAP {
-            cap
-        } else {
-            cap - NEW_RESERVE_MINUTES
-        };
-        let fits_review =
-            |used: u32, m: u32| used + m <= review_cap || (used == 0 && cap > 0 && m <= room);
-
-        // 1. Due reviews, most overdue first. Ones that don't fit roll to the next day.
         let mut due: Vec<(i64, usize, Sim)> = sim
             .iter()
             .filter(|(_, s)| s.due <= day)
             .map(|(&p, s)| (days_between(s.due, day), p, *s))
             .collect();
         due.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
+        let new_left =
+            settings
+                .new_per_day
+                .saturating_sub(if day == today { new_today } else { 0 })
+                > 0;
+        // A short day takes its turn at new work unless reviews have waited too long.
+        let new_turn = cap < NEW_RESERVE_MIN_CAP
+            && !last_had_new
+            && new_left
+            && due.first().is_none_or(|d| d.0 <= SHORT_DAY_SLIP_DAYS);
+        // Reviews leave room for one new problem, so every day mixes the two.
+        let review_cap = if review_only || (cap < NEW_RESERVE_MIN_CAP && !new_turn) {
+            cap
+        } else {
+            cap.saturating_sub(NEW_RESERVE_MINUTES)
+        };
+        let fits_review = |used: u32, m: u32| {
+            used + m <= review_cap || (used == 0 && cap > 0 && m <= room && !new_turn)
+        };
+
+        // 1. Due reviews, most overdue first. Ones that don't fit roll to the next day.
         let mut today_problems: HashSet<usize> = HashSet::new();
         for (_, pi, s) in due {
             let p = &c.problems()[pi];
@@ -2457,6 +2474,12 @@ fn build_with(
                 moved_from,
             });
         }
+        if day_cap > 0 {
+            last_had_new = sessions
+                .iter()
+                .flat_map(|s| &s.items)
+                .any(|i| i.kind == ItemKind::New);
+        }
         done_actions.sort_unstable();
         for pos in done_actions.into_iter().rev() {
             pending.remove(pos);
@@ -2488,7 +2511,10 @@ fn build_with(
             &c.modules[s.module].techniques[s.technique],
         );
         let projected = s.seen + t.placed;
-        let behind_by = t.goal.saturating_sub(projected);
+        // Without a date there's nothing to be late for: a goal past the four weeks is
+        // still open, not behind.
+        let short = t.goal.saturating_sub(projected);
+        let behind_by = if interview.is_some() { short } else { 0 };
         forecast.push(Coverage {
             module: m.id.clone(),
             technique: tech.id.clone(),
@@ -2509,7 +2535,14 @@ fn build_with(
                 })
                 .count(),
             projected,
-            status: if behind_by == 0 { "on_track" } else { "behind" }.into(),
+            status: if short == 0 {
+                "on_track"
+            } else if behind_by > 0 {
+                "behind"
+            } else {
+                "open"
+            }
+            .into(),
             behind_by,
             mastery: s.mastery,
             confidence: s.confidence,
@@ -3480,7 +3513,7 @@ fn summarize(all: &[Day], forecast: &[Coverage], today: Date, interview: Option<
         (Some(n), Some(d)) => format!("{n} days to {}", d.strftime("%b %-d")),
         _ => format!("Next {} days", days.len()),
     };
-    let tail = if forecast.is_empty() {
+    let tail = if forecast.is_empty() || interview.is_none() {
         String::new()
     } else if behind.is_empty() {
         format!(" On track for all {} target techniques.", forecast.len())
@@ -4063,6 +4096,82 @@ mod tests {
             "{}",
             p.summary.headline
         );
+    }
+
+    #[test]
+    fn short_days_take_turns_between_new_work_and_reviews() {
+        // Yesterday's pass is due today; 30 minutes holds a new problem or a review, not both.
+        let events = pass("p-one", "a", at(11, 13, 19), 10);
+        let p = run(
+            &events,
+            &settings(r#"{"daily_minutes":30,"new_per_day":1}"#),
+            at(11, 14, 8),
+        );
+        let kinds = |d: &Day| -> Vec<ItemKind> {
+            d.sessions
+                .iter()
+                .flat_map(|s| &s.items)
+                .map(|i| i.kind)
+                .collect()
+        };
+        assert_eq!(kinds(&p.days[0]), vec![ItemKind::New], "{:?}", p.days[0]);
+        assert!(
+            kinds(&p.days[1]).contains(&ItemKind::Review),
+            "the review waits one day: {:?}",
+            p.days[1]
+        );
+        for d in &p.days {
+            assert!(d.minutes <= 30, "{} plans {} minutes", d.date, d.minutes);
+        }
+    }
+
+    #[test]
+    fn short_days_give_reviews_back_once_they_wait_too_long() {
+        // Due Nov 7, a week overdue: the review comes first, not another new problem.
+        let events = pass("p-one", "a", at(11, 6, 19), 10);
+        let p = run(
+            &events,
+            &settings(r#"{"daily_minutes":30,"new_per_day":1}"#),
+            at(11, 14, 8),
+        );
+        let first: Vec<ItemKind> = p.days[0]
+            .sessions
+            .iter()
+            .flat_map(|s| &s.items)
+            .map(|i| i.kind)
+            .collect();
+        assert_eq!(first, vec![ItemKind::Review]);
+    }
+
+    #[test]
+    fn a_plan_with_no_date_is_never_behind() {
+        // Ten minutes on Sundays reaches no goal in four weeks, but there's no date to miss.
+        let s = settings(
+            r#"{"daily_minutes":10,"availability":[{"days":["sun"],"start":"10:00","end":"10:10"}]}"#,
+        );
+        let p = run(&[], &s, at(11, 14, 8));
+        assert!(p.summary.on_track);
+        assert!(p.summary.behind.is_empty());
+        assert!(
+            !p.summary.headline.contains("Behind"),
+            "{}",
+            p.summary.headline
+        );
+        assert!(p.forecast.iter().all(|f| f.behind_by == 0));
+        assert!(
+            p.forecast
+                .iter()
+                .any(|f| f.status == "open" && f.projected < f.goal),
+            "{:?}",
+            p.forecast
+        );
+        assert!(
+            p.forecast
+                .iter()
+                .all(|f| (f.status == "on_track") == (f.projected >= f.goal))
+        );
+        let f = fixes(&good_catalog(), &[], &s, at(11, 14, 8), &chicago()).unwrap();
+        assert_eq!(f, Fixes::default(), "no date, nothing to fix");
     }
 
     #[test]

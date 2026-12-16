@@ -25,6 +25,13 @@ const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 /** "Graphs is on track; dynamic programming is behind by 1." from the new forecast. */
 function forecastLine(prev: Plan, next: Plan): string {
+  if (!next.interview_date) {
+    // No date, so nothing is behind: say how many topics four weeks now take to the plan's goal.
+    const at = (p: Plan) => p.forecast.filter((f) => f.status === "on_track").length;
+    const n = next.forecast.length;
+    if (!n || at(prev) === at(next)) return "";
+    return `${at(next) === n ? `All ${n}` : `${at(next)} of ${n}`} topics now reach the plan's goal in four weeks`;
+  }
   const changed = next.forecast.filter((f) => {
     const p = prev.forecast.find((x) => x.module === f.module && x.technique === f.technique);
     return p && p.behind_by !== f.behind_by;
