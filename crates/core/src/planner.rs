@@ -862,6 +862,8 @@ struct Ctx<'a> {
     interview: Option<Date>,
     /// Days since each LeetCode-imported problem was solved there.
     lc_days: &'a HashMap<String, i64>,
+    /// Problems whose last answered follow-up question was missed.
+    missed_follow_ups: &'a HashMap<String, Timestamp>,
     /// While set, other target companies sit out: only this one is named.
     prep: Option<&'a Prep>,
 }
@@ -986,6 +988,9 @@ impl Ctx<'_> {
         // A LeetCode solve is the whole story for a problem only solved there.
         if let Some(n) = self.lc_days.get(&p.id) {
             reason = format!("{}.", reason::cap(&reason::leetcode_clause(*n)));
+        }
+        if solved && s.last <= self.today && self.missed_follow_ups.contains_key(&p.id) {
+            reason = format!("{reason} {}.", crate::followup::MISSED_REASON);
         }
         // Like new work, a review says when its pattern matters for a target company.
         if let Some((co, n)) = self.company(p) {
@@ -1427,8 +1432,10 @@ fn build_with(
     let interview = interview.filter(|d| *d > today);
     let lc_days = crate::leetcode::solved_days(events, &states, today, tz);
     let preps = preps_for(c, settings, today, leads);
+    let missed_follow_ups = crate::followup::missed(events);
     let ctx = Ctx {
         lc_days: &lc_days,
+        missed_follow_ups: &missed_follow_ups,
         prep: prep_on(&preps, today).map(|i| &preps[i]),
         c,
         report: &report,
@@ -3810,6 +3817,34 @@ mod tests {
         let first = p.days.iter().flat_map(|d| &d.sessions).next().unwrap();
         assert_eq!(first.start_ms, at(11, 14, 21).as_millisecond());
         assert!(p.interview_date.is_none() && p.summary.days_left.is_none());
+    }
+
+    #[test]
+    fn a_review_says_its_follow_up_was_missed() {
+        let mut miss = crate::testutil::event(
+            at(10, 2, 19),
+            crate::progress::kind::FOLLOW_UP,
+            crate::progress::mode::PRACTICE,
+            [("id", "sorted"), ("result", "missed")]
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .into(),
+        );
+        miss.problem = "p-one".into();
+        let mut events = pass("p-one", "a", at(10, 1, 19), 5);
+        events.push(miss);
+        let s = settings(r#"{"new_per_day":0}"#);
+        let p = run(&events, &s, at(11, 14, 8));
+        let (_, review) = all_items(&p)
+            .into_iter()
+            .find(|(_, i)| i.kind == ItemKind::Review)
+            .unwrap();
+        assert!(
+            review.reason.ends_with(
+                "You missed its follow-up question last time, so it comes up again after a clean pass"
+            ),
+            "{}",
+            review.reason
+        );
     }
 
     #[test]

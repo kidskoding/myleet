@@ -21,6 +21,8 @@ struct ProblemFiles {
     test: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     solution: Option<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    follow_ups: Vec<myleet_core::followup::FollowUp>,
 }
 
 #[derive(Debug, PartialEq)]
@@ -75,6 +77,7 @@ pub fn export(c: &Catalog, out: &Path) -> io::Result<Summary> {
                 .has_solution
                 .then(|| read(&p.solution_path()))
                 .transpose()?,
+            follow_ups: p.follow_ups.clone(),
         };
         fs::write(
             out.join("problems").join(format!("{}.json", p.id)),
@@ -153,8 +156,11 @@ mod tests {
                 .unwrap();
         assert!(two["starter"].as_str().is_some_and(|s| !s.is_empty()));
         assert!(two.get("solution").is_none());
+        assert_eq!(two["follow_ups"][0]["id"], "sorted");
+        assert_eq!(two["follow_ups"][0]["habit"], "duplicates");
         let one = fs::read_to_string(out.join("problems/p-one.json")).unwrap();
         assert!(one.contains("\"solution\""));
+        assert!(!one.contains("follow_ups"));
         assert!(
             out.join("notes/curriculum/01_alpha/notes/01_a.md")
                 .is_file()

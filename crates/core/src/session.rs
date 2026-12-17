@@ -146,8 +146,12 @@ pub fn today<'a>(
         out = pick_keep_sharp(c, states, today, tz, slots as usize, report.steer.as_ref());
     }
     let lc = crate::leetcode::solved_days(events, states, today, tz);
+    let missed = crate::followup::missed(events);
     for it in &mut out {
         it.why = why(c, it, &report, &weak, &lc, today, tz);
+        if it.kind == Kind::Review && missed.contains_key(&it.problem.id) {
+            it.why = format!("{}. {}", it.why, crate::followup::MISSED_REASON);
+        }
     }
     out
 }
@@ -540,6 +544,30 @@ mod tests {
         let items = queue(&c, &states, 3);
         assert_eq!(summary(&items), "review:p-three,review:p-two,new:p-one");
         assert_eq!((items[0].overdue_days, items[1].overdue_days), (4, 0));
+    }
+
+    #[test]
+    fn a_missed_follow_up_says_so_on_the_review() {
+        let c = good_catalog();
+        let states = map(vec![("p-three", st(Status::Reviewing, 2, mid(19)))]);
+        let mut miss = event(
+            day(16),
+            kind::FOLLOW_UP,
+            mode::PRACTICE,
+            [("id", "sorted"), ("result", "missed")]
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .into(),
+        );
+        miss.problem = "p-three".into();
+        let items = today(&c, &states, day(19), &chicago(), 0, &[miss]);
+        assert!(
+            items[0]
+                .why
+                .ends_with(". You missed its follow-up question last time, so it comes up again after a clean pass"),
+            "{}",
+            items[0].why
+        );
+        assert!(!queue(&c, &states, 0)[0].why.contains("follow-up"));
     }
 
     #[test]

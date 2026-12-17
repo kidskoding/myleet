@@ -6,3 +6,23 @@ url = "https://leetcode.com/problems/valid-palindrome/"
 key_idea = "shrink from both ends while skipping non-alphanumeric characters."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "delete-one"
+ask = "What if you're allowed to delete at most one character?"
+choices = [
+  "At the first mismatch, try skipping the left or the right character",
+  "Count mismatches and allow one of them",
+  "At the first mismatch, always skip the left character",
+]
+why = "Only the two strings left after skipping either side can work, and each one gets the same two-pointer check, so it stays O(n)"
+
+[[follow_ups]]
+id = "no-copy"
+ask = "Can you check it without building a cleaned copy of the string?"
+choices = [
+  "Move each pointer past characters that aren't letters or digits",
+  "Build the copy, since strings are cheap",
+  "Reverse the string and compare",
+]
+why = "Skipping inside the loop keeps the extra space at O(1) instead of O(n)"

@@ -3,6 +3,7 @@
 
 pub mod catalog;
 pub mod checkpoint;
+pub mod followup;
 pub mod godur;
 pub mod habits;
 pub mod ical;

@@ -42,7 +42,8 @@ import {
 } from "../../lib/editor/timer";
 import { fetchProblem, loadCatalog } from "../../lib/catalog";
 import { draftId, LANG_ORDER, LANGS, pythonOnly, starterFor, type Lang } from "../../lib/langs";
-import { readPrefs, updatePrefs } from "../../lib/prefs";
+import { planSettings, readPrefs, updatePrefs } from "../../lib/prefs";
+import { signedIn } from "../../lib/account";
 import { appendEvent, loadDraft, readEvents, saveDraft, type Draft } from "../../lib/progress";
 import { failedTests } from "../../lib/mistakes";
 import { getRunner, PYODIDE_URL, stoppedOnLargeInput, type RunInput, type RunResult, type SpeedVerdict } from "../../lib/runner";
@@ -56,7 +57,9 @@ import { companyPracticeContext, type PracticeContext } from "../../lib/practice
 import { ROUTES, skillHref } from "../../lib/routes";
 import { sentenceCase } from "../../lib/display";
 import { drillKey, drillLine, drillNextHref, isRunning, PATTERN_PARAM, streakSentence, streakText } from "../../lib/pattern-drill";
+import { askedOn } from "../../lib/follow-up";
 import { icon } from "./icons";
+import { followUpCard } from "./follow-up";
 import { climb, ladderRung, renderLadder } from "./ladder";
 import { setupPanes, type Panes } from "./panes";
 import { fetchStatement, leetcodeSlug } from "./statement";
@@ -924,6 +927,8 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     // "What this changes" (diagnosis update) mounts here when the shared renderer is present.
     const changes = h("div", { class: "changes", "data-changes": "" });
     if (opts.renderChanges && trainer) opts.renderChanges(changes, { problem: id, events, trainer, before, after });
+    const clean = green && mode === "practice" && !over && attempt.hints === 0 && attempt.peeks === 0 && attempt.restarts === 0;
+    const followUp = clean && attempt.id ? followUpFor(attempt.id) : null;
     const lad = h("span", { class: "ladder" });
     // A pattern drill picks its own next problem, and says so when three clean passes end it.
     const pd = patternDrill();
@@ -958,6 +963,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
         extras?.change ? h("p", { class: "adapt", html: markCompanies(extras.change, extras.marks).value }) : null,
         pd && !drillNext ? h("p", { class: "adapt" }, drillLine(pd)) : null,
         changes,
+        followUp,
         end ? h("p", { class: "endnote" }, end.text) : null,
       ),
       h(
@@ -988,6 +994,32 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     };
     show();
     announce(`${title}. ${extras?.note ?? body}`);
+  }
+
+  /** The interviewer follow-up after a clean pass, or null when the problem has none to ask now. */
+  function followUpFor(attemptId: string): HTMLElement | null {
+    const asks = files?.follow_ups;
+    if (!trainer || !asks?.length || askedOn(events, attemptId)) return null;
+    const t = trainer;
+    try {
+      const pick = t.followUp(events, id, asks, planSettings());
+      const f = pick && asks.find((a) => a.id === pick.id);
+      if (!pick || !f) return null;
+      return followUpCard({
+        followUp: f,
+        pick,
+        seed: attemptId,
+        record: async (result) => {
+          const was = t.states(events)[id]?.due_ms;
+          events = await appendEvent(t.eventLine({ kind: "follow_up", problem: id, attempt: attemptId, mode: "practice", data: { id: f.id, result } }));
+          const due = result === "missed" && signedIn() ? t.states(events)[id]?.due_ms : null;
+          return due && (!was || due < was) ? formatDay(due) : null;
+        },
+        onSkip: () => resultSlot.querySelector<HTMLElement>(".acts .btn-primary")?.focus({ preventScroll: true }),
+      });
+    } catch {
+      return null;
+    }
   }
 
   const leftTabs = $$<HTMLButtonElement>(root, "[data-ltab]");

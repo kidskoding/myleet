@@ -206,6 +206,7 @@ pub fn attempts(events: &[Event], target: impl Fn(&str) -> SignedDuration) -> Ve
             || e.kind == kind::CHECKPOINT_DONE
             || e.kind == kind::MOCK_DONE
             || e.kind == kind::PATTERN_DRILL
+            || e.kind == kind::FOLLOW_UP
             || e.mode == mode::LEETCODE
         {
             continue;
@@ -327,10 +328,17 @@ pub fn compute_with_recall(
     finished.extend(imported.iter());
     finished.sort_by_key(|a| a.end);
     let mut recall = Recall::default();
+    let answers = crate::followup::results(events);
+    let mut answers = answers.iter().peekable();
+    let mut pending: HashMap<String, Pending> = HashMap::new();
     for a in finished {
+        while let Some(r) = answers.next_if(|r| a.end.is_some_and(|end| r.time < end)) {
+            follow_up(&mut states, &mut pending, r, tz);
+        }
         let st = states.remove(&a.problem).unwrap_or_default();
         let t = topic(&a.problem);
-        let next = if a.mode == mode::LEETCODE {
+        let check = pending.get(&a.problem).copied();
+        let mut next = if a.mode == mode::LEETCODE {
             // Only a first touch: practice already on the ladder is never reset by an import.
             if st.rung < 0 {
                 apply(st, a, tz, 1.0)
@@ -339,17 +347,110 @@ pub fn compute_with_recall(
             }
         } else if a.mode == mode::DRILL {
             soft_touch(st, a)
+        } else if check.is_some_and(|pd| pd.is_early_check(a, tz)) {
+            // The review a missed follow-up brought forward checks the problem without
+            // climbing, since it came before the gap the rung had earned.
+            pending.remove(&a.problem);
+            let rung = st.rung;
+            let mut next = apply(st, a, tz, recall.scale(t));
+            next.rung = rung;
+            next.status = status_for(rung);
+            next.due = Some(midnight_after(
+                end_of(a),
+                interval_days(rung, next.scale),
+                tz,
+            ));
+            next
         } else {
             let review = is_review(&st, a, tz);
+            if review {
+                pending.remove(&a.problem);
+            }
             let next = apply(st, a, tz, recall.scale(t));
             if review {
                 recall.record(t, a.clean);
             }
             next
         };
+        // A pass on the day of the miss reschedules from itself, so the early review is
+        // put back until a later day's pass settles it.
+        if let Some(pd) = pending.get_mut(&a.problem) {
+            pd.plain_due = next.due;
+            next.due = earlier(next.due, Some(pd.soon));
+        }
         states.insert(a.problem.clone(), next);
     }
+    for r in answers {
+        follow_up(&mut states, &mut pending, r, tz);
+    }
     (states, recall)
+}
+
+/// A missed follow-up waiting on the review it brought forward.
+#[derive(Clone, Copy)]
+struct Pending {
+    missed: Timestamp,
+    /// When that review is due.
+    soon: Timestamp,
+    /// When the problem would be due had the follow-up not been missed.
+    plain_due: Option<Timestamp>,
+}
+
+impl Pending {
+    /// A clean practice pass on a later day than the miss, before the gap the rung earned.
+    fn is_early_check(&self, a: &Attempt, tz: &TimeZone) -> bool {
+        let end = end_of(a);
+        a.clean
+            && local_day(end, tz) > local_day(self.missed, tz)
+            && self.plain_due.is_some_and(|d| end < d)
+    }
+}
+
+fn end_of(a: &Attempt) -> Timestamp {
+    a.end.expect("finished attempts have an end")
+}
+
+fn earlier(a: Option<Timestamp>, b: Option<Timestamp>) -> Option<Timestamp> {
+    match (a, b) {
+        (Some(x), Some(y)) => Some(x.min(y)),
+        (x, None) | (None, x) => x,
+    }
+}
+
+/// A missed follow-up keeps the pass but brings the problem back within
+/// `followup::GAP_DAYS`, so the question is asked again on that review. A right answer
+/// to it afterwards puts the gap back; a skip changes nothing.
+fn follow_up(
+    states: &mut HashMap<String, State>,
+    pending: &mut HashMap<String, Pending>,
+    r: &crate::followup::Answered<'_>,
+    tz: &TimeZone,
+) {
+    use crate::followup::Answer;
+    let Some(st) = states.get_mut(r.problem).filter(|s| s.rung >= 0) else {
+        return;
+    };
+    match r.answer {
+        Answer::Missed => {
+            let soon = midnight_after(r.time, crate::followup::GAP_DAYS, tz);
+            let plain_due = pending.get(r.problem).map_or(st.due, |pd| pd.plain_due);
+            pending.insert(
+                r.problem.to_string(),
+                Pending {
+                    missed: r.time,
+                    soon,
+                    plain_due,
+                },
+            );
+            st.due = earlier(st.due, Some(soon));
+        }
+        Answer::Right => {
+            if let Some(pd) = pending.remove(r.problem) {
+                st.due = pd.plain_due;
+            }
+        }
+        Answer::Skipped => {}
+    }
 }
 
 /// A finish of a problem the learner had already finished on an earlier day: the
@@ -509,6 +610,86 @@ mod tests {
         compute(events, target, |_| None, &chicago())
             .remove("p")
             .unwrap_or_default()
+    }
+
+    fn follow_up(t: Timestamp, result: &str) -> Event {
+        ev(
+            t,
+            kind::FOLLOW_UP,
+            "fu",
+            mode::PRACTICE,
+            data(&[("id", "sorted"), ("result", result)]),
+        )
+    }
+
+    #[test]
+    fn a_missed_follow_up_brings_the_problem_back_without_dropping_it() {
+        let climbed = || {
+            [
+                clean_pass(at(1, 10, 0)),
+                clean_pass(at(2, 10, 0)),
+                clean_pass(at(5, 10, 0)),
+                clean_pass(at(12, 10, 0)),
+            ]
+            .concat()
+        };
+        let st = state(&[climbed(), vec![follow_up(at(12, 10, 20), "missed")]].concat());
+        assert_eq!((st.rung, st.due), (3, Some(local_midnight(15))));
+        // A right answer or a skip leaves the 14-day gap alone.
+        for result in ["right", "skipped"] {
+            let st = state(&[climbed(), vec![follow_up(at(12, 10, 20), result)]].concat());
+            assert_eq!(st.due, Some(local_midnight(26)), "{result}");
+        }
+        // The early review checks it without climbing, then the usual gap starts from it.
+        let st = state(
+            &[
+                climbed(),
+                vec![follow_up(at(12, 10, 20), "missed")],
+                clean_pass(at(15, 10, 0)),
+            ]
+            .concat(),
+        );
+        assert_eq!((st.rung, st.due), (3, Some(local_midnight(29))));
+        // Coming back on or after the gap it would have had climbs as usual.
+        let st = state(
+            &[
+                climbed(),
+                vec![follow_up(at(12, 10, 20), "missed")],
+                clean_pass(at(27, 10, 0)),
+            ]
+            .concat(),
+        );
+        assert_eq!(st.rung, 4);
+        // Passing again on the same day doesn't push the early review back out.
+        let st = state(
+            &[
+                climbed(),
+                vec![follow_up(at(12, 10, 20), "missed")],
+                clean_pass(at(12, 11, 0)),
+            ]
+            .concat(),
+        );
+        assert_eq!((st.rung, st.due), (3, Some(local_midnight(15))));
+        // Answering it right later that day puts the gap back.
+        let st = state(
+            &[
+                climbed(),
+                vec![follow_up(at(12, 10, 20), "missed")],
+                clean_pass(at(12, 11, 0)),
+                vec![follow_up(at(12, 11, 20), "right")],
+            ]
+            .concat(),
+        );
+        assert_eq!(st.due, Some(local_midnight(26)));
+        // Never later than the gap it already had.
+        let st = state(
+            &[
+                clean_pass(at(1, 10, 0)),
+                vec![follow_up(at(1, 10, 20), "missed")],
+            ]
+            .concat(),
+        );
+        assert_eq!(st.due, Some(local_midnight(2)));
     }
 
     #[test]

@@ -6,3 +6,25 @@ url = "https://leetcode.com/problems/contains-duplicate/"
 key_idea = "seen set membership check."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "within-k"
+ask = "What if a duplicate only counts when the two copies are at most k indexes apart?"
+choices = [
+  "Keep a set of only the last k values",
+  "Sort the array and compare neighbors",
+  "Keep a set of every value seen so far",
+]
+why = "Remove the value that falls out of the window as you move, so anything you find in the set is within k"
+module = "sliding_window"
+
+[[follow_ups]]
+id = "no-extra-memory"
+ask = "What if you can't use extra memory but you're allowed to change the array?"
+choices = [
+  "Sort it in place and compare neighbors",
+  "Compare every pair with two loops",
+  "Keep a set but clear it halfway",
+]
+why = "Equal values sit next to each other after sorting, so one pass finds them in O(n log n) time with no extra memory, while two loops take O(n^2)"
+habit = "slow"

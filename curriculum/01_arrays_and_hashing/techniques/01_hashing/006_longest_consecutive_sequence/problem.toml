@@ -6,3 +6,25 @@ url = "https://leetcode.com/problems/longest-consecutive-sequence/"
 key_idea = "hash set lookup, only start counting from sequence heads."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "duplicates"
+ask = "What does your answer return for [1, 2, 2, 3]?"
+choices = [
+  "3, because the set drops the second 2",
+  "4, because there are four numbers",
+  "2, because the run breaks at the repeat",
+]
+why = "Building a set removes the repeated 2, so the run 1, 2, 3 still counts as 3"
+habit = "duplicates"
+
+[[follow_ups]]
+id = "why-linear"
+ask = "Why is the set solution O(n) even with a while loop inside the for loop?"
+choices = [
+  "You only start counting at a number with no left neighbor",
+  "Set lookups make every loop O(1)",
+  "The while loop stops after k steps",
+]
+why = "Each run is walked once from its first number, so the inner loop takes n steps in total across the whole input"
+habit = "slow"

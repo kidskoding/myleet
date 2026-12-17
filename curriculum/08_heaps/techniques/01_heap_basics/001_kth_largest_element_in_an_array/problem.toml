@@ -6,3 +6,24 @@ url = "https://leetcode.com/problems/kth-largest-element-in-an-array/"
 key_idea = "keep a size-k min heap so its top is the kth largest."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "quickselect"
+ask = "Can you beat O(n log k) on average?"
+choices = [
+  "Quickselect with a random pivot",
+  "Sort and index from the end",
+  "A max-heap of every value",
+]
+why = "Partitioning around a pivot throws away the side that can't hold the answer, so the work averages O(n)"
+
+[[follow_ups]]
+id = "stream"
+ask = "What if numbers keep arriving and you must report the kth largest after each one?"
+choices = [
+  "Keep a min-heap of size k",
+  "Sort again after every number",
+  "Keep every number in a max-heap",
+]
+why = "The heap's smallest item is the kth largest, and a new number only matters if it beats that item"
+habit = "slow"

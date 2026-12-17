@@ -231,3 +231,15 @@ export function planChange(before: Plan | null, after: Plan | null, technique: s
   if (now > was) return now - was === 1 ? "One more review is on this week's plan" : `${now - was} more reviews are on this week's plan`;
   return null;
 }
+
+/** The line under an interviewer follow-up once it's answered: right or not, then why. */
+export function followUpVerdict(why: string, right: boolean): string {
+  return `${right ? "That's right" : "Not quite"}. ${why.replace(/\.$/, "")}`;
+}
+
+/** What missing a follow-up changes. `due` is the review date when the miss moved it earlier, else `null`. */
+export function followUpMissNote(due: string | null): string {
+  return due
+    ? `Your next review moves up to ${due}, and you'll get this question again after a clean pass`
+    : "You'll get this question again after your next clean pass";
+}

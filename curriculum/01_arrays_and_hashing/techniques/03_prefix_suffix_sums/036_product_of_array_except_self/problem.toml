@@ -6,3 +6,24 @@ url = "https://leetcode.com/problems/product-of-array-except-self/"
 key_idea = "one prefix pass and one suffix pass, never dividing."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "o1-space"
+ask = "Can you do it with O(1) extra space, not counting the output?"
+choices = [
+  "Put prefix products in the output, then fold in suffixes with one variable",
+  "Divide the total product by each number",
+  "Keep separate prefix and suffix arrays",
+]
+why = "The output array holds the prefix products, and a single running number carries the suffix product as you walk back"
+
+[[follow_ups]]
+id = "division"
+ask = "Why is dividing the total product by each number risky?"
+choices = [
+  "A zero in the array breaks the division",
+  "Division is slower than multiplication",
+  "The product overflows in Python",
+]
+why = "With one zero, every other answer is 0 and the zero's own answer is the product of the rest, and you can't get that by dividing"
+habit = "zeros"

@@ -6,3 +6,24 @@ url = "https://leetcode.com/problems/majority-element/"
 key_idea = "Boyer-Moore vote counting, or a frequency hash map."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "o1-space"
+ask = "Can you find it in O(n) time and O(1) extra space?"
+choices = [
+  "Boyer-Moore voting with a candidate and a count",
+  "Sort the array and take the middle",
+  "Count every value in a hash map",
+]
+why = "Every other value cancels one vote for the candidate, and the majority has more votes than everything else combined, so it's the value left at the end"
+
+[[follow_ups]]
+id = "not-guaranteed"
+ask = "What if a majority isn't guaranteed to exist?"
+choices = [
+  "Run the vote, then count the candidate in a second pass",
+  "Trust the candidate the vote returns",
+  "Return whichever value appears most",
+]
+why = "On [1, 2, 3] the vote still ends on 3, so you have to check the candidate really appears more than n / 2 times"
+habit = "no_answer"

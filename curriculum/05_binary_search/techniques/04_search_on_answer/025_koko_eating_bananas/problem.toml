@@ -6,3 +6,23 @@ url = "https://leetcode.com/problems/koko-eating-bananas/"
 key_idea = "search on answer space for the minimum feasible eating speed."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "bounds"
+ask = "Why does the search stop at max(piles)?"
+choices = [
+  "At that speed every pile already takes one hour",
+  "The answer is always the biggest pile",
+  "Faster speeds make the hours go up",
+]
+why = "Each pile takes at least one hour, so no speed above the biggest pile can finish any sooner"
+
+[[follow_ups]]
+id = "ceil"
+ask = "How do you count the hours for one pile without floats?"
+choices = [
+  "(pile + speed - 1) // speed",
+  "pile // speed",
+  "round(pile / speed)",
+]
+why = "Integer ceiling division counts a partial hour as a full one and avoids float rounding"
