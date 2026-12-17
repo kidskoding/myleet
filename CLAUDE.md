@@ -65,7 +65,7 @@ myleet/
 ├── mock-interviews/
 ├── tools/evidence/          collects candidate-reported problems from public posts (see its README)
 ├── tools/demo/              seed.py: the demo learner `just dev` and PR previews sign in as (or ?as=new, a fresh one)
-├── tools/preview/           wrangler_config.py: the config a PR preview uploads with, on its own myleet-preview database
+├── tools/preview/           wrangler_config.py: the config of a PR's own preview Worker at pr-<n>.myleet.dev, on the myleet-preview database
 ├── tools/playlists/         audit.py lists sets whose focus names topics they lack; rebuild.py <slug> refits a set to its focus
 └── tools/migrate/           one-time migration from the old multi-problem files
 ```

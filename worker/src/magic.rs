@@ -38,24 +38,12 @@ pub fn new_learner_email(id: &str) -> String {
     format!("new-{id}@myleet.test")
 }
 
-/// A PR preview's own address, `https://pr-<number>-myleet.<account>.workers.dev`. Production's
-/// addresses (myleet.dev and the plain workers.dev one) never match.
+/// A PR preview's own address, `https://pr-<number>.myleet.dev` (tools/preview/wrangler_config.py).
+/// Production's addresses (myleet.dev and the workers.dev one) never match.
 pub fn is_preview(site: &str) -> bool {
-    let Some(rest) = site.strip_prefix("https://pr-") else {
-        return false;
-    };
-    let Some((number, rest)) = rest.split_once("-myleet.") else {
-        return false;
-    };
-    let Some(account) = rest.strip_suffix(".workers.dev") else {
-        return false;
-    };
-    !number.is_empty()
-        && number.bytes().all(|b| b.is_ascii_digit())
-        && !account.is_empty()
-        && account
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'-')
+    site.strip_prefix("https://pr-")
+        .and_then(|rest| rest.strip_suffix(".myleet.dev"))
+        .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
 /// One-click demo sign-in: local dev without email, or a PR preview whose upload turned on
@@ -158,20 +146,22 @@ mod tests {
 
     #[test]
     fn demo_sign_in_is_local_or_preview_only() {
-        let preview = "https://pr-68-myleet.anirudhkonidala.workers.dev";
+        let preview = "https://pr-68.myleet.dev";
         assert!(demo_allowed("http://localhost:8787", false, false));
         assert!(demo_allowed(preview, true, true));
         assert!(!demo_allowed(preview, true, false));
         for prod in [
             "https://myleet.dev",
             "https://myleet.anirudhkonidala.workers.dev",
-            "https://pr-68-myleet.anirudhkonidala.workers.dev.evil.com",
-            "https://pr-68-myleet.evil.com",
-            "https://pr--myleet.anirudhkonidala.workers.dev",
-            "https://pr-6a-myleet.anirudhkonidala.workers.dev",
-            "http://pr-68-myleet.anirudhkonidala.workers.dev",
-            "https://pr-68-myleet..workers.dev",
-            "https://pr-68-myleet.a/b.workers.dev",
+            "https://pr-68-myleet.anirudhkonidala.workers.dev",
+            "https://pr-68.myleet.dev.evil.com",
+            "https://pr-68.evil.myleet.dev",
+            "https://evil.pr-68.myleet.dev",
+            "https://pr-.myleet.dev",
+            "https://pr-6a.myleet.dev",
+            "http://pr-68.myleet.dev",
+            "https://pr-68.myleet.dev/",
+            "https://pr-68xmyleet.dev",
         ] {
             assert!(!demo_allowed(prod, false, true), "{prod}");
         }
