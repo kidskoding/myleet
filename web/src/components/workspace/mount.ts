@@ -885,7 +885,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const changes = h("div", { class: "changes", "data-changes": "" });
     if (opts.renderChanges && trainer) opts.renderChanges(changes, { problem: id, events, trainer, before, after });
     const clean = green && mode === "practice" && !over && attempt.hints === 0 && attempt.peeks === 0 && attempt.restarts === 0;
-    const followUp = clean ? followUpFor(attempt.id) : null;
+    const followUp = clean && attempt.id ? followUpFor(attempt.id) : null;
     const lad = h("span", { class: "ladder" });
     // A pattern drill picks its own next problem, and says so when three clean passes end it.
     const pd = patternDrill();
