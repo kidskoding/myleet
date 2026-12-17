@@ -6,3 +6,24 @@ url = "https://leetcode.com/problems/valid-anagram/"
 key_idea = "compare character frequency maps."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "unicode"
+ask = "What if the strings can hold any Unicode character, not just a to z?"
+choices = [
+  "Count with a hash map",
+  "Keep the 26-slot array and skip other characters",
+  "Compare the sets of characters",
+]
+why = "A map counts whatever characters show up, while a 26-slot array only has room for lowercase English letters"
+
+[[follow_ups]]
+id = "set-trap"
+ask = "Why can't you just compare the sets of characters?"
+choices = [
+  "Sets drop counts, so \"aab\" and \"abb\" look the same",
+  "Sets are slower than sorting",
+  "Sets can't hold characters",
+]
+why = "An anagram needs the same count of every letter, and a set only remembers whether a letter shows up at all"
+habit = "duplicates"

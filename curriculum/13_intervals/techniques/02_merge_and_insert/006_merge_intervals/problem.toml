@@ -6,3 +6,23 @@ url = "https://leetcode.com/problems/merge-intervals/"
 key_idea = "sort by start, extend the current merged interval or start a new one."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "insert"
+ask = "What if the list is already sorted and merged, and you add one new interval?"
+choices = [
+  "One pass that copies, merges the overlaps, then copies the rest",
+  "Append it, then sort and merge again",
+  "Binary search for its spot and insert it",
+]
+why = "The list is already in order, so a single O(n) pass places the new interval and merges whatever it overlaps"
+
+[[follow_ups]]
+id = "touching"
+ask = "Should [1, 4] and [4, 5] merge?"
+choices = [
+  "Yes, so the overlap check uses <=",
+  "No, they only share an endpoint",
+  "Only when they're the same length",
+]
+why = "Intervals that share an endpoint count as overlapping here, so you merge when the next start is <= the last end"

@@ -6,3 +6,25 @@ url = "https://leetcode.com/problems/two-sum/"
 key_idea = "complement lookup in a hash map."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "sorted"
+ask = "What if the array is already sorted and you can't use extra memory?"
+choices = [
+  "Two pointers from both ends",
+  "Keep the hash map",
+  "Sort a copy, then scan it",
+]
+why = "Move the left pointer up when the sum is too small and the right pointer down when it's too big, so you need no map at all"
+module = "two_pointers"
+
+[[follow_ups]]
+id = "all-pairs"
+ask = "What if you must return every pair that adds up to the target, and values can repeat?"
+choices = [
+  "Map each value to all of its indexes",
+  "Map each value to its latest index",
+  "Stop at the first pair you find",
+]
+why = "A value seen more than once can pair with every earlier copy of its complement, so the map has to keep every index, not only the last one"
+habit = "duplicates"

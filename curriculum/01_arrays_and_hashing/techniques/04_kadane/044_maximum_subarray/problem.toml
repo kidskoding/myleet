@@ -6,3 +6,24 @@ url = "https://leetcode.com/problems/maximum-subarray/"
 key_idea = "Kadane's algorithm, extend or restart at each index."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "all-negative"
+ask = "What should you return for [-3, -1]?"
+choices = [
+  "-1, the largest single number",
+  "0, from an empty subarray",
+  "-4, the sum of everything",
+]
+why = "The subarray can't be empty, so start the best sum at the first element rather than at 0"
+habit = "negatives"
+
+[[follow_ups]]
+id = "where"
+ask = "What if you must also return where the best subarray starts and ends, in the same single pass?"
+choices = [
+  "Save a new start each time the running sum restarts",
+  "Take the longest run of positive numbers",
+  "Search again for a range with that sum",
+]
+why = "The best subarray starts where its running sum last restarted, so you record that index and copy it whenever the best improves"

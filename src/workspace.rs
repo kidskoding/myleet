@@ -126,6 +126,7 @@ pub(crate) fn test_problem(id: &str, dir: &Path) -> Problem {
         technique: 0,
         has_solution: false,
         checks: Vec::new(),
+        follow_ups: Vec::new(),
     }
 }
 

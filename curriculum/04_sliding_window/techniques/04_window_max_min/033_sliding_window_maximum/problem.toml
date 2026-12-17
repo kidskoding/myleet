@@ -6,3 +6,24 @@ url = "https://leetcode.com/problems/sliding-window-maximum/"
 key_idea = "monotonic decreasing deque of indices gives the max of each window in O(1)."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "minimum"
+ask = "How would you get the minimum of each window instead?"
+choices = [
+  "Keep the deque increasing instead of decreasing",
+  "Negate each maximum in the answer",
+  "Use the same deque and read the back",
+]
+why = "Pop larger values off the back, so the front is always the smallest value still in the window"
+
+[[follow_ups]]
+id = "why-indexes"
+ask = "Why store indexes in the deque instead of values?"
+choices = [
+  "To tell when the front has left the window",
+  "Indexes take less memory",
+  "Values could be negative",
+]
+why = "With repeated values, the value alone can't tell you which copy is leaving the window"
+habit = "duplicates"

@@ -6,3 +6,24 @@ url = "https://leetcode.com/problems/valid-parentheses/"
 key_idea = "push opening brackets, pop and match on a closing bracket."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "one-type"
+ask = "What if there's only one kind of bracket?"
+choices = [
+  "A counter that never goes below 0 and ends at 0",
+  "Check that the counts of ( and ) match",
+  "Keep the full stack anyway",
+]
+why = "The counter is the stack's height, and \")(\" has matching counts but is invalid, which the never-below-0 rule catches"
+
+[[follow_ups]]
+id = "wildcard"
+ask = "What if a * can stand for (, ) or nothing?"
+choices = [
+  "Track the lowest and highest possible open count",
+  "Try every choice for every *",
+  "Treat every * as nothing",
+]
+why = "If the highest count drops below 0 the string fails, and if the lowest can reach 0 at the end some choice works, all in O(n)"
+module = "greedy_algorithms"

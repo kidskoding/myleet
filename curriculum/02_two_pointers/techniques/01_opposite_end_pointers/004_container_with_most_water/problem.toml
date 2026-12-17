@@ -6,3 +6,13 @@ url = "https://leetcode.com/problems/container-with-most-water/"
 key_idea = "shrink from both ends, always moving the shorter wall."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "why-shorter"
+ask = "Why move the shorter line instead of the taller one?"
+choices = [
+  "The shorter line caps the height, so moving the taller can't help",
+  "Either line works, the choice doesn't matter",
+  "The taller line is always part of the answer",
+]
+why = "Moving the taller line makes the width smaller while the height stays capped by the shorter line, so the area can only go down"

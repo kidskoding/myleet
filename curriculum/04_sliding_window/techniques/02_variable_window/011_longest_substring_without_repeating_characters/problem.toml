@@ -6,3 +6,23 @@ url = "https://leetcode.com/problems/longest-substring-without-repeating-charact
 key_idea = "expand right and shrink left while a duplicate character exists in the window."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "abba"
+ask = "If you jump the left edge to the last seen index plus one, what goes wrong on \"abba\"?"
+choices = [
+  "Left moves backward unless you take the max",
+  "Nothing, the jump always works",
+  "The last a gets counted twice",
+]
+why = "At the final a, its old index is behind the current left edge, so without max() the window stretches back over the repeated b"
+
+[[follow_ups]]
+id = "at-most-two"
+ask = "What if each character may appear at most twice?"
+choices = [
+  "Keep counts and shrink from the left while one is over 2",
+  "Jump left past the last copy of the repeat",
+  "Use a set and allow one repeat",
+]
+why = "The jump only works when a single repeat breaks the window, while counts and a shrinking left edge handle any limit"

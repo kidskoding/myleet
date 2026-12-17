@@ -4,6 +4,8 @@ import type {
   Checkpoint,
   CheckpointResult,
   EventKind,
+  FollowUp,
+  FollowUpPick,
   InterviewRules,
   LeetcodeImport,
   LeetcodeProfile,
@@ -65,6 +67,8 @@ export interface TrainerApi {
   patternDrill(events: string, opts?: When): PatternDrill | null;
   /** What one attempt changed for its technique; null when it isn't a finished attempt. */
   attemptFeedback(events: string, attempt: string, opts?: When): AttemptFeedback | null;
+  /** The follow-up to ask after a clean pass, or null when each was answered right lately. */
+  followUp(events: string, problem: string, followUps: FollowUp[], settings?: PlanSettings, opts?: When): FollowUpPick | null;
   /** Lines to append after fetching a LeetCode profile, plus the one-time summary. `reconnect` clears old markers first. */
   leetcodeImport(events: string, profile: LeetcodeProfile, opts?: When & { reconnect?: boolean }): { lines: string[]; summary: string; marked: number };
   /** The current import, or null when LeetCode is not connected. */
@@ -107,6 +111,8 @@ export function createTrainer(catalogText: string, module?: WasmInput): TrainerA
     mistakes: (ev, o = {}) => parse(t.mistakes(ev, now(o.now))),
     patternDrill: (ev, o = {}) => parse(t.pattern_drill(ev, now(o.now), o.tz ?? "")),
     attemptFeedback: (ev, attempt, o = {}) => parse(t.attempt_feedback(ev, attempt, now(o.now), o.tz ?? "")),
+    followUp: (ev, problem, followUps, settings, o = {}) =>
+      parse(t.follow_up(ev, problem, JSON.stringify(followUps), settings ? JSON.stringify(settings) : "", now(o.now), o.tz ?? "")),
     leetcodeImport: (ev, profile, o = {}) => parse(t.leetcode_import(ev, JSON.stringify(profile), now(o.now), o.tz ?? "", o.reconnect ?? false)),
     leetcode: (ev) => parse(t.leetcode(ev)),
     leetcodeDisconnect: (n) => wasm.leetcode_disconnect(now(n)),

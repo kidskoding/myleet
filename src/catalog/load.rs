@@ -3,6 +3,8 @@ use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use myleet_core::followup::FollowUp;
+use myleet_core::mistakes::Habit;
 use myleet_core::planner::company_slug;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
@@ -40,6 +42,18 @@ struct ProblemFile {
     prompt: String,
     time_target: String,
     say_aloud: Vec<String>,
+    follow_ups: Vec<FollowUpFile>,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct FollowUpFile {
+    id: String,
+    ask: String,
+    choices: Vec<String>,
+    why: String,
+    module: String,
+    habit: String,
 }
 
 #[derive(Deserialize, Default)]
@@ -232,6 +246,7 @@ impl Loader<'_> {
                 }
             }
         }
+        let follow_ups = self.follow_ups(&pd.path, pf.follow_ups);
         let difficulty = difficulty.filter(|_| ok)?;
         let checks = test_checks(&pf.id, &pd.path.join("test_problem.py"));
         let say_aloud = if pf.say_aloud.is_empty() {
@@ -257,7 +272,82 @@ impl Loader<'_> {
             module: 0,
             technique: 0,
             checks,
+            follow_ups,
         })
+    }
+
+    /// Follow-ups need a unique slug id, a question, three or four distinct choices (the
+    /// first is the right one) and an explanation. Module names are checked once every
+    /// module is loaded (`check_follow_up_modules`).
+    fn follow_ups(&mut self, dir: &Path, files: Vec<FollowUpFile>) -> Vec<FollowUp> {
+        let mut out: Vec<FollowUp> = Vec::new();
+        for (i, f) in files.into_iter().enumerate() {
+            let at = format!("follow_ups[{i}]");
+            let bad = |l: &mut Self, msg: String| l.report(dir, format_args!("{at}: {msg}"));
+            if f.id.is_empty()
+                || !f
+                    .id
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+            {
+                bad(self, format!("id {:?} must be a lowercase slug", f.id));
+            } else if out.iter().any(|o| o.id == f.id) {
+                bad(self, format!("duplicate id {:?}", f.id));
+            }
+            if f.ask.trim().is_empty() || f.why.trim().is_empty() {
+                bad(self, "needs ask and why".into());
+            }
+            if !(3..=4).contains(&f.choices.len()) {
+                bad(
+                    self,
+                    format!("has {} choices, wants 3 or 4", f.choices.len()),
+                );
+            }
+            let mut seen: Vec<&str> = Vec::new();
+            for c in &f.choices {
+                if c.trim().is_empty() || seen.contains(&c.as_str()) {
+                    bad(self, format!("choice {c:?} is empty or repeated"));
+                }
+                seen.push(c);
+            }
+            let habit = if f.habit.is_empty() {
+                None
+            } else {
+                let h = Habit::parse(&f.habit);
+                if h.is_none() {
+                    bad(self, format!("unknown habit {:?}", f.habit));
+                }
+                h
+            };
+            out.push(FollowUp {
+                id: f.id,
+                ask: f.ask,
+                choices: f.choices,
+                why: f.why,
+                module: f.module,
+                habit,
+            });
+        }
+        out
+    }
+
+    fn check_follow_up_modules(&mut self) {
+        let ids: Vec<String> = self.modules.iter().map(|m| m.id.clone()).collect();
+        let mut errs = Vec::new();
+        for p in &self.problems {
+            for f in p.follow_ups.iter().filter(|f| !f.module.is_empty()) {
+                if !ids.contains(&f.module) {
+                    let rel = p.dir.strip_prefix(self.root).unwrap_or(&p.dir);
+                    errs.push(format!(
+                        "{}: follow-up {:?} names unknown module {:?}",
+                        rel.display(),
+                        f.id,
+                        f.module
+                    ));
+                }
+            }
+        }
+        self.errs.extend(errs);
     }
 
     fn load_bank(&mut self, dir: &Path) {
@@ -462,6 +552,7 @@ pub fn load(root: &Path) -> Result<Catalog, LoadError> {
         l.load_techniques(module, &md.path.join("techniques"));
     }
     l.load_bank(&root.join("bank"));
+    l.check_follow_up_modules();
     let guide = load_guide(&root.join("guide"));
     l.load_playlists();
     if l.errs.is_empty() {
@@ -553,6 +644,19 @@ mod tests {
         assert!(one.test_path().ends_with("test_problem.py"));
         assert!(c.lib_dir().ends_with("curriculum/_lib"));
         assert_eq!(c.curriculum().count(), 4);
+        let sum = c.problem("two-sum").unwrap();
+        assert_eq!(
+            (
+                sum.follow_ups[0].id.as_str(),
+                sum.follow_ups[0].module.as_str()
+            ),
+            ("sorted", "alpha")
+        );
+        assert_eq!(
+            sum.follow_ups[0].habit,
+            Some(myleet_core::mistakes::Habit::Duplicates)
+        );
+        assert!(one.follow_ups.is_empty());
     }
 
     #[test]
@@ -565,6 +669,11 @@ mod tests {
             "related \"nowhere\" is not a company set",
             "related_note does not name \"Globex\"",
             "related and related_note go together",
+            "id \"Bad Id\" must be a lowercase slug",
+            "has 2 choices, wants 3 or 4",
+            "choice \"A\" is empty or repeated",
+            "unknown habit \"sloppy\"",
+            "names unknown module \"nowhere\"",
         ] {
             assert!(err.contains(want), "missing {want:?} in:\n{err}");
         }

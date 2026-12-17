@@ -6,3 +6,23 @@ url = "https://leetcode.com/problems/group-anagrams/"
 key_idea = "hash map keyed by a sorted-string signature."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "count-key"
+ask = "Sorting each word costs O(k log k). What key is faster for long words of only a to z?"
+choices = [
+  "A tuple of the 26 letter counts",
+  "The sorted word with spaces removed",
+  "The sum of the character codes",
+]
+why = "Counting letters is O(k) per word, and every anagram still gets the same tuple"
+
+[[follow_ups]]
+id = "sum-key"
+ask = "Why not group words by the sum of their character codes?"
+choices = [
+  "Different words can share a sum, like \"ad\" and \"bc\"",
+  "Sums can overflow in Python",
+  "Adding codes is slower than sorting",
+]
+why = "Equal sums don't mean equal letters, so words that aren't anagrams would land in the same group"

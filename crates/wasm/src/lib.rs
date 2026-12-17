@@ -12,8 +12,8 @@ use myleet_core::placement::{self, ItemResult};
 use myleet_core::progress::{self, Event, kind, mode};
 use myleet_core::schedule::{self, Attempt, State, Status};
 use myleet_core::{
-    checkpoint, godur, habits, ical, interview, leetcode, mistakes, pattern, planner, savestate,
-    session, skills, stats,
+    checkpoint, followup, godur, habits, ical, interview, leetcode, mistakes, pattern, planner,
+    savestate, session, skills, stats,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -360,6 +360,38 @@ impl Trainer {
             })),
         })
         .to_string())
+    }
+
+    fn follow_up_json(
+        &self,
+        jsonl: &str,
+        problem: &str,
+        follow_ups_json: &str,
+        settings_json: &str,
+        now_ms: f64,
+        tz: &str,
+    ) -> Res {
+        let c = &self.catalog;
+        let Some(p) = c.problem(problem) else {
+            return Ok("null".to_string());
+        };
+        let asks: Vec<followup::FollowUp> =
+            serde_json::from_str(follow_ups_json).map_err(|e| format!("follow-ups: {e}"))?;
+        let (tz, now, settings) = (zone(tz)?, instant(now_ms)?, parse_settings(settings_json)?);
+        let evs = events(jsonl);
+        let states = self.compute(&evs, &tz);
+        let report = skills::assess(c, &evs, &states, now, &tz);
+        let profile = mistakes::profile(&evs, now);
+        let leans = followup::leans(&planner::relevance(c, &settings.target_companies));
+        let learner = followup::Learner {
+            events: &evs,
+            profile: &profile,
+            report: &report,
+            leans: &leans,
+            now,
+        };
+        let pick = followup::pick(c, p, &asks, &learner);
+        serde_json::to_string(&pick).map_err(|e| e.to_string())
     }
 
     fn feedback_json(&self, jsonl: &str, attempt: &str, now_ms: f64, tz: &str) -> Res {
@@ -731,6 +763,27 @@ impl Trainer {
         js(self.feedback_json(events_jsonl, attempt, now_ms, tz))
     }
 
+    /// Which of `follow_ups_json` (the problem file's `follow_ups`) to ask after a clean
+    /// pass of `problem`, as `{id, because}`, or `null` when each was answered right lately.
+    pub fn follow_up(
+        &self,
+        events_jsonl: &str,
+        problem: &str,
+        follow_ups_json: &str,
+        settings_json: &str,
+        now_ms: f64,
+        tz: &str,
+    ) -> Result<String, JsError> {
+        js(self.follow_up_json(
+            events_jsonl,
+            problem,
+            follow_ups_json,
+            settings_json,
+            now_ms,
+            tz,
+        ))
+    }
+
     pub fn states(&self, events_jsonl: &str, tz: &str) -> Result<String, JsError> {
         js(self.states_json(events_jsonl, tz))
     }
@@ -1064,6 +1117,44 @@ mod tests {
         let c = parse(&t.checkpoint_json(&(line + "\n")).unwrap());
         assert_eq!(c["result"]["through"], 2);
         assert_eq!(c["result"]["items"][0]["outcome"], "clean");
+    }
+
+    #[test]
+    fn follow_up_steers_by_company_and_brings_back_a_miss() {
+        let t = trainer();
+        let asks = r#"[
+            {"id":"sorted","ask":"Sorted?","choices":["a","b","c"],"why":"w","module":"alpha"},
+            {"id":"stream","ask":"Streams?","choices":["a","b","c"],"why":"w","module":"beta"}
+        ]"#;
+        let now = ms_of("2026-10-21T15:00:00Z");
+        let pick = |evs: &str, settings: &str| {
+            parse(
+                &t.follow_up_json(evs, "two-sum", asks, settings, now, CHICAGO)
+                    .unwrap(),
+            )
+        };
+        let plain = pick(&passed_two_sum(), "");
+        assert_eq!(plain["id"], "sorted");
+        assert!(plain["because"].is_null());
+        let meta = pick(&passed_two_sum(), r#"{"target_companies":["meta"]}"#);
+        assert_eq!(meta["id"], "stream");
+        assert_eq!(meta["because"], "Picked for you because Meta leans on beta");
+        let missed = passed_two_sum()
+            + &ev(
+                "2026-10-20T15:06:00Z",
+                kind::FOLLOW_UP,
+                "two-sum",
+                r#"{"id":"sorted","result":"missed"}"#,
+            );
+        assert_eq!(
+            pick(&missed, r#"{"target_companies":["meta"]}"#)["id"],
+            "sorted"
+        );
+        assert!(
+            t.follow_up_json("", "nope", asks, "", now, CHICAGO)
+                .unwrap()
+                .eq("null")
+        );
     }
 
     #[test]

@@ -1,3 +1,17 @@
 id = "dup"
 title = "A"
 difficulty = "easy"
+
+[[follow_ups]]
+id = "Bad Id"
+ask = "What if?"
+choices = ["Only", "Two"]
+why = "Because"
+
+[[follow_ups]]
+id = "ok"
+ask = "What now?"
+choices = ["A", "B", "A"]
+why = "Because"
+habit = "sloppy"
+module = "nowhere"

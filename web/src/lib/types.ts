@@ -84,6 +84,24 @@ export interface ProblemFiles {
   starter: string;
   test: string;
   solution?: string;
+  /** Interviewer follow-ups; the first choice is the right one. */
+  follow_ups?: FollowUp[];
+}
+
+/** One follow-up question from `problem.toml` (crates/core/src/followup.rs). */
+export interface FollowUp {
+  id: string;
+  ask: string;
+  choices: string[];
+  why: string;
+  module?: string;
+  habit?: string;
+}
+
+/** Which follow-up to ask, and the personal reason when one chose it. */
+export interface FollowUpPick {
+  id: string;
+  because: string | null;
 }
 
 export type Status = "unseen" | "learning" | "reviewing" | "mastered";
@@ -208,7 +226,8 @@ export type EventKind =
   | "leetcode_solved"
   | "leetcode_disconnected"
   | "mock_done"
-  | "pattern_drill";
+  | "pattern_drill"
+  | "follow_up";
 export type Mode = "practice" | "drill" | "interview" | "placement" | "checkpoint" | "leetcode";
 
 // Planner and skills shapes: crates/wasm README, "Planner and skills".
