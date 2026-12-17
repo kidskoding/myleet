@@ -199,6 +199,30 @@ export async function startAccountSync(me: Me): Promise<void> {
   if (appearanceSynced && !defaultAppearance(me.settings)) adoptAppearance({ theme: me.settings.theme, night: me.settings.night_flavor, accent: me.settings.accent });
   else if (appearanceSynced && !isDefaultServer(me.settings)) void patchMe({ settings: appearance() }).catch(() => undefined);
 
+  // Settings changes go to the account, debounced; the Settings page shows Saved / Couldn't save.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let tries = 0;
+  const push = (theme = false) => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      try {
+        await patchMe({ settings: theme ? { ...toServer(readPrefs()), ...appearance() } : toServer(readPrefs()) });
+        tries = 0;
+        window.dispatchEvent(new CustomEvent("myleet:prefs-saved", { detail: { ok: true } }));
+        void uploadPlan().catch(() => undefined);
+      } catch {
+        window.dispatchEvent(new CustomEvent("myleet:prefs-saved", { detail: { ok: false } }));
+        tries += 1;
+        if (tries < 6) setTimeout(() => push(theme), 2000 * 2 ** tries);
+      }
+    }, 600);
+  };
+  onPrefsChange(() => push());
+  addEventListener("myleet:theme", () => push(true));
+  // Pages that seed first-run defaults (setup's practice times) put them back now that the
+  // account's settings have landed, and the change goes up like any other.
+  window.dispatchEvent(new Event("myleet:account-prefs"));
+
   const syncer = createSyncer(
     async () => {
       if (!navigator.onLine || !isLinked(user)) return;
@@ -245,26 +269,6 @@ export async function startAccountSync(me: Me): Promise<void> {
     }
   });
 
-  // Settings changes go to the account, debounced; the Settings page shows Saved / Couldn't save.
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let tries = 0;
-  const push = (theme = false) => {
-    clearTimeout(timer);
-    timer = setTimeout(async () => {
-      try {
-        await patchMe({ settings: theme ? { ...toServer(readPrefs()), ...appearance() } : toServer(readPrefs()) });
-        tries = 0;
-        window.dispatchEvent(new CustomEvent("myleet:prefs-saved", { detail: { ok: true } }));
-        void uploadPlan().catch(() => undefined);
-      } catch {
-        window.dispatchEvent(new CustomEvent("myleet:prefs-saved", { detail: { ok: false } }));
-        tries += 1;
-        if (tries < 6) setTimeout(() => push(theme), 2000 * 2 ** tries);
-      }
-    }, 600);
-  };
-  onPrefsChange(() => push());
-  addEventListener("myleet:theme", () => push(true));
 }
 
 /** Runs the hourly LeetCode sync and says so when it found new solves. */

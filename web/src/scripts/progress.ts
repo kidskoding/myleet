@@ -622,7 +622,7 @@ function renderAll(c: Ctx): void {
     ${notesSection(c)}
     ${milestonesSection(c, milestoneFacts(c, atts, best))}
     <section class="danger" aria-labelledby="rs">
-      <div><h2 id="rs">Start over</h2><p>Reset clears your levels, attempts and streak on this device${document.documentElement.dataset.auth === "in" ? " and your account" : ""}. Notes highlights and settings stay. Export first if you want a copy</p></div>
+      <div><h2 id="rs">Start over</h2><p>Reset clears your levels, attempts and streak on this device${document.documentElement.dataset.auth === "in" ? " and your account" : ""}. Your notes, highlights and settings stay. Export first if you want a copy</p></div>
       <div class="danger-actions"><button class="btn btn-ghost" type="button" data-export>${icon("download")}Export data</button><button class="btn btn-quiet-danger" type="button" data-reset>Reset progress</button></div>
     </section>`,
   );
