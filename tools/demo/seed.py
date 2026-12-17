@@ -1,6 +1,8 @@
-"""The local demo learner for `just dev`: about four weeks of made-up practice ending
-yesterday, a Google interview in 19 days, a Meta one after it, and evening practice
-hours. Writes SQL for the local D1 database; `GET /api/auth/demo` signs in as it.
+"""The demo learner for `just dev` and PR previews: about four weeks of made-up practice
+ending yesterday, a Google mock round last week, a Google interview in 19 days, a Meta one
+after it, and evening practice hours. Writes SQL for a local or preview D1 database;
+`GET /api/auth/demo` signs in as it, and `GET /api/auth/demo?as=new` as a brand-new learner.
+Every run also clears the throwaway new learners those sign-ins made.
 
 Usage: python tools/demo/seed.py <catalog.json> <out.sql>
 """
@@ -14,6 +16,19 @@ from typing import Any
 
 USER_ID = "demo"
 EMAIL = "demo@myleet.test"  # worker/src/magic.rs DEMO_EMAIL
+NEW_LEARNERS = "new-%@myleet.test"  # worker/src/magic.rs new_learner_email
+USER_TABLES = [
+    ("sessions", "user_id"),
+    ("identities", "user_id"),
+    ("user_settings", "user_id"),
+    ("progress", "user_id"),
+    ("plans", "user_id"),
+    ("reports", "user_id"),
+    ("calendar_feeds", "user_id"),
+    ("calendar_links", "user_id"),
+    ("leetcode_solves", "user_id"),
+    ("leetcode_polls", "user_id"),
+]
 NOW = dt.datetime.now().astimezone()
 TODAY = NOW.date()
 
@@ -33,7 +48,9 @@ def events(catalog: dict[str, Any]) -> list[str]:
     lines: list[str] = []
     count = 0
 
-    def ev(t: dt.datetime, kind: str, problem: str, attempt: str, data: dict[str, str] | None = None) -> None:
+    def ev(
+        t: dt.datetime, kind: str, problem: str, attempt: str, data: dict[str, str] | None = None, mode: str = "practice"
+    ) -> None:
         lines.append(
             json.dumps(
                 {
@@ -41,7 +58,7 @@ def events(catalog: dict[str, Any]) -> list[str]:
                     "kind": kind,
                     "problem": problem,
                     "attempt": attempt,
-                    "mode": "practice",
+                    "mode": mode,
                     "data": data or {},
                 }
             )
@@ -105,7 +122,48 @@ def events(catalog: dict[str, Any]) -> list[str]:
         for pd, p in passed[:]:
             if pd - d in (1, 3, 7) and rng.random() < 0.7:
                 attempt(d, 11 if weekday == 5 else 22, 30, p, "clean")
-    return lines
+    mock_round(ev, pools["g"][-1], pools["b"][-1])
+    return sorted(lines, key=lambda line: json.loads(line)["t"])
+
+
+def mock_round(ev: Any, solved: dict[str, Any], missed: dict[str, Any]) -> None:
+    """A 45-minute Google round five days ago, the way web/src/scripts/mock.ts records one:
+    the first problem passed with every self-check yes, the second opened and not finished."""
+    start = dt.datetime.combine(TODAY - dt.timedelta(days=5), dt.time(19, 0)).astimezone()
+    end = start + dt.timedelta(minutes=45)
+    ms = lambda t: int(t.timestamp() * 1000)  # noqa: E731
+    first, second = "demomock1", "demomock2"
+    ev(start, "opened", solved["id"], first, mode="interview")
+    ev(start + dt.timedelta(minutes=21), "passed", solved["id"], first, {"elapsed_ms": str(21 * 60000)}, mode="interview")
+    ev(start + dt.timedelta(minutes=22), "opened", missed["id"], second, mode="interview")
+    ev(end, "gave_up", missed["id"], second, {"reason": "mock"}, mode="interview")
+
+    def result(p: dict[str, Any], attempt: str, green: bool, minutes: int) -> dict[str, Any]:
+        return {
+            "id": p["id"],
+            "attempt": attempt,
+            "started": True,
+            "passed": 7 if green else 3,
+            "total": 7,
+            "green": green,
+            "elapsedMs": minutes * 60000,
+            "checks": [True, True, True] if green else None,
+            "overTime": False,
+            "rungBefore": -1,
+            "rungAfter": 0 if green else -1,
+        }
+
+    summary = {
+        "id": "demomock",
+        "start": ms(start),
+        "end": ms(end),
+        "secs": 45 * 60,
+        "source": "company",
+        "company": "google",
+        "timeUp": True,
+        "problems": [result(solved, first, True, 21), result(missed, second, False, 23)],
+    }
+    ev(end, "mock_done", "", "", {"result": json.dumps(summary)}, mode="interview")
 
 
 def q(s: str) -> str:
@@ -131,19 +189,10 @@ def sql(catalog: dict[str, Any]) -> str:
     return "\n".join(
         [
             # Every run starts the demo fresh, so its history always ends yesterday.
-            *(
-                f"DELETE FROM {t} WHERE {c} = {q(USER_ID)};"
-                for t, c in [
-                    ("sessions", "user_id"),
-                    ("identities", "user_id"),
-                    ("user_settings", "user_id"),
-                    ("progress", "user_id"),
-                    ("plans", "user_id"),
-                    ("leetcode_solves", "user_id"),
-                    ("leetcode_polls", "user_id"),
-                    ("users", "id"),
-                ]
-            ),
+            *(f"DELETE FROM {t} WHERE {c} = {q(USER_ID)};" for t, c in USER_TABLES),
+            f"DELETE FROM users WHERE id = {q(USER_ID)};",
+            *(f"DELETE FROM {t} WHERE {c} IN (SELECT id FROM users WHERE email LIKE {q(NEW_LEARNERS)});" for t, c in USER_TABLES),
+            f"DELETE FROM users WHERE email LIKE {q(NEW_LEARNERS)};",
             "INSERT INTO users (id, email, username, display_name, avatar_url, created_at) "
             f"VALUES ({q(USER_ID)}, {q(EMAIL)}, 'demo', 'Demo Learner', NULL, {ms});",
             "INSERT INTO identities (provider, provider_user_id, user_id, created_at) "

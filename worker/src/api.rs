@@ -607,7 +607,7 @@ fn auth_providers(app: &App) -> Result<Response> {
         var("EMAIL_FROM").as_deref(),
     );
     p.email = p.email || magic::print_link_instead(&app.site, false);
-    p.demo = magic::print_link_instead(&app.site, email_configured(app));
+    p.demo = demo_allowed(app);
     p.find_interviews = find_interviews_on(app);
     json(&p, 200)
 }
@@ -618,18 +618,31 @@ fn find_interviews_on(app: &App) -> bool {
     magic::is_local(&app.site) || app.var("FIND_INTERVIEWS").is_ok_and(|v| v == "on")
 }
 
-/// `GET /api/auth/demo`: signs in as the seeded demo learner. Same local-only gate as printed links.
+fn demo_allowed(app: &App) -> bool {
+    let preview = app.var("PREVIEW_DEMO").is_ok_and(|v| v == "on");
+    magic::demo_allowed(&app.site, email_configured(app), preview)
+}
+
+/// `GET /api/auth/demo`: signs in as the seeded demo learner, or with `?as=new` as a brand-new
+/// learner with no history. Local dev and PR previews only (`magic::demo_allowed`).
 async fn auth_demo(req: &Request, app: &App) -> Result<Response> {
-    if !magic::print_link_instead(&app.site, email_configured(app)) {
+    if !demo_allowed(app) {
         return json_error("not found", 404);
     }
+    let fresh = query_param(req, "as")?.as_deref() == Some("new");
+    let (email, name, hint) = if fresh {
+        let id = random_hex(4)?;
+        (magic::new_learner_email(&id), "New Learner", "new")
+    } else {
+        (magic::DEMO_EMAIL.to_string(), "Demo Learner", "demo")
+    };
     let profile = Profile {
         provider: "email",
-        provider_user_id: magic::DEMO_EMAIL.to_string(),
-        email: magic::DEMO_EMAIL.to_string(),
-        display_name: Some("Demo Learner".to_string()),
+        provider_user_id: email.clone(),
+        email,
+        display_name: Some(name.to_string()),
         avatar_url: None,
-        username_hint: "demo".to_string(),
+        username_hint: hint.to_string(),
     };
     finish_sign_in(req, app, &profile).await
 }
