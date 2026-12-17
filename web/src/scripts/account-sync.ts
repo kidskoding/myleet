@@ -34,6 +34,7 @@ function transport(): SyncTransport {
 }
 
 function syncFailed(retry: () => void): void {
+  window.dispatchEvent(new Event("myleet:sync-failed"));
   const b = showBanner("sync", {
     icon: "triangle-alert",
     tone: "error",

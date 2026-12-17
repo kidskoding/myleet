@@ -174,7 +174,11 @@ pub fn build(f: &Facts) -> String {
         more.push(format!("you picked {t} as a focus topic"));
     }
     if let Some((diff, m)) = &f.pace {
-        more.push(format!("{diff}s usually take you about {m} minutes"));
+        let time = match m {
+            ..=1 => "a minute".to_string(),
+            m => format!("{m} minutes"),
+        };
+        more.push(format!("{diff} problems usually take you about {time}"));
     }
 
     // UI text never ends on a period; the ones between sentences stay.
@@ -301,7 +305,7 @@ mod tests {
         };
         assert_eq!(
             build(&f),
-            "Your hashing is coming along, and this is the next problem in it. Your interview is 12 days away and hashing shows up in 3 of Meta's problems. Mediums usually take you about 22 minutes"
+            "Your hashing is coming along, and this is the next problem in it. Your interview is 12 days away and hashing shows up in 3 of Meta's problems. Medium problems usually take you about 22 minutes"
         );
     }
 
@@ -340,7 +344,15 @@ mod tests {
         };
         assert_eq!(
             build(&f),
-            "This is next up in hashing. Mediums usually take you about 22 minutes"
+            "This is next up in hashing. Medium problems usually take you about 22 minutes"
+        );
+        let f = Facts {
+            pace: Some(("easy".into(), 1)),
+            ..base()
+        };
+        assert_eq!(
+            build(&f),
+            "This is next up in hashing. Easy problems usually take you about a minute"
         );
         // A far interview with no company says nothing.
         let f = Facts {

@@ -30,6 +30,8 @@ function set(key: string, value: string | null): void {
 /** Device progress is tied to this account and syncs. */
 export const isLinked = (userId: string): boolean => get(LINKED) === userId && get(LATER) !== userId;
 export const deferredMerge = (userId: string): boolean => get(LATER) === userId;
+/** This account's first pull hasn't finished on this browser, so an empty history here means nothing yet. */
+export const awaitingFirstPull = (userId: string): boolean => get(LINKED) !== userId;
 /** This browser still holds another account's progress and settings (its session ended without a sign-out). */
 export const heldByOther = (userId: string): boolean => get(LINKED) !== null && get(LINKED) !== userId;
 
