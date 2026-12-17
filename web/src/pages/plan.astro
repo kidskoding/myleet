@@ -29,9 +29,9 @@ import Base from "../layouts/Base.astro";
   .plan > .replan, .plan .plan-flow > .replan { margin-top: var(--space-6); }
 
   .plan .week-sec { margin-top: var(--space-8); }
-  /* One control height (32px, 40px+ on touch), one radius (--radius-sm) across the bar. */
+  /* One control height (32px, 44px on phones and touch), one radius (--radius-sm) across the bar. */
   .cal-bar { --ctl: 32px; display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
-  @media (pointer: coarse) { .cal-bar { --ctl: 40px; } }
+  @media (max-width: 760px), (pointer: coarse) { .cal-bar { --ctl: 44px; } }
   .cal-bar h2 { font-size: var(--text-md); line-height: var(--ctl); font-variant-numeric: tabular-nums; min-width: 8.5em; }
   .cal-bar .nav2 { display: inline-flex; gap: 2px; }
   .cal-bar .nav2 .icon-btn { width: var(--ctl); height: var(--ctl); }
@@ -45,6 +45,8 @@ import Base from "../layouts/Base.astro";
   .cal-bar .seg button:nth-of-type(3) { grid-column: 3; }
   .cal-bar .seg [aria-pressed="true"] { background: none; box-shadow: none; }
   .cal-bar .seg-thumb { grid-row: 1; grid-column: var(--on, 1); border-radius: calc(var(--radius-sm) - 2px); background: color-mix(in srgb, var(--ctp-text) 7%, var(--surface)); box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-sm); }
+  /* On touch the seg grows by its 2px inset so each view button is a full 44px, not 40 */
+  @media (max-width: 760px), (pointer: coarse) { .cal-bar .seg { height: auto; } .cal-bar .seg button { height: var(--ctl); } }
   /* Daily time: one chip that opens the goals; its numbers are the plan's two budgets. */
   .cal-bar .budget-chip { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--ctl); margin-left: auto; padding: 0 var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink-2); font: inherit; font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
   .cal-bar .budget-chip:hover { border-color: var(--line-strong); color: var(--ink); }
@@ -240,13 +242,17 @@ import Base from "../layouts/Base.astro";
 
   /* The chart and the forecast sit on a hairline, like the notes under them, instead of two boxes */
   .plan .route { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: var(--space-10); margin-top: var(--space-10); align-items: start; }
+  /* With the checklist up top there's no forecast beside the road, so the road takes the full width */
+  .plan .route > :only-child { grid-column: 1 / -1; }
   .plan .route > .panel { padding: var(--space-5) 0 0; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; }
   .approach { display: flex; flex-direction: column; }
   /* The road: phases as a band, milestones as marks on a line, then the same milestones as a list */
   .road-track { position: relative; margin: var(--space-2) 0 var(--space-5); }
-  .road-phases { position: relative; height: 26px; }
-  .road-phases .ph { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; padding: 0 8px; overflow: hidden; border-radius: var(--radius-xs); font-size: var(--text-2xs); font-weight: 650; color: var(--ink-2); white-space: nowrap; border-left: 2px solid var(--surface); }
-  .road-phases .ph b { overflow: hidden; text-overflow: ellipsis; font-weight: inherit; }
+  .road-phases { position: relative; height: 30px; }
+  /* A short phase ("Reviews only" is two days) wraps its label; too narrow for a whole word, it keeps only its color and title */
+  .road-phases .ph { container-type: inline-size; position: absolute; top: 0; bottom: 0; display: flex; align-items: center; padding: 0 6px; overflow: hidden; border-radius: var(--radius-xs); font-size: var(--text-2xs); font-weight: 650; line-height: 1.15; color: var(--ink-2); border-left: 2px solid var(--surface); }
+  .road-phases .ph b { font-weight: inherit; overflow-wrap: normal; }
+  @container (max-width: 4.75em) { .road-phases .ph b { display: none; } }
   .ph-learn { background: color-mix(in srgb, var(--mix-new) 16%, transparent); }
   .ph-near { background: color-mix(in srgb, var(--mix-mock) 22%, transparent); }
   .ph-prep { background: color-mix(in srgb, var(--accent) 22%, transparent); }
@@ -356,6 +362,7 @@ import Base from "../layouts/Base.astro";
   @media (max-width: 760px) {
     .cal-hint { display: none; }
     .cal-bar .budget-chip { margin-left: 0; }
+    .plan .back { min-height: 44px; margin-block: -12px; }
     .plan .head-actions { width: 100%; }
     .plan .head-actions .btn { flex: 1; }
     .plan .head-actions .btn kbd { display: none; }

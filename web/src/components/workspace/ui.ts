@@ -40,9 +40,17 @@ export function closePopover(): boolean {
   return true;
 }
 
+const GAP = 6;
+
+/** Whether a popover of height `h` goes above its anchor: only when it would run past the
+ * viewport's bottom (an anchor in the phone's bottom bar) and there is more room above. */
+export function opensAbove(a: { top: number; bottom: number }, h: number, viewH: number): boolean {
+  return a.bottom + GAP + h > viewH - 8 && a.top > viewH - a.bottom;
+}
+
 /**
- * Shows `el` anchored under `anchor` (right-aligned to it, or left-aligned with `align:
- * "start"`), inside `host`. One at a time; Esc or a click outside closes it and returns
+ * Shows `el` anchored under `anchor` (above it when there's no room below), right-aligned to
+ * it or left-aligned with `align: "start"`, inside `host`. One at a time; Esc or a click outside closes it and returns
  * focus to the anchor.
  */
 export function popover(
@@ -61,7 +69,9 @@ export function popover(
     let left = opts.align === "start" ? a.left - hb.left : a.right - hb.left - w;
     left = Math.max(8, Math.min(left, hb.width - w - 8));
     el.style.left = `${left}px`;
-    el.style.top = `${a.bottom - hb.top + 6}px`;
+    const above = opensAbove(a, el.offsetHeight, innerHeight);
+    el.classList.toggle("above", above);
+    el.style.top = `${(above ? a.top - el.offsetHeight - GAP : a.bottom + GAP) - hb.top}px`;
   };
   place();
   anchor.setAttribute("aria-expanded", "true");

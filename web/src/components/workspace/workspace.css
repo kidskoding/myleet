@@ -120,6 +120,7 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 @keyframes wsx-fade { from { opacity: 0; } }
 @keyframes wsx-rise { from { opacity: 0; transform: translateY(10px); } }
 @keyframes wsx-drop { from { opacity: 0; transform: translateY(-4px) scale(0.985); } }
+@keyframes wsx-lift { from { opacity: 0; transform: translateY(4px) scale(0.985); } }
 
 .wbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-4); height: 56px; padding: 0 var(--space-4); border-bottom: 1px solid var(--line); background: var(--ground); position: relative; z-index: 6; transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out); }
 .wbar .left { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
@@ -504,7 +505,7 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 .ladder .lbl.on { fill: var(--ink); }
 
 .popover { position: absolute; background: var(--surface-raised); border-radius: var(--radius-md); box-shadow: var(--shadow-md); border: 1px solid var(--line); font-size: var(--text-sm); z-index: 30; }
-@media (prefers-reduced-motion: no-preference) { .popover { animation: wsx-drop var(--dur-fast) var(--ease-out); transform-origin: top right; } }
+@media (prefers-reduced-motion: no-preference) { .popover { animation: wsx-drop var(--dur-fast) var(--ease-out); transform-origin: top right; } .popover.above { animation-name: wsx-lift; transform-origin: bottom right; } }
 .menu { min-width: 232px; padding: 4px; display: grid; }
 .menu [role="menuitem"] { display: flex; align-items: center; gap: var(--space-3); padding: 8px var(--space-3); border-radius: var(--radius-sm); text-align: left; color: var(--ink); font-size: var(--text-sm); text-decoration: none; }
 .menu [role="menuitem"]:hover, .menu [role="menuitem"]:focus-visible { background: var(--surface-sunk); outline: none; }
