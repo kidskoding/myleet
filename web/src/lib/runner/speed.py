@@ -11,9 +11,11 @@ A problem opts in from its `test_problem.py` with two names the tests never coll
 `speed_case(n)` builds a fresh input of size `n` and returns a call that runs the learner's
 code on it; only the call is timed. `growth` is how fast the expected answer's time grows
 with `n` as a power (0 for O(log n), 1 for O(n) and O(n log n), 2 for O(n^2)), and
-`expected` is how a learner reads it. The sizes double from `START` up to `max_n`, which
-stays at or under the problem's large test, so code that passed the tests finishes each
-call. The engine only measures; the verdict is decided in TypeScript (`speed.ts`).
+`expected` is how a learner reads it. The sizes double from `START` up to `max_n`, and the
+engine stops early once a call gets slow, so `max_n` can sit above the problem's tests. Set
+it high enough that a quadratic answer built on fast list shifts (`pop(i)`, `del nums[i]`)
+passes 8 ms there; at 10_000 those calls still take about 1 ms and read as linear.
+The engine only measures; the verdict is decided in TypeScript (`speed.ts`).
 """
 
 import gc
