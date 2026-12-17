@@ -1,0 +1,46 @@
+/* The shared dialog (.dlg) and toast (lib/ui/overlay.ts). Every page loads these, the
+   problem workspace included, which skips the rest of components.css. */
+dialog.dlg {
+  width: min(var(--dlg-w, 440px), calc(100% - 2 * var(--space-4))); max-width: none; max-height: min(86dvh, 760px);
+  margin: 12vh auto auto; padding: 0; border: 0; overflow: auto; overscroll-behavior: contain;
+  background: var(--surface-raised); color: var(--ink);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+  transform-origin: top center;
+}
+dialog.dlg::backdrop { background: var(--scrim); }
+dialog.dlg[open] { animation: rise var(--dur-base) var(--ease-out); }
+dialog.dlg[open]::backdrop { animation: fade var(--dur-fast) var(--ease-out); }
+dialog.dlg.is-closing { animation: sink var(--dur-fast) var(--ease-out) forwards; }
+dialog.dlg.is-closing::backdrop { animation: fade var(--dur-fast) var(--ease-out) reverse forwards; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(-6px) scale(0.985); } }
+@keyframes sink { to { opacity: 0; transform: translateY(-4px) scale(0.99); } }
+.dlg-head { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-6) var(--space-6) 0; }
+.dlg-head h2 { font-size: var(--text-md); flex: 1; }
+.dlg-head .icon-btn { margin: -6px -8px 0 0; }
+.dlg-body { padding: var(--space-3) var(--space-6) var(--space-6); }
+.dlg-body > p { color: var(--ink-2); font-size: var(--text-sm); }
+.dlg-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: flex-end; padding: 0 var(--space-6) var(--space-6); }
+@media (max-width: 760px) {
+  dialog.dlg { margin: auto 0 0; width: 100%; max-height: 92dvh; border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  dialog.dlg[open] { animation: sheet-up var(--dur-base) var(--ease-out); }
+  dialog.dlg.is-closing { animation: sheet-down var(--dur-fast) var(--ease-out) forwards; }
+  dialog.dlg::before { content: ""; display: block; width: 36px; height: 4px; margin: 8px auto 0; border-radius: 2px; background: var(--line-strong); }
+  .dlg-actions { flex-direction: column-reverse; } .dlg-actions .btn { width: 100%; }
+}
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes sheet-down { to { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  dialog.dlg[open], dialog.dlg.is-closing { animation-name: fade; }
+  dialog.dlg.is-closing { animation-direction: reverse; }
+}
+
+.toast-region { position: fixed; left: 50%; bottom: var(--space-6); transform: translateX(-50%); z-index: var(--z-toast); width: max-content; max-width: calc(100% - 2 * var(--space-4)); pointer-events: none; }
+.toast { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); min-height: 44px; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); font-size: var(--text-sm); pointer-events: auto; animation: toast-in var(--dur-base) var(--ease-out); }
+.toast.is-leaving { animation: fade var(--dur-fast) var(--ease-out) reverse forwards; }
+.toast .btn-ghost { color: var(--wall-ink); }
+.toast .btn-ghost:hover { background: color-mix(in srgb, var(--wall-ink) 12%, transparent); color: var(--wall-ink); }
+.toast .icon-btn { color: var(--wall-ink-2); }
+.toast .icon-btn:hover { background: color-mix(in srgb, var(--wall-ink) 12%, transparent); color: var(--wall-ink); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .toast { animation-name: fade; } }

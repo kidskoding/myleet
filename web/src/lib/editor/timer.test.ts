@@ -4,6 +4,7 @@ import {
   elapsedMs,
   formatClock,
   idleTimer,
+  nextAttemptTimer,
   pauseTimer,
   restartTimer,
   resumeTimer,
@@ -52,6 +53,16 @@ describe("timer", () => {
     expect(elapsedMs(t, MIN)).toBe(3 * MIN);
     t = restartTimer();
     expect(elapsedMs(t, 50 * MIN)).toBe(0);
+  });
+
+  it("keeps the clock running into a retry after a miss, and starts fresh otherwise", () => {
+    const missed = startTimer(idleTimer(), 0);
+    const retry = nextAttemptTimer(missed, true);
+    expect(elapsedMs(retry, 9 * MIN)).toBe(9 * MIN);
+    expect(timerPhase(retry, 9 * MIN, TARGET)).toBe("calm");
+    const fresh = nextAttemptTimer(stopTimer(missed, 9 * MIN), false);
+    expect(elapsedMs(fresh, 10 * MIN)).toBe(0);
+    expect(timerPhase(fresh, 10 * MIN, TARGET)).toBe("idle");
   });
 
   it("formats the clock", () => {

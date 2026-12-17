@@ -55,6 +55,14 @@ export function addPenalty(s: TimerState, ms: number): TimerState {
   return { ...s, penaltyMs: s.penaltyMs + ms };
 }
 
+/**
+ * The clock for the next attempt once one has ended. After a submitted miss it keeps running,
+ * so a retry is timed from the first keystroke; anything else starts fresh.
+ */
+export function nextAttemptTimer(s: TimerState, missed: boolean): TimerState {
+  return missed ? s : idleTimer();
+}
+
 /** Restart: the clock goes back to zero and waits for the next keystroke. */
 export const restartTimer = (): TimerState => idleTimer();
 

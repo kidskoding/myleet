@@ -58,7 +58,15 @@ recorded the attempt itself.
 
 ## Personalization mount points
 
-`mountWorkspace` takes `renderReason(el, ctx)` for the reason line under the title
-(`[data-reason]`, which otherwise shows Today's reason or the breadcrumb, beside the
-`[data-pace]` "Target 25 min. You usually take 19." line) and `renderChanges(el, ctx)` for the
-result sheet's "What this changes" block (`[data-changes]`, empty without it).
+`mountWorkspace` takes `renderReason(el, ctx)` for the "Why this one" note at the top of the
+Problem pane (`[data-reason]`, shown in full; it otherwise shows Today's reason, and the note
+stays hidden when there is none). The bar keeps the breadcrumb beside the `[data-pace]`
+"Target 25 min. You usually take 19." line. `renderChanges(el, ctx)` fills the
+result sheet's "What this changes" block (`[data-changes]`, empty without it). A pass after a
+miss earlier the same day is a retry: the clock keeps running from the first attempt, the sheet
+says "Passed on a retry", and it leaves out the personal note and "What this changes", because
+the skill model still counts that pass as clean.
+
+The page doesn't load `styles/components.css`; the shared dialog and toast styles come from
+`styles/overlay.css`, and `#toasts` sits in the workspace so `toast()` from `lib/ui/overlay`
+shows here too.

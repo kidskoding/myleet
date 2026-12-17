@@ -30,6 +30,12 @@ const KIND: Record<string, string> = {
 
 const CM_TYPE: Record<string, string> = { function: "function", class: "class", module: "namespace", keyword: "keyword" };
 
+/** The first jedi call, made while the worker is idle so the first real completion is instant. */
+export const WARM_PROBE: Position = { code: "import collections\ncollections.", line: 2, col: "collections.".length };
+
+/** Said once a session when jedi fails, instead of a standing status-bar label. */
+export const SMARTS_FAILED = "Autocomplete couldn't load, so suggestions come from the words in your file. Run and Submit still work";
+
 export function position(state: EditorState, pos: number): Position {
   const line = state.doc.lineAt(pos);
   return { code: state.doc.toString(), line: line.number, col: pos - line.from };

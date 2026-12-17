@@ -18,6 +18,8 @@ export interface LoadState {
   smarts: StepState;
   lint: StepState;
   error: string | null;
+  /** Python has loaded on this device before, so the download comes from the browser's cache. */
+  cached: boolean;
 }
 
 export interface CaseRow {
@@ -40,17 +42,16 @@ export function loadCard(s: LoadState, retry: () => void): HTMLElement {
     );
   }
   const offline = navigator.onLine === false && s.python !== "ok";
+  const note = loadNote(s, offline);
   const step = (st: StepState, text: string) =>
     h("li", { class: st }, st === "ok" ? h("span", { html: icon("check", 13, "icon-xs") }) : st === "now" ? null : h("span", { html: icon("circle-dashed", 13, "icon-xs") }), text);
   const pct = Math.round(s.pythonPct);
   return h(
     "div",
     { class: "loadcard", role: "status", "aria-live": "polite" },
-    h("strong", {}, offline ? "Python needs one online visit" : "Getting Python ready for the tests"),
-    offline
-      ? "You're offline and Python isn't saved on this device yet. Keep writing; Run works after one visit with a connection"
-      : `First visit only: ${s.mbDone.toFixed(1)} of ${s.mbTotal.toFixed(1)} MB. You can start typing now; Run unlocks when it finishes, and it's cached for next time and offline`,
-    h("div", { class: "bar", role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100, "aria-label": "Python download" }, h("span", { style: `width:${pct}%` })),
+    h("strong", {}, note.title),
+    note.body,
+    h("div", { class: "bar", role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100, "aria-label": s.cached ? "Starting Python" : "Python download" }, h("span", { style: `width:${pct}%` })),
     h(
       "ul",
       { class: "loadsteps" },
@@ -60,6 +61,16 @@ export function loadCard(s: LoadState, retry: () => void): HTMLElement {
       step(s.lint, s.lint === "off" ? "Lint unavailable" : "Lint and format (ruff)"),
     ),
   );
+}
+
+/** The load card's heading and line: the download on a first visit, a quick start after that. */
+export function loadNote(s: LoadState, offline: boolean): { title: string; body: string } {
+  if (s.cached) return { title: "Starting Python", body: "Python is already saved on this device, so this takes a few seconds. You can start typing now" };
+  if (offline) return { title: "Python needs one online visit", body: "You're offline and Python isn't saved on this device yet. Keep writing, and Run will work after one visit with a connection" };
+  return {
+    title: "Getting Python ready for the tests",
+    body: `Python downloads once, on your first visit: ${s.mbDone.toFixed(1)} of ${s.mbTotal.toFixed(1)} MB so far. You can start typing now. Run unlocks when the download finishes, and Python stays saved for later visits, even offline`,
+  };
 }
 
 export function testNames(test: string): string[] {
