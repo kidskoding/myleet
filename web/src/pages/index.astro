@@ -158,29 +158,27 @@ answer: [0, 1]</code></pre>
         <p class="lede">Solving a problem once won't hold up in an interview a month away. You need to solve it again on later days until the pattern is automatic, and myleet schedules those repeats for you. Each time you pass on your own and inside the time target, the problem levels up and comes back a little later</p>
         <div class="topo">
           <figure>
-            <div class="topo-scroll">
-              <svg viewBox="-40 0 680 300" role="img" aria-labelledby="topo-t topo-d">
-                <title id="topo-t">Example history of one problem moving through the review levels</title>
-                <desc id="topo-d">Nov 2 clean pass, level 1. Nov 3 clean, level 2. Nov 6 used a hint, back to level 1. Nov 7 clean, level 2. Nov 10 clean, level 3. Nov 17 clean, level 4: mastered. Next review Dec 1 for level 5.</desc>
-                <g class="grid"><line x1="60" x2="620" y1="250" y2="250"></line><line x1="60" x2="620" y1="200" y2="200"></line><line x1="60" x2="620" y1="150" y2="150"></line><line x1="60" x2="620" y1="100" y2="100"></line><line x1="60" x2="620" y1="50" y2="50"></line></g>
-                <g class="ax" text-anchor="end"><text x="48" y="254">Level 1</text><text x="48" y="204">Level 2</text><text x="48" y="154">Level 3</text><text x="48" y="104">Level 4</text><text x="48" y="54">Level 5</text></g>
-                <path class="area" d="M400,150 L500,100 L500,250 L400,250 Z"></path>
-                <polyline class="route" points="80,250 160,200"></polyline>
-                <path class="fall" d="M160,200 L240,200 L240,250"></path>
-                <polyline class="route" points="240,250 320,200 400,150"></polyline>
-                <polyline class="route m" points="400,150 500,100"></polyline>
-                <path class="fall next" d="M500,100 L600,50"></path>
-                <circle class="pt" cx="80" cy="250" r="7"></circle><circle class="pt" cx="160" cy="200" r="7"></circle>
-                <circle class="pt hint" cx="240" cy="250" r="7"></circle><circle class="pt" cx="320" cy="200" r="7"></circle>
-                <circle class="pt" cx="400" cy="150" r="7"></circle><circle class="halo" cx="500" cy="100" r="16"></circle><circle class="pt m" cx="500" cy="100" r="8"></circle>
-                <circle class="pt next" cx="600" cy="50" r="7"></circle>
-                <g text-anchor="middle">
-                  <text class="ev" x="80" y="282">Nov 2</text><text class="ev" x="160" y="282">Nov 3</text><text class="ev" x="240" y="282">Nov 6</text>
-                  <text class="ev" x="320" y="282">Nov 7</text><text class="ev" x="400" y="282">Nov 10</text><text class="ev" x="500" y="282">Nov 17</text><text class="ev" x="600" y="282">Dec 1</text>
-                  <text class="ev2" x="226" y="254" text-anchor="end">hint</text><text class="ev2" x="500" y="82">mastered</text><text class="ev2" x="600" y="32">next</text>
-                </g>
-              </svg>
-            </div>
+            <svg viewBox="-40 0 680 300" role="img" aria-labelledby="topo-t topo-d">
+              <title id="topo-t">Example history of one problem moving through the review levels</title>
+              <desc id="topo-d">Nov 2 clean pass, level 1. Nov 3 clean, level 2. Nov 6 used a hint, back to level 1. Nov 7 clean, level 2. Nov 10 clean, level 3. Nov 17 clean, level 4: mastered. Next review Dec 1 for level 5.</desc>
+              <g class="grid"><line x1="60" x2="620" y1="250" y2="250"></line><line x1="60" x2="620" y1="200" y2="200"></line><line x1="60" x2="620" y1="150" y2="150"></line><line x1="60" x2="620" y1="100" y2="100"></line><line x1="60" x2="620" y1="50" y2="50"></line></g>
+              <g class="ax" text-anchor="end"><text x="48" y="254">Level 1</text><text x="48" y="204">Level 2</text><text x="48" y="154">Level 3</text><text x="48" y="104">Level 4</text><text x="48" y="54">Level 5</text></g>
+              <path class="area" d="M400,150 L500,100 L500,250 L400,250 Z"></path>
+              <polyline class="route" points="80,250 160,200"></polyline>
+              <path class="fall" d="M160,200 L240,200 L240,250"></path>
+              <polyline class="route" points="240,250 320,200 400,150"></polyline>
+              <polyline class="route m" points="400,150 500,100"></polyline>
+              <path class="fall next" d="M500,100 L600,50"></path>
+              <circle class="pt" cx="80" cy="250" r="7"></circle><circle class="pt" cx="160" cy="200" r="7"></circle>
+              <circle class="pt hint" cx="240" cy="250" r="7"></circle><circle class="pt" cx="320" cy="200" r="7"></circle>
+              <circle class="pt" cx="400" cy="150" r="7"></circle><circle class="halo" cx="500" cy="100" r="16"></circle><circle class="pt m" cx="500" cy="100" r="8"></circle>
+              <circle class="pt next" cx="600" cy="50" r="7"></circle>
+              <g text-anchor="middle">
+                <text class="ev" x="80" y="282">Nov 2</text><text class="ev" x="160" y="282">Nov 3</text><text class="ev" x="240" y="282">Nov 6</text>
+                <text class="ev" x="320" y="282">Nov 7</text><text class="ev" x="400" y="282">Nov 10</text><text class="ev" x="500" y="282">Nov 17</text><text class="ev" x="600" y="282">Dec 1</text>
+                <text class="ev2" x="226" y="254" text-anchor="end">hint</text><text class="ev2" x="500" y="82">mastered</text><text class="ev2" x="600" y="32">next</text>
+              </g>
+            </svg>
           </figure>
           <ul class="rules">
             <li><Fragment set:html={ruleIcon(ArrowUpRight, "up")} /><div><strong>Levels up</strong><span>All tests pass, with no hint, no look at the solution, and under the <strong>25-minute target</strong></span></div></li>
@@ -384,7 +382,7 @@ answer: [0, 1]</code></pre>
   .landing .topo .ev2 { font: 500 11px var(--font-label); letter-spacing: -0.02em; fill: var(--wall-ink-2); paint-order: stroke; stroke: var(--ground); stroke-width: 4px; stroke-linejoin: round; }
   .landing .rules { list-style: none; padding: 0; display: grid; gap: var(--space-5); }
   .landing .rules li { display: grid; grid-template-columns: 28px 1fr; gap: var(--space-3); }
-  .landing .rules strong { display: block; font-size: var(--text-base); color: var(--wall-ink); }
+  .landing .rules div > strong { display: block; font-size: var(--text-base); color: var(--wall-ink); }
   .landing .rules span { color: var(--wall-ink-2); font-size: var(--text-sm); }
   .landing .rules .icon { width: 22px; height: 22px; margin-top: 1px; }
   .landing .up { color: var(--wall-accent); } .landing .down { color: var(--wall-fail); } .landing .done { color: var(--wall-pass); } .landing .same { color: var(--wall-ink-2); }
@@ -458,8 +456,9 @@ answer: [0, 1]</code></pre>
     .landing .demo:not(.typing) .editor li { white-space: pre-wrap; }
     .landing .notes pre, .landing .notes pre code { white-space: pre-wrap; }
     .landing .demo .pane + .pane { border-left: 0; border-top: 1px solid var(--line); }
-    .landing .topo-scroll { overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
-    .landing .topo-scroll svg { width: 560px; max-width: none; }
+    /* The chart scales to the column; its labels grow in viewBox units so they stay about 10px on screen */
+    .landing .topo :is(.ax, .ev) { font-size: 20px; }
+    .landing .topo .ev2 { font-size: 19px; stroke-width: 6px; }
     .landing .band { padding: var(--space-16) 0; margin-top: var(--space-16); }
     .landing :is(.band, .notes, .companies, .close) h2 { font-size: var(--text-xl); }
     .landing .notes, .landing .companies { padding-top: var(--space-16); }

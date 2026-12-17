@@ -20,6 +20,7 @@
 .flow .q { margin-top: var(--space-10); }
 .flow .q .sub { margin-top: var(--space-3); color: var(--ink-2); font-size: var(--text-lede); max-width: 54ch; line-height: 1.55; }
 .flow .q .sub strong { color: var(--ink); }
+.flow .q .prep-goal { margin-top: var(--space-6); }
 
 .flow .options { margin-top: var(--space-8); display: grid; gap: var(--space-3); border: 0; padding: 0; }
 .flow .opt { display: grid; grid-template-columns: auto 1fr auto; gap: 2px var(--space-4); align-items: center; padding: var(--space-4) var(--space-5); border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
@@ -96,7 +97,7 @@
   .flow { padding-top: var(--space-5); padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   .flow .q { margin-top: var(--space-6); }
   .flow .opt kbd, .flow .next .hint { display: none; }
-  .flow .next { position: fixed; inset: auto 0 0 0; margin: 0; padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--ground) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); z-index: var(--z-sticky); flex-wrap: nowrap; }
+  .flow .next { position: fixed; inset: auto 0 0 0; margin: 0; padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom)); background: var(--ground); border-top: 1px solid var(--line); z-index: var(--z-sticky); flex-wrap: nowrap; }
   .flow .next .btn { flex: 1; }
   /* Three actions, or a long main label (.stack), don't fit one row at phone width: the main one gets its own row. */
   .flow:has(.next:is(.stack, :has(> .btn:nth-of-type(3)))) { padding-bottom: calc(152px + env(safe-area-inset-bottom)); }

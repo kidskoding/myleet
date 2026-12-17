@@ -115,7 +115,7 @@ import Base from "../layouts/Base.astro";
   .today .wsmini p { font-size: var(--text-sm); color: var(--ink-2); }
   .today .wsmini p strong { color: var(--ink); font-weight: 650; }
   .today .wsmini .tip { color: var(--ink-3); }
-  .today .wsmini .btn { justify-self: start; height: auto; min-height: 32px; white-space: normal; text-align: left; }
+  .today .wsmini .btn { justify-self: start; height: auto; min-height: max(32px, var(--h)); white-space: normal; text-align: left; }
   .today .wsmini .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .today .drillp .ready-bar { margin-top: 0; }
   .today aside .fc { margin-top: var(--space-4); }
@@ -183,6 +183,7 @@ import Base from "../layouts/Base.astro";
     .today aside > section:first-child, .today aside > .setup-side + section { grid-row: span 2; }
   }
   @media (max-width: 760px) {
+    .today .wsmini .t a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; }
     .today aside { grid-template-columns: 1fr; }
     .today aside > section:first-child, .today aside > .setup-side + section { grid-row: auto; }
     .today .greet .countdown-inline { display: block; margin-top: var(--space-1); color: var(--ink); font-weight: 600; font-size: var(--text-sm); }
