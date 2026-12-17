@@ -7,7 +7,12 @@ import { parseEvents, runProgress } from "../lib/attempts";
 import { loadCatalog, type LoadedCatalog } from "../lib/catalog";
 import {
   CODING_MAX,
+  codingLead,
   excerpt,
+  gradeAnswer,
+  stepBack,
+  topicOf,
+  type Answer,
   findings,
   findingText,
   type Finding,
@@ -19,7 +24,6 @@ import {
   placementItems,
   QUESTIONS,
   questions,
-  TOPICS,
   type DiagnosticState,
   type Grade,
   type Question,
@@ -49,6 +53,8 @@ let trainer: TrainerApi | undefined;
 let qs: Question[] = [];
 let shownAt = 0;
 let picked: string | null = null;
+/** Answers taken back with Back, newest last, so going forward again shows them picked. */
+let ahead: Answer[] = [];
 let unmountTarget: (() => void) | null = null;
 const statements = new Map<string, string | null>();
 
@@ -79,13 +85,15 @@ function start(): void {
   const company = targetCompany();
   const s: DiagnosticState = { seed: Math.floor(Math.random() * 2 ** 31), started: Date.now() - 1000, answers: [], coding: [], company: company ? companySlug(company.id) : null };
   saveState(s);
+  ahead = [];
+  picked = null;
   qs = cat ? questions(cat.catalog, s.seed, company) : [];
   void paint();
 }
 
 const title = (id: string) => cat?.byId.get(id)?.title ?? id;
 const target = (id: string) => cat?.byId.get(id)?.time_target_secs ?? 900;
-const label = (topic: string) => TOPICS.find((t) => t.id === topic || t.label.toLowerCase().replace(/[:,]/g, "") === topic)?.label ?? topic;
+const label = (topic: string) => topicOf(topic)?.label ?? topic;
 
 async function codingRuns(s: DiagnosticState) {
   const evs = parseEvents(await readEvents());
@@ -147,14 +155,14 @@ function statementBody(id: string): SafeHtml {
 }
 
 /** The whole run as one bar: the warm-up questions, then the problems, the last of which only comes after a clean pass. */
-function steps(text: string, answered: number, coded: number, stop: boolean, maybe = 1): SafeHtml {
+function steps(text: string, answered: number, coded: number, stop: boolean, maybe = 1, back = false): SafeHtml {
   const inProblems = answered >= qs.length;
   const phase = (label: string, n: number, done: number, now: boolean, maybe = 0) =>
     html`<div class="phase ${now ? "now" : ""}" style="--n:${n}"><div class="segs">${Array.from(
       { length: n },
       (_, i) => html`<i class="${i < done ? "on" : now && i === done ? "cur" : i >= n - maybe ? "maybe" : ""}"></i>`,
     )}</div><span class="lbl">${label}</span></div>`;
-  return html`<div class="steps"><span class="count">${text}</span>${
+  return html`<div class="steps">${back ? html`<button class="icon-btn back" type="button" data-prev aria-label="Back to the previous question">${icon("arrow-left")}</button>` : ""}<span class="count">${text}</span>${
     stop ? html`<button class="btn btn-ghost btn-sm skip" type="button" data-finish>Stop and see results</button>` : ""
   }</div><div class="track phases" aria-hidden="true">${phase("Warm-up", qs.length, answered, !inProblems)}${phase("Problems", CODING_MAX, coded, inProblems, maybe)}</div>`;
 }
@@ -162,7 +170,7 @@ function steps(text: string, answered: number, coded: number, stop: boolean, may
 function intro(): SafeHtml {
   return html`<section class="q gate" aria-labelledby="d-h" style="margin-top:var(--space-4)">
     <h1 id="d-h" tabindex="-1">Find your level</h1>
-    <p class="lede">You'll code two or three real interview problems in about 15 minutes, and you <strong>don't need an account</strong></p>
+    <p class="lede">You'll answer ${QUESTIONS} quick warm-up questions, then code two or three real interview problems. It takes about 15 minutes, and you <strong>don't need an account</strong></p>
     <div data-target-slot></div>
     ${gateSteps([
       [`${QUESTIONS} quick warm-up questions`, "Each one shows a real problem and asks which pattern fits. Your answers only pick which problems you get"],
@@ -175,7 +183,7 @@ function intro(): SafeHtml {
 
 function questionView(s: DiagnosticState, q: Question, i: number): SafeHtml {
   const p = cat?.byId.get(q.problem);
-  return html`${steps(`Question ${i + 1} of ${qs.length}`, i, 0, s.answers.length > 0)}
+  return html`${steps(`Question ${i + 1} of ${qs.length}`, i, 0, s.answers.length > 0, 1, i > 0)}
     <section class="q" aria-labelledby="dq-h">
       <h1 id="dq-h" tabindex="-1">Which pattern fits this problem?</h1>
       <div class="dq-problem">
@@ -196,13 +204,22 @@ const GRADE_TAG: Record<Grade, SafeHtml> = {
   skipped: tag("outline", "Not yet", { dot: false }),
 };
 
+/** Why the problem on screen was picked; the company line only ever sits above the company's problem. */
+function lead(s: DiagnosticState, i: number): string {
+  const c = s.coding[i];
+  if (!c) return "It comes from a pattern you weren't sure about";
+  const a = s.answers.find((x) => x.topic === c.topic);
+  const q = qs.find((x) => x.topic === c.topic);
+  return codingLead(c, a && q ? gradeAnswer(q, a) : null, runCompany(s)?.title ?? null);
+}
+
 function codingView(s: DiagnosticState, grades: (Grade | null)[]): SafeHtml {
   const nowIdx = grades.findIndex((g) => g === null);
   const done = grades.filter((g) => g !== null).length;
   return html`${steps(`Problem ${Math.min(done + 1, s.coding.length)} of up to ${CODING_MAX}`, qs.length, done, true, s.coding.length < CODING_MAX ? 1 : 0)}
     <section class="q" aria-labelledby="dc-h">
       <h1 id="dc-h" tabindex="-1">${done ? "Next problem" : "Now a real problem"}</h1>
-      <p class="sub">${s.coding.some((c) => c.company) ? html`One comes from your ${runCompany(s)?.title} set, in a pattern you weren't sure about.` : "It comes from a pattern you weren't sure about."} Solve it as you would in an interview, with the timer on and no notes. Submit when you're done, or choose <strong>I don't know this yet</strong> in the editor</p>
+      <p class="sub">${lead(s, nowIdx)}. Solve it as you would in an interview, with the timer on and no notes. Submit when you're done, or choose <strong>I don't know this yet</strong> in the editor</p>
       <ol class="warm">${s.coding.map((c, i) => {
         const g = grades[i];
         const p = cat?.byId.get(c.problem);
@@ -214,9 +231,6 @@ function codingView(s: DiagnosticState, grades: (Grade | null)[]): SafeHtml {
       })}</ol>
     </section>`;
 }
-
-
-const topicOf = (topic: string) => TOPICS.find((t) => t.id === topic || t.label.toLowerCase().replace(/[:,]/g, "") === topic);
 
 function resultsView(t: TrainerApi, events: string): SafeHtml {
   const c = cat as LoadedCatalog;
@@ -290,6 +304,7 @@ async function finish(s: DiagnosticState): Promise<void> {
   }
   // Stopping before any answer leaves the earlier result (if any) in place.
   if (items.length) await appendEvent(trainer.placementDone(items));
+  ahead = [];
   saveState(null);
   await paint();
 }
@@ -312,6 +327,8 @@ async function paint(): Promise<void> {
     const q = qs[i];
     if (q) {
       shownAt = Date.now();
+      const back = ahead.at(-1);
+      if (back?.problem === q.problem && picked === null) picked = back.choice;
       body = questionView(s, q, i);
       void loadStatement(q.problem);
       focusSel = "input:checked, h1";
@@ -341,9 +358,25 @@ function answer(choice: string | null): void {
   const s = state();
   const q = s ? qs[s.answers.length] : undefined;
   if (!s || !q) return;
-  s.answers.push({ topic: q.topic, problem: q.problem, choice, ms: Date.now() - shownAt });
+  // A question answered before Back keeps the time already spent on it.
+  const before = ahead.at(-1)?.problem === q.problem ? (ahead.pop()?.ms ?? 0) : 0;
+  s.answers.push({ topic: q.topic, problem: q.problem, choice, ms: before + Date.now() - shownAt });
   picked = null;
   saveState(s);
+  void paint();
+}
+
+function back(): void {
+  const s = state();
+  const step = s ? stepBack(s) : null;
+  if (!step) return;
+  // The time spent on the question being left counts toward it when it comes back.
+  const cur = qs[step.state.answers.length + 1];
+  const top = ahead.at(-1);
+  if (cur && top?.problem === cur.problem) top.ms += Date.now() - shownAt;
+  ahead.push(step.previous);
+  picked = step.previous.choice;
+  saveState(step.state);
   void paint();
 }
 
@@ -353,6 +386,7 @@ function onClick(e: MouseEvent): void {
   if (t.closest("[data-start]")) start();
   else if (t.closest("[data-answer]")) answer(picked);
   else if (t.closest("[data-dont-know]")) answer(null);
+  else if (t.closest("[data-prev]")) back();
   else if (t.closest("[data-finish]")) {
     const s = state();
     if (s) void finish(s);

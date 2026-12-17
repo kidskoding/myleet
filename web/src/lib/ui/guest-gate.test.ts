@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { topicOf } from "../diagnostic";
 import { featureGate, firstProblemCopy, guestMode, resultsLine, todayResults } from "./guest-gate";
 import { html } from "./html";
 
@@ -30,6 +31,10 @@ describe("resultsLine", () => {
     const spotted = [{ topic: "a", level: "spotted" as const }, { topic: "w", level: "spotted" as const }];
     expect(resultsLine(spotted, name)).toBe("You recognized arrays and hashing and sliding window right away, so your plan starts by having you code them");
     expect(resultsLine([...spotted, { topic: "p", level: "start here" }], name)).toBe("You recognized arrays and hashing and sliding window right away, and two pointers is where we'll begin");
+  });
+  it("keeps acronyms upper case for stored placement keys", () => {
+    const items = [{ topic: "stack", level: "strong" as const }, { topic: "sliding window", level: "shaky" as const }, { topic: "tree dfs or bfs", level: "start here" as const }];
+    expect(resultsLine(items, (t) => topicOf(t)?.label ?? t)).toBe("You're solid on stack, and sliding window is where you'll grow fastest. Tree DFS or BFS is next");
   });
 });
 

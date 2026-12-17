@@ -17,6 +17,8 @@ export interface Topic {
   giveaway?: RegExp;
   /** Labels a learner plausibly confuses with this one, most likely first. */
   confusions: string[];
+  /** The pattern as a noun before "problem" or "pattern": "an interval problem". */
+  noun: string;
 }
 
 const GREEDY = "Greedy";
@@ -25,16 +27,16 @@ const SORTING = "Sort first";
 const PREFIX = "Prefix sums";
 
 export const TOPICS: Topic[] = [
-  { id: "hashing", label: "Hash map or set", module: "arrays_and_hashing", techniques: ["hashing"], giveaway: /hash/i, confusions: ["Two pointers", SORTING, "Sliding window", PREFIX] },
-  { id: "two-pointers", label: "Two pointers", module: "two_pointers", techniques: [], giveaway: /pointer/i, confusions: ["Hash map or set", "Sliding window", "Binary search", SORTING] },
-  { id: "sliding-window", label: "Sliding window", module: "sliding_window", techniques: [], giveaway: /window/i, confusions: ["Two pointers", PREFIX, "Hash map or set", "Dynamic programming"] },
-  { id: "binary-search", label: "Binary search", module: "binary_search", techniques: [], giveaway: /binary search|search/i, confusions: ["Two pointers", SORTING, GREEDY, "Heap"] },
-  { id: "trees", label: "Tree DFS or BFS", module: "trees", techniques: [], confusions: ["Graph BFS or DFS", BACKTRACKING, "Dynamic programming", "Stack"] },
-  { id: "graphs", label: "Graph BFS or DFS", module: "graphs", techniques: ["graph_basics", "grid_dfs", "grid_bfs", "components_cycles_and_bipartite", "implicit_state_bfs"], confusions: ["Tree DFS or BFS", BACKTRACKING, "Dynamic programming", GREEDY] },
-  { id: "stack", label: "Stack", module: "stacks_and_queues", techniques: ["stack_fundamentals", "monotonic_stack"], giveaway: /stack/i, confusions: ["Two pointers", "Hash map or set", "Heap", "Sliding window"] },
-  { id: "heaps", label: "Heap", module: "heaps", techniques: ["top_k", "two_heaps", "k_way_merge"], giveaway: /heap/i, confusions: [SORTING, "Binary search", "Intervals: sort and sweep", GREEDY] },
-  { id: "dp", label: "Dynamic programming", module: "dp", techniques: [], confusions: [GREEDY, BACKTRACKING, "Graph BFS or DFS", "Sliding window"] },
-  { id: "intervals", label: "Intervals: sort and sweep", module: "intervals", techniques: [], giveaway: /interval/i, confusions: [GREEDY, "Heap", "Two pointers", SORTING] },
+  { id: "hashing", label: "Hash map or set", module: "arrays_and_hashing", techniques: ["hashing"], giveaway: /hash/i, confusions: ["Two pointers", SORTING, "Sliding window", PREFIX], noun: "hash map" },
+  { id: "two-pointers", label: "Two pointers", module: "two_pointers", techniques: [], giveaway: /pointer/i, confusions: ["Hash map or set", "Sliding window", "Binary search", SORTING], noun: "two-pointer" },
+  { id: "sliding-window", label: "Sliding window", module: "sliding_window", techniques: [], giveaway: /window/i, confusions: ["Two pointers", PREFIX, "Hash map or set", "Dynamic programming"], noun: "sliding window" },
+  { id: "binary-search", label: "Binary search", module: "binary_search", techniques: [], giveaway: /binary search|search/i, confusions: ["Two pointers", SORTING, GREEDY, "Heap"], noun: "binary search" },
+  { id: "trees", label: "Tree DFS or BFS", module: "trees", techniques: [], confusions: ["Graph BFS or DFS", BACKTRACKING, "Dynamic programming", "Stack"], noun: "tree" },
+  { id: "graphs", label: "Graph BFS or DFS", module: "graphs", techniques: ["graph_basics", "grid_dfs", "grid_bfs", "components_cycles_and_bipartite", "implicit_state_bfs"], confusions: ["Tree DFS or BFS", BACKTRACKING, "Dynamic programming", GREEDY], noun: "graph" },
+  { id: "stack", label: "Stack", module: "stacks_and_queues", techniques: ["stack_fundamentals", "monotonic_stack"], giveaway: /stack/i, confusions: ["Two pointers", "Hash map or set", "Heap", "Sliding window"], noun: "stack" },
+  { id: "heaps", label: "Heap", module: "heaps", techniques: ["top_k", "two_heaps", "k_way_merge"], giveaway: /heap/i, confusions: [SORTING, "Binary search", "Intervals: sort and sweep", GREEDY], noun: "heap" },
+  { id: "dp", label: "Dynamic programming", module: "dp", techniques: [], confusions: [GREEDY, BACKTRACKING, "Graph BFS or DFS", "Sliding window"], noun: "dynamic programming" },
+  { id: "intervals", label: "Intervals: sort and sweep", module: "intervals", techniques: [], giveaway: /interval/i, confusions: [GREEDY, "Heap", "Two pointers", SORTING], noun: "interval" },
 ];
 
 /** Asked every time; two of the rest join them, the target company's most-asked first. */
@@ -102,6 +104,12 @@ function shuffle<T>(xs: T[], r: () => number): T[] {
 }
 
 export const topicById = (id: string): Topic | undefined => TOPICS.find((t) => t.id === id);
+
+/** The topic key a `placement_done` line stores: the label, lower case, without punctuation. */
+export const placementKey = (t: Topic): string => t.label.toLowerCase().replace(/[:,]/g, "");
+
+/** The topic for an id or a stored placement key, so "tree dfs or bfs" reads as "Tree DFS or BFS" again. */
+export const topicOf = (key: string): Topic | undefined => TOPICS.find((t) => t.id === key || placementKey(t) === key);
 
 /** The topic's problems at `levels`, in catalog order; bank modules never count. */
 export function topicProblems(c: Catalog, topic: Topic, levels: Difficulty[]): ProblemMeta[] {
@@ -235,19 +243,19 @@ export function findings(s: DiagnosticState, qs: Question[], graded: (Grade | nu
 
 const minutes = (m: number | null) => (m === null ? "" : ` in ${m} minute${m === 1 ? "" : "s"}`);
 
-/** "You coded sliding window cleanly in 9 minutes" or "You weren't sure which pattern fits interval problems". */
+/** "You coded the sliding window problem cleanly in 9 minutes" or "You weren't sure which pattern fits interval problems". */
 export function findingText(f: Finding, topic: string): string {
-  const t = midSentence(topic);
+  const n = TOPICS.find((t) => t.label === topic)?.noun ?? midSentence(topic);
   if (f.source === "coded") {
-    if (f.grade === "clean") return `You coded ${t} cleanly${minutes(f.mins)}`;
-    if (f.grade === "hinted") return `You coded ${t}, but with hints or extra time${minutes(f.mins)}`;
-    if (f.grade === "skipped") return `You chose "I don't know this yet" on the ${t} problem`;
-    return `You coded ${t}, but the tests didn't all pass`;
+    if (f.grade === "clean") return `You coded the ${n} problem cleanly${minutes(f.mins)}`;
+    if (f.grade === "hinted") return `You solved the ${n} problem, but with hints or extra time${minutes(f.mins)}`;
+    if (f.grade === "skipped") return `You chose "I don't know this yet" on the ${n} problem`;
+    return `You coded the ${n} problem, but the tests didn't all pass`;
   }
-  if (f.grade === "clean") return `You spotted the ${t} pattern right away`;
-  if (f.grade === "hinted") return `You found the ${t} pattern, but slowly`;
-  if (f.grade === "skipped") return `You weren't sure which pattern fits ${t} problems`;
-  return `You picked the wrong pattern for ${/^[aeio]/i.test(t) ? "an" : "a"} ${t} problem`;
+  if (f.grade === "clean") return `You spotted the ${n} pattern right away`;
+  if (f.grade === "hinted") return `You found the ${n} pattern, but slowly`;
+  if (f.grade === "skipped") return `You weren't sure which pattern fits ${n} problems`;
+  return `You picked the wrong pattern for ${/^[aeio]/i.test(n) ? "an" : "a"} ${n} problem`;
 }
 
 /** The verdict counts, e.g. "2 patterns strong, 3 spotted and 1 to start on". A verdict with none is left out. */
@@ -264,7 +272,7 @@ export function summaryLine(fs: Finding[]): string {
   const coded = fs.filter((f) => f.source === "coded" && f.grade !== "skipped");
   const asked = fs.filter((f) => f.source !== "coded").length;
   const clean = coded.filter((f) => f.grade === "clean").length;
-  const code = !coded.length ? "" : clean === coded.length ? `You coded ${coded.length === 1 ? "your problem" : `all ${coded.length} problems`} cleanly` : `You coded ${coded.length} problem${coded.length === 1 ? "" : "s"}, and ${clean} went cleanly`;
+  const code = !coded.length ? "" : clean === coded.length ? `You coded ${coded.length === 1 ? "your problem" : `all ${coded.length} problems`} cleanly` : clean ? `You coded ${coded.length} problems, and ${clean} went cleanly` : coded.length === 1 ? "You coded 1 problem, but it didn't pass cleanly" : `You coded ${coded.length} problems, but ${coded.length === 2 ? "neither" : "none"} passed cleanly`;
   const rest = asked ? `${code ? "The pattern questions covered" : "Your pattern answers cover"} ${asked}${code ? " more" : ""} topic${asked === 1 ? "" : "s"}` : "";
   return [code, rest].filter(Boolean).join(". ");
 }
@@ -303,7 +311,7 @@ export function placementItems(s: DiagnosticState, qs: Question[], graded: (Grad
     const problem = code ? s.coding[ci]?.problem : a?.problem;
     if (!grade || !problem) continue;
     out.push({
-      topic: t.label.toLowerCase().replace(/[:,]/g, ""),
+      topic: placementKey(t),
       problem,
       passed: grade === "clean" || grade === "hinted",
       skipped: grade === "skipped",
@@ -331,3 +339,55 @@ export function moduleOneStart(catalog: Catalog): string | null {
   const idx = catalog.modules[0]?.techniques[0]?.problems[0];
   return idx === undefined ? null : (catalog.problems[idx]?.id ?? null);
 }
+
+/** Back one warm-up question: the last answer comes off the run and is returned so the page can show it picked again. */
+export function stepBack(s: DiagnosticState): { state: DiagnosticState; previous: Answer } | null {
+  const previous = s.answers.at(-1);
+  if (!previous || s.coding.length) return null;
+  return { state: { ...s, answers: s.answers.slice(0, -1) }, previous };
+}
+
+/** Why the current coding problem was picked, said only on that problem. */
+export function codingLead(item: CodingItem, answered: Grade | null, company: string | null): string {
+  if (item.company && company) return `This one comes from your ${company} set, in a pattern you weren't sure about`;
+  if (answered === "clean") return "You spotted this pattern right away, so this one checks that you can code it too";
+  return "It comes from a pattern you weren't sure about";
+}
+
+/** The sentence under the gate's company and date, confirming what the choice changes. */
+export function targetLine(company: string | null, days: number | null): string {
+  const d = days !== null && days >= 0 ? days : null;
+  const who = company ? `${company} ` : "";
+  const when = d === null ? "" : d === 0 ? `Your ${who}interview is today` : d === 1 ? `Your ${who}interview is tomorrow` : `${d} days to your ${who}interview`;
+  const what = company ? `Your warm-up questions lean on ${company}'s set, and one of your problems will likely come from it` : when ? "Your plan will pace itself to that date" : "";
+  return [when, what].filter(Boolean).join(". ");
+}
+
+export interface ConfirmCopy {
+  title: string;
+  body: string;
+  ok: string;
+  cancel: string;
+  danger?: boolean;
+}
+
+/** The check before a submit with failing tests, in practice and in the diagnostic. */
+export function failingSubmitCopy(placement: boolean, r: { passed: number; total: number; timedOut?: boolean }): ConfirmCopy {
+  const n = r.total - r.passed;
+  const failing = r.timedOut ? "a run that never finished" : `${n} failing test${n === 1 ? "" : "s"}`;
+  return {
+    title: `Submit with ${failing}?`,
+    body: placement ? "It goes in your results as missed. If you keep working, you can still pass" : "This counts as a miss, so it goes back to level 1. If you keep working, you can still pass",
+    ok: "Submit as a miss",
+    cancel: "Keep working",
+    danger: true,
+  };
+}
+
+/** The check before "I don't know this yet" in the editor, since it can't be taken back. */
+export const DONT_KNOW_COPY: ConfirmCopy = {
+  title: "Move on from this problem?",
+  body: "It goes in your results as a pattern to start on, and you can't come back to it in this diagnostic",
+  ok: "Move on",
+  cancel: "Keep working",
+};

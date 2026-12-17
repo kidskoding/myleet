@@ -4,7 +4,7 @@ import { navigate } from "astro:transitions/client";
 import { cachedMe } from "../lib/account";
 import { signedIn } from "../lib/account";
 import { signupHref } from "../lib/access";
-import { moduleOneStart, topicById } from "../lib/diagnostic";
+import { moduleOneStart, topicOf } from "../lib/diagnostic";
 import { sentenceCase } from "../lib/display";
 import { companyLogo } from "../lib/company-logos";
 import { guestMode, resultsLine, todayInvite, todayResults, WELCOME_KEY, type GuestFirst } from "../lib/ui/guest-gate";
@@ -626,7 +626,7 @@ function paintGuest(c: Ctx, main: HTMLElement, aside: HTMLElement): void {
       // The welcome line is a nicety.
     }
   }
-  render(main, mode === "results" ? todayResults(greet, resultsLine(items, (t) => topicById(t)?.label ?? t), guestFirst(c)) : todayInvite(greet, targetCompany(c), companySlugNow() ?? null));
+  render(main, mode === "results" ? todayResults(greet, resultsLine(items, (t) => topicOf(t)?.label ?? t), guestFirst(c)) : todayInvite(greet, targetCompany(c), companySlugNow() ?? null));
   main.removeAttribute("aria-busy");
   main.removeAttribute("aria-label");
   main.closest(".today-layout")?.classList.add("is-first-run");

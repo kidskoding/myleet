@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { ItemProgress } from "./attempts";
-import { CODING_MAX, excerpt, findings, findingText, startCopy, summaryLine, countsLine, gradeAnswer, gradeCoding, nextCoding, OPTIONS, placementItems, QUESTIONS, questions, QUICK_MS, topicById, topicProblems, type DiagnosticState, type Finding, type Grade } from "./diagnostic";
+import { CODING_MAX, codingLead, DONT_KNOW_COPY, excerpt, failingSubmitCopy, stepBack, targetLine, topicOf, findings, findingText, startCopy, summaryLine, countsLine, gradeAnswer, gradeCoding, nextCoding, OPTIONS, placementItems, QUESTIONS, questions, QUICK_MS, topicById, topicProblems, type DiagnosticState, type Finding, type Grade } from "./diagnostic";
 import { ROOT } from "./test-util";
 import { createTrainer } from "./trainer";
 import type { Catalog } from "./types";
@@ -199,9 +199,10 @@ function qsTopics(seed: number) {
 
 describe("finding text", () => {
   it("says where each row came from", () => {
-    expect(findingText({ source: "coded", grade: "clean", mins: 9 }, "Sliding window")).toBe("You coded sliding window cleanly in 9 minutes");
-    expect(findingText({ source: "coded", grade: "clean", mins: 1 }, "Stack")).toBe("You coded stack cleanly in 1 minute");
-    expect(findingText({ source: "answered", grade: "skipped" }, "Intervals: sort and sweep")).toMatch(/^You weren't sure which pattern fits .*problems$/);
+    expect(findingText({ source: "coded", grade: "clean", mins: 9 }, "Sliding window")).toBe("You coded the sliding window problem cleanly in 9 minutes");
+    expect(findingText({ source: "coded", grade: "clean", mins: 1 }, "Stack")).toBe("You coded the stack problem cleanly in 1 minute");
+    expect(findingText({ source: "answered", grade: "skipped" }, "Intervals: sort and sweep")).toBe("You weren't sure which pattern fits interval problems");
+    expect(findingText({ source: "answered", grade: "clean" }, "Tree DFS or BFS")).toBe("You spotted the tree pattern right away");
     expect(findingText({ source: "answered", grade: "failed" }, "Heap")).toContain("wrong pattern");
   });
 
@@ -283,10 +284,15 @@ describe("summaryLine", () => {
     const coded: Finding = { source: "coded", grade: "clean", mins: 3 };
     const skipped: Finding = { source: "coded", grade: "skipped", mins: null };
     expect(summaryLine([coded, coded, skipped])).toBe("You coded all 2 problems cleanly");
+    const failed: Finding = { source: "coded", grade: "failed", mins: 9 };
+    expect(summaryLine([coded, failed, skipped])).toBe("You coded 2 problems, and 1 went cleanly");
+    expect(summaryLine([failed, skipped])).toBe("You coded 1 problem, but it didn't pass cleanly");
+    expect(summaryLine([failed, failed, skipped])).toBe("You coded 2 problems, but neither passed cleanly");
   });
-  it("uses an before a vowel", () => {
-    expect(findingText({ source: "answered", grade: "failed" }, "Intervals: sort and sweep")).toContain("for an intervals");
-    expect(findingText({ source: "answered", grade: "failed" }, "Union find")).toContain("for a union find");
+  it("names the pattern as a noun, with an before a vowel", () => {
+    expect(findingText({ source: "answered", grade: "failed" }, "Intervals: sort and sweep")).toBe("You picked the wrong pattern for an interval problem");
+    expect(findingText({ source: "answered", grade: "failed" }, "Union find")).toBe("You picked the wrong pattern for a union find problem");
+    expect(findingText({ source: "coded", grade: "skipped", mins: null }, "Graph BFS or DFS")).toBe(`You chose "I don't know this yet" on the graph problem`);
   });
   it("says more topics only after a coded problem", () => {
     const asked: Finding = { source: "answered", grade: "clean" };
@@ -296,3 +302,62 @@ describe("summaryLine", () => {
   });
 });
 
+
+describe("topicOf", () => {
+  it("reads an id or a stored placement key back as the topic, acronyms and all", () => {
+    expect(topicOf("trees")?.label).toBe("Tree DFS or BFS");
+    expect(topicOf("tree dfs or bfs")?.label).toBe("Tree DFS or BFS");
+    expect(topicOf("intervals sort and sweep")?.label).toBe("Intervals: sort and sweep");
+    expect(topicOf("nope")).toBeUndefined();
+  });
+});
+
+describe("stepBack", () => {
+  const s: DiagnosticState = { seed: 1, started: 0, answers: [{ topic: "hashing", problem: "a", choice: "Heap", ms: 4000 }, { topic: "stack", problem: "b", choice: null, ms: 9000 }], coding: [] };
+  it("takes the last answer off and hands it back, keeping the earlier ones", () => {
+    const step = stepBack(s);
+    expect(step?.previous).toEqual(s.answers[1]);
+    expect(step?.state.answers).toEqual([s.answers[0]]);
+    expect(s.answers).toHaveLength(2);
+  });
+  it("has nothing to go back to before the first answer or once the coding starts", () => {
+    expect(stepBack({ ...s, answers: [] })).toBeNull();
+    expect(stepBack({ ...s, coding: [{ topic: "stack", problem: "c", difficulty: "easy" }] })).toBeNull();
+  });
+});
+
+describe("codingLead", () => {
+  const item = { topic: "stack", problem: "c", difficulty: "medium" as const };
+  it("names the company set only above the problem that came from it", () => {
+    expect(codingLead({ ...item, company: true }, "failed", "Google")).toBe("This one comes from your Google set, in a pattern you weren't sure about");
+    expect(codingLead(item, "failed", "Google")).toBe("It comes from a pattern you weren't sure about");
+    expect(codingLead(item, "clean", "Google")).toBe("You spotted this pattern right away, so this one checks that you can code it too");
+  });
+});
+
+describe("targetLine", () => {
+  it("confirms the company and the date in a sentence", () => {
+    expect(targetLine("Google", 21)).toBe("21 days to your Google interview. Your warm-up questions lean on Google's set, and one of your problems will likely come from it");
+    expect(targetLine("Google", 1)).toMatch(/^Your Google interview is tomorrow\. /);
+    expect(targetLine("Google", 0)).toMatch(/^Your Google interview is today\. /);
+    expect(targetLine("Google", null)).toBe("Your warm-up questions lean on Google's set, and one of your problems will likely come from it");
+    expect(targetLine(null, 9)).toBe("9 days to your interview. Your plan will pace itself to that date");
+    expect(targetLine(null, null)).toBe("");
+    expect(targetLine(null, -2)).toBe("");
+  });
+});
+
+describe("confirm copy", () => {
+  it("asks before a failing submit in the diagnostic the way practice does", () => {
+    const d = failingSubmitCopy(true, { passed: 2, total: 5 });
+    expect(d.title).toBe("Submit with 3 failing tests?");
+    expect(d.body).toContain("in your results as missed");
+    expect(failingSubmitCopy(false, { passed: 4, total: 5 }).title).toBe("Submit with 1 failing test?");
+    expect(failingSubmitCopy(false, { passed: 0, total: 5, timedOut: true }).title).toBe("Submit with a run that never finished?");
+    expect(failingSubmitCopy(false, { passed: 4, total: 5 }).body).toContain("level 1");
+  });
+  it("asks before I don't know this yet, since it can't be taken back", () => {
+    expect(DONT_KNOW_COPY.cancel).toBe("Keep working");
+    expect(DONT_KNOW_COPY.body).not.toMatch(/\.$/);
+  });
+});
