@@ -26,13 +26,18 @@ export interface EventPreview {
   description: string;
 }
 
-/** The first VEVENT of an iCalendar text: the same template the Worker serves. */
+/** The first session event of an iCalendar text: the same template the Worker serves. */
 export function eventPreview(ics: string): EventPreview | null {
   const lines = ics.replace(/\r\n[ \t]/g, "").split(/\r?\n/);
-  const start = lines.indexOf("BEGIN:VEVENT");
-  if (start < 0) return null;
+  // Interview days come first as all-day events, so skip to the first timed one.
+  const events: string[][] = [];
+  lines.forEach((l, i) => {
+    if (l === "BEGIN:VEVENT") events.push(lines.slice(i, lines.indexOf("END:VEVENT", i) + 1 || undefined));
+  });
+  const ev = events.find((e) => e.some((l) => l.startsWith("DTSTART:")));
+  if (!ev) return null;
   const get = (k: string) => {
-    const l = lines.slice(start).find((x) => x.startsWith(`${k}:`) || x.startsWith(`${k};`));
+    const l = ev.find((x) => x.startsWith(`${k}:`) || x.startsWith(`${k};`));
     return l ? l.slice(l.indexOf(":") + 1) : "";
   };
   const unescape = (s: string) => s.replace(/\\n/gi, "\n").replace(/\\([,;\\])/g, "$1");

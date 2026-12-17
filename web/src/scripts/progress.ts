@@ -539,7 +539,9 @@ function momentBand(c: Ctx): SafeHtml {
     // Shown again next visit; harmless.
   }
   const rests = c.stats.rest_days ?? [];
-  const since = addDays(c.today, -(n - 1 + rests.length));
+  // A streak can end yesterday when today has no practice yet.
+  const end = c.stats.heatmap[c.today] ? c.today : addDays(c.today, -1);
+  const since = addDays(end, -(n - 1 + rests.length));
   const solves = Object.entries(c.stats.heatmap).reduce((s, [d, v]) => (d >= since ? s + v : s), 0);
   const days = rests.length ? `You've practiced ${n} of the ${n + rests.length} days since ${shortDay(since)}` : `You've practiced every day since ${shortDay(since)}`;
   return html`<section class="moment on-wall" aria-live="polite">

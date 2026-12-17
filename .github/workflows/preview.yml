@@ -63,7 +63,35 @@ jobs:
         working-directory: worker
         run: bun install --frozen-lockfile
 
-      # No migrations here: a PR must never change production's database.
+      # A PR must never change production's database, so the preview gets its own,
+      # myleet-preview, found by name and made on first use. Its migrations come from this PR
+      # and the demo learner is reset on every push (tools/demo/seed.py). The version uploads
+      # with tools/preview/wrangler_config.py's config, which points DB there and turns on the
+      # demo sign-in; production's wrangler.jsonc never can (worker/src/magic.rs tests that).
+      # If any of this fails, the preview runs as a guest on production's database, as before.
+      - name: Set up the preview database and demo learner
+        id: demo
+        continue-on-error: true
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          preview_db() { bunx wrangler d1 list --json | jq -r '.[] | select(.name == "myleet-preview") | .uuid'; }
+          id=$(preview_db)
+          if [ -z "$id" ]; then
+            bunx wrangler d1 create myleet-preview >/dev/null
+            id=$(preview_db)
+          fi
+          test -n "$id"
+          origin=$(python3 ../tools/preview/wrangler_config.py wrangler.jsonc "$PR" "$id" preview.wrangler.json)
+          bunx wrangler d1 migrations apply DB --remote --config preview.wrangler.json
+          python3 ../tools/demo/seed.py ../web/public/data/catalog.json "$RUNNER_TEMP/demo.sql"
+          bunx wrangler d1 execute DB --remote --yes --file "$RUNNER_TEMP/demo.sql" --config preview.wrangler.json
+          echo "config=preview.wrangler.json" >> "$GITHUB_OUTPUT"
+          echo "origin=$origin" >> "$GITHUB_OUTPUT"
+
       - name: Upload a preview version
         id: upload
         working-directory: worker
@@ -71,30 +99,47 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
+          CONFIG: ${{ steps.demo.outputs.config || 'wrangler.jsonc' }}
+          ORIGIN: ${{ steps.demo.outputs.origin }}
         run: |
-          bunx wrangler versions upload --preview-alias "pr-$PR" --message "PR #$PR at ${SHA::7}"
+          bunx wrangler versions upload --config "$CONFIG" --preview-alias "pr-$PR" --message "PR #$PR at ${SHA::7}"
           read -r url version < <(jq -r 'select(.type == "version-upload") | "\(.preview_alias_url // .preview_url // "") \(.version_id)"' "$WRANGLER_OUTPUT_FILE_PATH") || true
           if [ -z "$url" ]; then
             echo "::error::Cloudflare gave no preview link. Turn on Preview URLs for the myleet Worker (Settings, Domains & Routes) and rerun this job."
             exit 1
           fi
+          demo=false
+          if [ -n "$ORIGIN" ]; then
+            if [ "${url%/}" = "$ORIGIN" ]; then
+              demo=true
+            else
+              echo "::warning::The preview is at $url, not $ORIGIN, so its demo sign-in won't work. Update tools/preview/wrangler_config.py."
+            fi
+          fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "demo=$demo" >> "$GITHUB_OUTPUT"
 
       - name: Post the link on the PR
         env:
           GH_TOKEN: ${{ github.token }}
           URL: ${{ steps.upload.outputs.url }}
           VERSION: ${{ steps.upload.outputs.version }}
+          DEMO: ${{ steps.upload.outputs.demo }}
           REPO: ${{ github.repository }}
         run: |
           marker='<!-- myleet-preview -->'
+          if [ "$DEMO" = true ]; then
+            data="Sign in from the sign-in page as the demo learner (four weeks of practice, a Google mock round, and Google and Meta interviews coming up), or start as a brand-new learner. The preview has its own database, reset on every push, so nothing here touches real accounts. It shares production's statement cache."
+          else
+            data="The preview reads production's database and statement cache. The API only accepts changes from the production site, so the preview runs as a guest: signing in and saving to an account won't work there. Its own demo database couldn't be set up; the Preview run's log says why."
+          fi
           body="$marker
           **Preview:** $URL
 
           Built from ${SHA::7} (Worker version \`$VERSION\`). The link always shows this PR's latest push.
 
-          The preview reads production's database and statement cache. The API only accepts changes from the production site, so the preview runs as a guest: signing in and saving to an account won't work there."
+          $data"
           id=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" \
             --jq "[.[] | select(.user.login == \"github-actions[bot]\" and (.body | contains(\"$marker\")))][0].id // empty")
           if [ -n "$id" ]; then

@@ -30,8 +30,39 @@ pub fn is_local(site: &str) -> bool {
     })
 }
 
-/// The seeded demo learner (`just dev` loads it from tools/demo/seed.py), local dev only.
+/// The seeded demo learner (`just dev` and PR previews load it from tools/demo/seed.py).
 pub const DEMO_EMAIL: &str = "demo@myleet.test";
+
+/// Each "new learner" demo sign-in gets its own throwaway account; seed.py clears them.
+pub fn new_learner_email(id: &str) -> String {
+    format!("new-{id}@myleet.test")
+}
+
+/// A PR preview's own address, `https://pr-<number>-myleet.<account>.workers.dev`. Production's
+/// addresses (myleet.dev and the plain workers.dev one) never match.
+pub fn is_preview(site: &str) -> bool {
+    let Some(rest) = site.strip_prefix("https://pr-") else {
+        return false;
+    };
+    let Some((number, rest)) = rest.split_once("-myleet.") else {
+        return false;
+    };
+    let Some(account) = rest.strip_suffix(".workers.dev") else {
+        return false;
+    };
+    !number.is_empty()
+        && number.bytes().all(|b| b.is_ascii_digit())
+        && !account.is_empty()
+        && account
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-')
+}
+
+/// One-click demo sign-in: local dev without email, or a PR preview whose upload turned on
+/// `PREVIEW_DEMO` (only the Preview workflow's config does; wrangler.jsonc never may).
+pub fn demo_allowed(site: &str, email_configured: bool, preview_demo: bool) -> bool {
+    print_link_instead(site, email_configured) || (preview_demo && is_preview(site))
+}
 
 pub fn link(site: &str, token: &str) -> String {
     format!("{site}{VERIFY_PATH}?token={token}")
@@ -123,6 +154,34 @@ mod tests {
         assert_eq!(next_count(Some("4"), 5), Some(5));
         assert_eq!(next_count(Some("5"), 5), None);
         assert_eq!(next_count(Some("garbage"), 5), Some(1));
+    }
+
+    #[test]
+    fn demo_sign_in_is_local_or_preview_only() {
+        let preview = "https://pr-68-myleet.anirudhkonidala.workers.dev";
+        assert!(demo_allowed("http://localhost:8787", false, false));
+        assert!(demo_allowed(preview, true, true));
+        assert!(!demo_allowed(preview, true, false));
+        for prod in [
+            "https://myleet.dev",
+            "https://myleet.anirudhkonidala.workers.dev",
+            "https://pr-68-myleet.anirudhkonidala.workers.dev.evil.com",
+            "https://pr-68-myleet.evil.com",
+            "https://pr--myleet.anirudhkonidala.workers.dev",
+            "https://pr-6a-myleet.anirudhkonidala.workers.dev",
+            "http://pr-68-myleet.anirudhkonidala.workers.dev",
+            "https://pr-68-myleet..workers.dev",
+            "https://pr-68-myleet.a/b.workers.dev",
+        ] {
+            assert!(!demo_allowed(prod, false, true), "{prod}");
+        }
+    }
+
+    #[test]
+    fn production_config_never_turns_on_the_preview_demo() {
+        let config = include_str!("../wrangler.jsonc");
+        assert!(!config.contains("PREVIEW_DEMO"));
+        assert!(config.contains("\"SITE_ORIGIN\": \"https://myleet.dev\""));
     }
 
     #[test]

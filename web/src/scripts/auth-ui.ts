@@ -85,7 +85,7 @@ function formView(h: Host, v: Extract<View, { kind: "form" }>): SafeHtml {
         </div>
         <button class="btn btn-primary btn-lg" type="submit" ${busy ? "disabled" : ""}>Email me a sign-in link</button>
       </form>`;
-  const none = !m.oauth.length && !m.email;
+  const none = !m.oauth.length && !m.email && !h.providers.demo;
   return html`${h.inline ? "" : html`<button class="icon-btn auth-close" type="button" data-close aria-label="Close">${icon("x")}</button>`}
     ${h.inline ? html`<h1 id="si-h" tabindex="-1">${c.title}</h1>` : html`<h2 id="si-h" tabindex="-1">${c.title}</h2>`}
     <p class="auth-sub" id="si-d">${c.sub}</p>
@@ -94,9 +94,9 @@ function formView(h: Host, v: Extract<View, { kind: "form" }>): SafeHtml {
     ${none ? html`<p class="auth-alert" role="status">${icon("circle-alert")}<span>Sign-in isn't set up on this copy of myleet yet</span></p>` : ""}
     <div class="auth-stack">
       ${
-        // Local dev signs in as the seeded demo learner and nothing else.
+        // Local dev and PR previews sign in only as the seeded demo learner or a brand-new learner.
         h.providers.demo
-          ? html`<a class="btn btn-primary btn-lg" href="/api/auth/demo">Sign in as Demo Learner</a>`
+          ? html`<a class="btn btn-primary btn-lg" href="/api/auth/demo">Sign in as Demo Learner</a><a class="btn btn-secondary btn-lg" href="/api/auth/demo?as=new">Start as a new learner</a>`
           : html`${m.oauth.map(provider)}${m.email && m.oauth.length ? html`<div class="auth-or">or</div>` : ""}${m.email ? email : ""}`
       }
     </div>

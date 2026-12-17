@@ -30,6 +30,7 @@
 
 .flow .ob-when [data-when-editor] { margin-top: var(--space-6); }
 .flow .ob-goals-panel { margin-top: var(--space-8); padding: var(--space-5) var(--space-6); }
+.flow .ob-lc { margin-top: var(--space-8); }
 /* The hours step comes next, so the editor's link to availability isn't needed here. */
 .flow .ob-goals-panel .ge-foot { display: none; }
 @media (max-width: 760px) { .flow .ob-goals-panel { padding: var(--space-4); } }

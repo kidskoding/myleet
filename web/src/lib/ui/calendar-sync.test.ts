@@ -71,4 +71,14 @@ describe("calendar sync dialog", () => {
     expect(renderSync(base, p).value).toContain("Alarm 15 min before");
     expect(elide("webcal://h/x/short.ics")).toBe("webcal://h/x/short.ics");
   });
+  it("previews the first session, not an all-day interview before it", () => {
+    const ics =
+      "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART;VALUE=DATE:20270105\r\nDTEND;VALUE=DATE:20270106\r\nSUMMARY:Google interview\r\nEND:VEVENT\r\n" +
+      "BEGIN:VEVENT\r\nDTSTART:20261218T000000Z\r\nDTEND:20261218T004500Z\r\nSUMMARY:myleet · Two pointers (≈45 min)\r\nDESCRIPTION:Review: Reverse String (11 min) - due\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+    const p = eventPreview(ics);
+    expect(p?.summary).toBe("myleet · Two pointers (≈45 min)");
+    expect(p?.when).not.toBe("");
+    expect(p?.description).toBe("Review: Reverse String (11 min) - due");
+    expect(eventPreview("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART;VALUE=DATE:20270105\r\nSUMMARY:Google interview\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n")).toBeNull();
+  });
 });

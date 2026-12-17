@@ -730,7 +730,7 @@ details.overlap summary { cursor: pointer; color: var(--accent); font-weight: 60
 .evt .et { font-weight: 700; font-size: var(--text-base); line-height: 1.25; }
 .evt .em { display: flex; gap: 6px; align-items: center; color: var(--ink-2); font-size: var(--text-xs); font-weight: 600; font-variant-numeric: tabular-nums; }
 .evt .em .icon { width: 14px; height: 14px; }
-.evt pre { font-family: var(--font-ui); white-space: pre-wrap; font-size: var(--text-xs); color: var(--ink-2); line-height: 1.5; padding-top: var(--space-2); border-top: 1px solid var(--line); margin: 0; max-height: 220px; overflow: auto; }
+.evt pre { font-family: var(--font-ui); white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--text-xs); color: var(--ink-2); line-height: 1.5; padding-top: var(--space-2); border-top: 1px solid var(--line); margin: 0; max-height: 220px; overflow: auto; }
 .sync-foot { display: flex; gap: var(--space-2); flex-wrap: wrap; margin: var(--space-5) var(--space-6) var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--line); align-items: center; font-size: var(--text-xs); }
 .sync-foot .btn-primary { margin-left: auto; }
 .sync-dlg .dlg-head > div { flex: 1; }

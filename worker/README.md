@@ -156,7 +156,9 @@ bun run dev                      # http://localhost:8787
 serves `../web/dist`, so build the site first (that directory must exist). For OAuth
 locally, register separate dev OAuth apps whose callback URLs use
 `http://localhost:8787`, and set `SITE_ORIGIN=http://localhost:8787` in `.dev.vars`.
-Browsers accept the `Secure` session cookie on `localhost`.
+Browsers accept the `Secure` session cookie on `localhost`. The dev script passes
+`--local-upstream localhost:8787` because otherwise wrangler rewrites the browser's `Origin`
+header to the `myleet.dev` route, and the Worker refuses every sign-in and sync as cross-site.
 
 Tests and checks:
 
