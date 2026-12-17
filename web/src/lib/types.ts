@@ -373,7 +373,7 @@ export interface Habits {
 }
 
 // crates/core/src/mistakes.rs
-export type Habit = "empty" | "single" | "duplicates" | "negatives" | "zeros" | "no_answer" | "slow" | "hang" | "index" | "recursion" | "missing";
+export type Habit = "empty" | "single" | "duplicates" | "negatives" | "zeros" | "no_answer" | "slow" | "slow_pass" | "hang" | "index" | "recursion" | "missing";
 
 export interface HabitStat {
   habit: Habit;

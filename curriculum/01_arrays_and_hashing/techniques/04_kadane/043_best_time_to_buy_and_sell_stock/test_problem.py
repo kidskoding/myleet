@@ -22,3 +22,12 @@ def test_large_slow_decline_then_one_spike():
     prices = [10_000 - i // 10 for i in range(n)]
     prices[-1] = 10_000
     assert max_profit(prices) == 9_999
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    prices = [10_000 - i // 10 for i in range(n)]
+    prices[-1] = 10_000
+    return lambda: max_profit(prices)

@@ -1,6 +1,8 @@
 // The Python half of the runner, independent of the Web Worker so Node tests can drive it.
 import type { PyodideAPI } from "pyodide";
 import BRIDGE from "./bridge.py?raw";
+import SPEED from "./speed.py?raw";
+import type { SpeedRaw } from "./speed";
 import type { Target } from "./targets/target";
 import type { Completion, Position, RunResult, Signature, TestResult } from "./types";
 
@@ -46,8 +48,7 @@ class _MyleetPlugin:
 
 _myleet_plugin = _MyleetPlugin()
 
-def _myleet_run(test_src, code_src):
-    import pytest
+def _myleet_stage(test_src, code_src):
     d = ${JSON.stringify(RUN_DIR)}
     os.makedirs(d, exist_ok=True)
     for f in os.listdir(d):
@@ -64,6 +65,11 @@ def _myleet_run(test_src, code_src):
             del sys.modules[name]
     importlib.invalidate_caches()
     os.chdir(d)
+    return d
+
+def _myleet_run(test_src, code_src):
+    import pytest
+    d = _myleet_stage(test_src, code_src)
     report = os.path.join(d, "r.xml")
     out = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
@@ -81,6 +87,19 @@ def _myleet_run(test_src, code_src):
         res["tests"] = tests
     except ET.ParseError as e:
         res["error"] = "read pytest results: " + str(e)
+    return json.dumps(res)
+
+def _myleet_speed_run(test_src, code_src):
+    import _myleet_speed
+    d = _myleet_stage(test_src, code_src)
+    if d not in sys.path:
+        sys.path.insert(0, d)
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        try:
+            res = _myleet_speed.check(importlib.import_module("test_problem"))
+        except Exception as e:
+            res = {"spec": None, "points": [], "error": repr(e)[:200]}
     return json.dumps(res)
 
 def _myleet_script(code, line, col):
@@ -113,6 +132,7 @@ export async function bootPython(py: PyodideAPI, lib: Record<string, string>): P
   await py.loadPackage("pytest", { messageCallback: () => {} });
   py.FS.mkdirTree(LIB_DIR);
   py.FS.writeFile(`${LIB_DIR}/_myleet_bridge.py`, BRIDGE);
+  py.FS.writeFile(`${LIB_DIR}/_myleet_speed.py`, SPEED);
   for (const [name, src] of Object.entries(lib)) {
     if (!/^[\w.-]+\.py$/.test(name)) throw new Error(`bad lib file name: ${name}`);
     py.FS.writeFile(`${LIB_DIR}/${name}`, src);
@@ -205,6 +225,27 @@ export function runTests(py: PyodideAPI, test: string, code: string, onTest?: (n
     output: raw.output,
     durationMs: performance.now() - start,
   };
+}
+
+/**
+ * Times the learner's code on the problem's growing inputs (`speed.py`). Called only after the
+ * tests pass; the caller owns the clock and restarts Python if this never returns.
+ */
+export function speedCheck(py: PyodideAPI, test: string, code: string, foreign?: Foreign): SpeedRaw {
+  (globalThis as { _myleetTarget?: Target | null })._myleetTarget = foreign?.target ?? null;
+  const bridge = py.pyimport("_myleet_bridge") as unknown as {
+    configure(...a: unknown[]): void;
+    start_test(name: string): void;
+    destroy(): void;
+  };
+  try {
+    if (foreign) bridge.configure(foreign.pyStarter, foreign.spec, null, foreign.error);
+    else bridge.configure("", "null", null, null);
+    bridge.start_test("speed_check");
+  } finally {
+    bridge.destroy();
+  }
+  return JSON.parse(call(py, "_myleet_speed_run", test, foreign ? SHIM : code)) as SpeedRaw;
 }
 
 const jediLoaded = new WeakMap<PyodideAPI, Promise<unknown>>();

@@ -25,3 +25,12 @@ def test_large_tight_window_after_a_loose_one():
     tight = "B" + "D" * 20_000 + "C" + "D" * 10 + "A"
     s = "A" + "D" * 50_000 + tight + "D" * 29_000
     assert min_window(s, "ABC") == tight
+
+
+SPEED = {"expected": "O(m + n)", "growth": 1, "max_n": 99_000}
+
+
+def speed_case(n: int):
+    half = n // 2
+    s = "A" + "D" * half + "B" + "D" * (n - half - 3) + "C"
+    return lambda: min_window(s, "ABC")

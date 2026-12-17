@@ -28,3 +28,11 @@ def test_first_missing_positive_duplicates():
 def test_large_all_values_present_in_reverse():
     n = 100_000
     assert first_missing_positive(list(range(n, 0, -1))) == n + 1
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    nums = list(range(n, 0, -1))
+    return lambda: first_missing_positive(nums)

@@ -42,3 +42,12 @@ def test_large_five_thousand_groups_of_two():
         normalized = sorted(sorted(group) for group in result)
         expected = sorted(sorted([w, w[::-1]]) for w in words)
         assert normalized == expected
+
+
+SPEED = {"expected": "O(n·k log k)", "growth": 1, "max_n": 10_000}
+
+
+def speed_case(n: int):
+    words = ["".join(c) for c in islice(combinations_with_replacement("abcdefghijklmnopqrstuvwxyz", 5), n // 2)]
+    strs = words + [w[::-1] for w in words]
+    return lambda: group_anagrams(strs)

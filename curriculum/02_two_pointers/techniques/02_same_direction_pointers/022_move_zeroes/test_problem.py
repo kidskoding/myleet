@@ -23,3 +23,11 @@ def test_move_zeroes_no_zeroes():
     nums = [1, 2, 3]
     move_zeroes(nums)
     assert nums == [1, 2, 3]
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 10_000}
+
+
+def speed_case(n: int):
+    nums = [i if i % 2 else 0 for i in range(n)]
+    return lambda: move_zeroes(nums)

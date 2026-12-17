@@ -29,3 +29,12 @@ def test_large_one_blocker_in_a_sea_of_ones():
         left, right = blocker, n - blocker - 1
         expected = left * (left + 1) // 2 + right * (right + 1) // 2
         assert num_subarray_product_less_than_k(nums, 1_000) == expected
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 30_000}
+
+
+def speed_case(n: int):
+    nums = [1] * n
+    nums[n // 2] = 1_000
+    return lambda: num_subarray_product_less_than_k(nums, 1_000)

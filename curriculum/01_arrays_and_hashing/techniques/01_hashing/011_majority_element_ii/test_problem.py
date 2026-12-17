@@ -23,3 +23,12 @@ def test_large_two_winners_after_many_distinct_values():
         others = [v for v in range(-3 * d, 3 * d, 3) if v not in (a, b)][:d]
         nums = others + [a, b] * (d + 1)
         assert sorted(majority_element_ii(nums)) == sorted([a, b])
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 49_997}
+
+
+def speed_case(n: int):
+    d = (n - 2) // 3
+    nums = list(range(2, d + 2)) + [0, 1] * (d + 1)
+    return lambda: majority_element_ii(nums)

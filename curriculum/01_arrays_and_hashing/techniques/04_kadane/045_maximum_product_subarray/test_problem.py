@@ -25,3 +25,14 @@ def test_large_mostly_ones_with_two_negatives():
     nums[n - 10] = -2
     assert max_product_subarray(nums) == 12
     assert max_product_subarray([-1] * n) == 1
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 20_000}
+
+
+def speed_case(n: int):
+    nums = [1] * n
+    nums[n // 3] = -2
+    nums[n // 2] = 3
+    nums[2 * n // 3] = -2
+    return lambda: max_product_subarray(nums)

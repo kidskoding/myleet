@@ -4,7 +4,8 @@ import { loadPyodide, type PyodideAPI } from "pyodide";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { ProblemFiles } from "../types";
 import { ROOT } from "../test-util";
-import { bootPython, complete, runTests, signatures } from "./engine";
+import { bootPython, complete, runTests, signatures, speedCheck } from "./engine";
+import { speedVerdict } from "./speed";
 
 // Real Pyodide under Node; packages (pytest, jedi) download from the jsDelivr CDN on first use.
 const problem = (id: string) =>
@@ -43,6 +44,16 @@ describe("pyodide runner", () => {
     expect(r.total).toBeGreaterThan(0);
     expect(r.notStarted).toBe(true);
   });
+
+  it("times a passing answer on growing inputs and flags one that grows too fast", () => {
+    const p = problem("two-sum");
+    const brute = "def two_sum(nums, target):\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            if nums[i] + nums[j] == target:\n                return [i, j]\n    return []\n";
+    const fast = "def two_sum(nums, target):\n    seen = {}\n    for i, n in enumerate(nums):\n        if target - n in seen:\n            return [seen[target - n], i]\n        seen[n] = i\n    return []\n";
+    const slow = speedCheck(py, p.test, brute);
+    expect(slow.error).toBeNull();
+    expect(speedVerdict(slow)).toMatchObject({ slow: true, expected: "O(n)", measured: "O(n²)" });
+    expect(speedVerdict(speedCheck(py, p.test, fast)).slow).toBe(false);
+  }, 30_000);
 
   it("reports failures with a first-line message, and re-imports edited code", () => {
     const p = problem("two-sum");

@@ -24,3 +24,12 @@ def test_large_tall_mountains():
         for peak in peaks:
             arr += list(range(peak)) + list(range(peak, -1, -1))
         assert longest_mountain(arr) == 2 * max(peaks) + 1
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 10_000}
+
+
+def speed_case(n: int):
+    peak = n // 2
+    arr = list(range(peak)) + list(range(peak, 2 * peak - n, -1))
+    return lambda: longest_mountain(arr)

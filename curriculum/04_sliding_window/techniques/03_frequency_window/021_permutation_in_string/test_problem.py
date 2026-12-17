@@ -24,3 +24,13 @@ def test_large_only_the_last_window_matches():
         s1 = (a + b + c + d + e) * 1_000
         s2 = (a + b + c + d + f) * 1_000 + (e + d + c + b + a) * 1_000
         assert check_inclusion(s1, s2) is True
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 10_000}
+
+
+def speed_case(n: int):
+    q = n // 10
+    s1 = "abcde" * q
+    s2 = "abcdf" * q + "edcba" * q
+    return lambda: check_inclusion(s1, s2)

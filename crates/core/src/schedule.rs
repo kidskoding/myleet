@@ -4,6 +4,7 @@ use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use jiff::{SignedDuration, Timestamp, ToSpan};
 
+use crate::mistakes::SLOW;
 use crate::progress::{Event, kind, mode};
 
 pub const RUNGS: [i64; 5] = [1, 3, 7, 14, 30];
@@ -171,6 +172,8 @@ pub struct Attempt {
     pub hints: u32,
     pub peeks: u32,
     pub restarts: u32,
+    /// Passed, but the speed check found the time growing faster than the problem expects.
+    pub slow: bool,
     pub mode: String,
 }
 
@@ -182,6 +185,7 @@ struct Extra {
     gave_up: bool,
     left: bool,
     elapsed: Option<SignedDuration>,
+    slow: bool,
 }
 
 fn ms(data: &std::collections::BTreeMap<String, String>, key: &str) -> SignedDuration {
@@ -218,6 +222,7 @@ pub fn attempts(events: &[Event], target: impl Fn(&str) -> SignedDuration) -> Ve
                 hints: 0,
                 peeks: 0,
                 restarts: 0,
+                slow: false,
                 mode: e.mode.clone(),
             });
             extras.push(Extra::default());
@@ -236,6 +241,7 @@ pub fn attempts(events: &[Event], target: impl Fn(&str) -> SignedDuration) -> Ve
                 if e.data.contains_key("elapsed_ms") {
                     x.elapsed = Some(ms(&e.data, "elapsed_ms"));
                 }
+                x.slow = e.data.contains_key(SLOW);
             }
             kind::GAVE_UP if !x.gave_up => {
                 x.gave_up = true;
@@ -255,8 +261,12 @@ pub fn attempts(events: &[Event], target: impl Fn(&str) -> SignedDuration) -> Ve
             a.elapsed = x
                 .elapsed
                 .unwrap_or_else(|| passed_at.duration_since(a.start));
-            a.clean =
-                a.hints == 0 && a.peeks == 0 && a.restarts == 0 && a.elapsed < target(&a.problem);
+            a.slow = x.slow;
+            a.clean = a.hints == 0
+                && a.peeks == 0
+                && a.restarts == 0
+                && !a.slow
+                && a.elapsed < target(&a.problem);
         } else if x.gave_up || (x.left && x.runs > 0) {
             a.outcome = Outcome::Fail;
             a.end = x.end_at;
@@ -701,6 +711,15 @@ mod tests {
     }
 
     #[test]
+    fn slow_pass_is_not_clean() {
+        let mut events = clean_pass(at(1, 10, 0));
+        let p = events.iter_mut().find(|e| e.kind == kind::PASSED).unwrap();
+        p.data.insert(SLOW.into(), "O(n²)".into());
+        let a = &attempts(&events, |_| mins(25))[0];
+        assert_eq!((a.outcome, a.slow, a.clean), (Outcome::Pass, true, false));
+    }
+
+    #[test]
     fn apply_one_attempt() {
         let st = State {
             status: Status::Learning,
@@ -719,6 +738,7 @@ mod tests {
             hints: 0,
             peeks: 0,
             restarts: 0,
+            slow: false,
             mode: mode::PRACTICE.into(),
         };
         let next = apply(st, &a, &chicago(), 1.0);

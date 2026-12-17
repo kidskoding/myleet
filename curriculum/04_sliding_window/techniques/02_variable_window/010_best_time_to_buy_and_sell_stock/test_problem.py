@@ -23,3 +23,11 @@ def test_large_lowest_and_highest_far_apart():
     prices[n // 4] = 1
     prices[3 * n // 4] = 10_000
     assert max_profit(prices) == 9_999
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    prices = [(i * 7_919) % 10_001 for i in range(n)]
+    return lambda: max_profit(prices)

@@ -15,3 +15,11 @@ def test_large_best_peaks_must_be_within_k():
     for x in (0, 10_000, 35_000, n - 1):
         points[x][1] = peak
     assert find_max_value_of_equation(points, 30_000) == 2 * peak + 25_000
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 50_000}
+
+
+def speed_case(n: int):
+    points = [[x, (x * 7_919) % 1_001] for x in range(n)]
+    return lambda: find_max_value_of_equation(points, n)

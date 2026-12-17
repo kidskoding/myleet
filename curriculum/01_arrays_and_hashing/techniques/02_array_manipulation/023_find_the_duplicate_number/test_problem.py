@@ -22,3 +22,12 @@ def test_large_repeat_is_the_last_value():
     nums = list(range(1, n + 1))
     nums.append(n)
     assert find_duplicate(nums) == n
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 100_001}
+
+
+def speed_case(n: int):
+    nums = list(range(1, n))
+    nums.append(n - 1)
+    return lambda: find_duplicate(nums)

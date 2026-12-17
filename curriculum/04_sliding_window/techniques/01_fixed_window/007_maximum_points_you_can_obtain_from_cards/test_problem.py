@@ -17,3 +17,11 @@ def test_large_uneven_split_between_ends():
     left, middle, right = 15_000, 50_000, 35_000
     card_points = [5] * left + [1] * middle + [5] * right
     assert max_score(card_points, left + right) == 5 * (left + right)
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    card_points = [(i * 7_919) % 10_000 + 1 for i in range(n)]
+    return lambda: max_score(card_points, n // 2)

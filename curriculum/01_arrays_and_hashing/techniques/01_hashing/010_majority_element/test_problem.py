@@ -18,3 +18,12 @@ def test_large_majority_after_many_distinct_values():
     for winner in (10**9 - 1, -(10**9), 7, -123_456_789):
         nums = [v for v in range(-n, n, 2) if v != winner][:n] + [winner] * (n + 1)
         assert majority_element(nums) == winner
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 49_999}
+
+
+def speed_case(n: int):
+    d = (n - 1) // 2
+    nums = list(range(d)) + [d] * (n - d)
+    return lambda: majority_element(nums)

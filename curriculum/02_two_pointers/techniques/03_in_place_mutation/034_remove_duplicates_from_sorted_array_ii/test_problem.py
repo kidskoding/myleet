@@ -23,3 +23,11 @@ def test_remove_duplicates_ii_single_element():
 
     assert k == 1
     assert nums[:k] == [1]
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 30_000}
+
+
+def speed_case(n: int):
+    nums = [i // 8 for i in range(n)]
+    return lambda: remove_duplicates_ii(nums)

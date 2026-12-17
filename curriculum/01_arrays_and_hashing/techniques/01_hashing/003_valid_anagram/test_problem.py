@@ -32,3 +32,12 @@ def test_large_blocks_in_opposite_order():
         s = "".join(c * (1_918 + shift) for c in order)
         t = s[::-1]
         assert is_anagram(s, t) is True
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 50_000}
+
+
+def speed_case(n: int):
+    s = "".join(c * (n // 26 + 1) for c in "abcdefghijklmnopqrstuvwxyz")[:n]
+    t = s[::-1]
+    return lambda: is_anagram(s, t)

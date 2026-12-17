@@ -15,6 +15,14 @@ const plan = (days: { kind: string; technique: string | null }[][]) =>
   ({ days: days.map((items) => ({ sessions: [{ items }] })) }) as unknown as Plan;
 
 describe("resultNote", () => {
+  it("says a slow pass is right but slower than the problem expects", () => {
+    const slow = facts({ kind: "slow", reviewDays: 1, speed: { expected: "O(n)", measured: "O(n²)" } });
+    expect(resultNote(slow)).toBe("It passes, but its time grew like O(n²) as the input doubled, and this problem expects O(n). That counts like a hint, so it comes back tomorrow for a faster approach");
+    expect(resultNote({ ...slow, speed: { expected: "O(n log n)", measured: null } })).toContain("faster than the O(n log n) this problem expects");
+    expect(resultNote({ ...slow, company: "Google", daysLeft: 9 })).toContain("In a Google interview, expect to be asked for the O(n) version, and yours is 9 days away");
+    expect(resultNote({ ...slow, guest: true })).toContain("doesn't count as a clean pass yet");
+  });
+
   it("celebrates a clean pass with the review and the level", () => {
     expect(resultNote(facts())).toBe("That's your third clean sliding window solve this week, which puts it one step from mastered. Sliding window is starting to feel solid");
   });

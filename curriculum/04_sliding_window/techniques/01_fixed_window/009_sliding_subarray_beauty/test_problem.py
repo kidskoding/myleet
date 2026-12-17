@@ -22,3 +22,12 @@ def test_large_every_window_holds_each_value_equally():
     k = 101 * copies
     nums = [(i * 37) % 101 - 50 for i in range(2 * k)]
     assert get_subarray_beauty(nums, k, 25 * copies + 1) == [-25] * (k + 1)
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 50_500}
+
+
+def speed_case(n: int):
+    k = n // 2
+    nums = [(i * 37) % 101 - 50 for i in range(n)]
+    return lambda: get_subarray_beauty(nums, k, k // 4 + 1)

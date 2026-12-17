@@ -21,3 +21,11 @@ def test_large_best_run_wraps_around():
     n = 30_000
     nums = [2] * 1_000 + [-3] * (n - 2_000) + [2] * 1_000
     assert max_subarray_sum_circular(nums) == 4_000
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 30_000}
+
+
+def speed_case(n: int):
+    nums = [(i * 7919) % 60_001 - 30_000 for i in range(n)]
+    return lambda: max_subarray_sum_circular(nums)

@@ -19,3 +19,12 @@ def test_top_k_frequent_breaks_a_tie():
 
 def test_top_k_frequent_with_negatives():
     assert set(top_k_frequent([-1, -1, -1, -2, -2, 5], 2)) == {-1, -2}
+
+
+SPEED = {"expected": "O(n log k)", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    half = n // 4
+    nums = list(range(half, n - half)) + list(range(half)) * 2
+    return lambda: top_k_frequent(nums, half)

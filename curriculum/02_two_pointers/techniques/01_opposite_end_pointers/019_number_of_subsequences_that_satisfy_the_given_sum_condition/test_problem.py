@@ -18,3 +18,11 @@ def test_large_interleaved_range():
     nums = list(range(2, n + 1, 2)) + list(range(1, n + 1, 2))
     expected = sum(pow(2, n + 1 - 2 * i, 10**9 + 7) for i in range(1, n // 2 + 1)) % (10**9 + 7)
     assert num_subseq(nums, n + 1) == expected
+
+
+SPEED = {"expected": "O(n log n)", "growth": 1, "max_n": 50_000}
+
+
+def speed_case(n: int):
+    nums = list(range(2, n + 1, 2)) + list(range(1, n + 1, 2))
+    return lambda: num_subseq(nums, n + 1)

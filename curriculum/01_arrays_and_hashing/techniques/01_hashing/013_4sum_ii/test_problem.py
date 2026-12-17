@@ -39,3 +39,12 @@ def test_large_every_pair_sum_cancels():
         down = [-x for x in up]
         expected = sum(min(s + 1, 2 * n - 1 - s) ** 2 for s in range(2 * n - 1))
         assert four_sum_count(up, up, down, down) == expected
+
+
+SPEED = {"expected": "O(n²)", "growth": 2, "max_n": 914}
+
+
+def speed_case(n: int):
+    up = list(range(n * 7 // 32))
+    down = [-x for x in up]
+    return lambda: four_sum_count(up, up, down, down)

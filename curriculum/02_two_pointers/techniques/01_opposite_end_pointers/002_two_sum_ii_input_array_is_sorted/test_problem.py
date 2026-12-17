@@ -21,3 +21,11 @@ def test_large_pair_at_the_end_after_many_duplicates():
     n = 30_000
     numbers = [-1000] * (n - 2) + [0, 1000]
     assert two_sum(numbers, 1000) == [n - 1, n]
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 30_000}
+
+
+def speed_case(n: int):
+    numbers = [-1000] * (n - 2) + [0, 1000]
+    return lambda: two_sum(numbers, 1000)

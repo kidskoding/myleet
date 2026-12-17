@@ -24,3 +24,14 @@ def test_large_two_stray_characters_far_apart():
         s = half + half[::-1]
         s = s[:left] + "x" + s[left:-right] + "y" + s[-right:]
         assert valid_palindrome(s) is False
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    half = ("abc" * n)[: (n - 2) // 2]
+    s = half + half[::-1]
+    a, b = len(half) // 2, len(s) - len(half) // 3
+    s = s[:a] + "x" + s[a:b] + "y" + s[b:]
+    return lambda: valid_palindrome(s)

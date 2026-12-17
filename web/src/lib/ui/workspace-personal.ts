@@ -2,10 +2,10 @@
 // line under the title and "What this changes" in the result sheet.
 import { attempts, doneToday, parseEvents } from "../attempts";
 import { signedIn } from "../account";
-import { loadCatalog } from "../catalog";
+import { companySlug, loadCatalog } from "../catalog";
 import { wrapUp } from "../coach";
 import { daysUntil } from "../plan";
-import { planSettings, readPrefs } from "../prefs";
+import { nextInterview, planSettings, readPrefs } from "../prefs";
 import { planDayHref, problemHref, ROUTES, skillHref } from "../routes";
 import { nextReason, planChange, resultNote, type ResultKind } from "../sheet-note";
 import { addDays, localDay } from "../streak";
@@ -62,6 +62,8 @@ export interface ResultAttempt {
   failing: string[];
   reviewDays: number;
   targetMins: number;
+  /** A slow pass's expected and measured growth. */
+  speed?: { expected: string; measured: string | null } | null;
 }
 
 export interface ResultExtras {
@@ -134,7 +136,16 @@ export async function resultExtras(c: Ctx & { snapshot: Plan | null; attempt: Re
     const history = skill?.history ?? [];
     const today = localDay(now);
     const item = plan?.days.flatMap((d) => d.sessions).flatMap((s) => s.items).find((i) => i.problem === c.problem);
-    const company = item?.chips?.map((x) => /^(.+) leans on /.exec(x.text)?.[1]).find(Boolean) ?? null;
+    let company = item?.chips?.map((x) => /^(.+) leans on /.exec(x.text)?.[1]).find(Boolean) ?? null;
+    let daysLeft = plan?.interview_date ? daysUntil(plan.interview_date, today) : null;
+    // A slow pass names the learner's next interview, since that's where the faster version gets asked for.
+    if (c.attempt.kind === "slow" && !company) {
+      const titleOf = (slug: string | null | undefined) => (slug ? catalog.playlists.find((p) => companySlug(p.id) === slug)?.title : undefined);
+      const next = nextInterview(prefs.interviews, today);
+      const booked = next && next.date >= today ? titleOf(next.company) : undefined;
+      company = booked ?? titleOf(prefs.companies[0]) ?? null;
+      daysLeft = booked && next ? daysUntil(next.date, today) : null;
+    }
     const edge = [...history].reverse().find((h) => h.cause === "edge_cases" && h.problem !== c.problem && h.date >= addDays(today, -14));
     out.note = resultNote({
       ...c.attempt,
@@ -149,7 +160,7 @@ export async function resultExtras(c: Ctx & { snapshot: Plan | null; attempt: Re
       attempts: skill?.evidence.attempts ?? 0,
       priorEdge: edge ? { title: edge.title, date: edge.date } : null,
       company,
-      daysLeft: plan?.interview_date ? daysUntil(plan.interview_date, today) : null,
+      daysLeft,
       now,
     });
     if (signedIn()) out.change = planChange(c.snapshot, plan, technique);

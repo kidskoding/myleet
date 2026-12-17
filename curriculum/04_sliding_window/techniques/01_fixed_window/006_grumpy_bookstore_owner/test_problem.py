@@ -22,3 +22,12 @@ def test_large_grumpy_block_in_the_middle():
         customers = [2 if start <= i < start + minutes else 1 for i in range(n)]
         grumpy = [1 if start <= i < start + minutes else i % 2 for i in range(n)]
         assert max_satisfied(customers, grumpy, minutes) == (n - minutes) // 2 + 2 * minutes
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 20_000}
+
+
+def speed_case(n: int):
+    customers = [(i * 7) % 11 for i in range(n)]
+    grumpy = [(i // 3) % 2 for i in range(n)]
+    return lambda: max_satisfied(customers, grumpy, n // 2)

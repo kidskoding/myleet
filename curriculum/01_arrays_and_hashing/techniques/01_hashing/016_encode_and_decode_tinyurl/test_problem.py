@@ -23,3 +23,18 @@ def test_tiny_url_codec_gives_distinct_codes():
     assert first != second
     assert codec.decode(first) == "http://a.com"
     assert codec.decode(second) == "http://b.com"
+
+
+SPEED = {"expected": "O(1) per call", "growth": 1, "max_n": 10_000}
+
+
+def speed_case(n: int):
+    urls = [f"https://example.com/problems/{i}" for i in range(n // 2)]
+
+    def run():
+        codec = TinyURLCodec()
+        codes = [codec.encode(url) for url in urls]
+        for code in codes:
+            codec.decode(code)
+
+    return run

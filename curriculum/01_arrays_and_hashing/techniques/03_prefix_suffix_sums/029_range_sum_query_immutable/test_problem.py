@@ -23,3 +23,18 @@ def test_large_many_wide_queries():
         results = [num_array.sum_range(left, right) for left, right in queries]
         expected = [(right - left + 1) * start + delta * (left + right) * (right - left + 1) // 2 for left, right in queries]
         assert results == expected
+
+
+SPEED = {"expected": "O(1) per query", "growth": 1, "max_n": 10_000}
+
+
+def speed_case(n: int):
+    nums = [(i * 7919) % 200_001 - 100_000 for i in range(n)]
+    queries = [(i % 10, n - 1 - i % 10) for i in range(n)]
+
+    def run():
+        num_array = NumArray(nums)
+        for left, right in queries:
+            num_array.sum_range(left, right)
+
+    return run

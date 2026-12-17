@@ -21,3 +21,11 @@ def test_large_many_copies_needs_the_modulo():
     arr = [10_000, -1] * 5_000
     k = 100_000
     assert k_concatenation_max_sum(arr, k) == (49_995_000 * k + 1) % (10**9 + 7)
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 10_000}
+
+
+def speed_case(n: int):
+    arr = [(i * 7919) % 20_001 - 10_000 for i in range(n)]
+    return lambda: k_concatenation_max_sum(arr, n)

@@ -20,3 +20,11 @@ def test_total_fruit_normal_two():
 def test_large_two_long_runs_share_one_type():
     fruits = [0, 1] * 25_000 + [2, 1] * 25_000
     assert total_fruit(fruits) == 50_001
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    fruits = [0, 1] * (n // 4) + [2, 1] * (n // 4)
+    return lambda: total_fruit(fruits)

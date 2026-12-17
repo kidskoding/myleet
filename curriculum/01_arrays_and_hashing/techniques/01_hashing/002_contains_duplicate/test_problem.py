@@ -22,3 +22,11 @@ def test_large_repeat_is_the_last_two_values():
     nums = list(range(n - 1))
     nums.append(n - 2)
     assert contains_duplicate(nums) is True
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    nums = list(range(n))
+    return lambda: contains_duplicate(nums)

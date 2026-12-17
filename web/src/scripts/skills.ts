@@ -265,7 +265,7 @@ function paint(): void {
       html`${back}<header class="head"><div><h1>Skills</h1>${c.read ? html`<p class="lede">Your diagnostic gave a first read on ${plural(c.read.topics.length, "pattern")}. Every attempt from here adds to it</p>` : ""}</div></header>
       ${diagnosticSection(c)}
       <div class="panel empty"><div><h2>Weak spots show up after about 10 attempts</h2><p>You've made ${total} so far. Each attempt records how it went: clean, a hint, over time, or a miss, and where it went wrong. Once a technique has a few, this page says what's holding it back and what to do about it</p><div style="margin-top:var(--space-5)"><a class="btn btn-primary" href="${ROUTES.today}">Practice on Today</a></div></div>
-        <div><h3>What it looks for</h3><ol><li><b>Stuck at the start.</b> No test passed before you stopped</li><li><b>Wrong approach.</b> You needed a hint or a restart to find the idea</li><li><b>Edge cases.</b> Most tests passed; an empty input or a boundary failed</li><li><b>Too slow.</b> Clean, but past the time target</li><li><b>Forgetting.</b> Clean once, then missed on a later review</li></ol></div></div>
+        <div><h3>What it looks for</h3><ol><li><b>Stuck at the start.</b> No test passed before you stopped</li><li><b>Wrong approach.</b> You needed a hint or a restart to find the idea, or your answer passed but was slower than expected on big inputs</li><li><b>Edge cases.</b> Most tests passed; an empty input or a boundary failed</li><li><b>Too slow.</b> Clean, but past the time target</li><li><b>Forgetting.</b> Clean once, then missed on a later review</li></ol></div></div>
       ${mistakesSection(c)}
       ${skillMap(c, true)}`,
     );

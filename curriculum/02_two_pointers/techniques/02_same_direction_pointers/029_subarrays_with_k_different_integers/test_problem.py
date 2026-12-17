@@ -19,3 +19,11 @@ def test_large_two_alternating_halves_split_by_a_third_value():
     for left, right in (([1, 2], [1, 2]), ([7, 9], [4, 5])):
         nums = left * m + [3] + right * m
         assert subarrays_with_k_distinct(nums, 2) == 2 * (half * (half - 1) // 2) + 2
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 19_997}
+
+
+def speed_case(n: int):
+    nums = [1 + i % 2 for i in range(n)]
+    return lambda: subarrays_with_k_distinct(nums, 2)

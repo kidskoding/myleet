@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 import type { PyodideAPI } from "pyodide";
-import { bootPython, complete, hover, runTests, signatures } from "./engine";
+import { bootPython, complete, hover, runTests, signatures, speedCheck } from "./engine";
 import { loadForeign } from "./foreign";
 import type { Request, Response } from "./protocol";
 
@@ -34,6 +34,11 @@ async function handle(m: Request): Promise<unknown> {
       const { test, code, foreign } = m.input;
       const target = foreign ? await loadForeign(foreign.lang, code, foreign.pyStarter, foreign.indent) : undefined;
       return runTests(p, test, code, (name) => post({ id: m.id, running: name }), target);
+    }
+    case "speed": {
+      const { test, code, foreign } = m.input;
+      const target = foreign ? await loadForeign(foreign.lang, code, foreign.pyStarter, foreign.indent) : undefined;
+      return speedCheck(p, test, code, target);
     }
     case "build": {
       const { code, foreign } = m.input;

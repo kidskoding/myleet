@@ -36,3 +36,14 @@ def test_large_half_the_rows_share_one_edge():
             edge = shared if i % 2 == 0 else i
             wall.append([edge, width - edge])
         assert least_bricks(wall) == rows // 2
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 10_000}
+
+
+def speed_case(n: int):
+    wall = []
+    for i in range(n):
+        edge = 2 if i % 2 == 0 else i
+        wall.append([edge, n + 1 - edge])
+    return lambda: least_bricks(wall)

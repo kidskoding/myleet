@@ -3,6 +3,7 @@
 // learner's own custom cases under the suite.
 
 import type { Failure } from "../../lib/editor/failure";
+import type { SpeedVerdict } from "../../lib/runner/speed";
 import { stoppedOnLargeInput, type BuildProgress, type RunResult } from "../../lib/runner/types";
 import { icon } from "./icons";
 import { h } from "./ui";
@@ -113,6 +114,22 @@ function failureDetail(f: Failure): HTMLElement {
     f.got !== null ? [h("span", { class: "k" }, "Got"), h("pre", { class: "got" }, f.got)] : null,
     f.error ? [h("span", { class: "k" }, "Error"), h("pre", { class: "got" }, f.error)] : null,
     f.printed ? [h("span", { class: "k" }, "Printed"), h("pre", {}, f.printed)] : null,
+  );
+}
+
+/**
+ * The speed check's line under a green run: a quiet note while it times the answer and when it
+ * scales as expected, a warning when it passes but grows faster than the problem expects.
+ */
+export function speedRow(v: SpeedVerdict | "checking"): HTMLElement {
+  if (v === "checking") return h("p", { class: "speed checking" }, "Checking how your answer scales on bigger inputs");
+  const gauge = h("span", { html: icon("gauge", 15, "icon-sm") });
+  if (!v.slow) return h("p", { class: "speed" }, gauge, `Scales like the ${v.expected} this problem expects`);
+  return h(
+    "p",
+    { class: "speed slow" },
+    gauge,
+    h("span", {}, h("strong", {}, `Passed, but slower than ${v.expected}`), `${v.measured ? `Your code's time grew like ${v.measured}` : "Your code's time grew faster than that"} as the input doubled. Look for an approach with a better time complexity`),
   );
 }
 
