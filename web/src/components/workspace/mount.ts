@@ -1853,7 +1853,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   }
 
   async function dontKnow() {
-    if (attempt.end || !(await confirmPop(root, $(root, '[data-act="dontKnow"]'), DONT_KNOW_COPY))) return;
+    if (!attempt.end && !(await confirmPop(root, $(root, '[data-act="dontKnow"]'), DONT_KNOW_COPY))) return;
     await attempt.skip().catch(() => {});
     location.href = backHref;
   }
