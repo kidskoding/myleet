@@ -6,3 +6,24 @@ url = "https://leetcode.com/problems/search-in-rotated-sorted-array/"
 key_idea = "identify which half is sorted, then decide if the target lies inside it."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "duplicates"
+ask = "What if the array can contain duplicates?"
+choices = [
+  "When both ends equal the middle, shrink both ends",
+  "Nothing changes in the search",
+  "Remove the duplicates first",
+]
+why = "Equal ends hide which half is sorted, so you drop one copy from each end and try again, which can cost O(n) in the worst case"
+habit = "duplicates"
+
+[[follow_ups]]
+id = "find-min"
+ask = "How would you find the smallest value instead, still in O(log n)?"
+choices = [
+  "Compare the middle with the right end",
+  "Walk forward until a number drops",
+  "Return the first element",
+]
+why = "If the middle is bigger than the right end, the drop is to its right; otherwise the middle could be the minimum, so keep it"

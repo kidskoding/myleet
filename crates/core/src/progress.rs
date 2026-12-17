@@ -34,6 +34,9 @@ pub mod kind {
     pub const MOCK_DONE: &str = "mock_done";
     /// A pattern drill started or stopped (see `pattern`); not an attempt.
     pub const PATTERN_DRILL: &str = "pattern_drill";
+    /// An interviewer follow-up answered after a clean pass (see `followup`): `id` and
+    /// `result` (`right`, `missed` or `skipped`), on the passing attempt.
+    pub const FOLLOW_UP: &str = "follow_up";
 }
 
 pub mod mode {

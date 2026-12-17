@@ -6,3 +6,24 @@ url = "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/"
 key_idea = "move left up or right down based on whether the sum is too small or too large."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "unsorted"
+ask = "What if the array weren't sorted?"
+choices = [
+  "One pass with a hash map",
+  "Sort it, then use two pointers",
+  "Binary search for each complement",
+]
+why = "A map of value to index finds the pair in O(n) and keeps the original indexes, which sorting would scramble"
+module = "arrays_and_hashing"
+
+[[follow_ups]]
+id = "why-safe"
+ask = "Why is it safe to move the left pointer when the sum is too small?"
+choices = [
+  "The right number is the biggest partner left for it",
+  "The left number has already been used",
+  "It's a rule of thumb that usually works",
+]
+why = "If even the biggest remaining partner makes the sum too small, the left number can't be part of any pair, so dropping it loses nothing"

@@ -6,3 +6,24 @@ url = "https://leetcode.com/problems/move-zeroes/"
 key_idea = "same-direction compaction, then backfill the tail with zeroes."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "fewer-writes"
+ask = "What if writing to the array is expensive and you want as few writes as you can?"
+choices = [
+  "Swap only when the two indexes differ",
+  "Copy nonzeros forward, then fill in zeros",
+  "Sort with zeros last",
+]
+why = "Numbers already in place never get touched, while copying and filling writes every slot"
+
+[[follow_ups]]
+id = "keep-order"
+ask = "Why can't you just swap each zero with the last element?"
+choices = [
+  "It changes the order of the nonzero numbers",
+  "It leaves zeros in the middle",
+  "It takes O(n^2) time",
+]
+why = "The nonzero numbers have to stay in their original order, and swapping from the end moves the last number ahead of the others"
+habit = "zeros"

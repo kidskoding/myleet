@@ -6,3 +6,24 @@ url = "https://leetcode.com/problems/3sum/"
 key_idea = "fix one value, then run opposite-end pointers on the rest while skipping duplicates."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "no-set"
+ask = "How do you avoid repeated triplets without storing them in a set?"
+choices = [
+  "Skip a value that equals the one before it",
+  "Remove repeated values before you start",
+  "Only move the right pointer past repeats",
+]
+why = "After sorting, equal neighbors give the same triplet, so skipping them keeps each answer once while [-1, -1, 2] still uses both -1s"
+habit = "duplicates"
+
+[[follow_ups]]
+id = "closest"
+ask = "What if you need the triplet whose sum is closest to a target?"
+choices = [
+  "Same two pointers, remembering the closest sum",
+  "A hash map of every pair sum",
+  "Take the three numbers nearest the target",
+]
+why = "Each step still moves the pointer that brings the sum toward the target, so you only add a check for the best distance"

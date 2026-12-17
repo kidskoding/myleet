@@ -6,3 +6,25 @@ url = "https://leetcode.com/problems/subarray-sum-equals-k/"
 key_idea = "running prefix sum plus a count hash map."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "zero-seed"
+ask = "Why does the prefix count start with {0: 1}?"
+choices = [
+  "It counts subarrays that start at index 0",
+  "It stops a KeyError on the first lookup",
+  "It makes negative numbers work",
+]
+why = "A subarray that starts at the beginning has a prefix sum equal to k, so it needs an empty prefix with sum 0 to pair with"
+
+[[follow_ups]]
+id = "no-window"
+ask = "Why doesn't a sliding window work here?"
+choices = [
+  "Negative numbers mean a bigger window can have a smaller sum",
+  "A window can only count one subarray",
+  "Windows only work on strings",
+]
+why = "A window needs every new element to push the sum the same way, and negative numbers break that"
+module = "sliding_window"
+habit = "negatives"

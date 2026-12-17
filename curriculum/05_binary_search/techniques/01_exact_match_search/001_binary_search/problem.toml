@@ -6,3 +6,25 @@ url = "https://leetcode.com/problems/binary-search/"
 key_idea = "repeatedly cut the sorted search space in half."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "first-copy"
+ask = "What if the target can appear more than once and you need its first index, still in O(log n)?"
+choices = [
+  "On a match, save it and keep searching left",
+  "On a match, walk left one step at a time",
+  "Search for target - 1 instead",
+]
+why = "Moving hi past the match keeps looking for an earlier copy, so you still finish in O(log n)"
+habit = "duplicates"
+
+[[follow_ups]]
+id = "no-length"
+ask = "What if you can't ask for the array's length?"
+choices = [
+  "Double a bound until it passes the target, then search",
+  "Scan forward until you pass the target",
+  "Assume a fixed size like 10,000",
+]
+why = "Doubling finds a bound in O(log n) steps, so the whole search stays O(log n)"
+habit = "index"

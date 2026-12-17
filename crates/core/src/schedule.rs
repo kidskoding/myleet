@@ -202,6 +202,7 @@ pub fn attempts(events: &[Event], target: impl Fn(&str) -> SignedDuration) -> Ve
             || e.kind == kind::CHECKPOINT_DONE
             || e.kind == kind::MOCK_DONE
             || e.kind == kind::PATTERN_DRILL
+            || e.kind == kind::FOLLOW_UP
             || e.mode == mode::LEETCODE
         {
             continue;
@@ -317,7 +318,12 @@ pub fn compute_with_recall(
     finished.extend(imported.iter());
     finished.sort_by_key(|a| a.end);
     let mut recall = Recall::default();
+    let follow = follow_up_misses(events);
+    let mut follow = follow.iter().peekable();
     for a in finished {
+        while let Some((t, p)) = follow.next_if(|(t, _)| a.end.is_some_and(|end| *t < end)) {
+            bring_back(&mut states, p, *t, tz);
+        }
         let st = states.remove(&a.problem).unwrap_or_default();
         let t = topic(&a.problem);
         let next = if a.mode == mode::LEETCODE {
@@ -339,7 +345,31 @@ pub fn compute_with_recall(
         };
         states.insert(a.problem.clone(), next);
     }
+    for (t, p) in follow {
+        bring_back(&mut states, p, *t, tz);
+    }
     (states, recall)
+}
+
+/// Every missed follow-up, oldest first.
+fn follow_up_misses(events: &[Event]) -> Vec<(Timestamp, &str)> {
+    crate::followup::results(events)
+        .into_iter()
+        .filter(|r| r.answer == crate::followup::Answer::Missed)
+        .map(|r| (r.time, r.problem))
+        .collect()
+}
+
+/// A missed follow-up keeps the pass but brings the problem back within
+/// `followup::GAP_DAYS`, so the question is asked again on that review.
+fn bring_back(states: &mut HashMap<String, State>, problem: &str, at: Timestamp, tz: &TimeZone) {
+    let Some(st) = states.get_mut(problem).filter(|s| s.rung >= 0) else {
+        return;
+    };
+    let soon = midnight_after(at, crate::followup::GAP_DAYS, tz);
+    if st.due.is_none_or(|d| d > soon) {
+        st.due = Some(soon);
+    }
 }
 
 /// A finish of a problem the learner had already finished on an earlier day: the
@@ -499,6 +529,56 @@ mod tests {
         compute(events, target, |_| None, &chicago())
             .remove("p")
             .unwrap_or_default()
+    }
+
+    fn follow_up(t: Timestamp, result: &str) -> Event {
+        ev(
+            t,
+            kind::FOLLOW_UP,
+            "fu",
+            mode::PRACTICE,
+            data(&[("id", "sorted"), ("result", result)]),
+        )
+    }
+
+    #[test]
+    fn a_missed_follow_up_brings_the_problem_back_without_dropping_it() {
+        let climbed = || {
+            [
+                clean_pass(at(1, 10, 0)),
+                clean_pass(at(2, 10, 0)),
+                clean_pass(at(5, 10, 0)),
+                clean_pass(at(12, 10, 0)),
+            ]
+            .concat()
+        };
+        let st = state(&[climbed(), vec![follow_up(at(12, 10, 20), "missed")]].concat());
+        assert_eq!((st.rung, st.due), (3, Some(local_midnight(15))));
+        // A right answer or a skip leaves the 14-day gap alone.
+        for result in ["right", "skipped"] {
+            let st = state(&[climbed(), vec![follow_up(at(12, 10, 20), result)]].concat());
+            assert_eq!(st.due, Some(local_midnight(26)), "{result}");
+        }
+        // The next pass schedules from itself, so an old miss stops counting.
+        let st = state(
+            &[
+                climbed(),
+                vec![follow_up(at(12, 10, 20), "missed")],
+                clean_pass(at(15, 10, 0)),
+            ]
+            .concat(),
+        );
+        assert_eq!(st.rung, 4);
+        assert!(st.due > Some(local_midnight(26)));
+        // Never later than the gap it already had.
+        let st = state(
+            &[
+                clean_pass(at(1, 10, 0)),
+                vec![follow_up(at(1, 10, 20), "missed")],
+            ]
+            .concat(),
+        );
+        assert_eq!(st.due, Some(local_midnight(2)));
     }
 
     #[test]

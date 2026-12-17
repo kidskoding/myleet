@@ -229,6 +229,7 @@ impl Catalog {
                 technique: p.technique,
                 has_solution: p.has_solution,
                 checks: p.checks,
+                follow_ups: Vec::new(),
             })
             .collect();
         let modules = d

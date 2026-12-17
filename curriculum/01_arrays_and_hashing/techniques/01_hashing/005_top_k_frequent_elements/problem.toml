@@ -6,3 +6,25 @@ url = "https://leetcode.com/problems/top-k-frequent-elements/"
 key_idea = "frequency map plus bucket sort or a heap."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "linear"
+ask = "Can you do better than O(n log n)?"
+choices = [
+  "Bucket values by count, then read from the top bucket down",
+  "Sort the counts with a faster sort",
+  "Push every value into a max-heap",
+]
+why = "A count is always between 1 and n, so n + 1 buckets indexed by count give the answer in O(n)"
+
+[[follow_ups]]
+id = "small-k"
+ask = "What if there are millions of distinct values and k is small?"
+choices = [
+  "Keep a min-heap of size k",
+  "Sort all of the counts",
+  "Keep a max-heap of every count",
+]
+why = "A size-k min-heap costs O(n log k), and its smallest item is always the one to push out when a bigger count arrives"
+module = "heaps"
+habit = "slow"

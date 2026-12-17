@@ -3,3 +3,11 @@ title = "Two Sum"
 difficulty = "easy"
 leetcode = 1
 url = "https://leetcode.com/problems/two-sum/"
+
+[[follow_ups]]
+id = "sorted"
+ask = "What if the array is already sorted?"
+choices = ["Two pointers from both ends", "Keep the hash map", "Sort it again first"]
+why = "Sorted input lets two pointers meet in the middle with no extra space"
+module = "alpha"
+habit = "duplicates"

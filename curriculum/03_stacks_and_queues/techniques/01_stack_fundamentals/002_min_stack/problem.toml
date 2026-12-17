@@ -6,3 +6,25 @@ url = "https://leetcode.com/problems/min-stack/"
 key_idea = "track the running minimum alongside each push."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "equal-mins"
+ask = "If the min stack only takes values strictly smaller than its top, what breaks?"
+choices = [
+  "Pushing 1 twice and popping once loses the minimum",
+  "Nothing, equal values never matter",
+  "Pop becomes O(n)",
+]
+why = "Push onto the min stack when the value is less than or equal to its top, so each copy of the minimum has its own entry"
+habit = "duplicates"
+
+[[follow_ups]]
+id = "pop-max"
+ask = "What if you also need popMax, which removes the largest value wherever it is?"
+choices = [
+  "A heap plus the stack, skipping removed items later",
+  "A second stack of maximums, like getMin",
+  "Sort the stack on every push",
+]
+why = "The second-stack trick only answers for the top, so removing from the middle needs a heap, and marking removed items lets both sides skip them"
+module = "heaps"

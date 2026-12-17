@@ -106,6 +106,9 @@ pub struct Problem {
     pub has_solution: bool,
     /// Edge cases the tests check, from their names.
     pub checks: Vec<Habit>,
+    /// Interviewer follow-ups for after a clean pass; exported with the problem's files,
+    /// not in the catalog.
+    pub follow_ups: Vec<crate::followup::FollowUp>,
 }
 
 impl Problem {

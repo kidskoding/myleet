@@ -6,3 +6,24 @@ url = "https://leetcode.com/problems/trapping-rain-water/"
 key_idea = "track the running max height from each end and trap water against the shorter side."
 hints = []
 prompt = ""
+
+[[follow_ups]]
+id = "o1-space"
+ask = "Can you do it with O(1) extra space?"
+choices = [
+  "Two pointers, moving the side with the shorter bar",
+  "Prefix max and suffix max arrays",
+  "A stack of bar indexes",
+]
+why = "The water over the shorter side is set by that side's max, because the other side already has a bar at least as tall"
+
+[[follow_ups]]
+id = "grid"
+ask = "What if the heights form a 2D grid instead of a row?"
+choices = [
+  "A min-heap that grows inward from the border",
+  "The 1D answer on every row and column",
+  "Two pointers along each row",
+]
+why = "Water at a cell is limited by the lowest wall around its whole region, so you always grow inward from the lowest border cell first"
+module = "heaps"
