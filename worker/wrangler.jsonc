@@ -8,6 +8,9 @@
   // workers.dev stays on for PR previews and for links and calendar feeds made before the move.
   "workers_dev": true,
   "routes": [{ "pattern": "myleet.dev", "custom_domain": true }],
+  // Local dev otherwise rewrites the Origin header to https://myleet.dev, which fails the
+  // same-site check against .dev.vars' SITE_ORIGIN and refuses every write with a 403.
+  "dev": { "port": 8787, "host": "localhost:8787", "upstream_protocol": "http" },
 
   // worker-build compiles the crate to wasm and writes build/. Installed on first use;
   // installing it needs OpenSSL headers (see README).
