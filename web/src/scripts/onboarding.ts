@@ -105,8 +105,9 @@ let planEvents = "";
 let whenEditor: AvailabilityEditor | null = null;
 
 function whenStep(): SafeHtml {
-  // First run starts from two common patterns, already pressed; painting adjusts them.
-  if (!readPrefs().plan.availability.length) updatePrefs({ plan: { availability: DEFAULT_WINDOWS } }, { silent: true });
+  // First run starts from two common patterns, already pressed; painting adjusts them. They
+  // save to the account right away, so leaving setup here still keeps them.
+  if (!readPrefs().plan.availability.length) updatePrefs({ plan: { availability: DEFAULT_WINDOWS } });
   return html`${head("when")}<section class="q ob-when" aria-labelledby="q5w">
     <h1 id="q5w">When can you practice?</h1>
     <p class="sub">Choose a schedule, then drag to adjust your available hours. Practice sessions stay within those hours. You can change them later</p>
@@ -179,7 +180,7 @@ function mountGoals(): void {
   const host = root()?.querySelector<HTMLElement>("[data-goals-host]");
   if (!host || !cat) return;
   // The editor starts from an hour a day, the planner's default.
-  if (readPrefs().plan.dailyMinutes === null) updatePrefs({ plan: { dailyMinutes: 60 } }, { silent: true });
+  if (readPrefs().plan.dailyMinutes === null) updatePrefs({ plan: { dailyMinutes: 60 } });
   mountGoalsEditor(host, {
     id: "ob-goals",
     catalog: cat.catalog,

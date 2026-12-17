@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { memoryStorage } from "./memory-storage";
 import { appendEvent, clearEvents, readEvents, resetProgressStore, type PutOutcome, type RemoteProgress, type SyncTransport } from "./progress";
-import { clearDevice, createSyncer, decideLater, deferredMerge, discardDeviceAndPull, firstSync, isLinked, mergeIntoAccount, unlinkDevice } from "./sync";
+import { clearDevice, createSyncer, decideLater, deferredMerge, discardDeviceAndPull, firstSync, isLinked, mergeIntoAccount, signOutDevice, unlinkDevice } from "./sync";
 
 const ev = (t: string, problem = "two-sum") => JSON.stringify({ t, kind: "passed", problem, attempt: t, mode: "practice" });
 const A = ev("2026-11-14T10:00:00Z");
@@ -27,6 +27,7 @@ function fakeServer(start: RemoteProgress = { events_jsonl: "", version: 0 }) {
 describe("first sign-in", () => {
   beforeEach(async () => {
     globalThis.localStorage = memoryStorage();
+    globalThis.sessionStorage = memoryStorage();
     resetProgressStore();
     await clearEvents();
   });
@@ -90,6 +91,31 @@ describe("first sign-in", () => {
     expect((await firstSync(two.transport, "u2")).kind).toBe("merge");
     expect(two.s.puts).toBe(0);
   });
+
+  it("another account's progress left on this browser never reaches the next account", async () => {
+    await appendEvent(A);
+    await firstSync(fakeServer().transport, "u1");
+    const two = fakeServer({ events_jsonl: `${C}\n`, version: 5 });
+    expect(await firstSync(two.transport, "u2")).toEqual({ kind: "synced" });
+    expect(two.s.puts).toBe(0);
+    expect(await readEvents()).not.toContain("two-sum");
+    expect(isLinked("u2")).toBe(true);
+  });
+
+  it("practice after a sign-out waits for a yes before it joins any account", async () => {
+    await firstSync(fakeServer().transport, "u1");
+    await signOutDevice();
+    resetProgressStore();
+    await appendEvent(B);
+    const empty = fakeServer();
+    const r = await firstSync(empty.transport, "u2");
+    expect(r.kind).toBe("ask");
+    expect(empty.s.puts).toBe(0);
+    expect(isLinked("u2")).toBe(false);
+    await discardDeviceAndPull(empty.transport, "u2");
+    expect(await readEvents()).not.toContain("valid-anagram");
+    expect(isLinked("u2")).toBe(true);
+  });
 });
 
 describe("createSyncer", () => {
@@ -118,14 +144,14 @@ describe("createSyncer", () => {
 });
 
 describe("clearDevice", () => {
-  it("a reset keeps the sign-in and theme, a deleted account keeps only the theme, other sites' keys stay", () => {
+  it("a reset keeps the sign-in and appearance, a deleted account keeps only the appearance, other sites' keys stay", async () => {
     for (const keep of [true, false]) {
       globalThis.localStorage = memoryStorage();
       globalThis.sessionStorage = memoryStorage();
-      for (const k of ["myleet:me", "myleet:auth", "myleet:theme", "myleet:prefs", "myleet:progress", "other:key"]) localStorage.setItem(k, "x");
+      for (const k of ["myleet:me", "myleet:auth", "myleet-theme", "myleet-accent", "myleet-prefs", "myleet:progress", "other:key"]) localStorage.setItem(k, "x");
       sessionStorage.setItem("myleet:gcal", "x");
-      clearDevice(keep);
-      expect(Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).sort()).toEqual((keep ? ["myleet:auth", "myleet:me", "myleet:theme", "other:key"] : ["myleet:theme", "other:key"]).sort());
+      await clearDevice(keep);
+      expect(Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).sort()).toEqual((keep ? ["myleet-accent", "myleet-theme", "myleet:auth", "myleet:me", "other:key"] : ["myleet-accent", "myleet-theme", "other:key"]).sort());
       expect(sessionStorage.length).toBe(0);
     }
   });

@@ -771,7 +771,7 @@ struct UserIdRow {
     user_id: String,
 }
 
-/// Links or creates the account, opens a session and redirects home. Every write
+/// Links or creates the account, opens a session and redirects home (`/?signed_in`). Every write
 /// goes in one D1 batch, which runs as a transaction.
 async fn finish_sign_in(req: &Request, app: &App, p: &Profile) -> Result<Response> {
     let db = app.db()?;
@@ -839,8 +839,9 @@ async fn finish_sign_in(req: &Request, app: &App, p: &Profile) -> Result<Respons
         ])?,
     );
     db.batch(writes).await?;
+    // The marker tells the page not to paint whichever account it had cached.
     redirect(
-        &format!("{}/", app.site),
+        &format!("{}/?signed_in", app.site),
         &[
             session::clear_cookie(STATE_COOKIE),
             session::set_cookie(SESSION_COOKIE, &token, session::SESSION_TTL_SECS),

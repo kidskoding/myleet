@@ -55,7 +55,7 @@ export function mountLeetcodePanel(host: HTMLElement, opts: PanelOptions = {}): 
       html`<form class="lc" data-lc-form novalidate>
         <label class="lc-label" for="lc-user">LeetCode username</label>
         <div class="lc-row">
-          <input id="lc-user" class="input" name="username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" placeholder="kidskoding" aria-describedby="lc-help lc-err" value="${user ?? ""}" />
+          <input id="lc-user" class="input" name="username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" placeholder="Username or profile link" aria-describedby="lc-help lc-err" value="${user ?? ""}" />
           <button class="btn btn-primary" type="submit" ${busy ? "disabled" : ""}>${busy ? "Connecting" : "Connect"}</button>
           ${opts.onSkip ? html`<button class="btn btn-ghost" type="button" data-lc-skip>Skip</button>` : ""}
         </div>

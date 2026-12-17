@@ -14,7 +14,7 @@ export const SYNC_EVERY_MS = 60 * 60 * 1000;
 
 export type Connected = { ok: true; summary: string; marked: number } | { ok: false; message: string };
 
-/** "kidskoding", "@kidskoding" or a pasted profile link all name the same user. */
+/** "jane_doe", "@jane_doe" or a pasted profile link all name the same user. */
 export function cleanUsername(raw: string): string {
   const t = raw.trim().replace(/^@/, "");
   const m = /leetcode\.(?:com|cn)\/(?:u\/)?([^/?#\s]+)/i.exec(t);
@@ -64,7 +64,7 @@ async function apply(profile: LeetcodeProfile, reconnect: boolean) {
 /** Connects (or switches to) `raw`'s public profile and imports it. */
 export async function connect(raw: string): Promise<Connected> {
   const username = cleanUsername(raw);
-  if (!validUsername(username)) return { ok: false, message: "Enter your LeetCode username, like kidskoding" };
+  if (!validUsername(username)) return { ok: false, message: "Enter your LeetCode username, or paste the link to your profile" };
   const got = await fetchProfile(username);
   if (!("profile" in got)) return { ok: false, message: got.message };
   const out = await apply(got.profile, true);

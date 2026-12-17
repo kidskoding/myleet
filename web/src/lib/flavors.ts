@@ -62,6 +62,8 @@ export const THEME_BOOT = `(function () {
       if (p.reduceMotion) r.dataset.motion = "reduce";
       if (p.font === "mono") r.dataset.font = "mono";
       if (p.readFont === "mono") r.dataset.readFont = "mono";
+      // Fresh from a sign-in: the cached account may be someone else's, so don't paint it.
+      if (/[?&]signed_in\b/.test(location.search)) localStorage.removeItem("myleet:me");
       r.dataset.auth = localStorage.getItem("myleet:me") ? "in" : "out";
     } catch (e) { r.dataset.auth = "out"; }
     document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = ${JSON.stringify(DATA[SITE_FLAVOR].ground)}; });

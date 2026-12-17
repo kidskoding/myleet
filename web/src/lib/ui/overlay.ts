@@ -94,6 +94,8 @@ export function confirmDialog(o: {
   title: string;
   body: string;
   confirm: string;
+  /** The other button; "Cancel" unless saying no is a choice of its own. */
+  cancel?: string;
   danger?: boolean;
 }): Promise<boolean> {
   return new Promise((resolve) => {
@@ -106,7 +108,7 @@ export function confirmDialog(o: {
       d,
       html`<div class="dlg-head"><h2 id="cf-title">${o.title}</h2></div>
         <div class="dlg-body"><p id="cf-body">${o.body}</p></div>
-        <div class="dlg-actions"><button class="btn btn-ghost" value="cancel" autofocus>Cancel</button><button class="btn ${o.danger ? "btn-danger" : "btn-primary"}" value="ok">${o.confirm}</button></div>`,
+        <div class="dlg-actions"><button class="btn btn-ghost" value="cancel" autofocus>${o.cancel ?? "Cancel"}</button><button class="btn ${o.danger ? "btn-danger" : "btn-primary"}" value="ok">${o.confirm}</button></div>`,
     );
     document.body.append(d);
     d.addEventListener("click", (e) => {

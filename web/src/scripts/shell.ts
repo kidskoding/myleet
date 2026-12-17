@@ -299,6 +299,10 @@ function routeToSetup(me: Me | null): boolean {
 
 async function bootAccount(): Promise<void> {
   const params = new URLSearchParams(location.search);
+  if (params.has("signed_in")) {
+    params.delete("signed_in");
+    history.replaceState(history.state, "", location.pathname + (params.size ? `?${params}` : "") + location.hash);
+  }
   const err = params.get("auth_error");
   const onSignInPage = location.pathname.replace(/\/$/, "") === ROUTES.signin;
   if (onSignInPage) {
