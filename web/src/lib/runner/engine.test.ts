@@ -6,6 +6,7 @@ import type { ProblemFiles } from "../types";
 import { ROOT } from "../test-util";
 import { bootPython, complete, runTests, signatures, speedCheck } from "./engine";
 import { speedVerdict } from "./speed";
+import { WARM_PROBE } from "../editor/smarts";
 
 // Real Pyodide under Node; packages (pytest, jedi) download from the jsDelivr CDN on first use.
 const problem = (id: string) =>
@@ -94,5 +95,10 @@ describe("pyodide runner", () => {
     expect(c.map((x) => x.name)).toContain("deque");
     const s = await signatures(py, { code: "print(1, ", line: 1, col: 9 });
     expect(s[0]?.name).toBe("print");
+  }, 120_000);
+
+  it("answers the workspace's warm-up probe, so autocomplete turns on", async () => {
+    const c = await complete(py, WARM_PROBE);
+    expect(c.map((x) => x.name)).toContain("Counter");
   }, 120_000);
 });

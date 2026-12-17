@@ -37,7 +37,7 @@ const data = JSON.stringify({ meta: problem, starter, moduleTitle, techniqueTitl
       <a class="icon-btn" href={backHref} data-back aria-label="Back to Today" set:html={icon("arrow-left")} />
       <div class="crumbs">
         <h1 class="t" id="ptitle" title={problem.title} style={`view-transition-name: p-${problem.id}`}>{problem.title}</h1>
-        <div class="s"><span class="tag tag-new" data-tag hidden>New</span><span class="reason" data-reason data-crumb>{crumb}</span><span class="yourpace" data-pace hidden></span></div>
+        <div class="s"><span class="tag tag-new" data-tag hidden>New</span><span class="reason" data-crumb>{crumb}</span><span class="yourpace" data-pace hidden></span></div>
       </div>
     </div>
 
@@ -54,7 +54,7 @@ const data = JSON.stringify({ meta: problem, starter, moduleTitle, techniqueTitl
       <button class="icon-btn hide-m" data-act="focusMode" aria-label="Focus mode (Ctrl Shift F)" aria-pressed="false" set:html={icon("scan")} />
       <button class="icon-btn hide-m hide-t" data-act="palette" aria-label="Search and commands (Ctrl K)" set:html={icon("command")} />
       <span class="sep hide-m"></span>
-      <button class="btn btn-ghost" data-act="dontKnow" hidden>I don't know this yet</button>
+      <button class="btn btn-ghost" data-act="dontKnow" aria-label="I don't know this yet" hidden><span class="hide-m">I don't know this yet</span><span class="only-m" aria-hidden="true">Don't know</span></button>
       <button class="btn btn-secondary hide-m" data-act="run" aria-keyshortcuts="Control+Enter"><span class="spin" aria-hidden="true"></span><span data-run-label>Run</span> <kbd data-kbd="⌘↵">Ctrl ↵</kbd></button>
       <button class="btn btn-primary hide-m" data-act="submit" aria-keyshortcuts="Control+Shift+Enter">Submit</button>
       <button class="icon-btn" data-act="more" aria-label="More: restart, give up, editor settings" aria-haspopup="menu" aria-expanded="false" set:html={icon("ellipsis")} />
@@ -86,6 +86,10 @@ const data = JSON.stringify({ meta: problem, starter, moduleTitle, techniqueTitl
               <span>{minutes} min target</span>
               <a class="link lc-link" href={problem.url} target="_blank" rel="noopener"><img class="brand-ico" src="/brand/leetcode.svg" alt="" width="16" height="16" />LeetCode {problem.leetcode}</a>
             </div>
+            <section class="why" aria-labelledby="why-h" data-why hidden>
+              <h2 id="why-h">Why this one</h2>
+              <p data-reason></p>
+            </section>
             <div class="prose" data-statement data-has-prompt={statementHtml ? "" : undefined}>
               {statementHtml ? <Fragment set:html={statementHtml} /> : (
                 <div class="stmt-skel" aria-label="Loading the statement" role="status">
@@ -214,7 +218,7 @@ const data = JSON.stringify({ meta: problem, starter, moduleTitle, techniqueTitl
   </footer>
 
   <div class="visually-hidden" role="status" aria-live="polite" data-live></div>
-  <div class="toast-slot" data-toast></div>
+  <div id="toasts" class="toast-region" role="status" aria-live="polite" data-toast></div>
 </div>
 
 <script type="application/json" id="wsx-data" set:html={data} />

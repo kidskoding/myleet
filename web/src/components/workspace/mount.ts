@@ -26,11 +26,12 @@ import { prefetchPyodide } from "../../lib/editor/pyodide-progress";
 import { loadSettings, saveSettings, type EditorSettings } from "../../lib/editor/settings";
 import { createEditor, type CodeEditor } from "../../lib/editor/setup";
 import { loadHighlighter, readyHighlighter } from "../../lib/editor/treesitter/load";
-import type { Smarts } from "../../lib/editor/smarts";
+import { SMARTS_FAILED, WARM_PROBE, type Smarts } from "../../lib/editor/smarts";
 import {
   elapsedMs,
   formatClock,
   idleTimer,
+  nextAttemptTimer,
   pauseTimer,
   restartTimer,
   resumeTimer,
@@ -64,6 +65,7 @@ import { followUpCard } from "./follow-up";
 import { climb, ladderRung, renderLadder } from "./ladder";
 import { setupPanes, type Panes } from "./panes";
 import { fetchStatement, leetcodeSlug } from "./statement";
+import { forRetry, retryResult, sameDay } from "./retry-copy";
 import { agoText, buildStage, loadCard, renderResults, runningRows, runStage, speedRow, testNames, type CaseRow, type LoadState } from "./tests-view";
 import { $, $$, announcer, closePopover, confirmPop, formatDateTime, formatDay, h, popover, toast } from "./ui";
 
@@ -112,6 +114,24 @@ interface InitialData {
 const MODES: Mode[] = ["practice", "drill", "interview", "placement", "checkpoint"];
 const SAVE_DELAY_MS = 400;
 const CASES_KEY = (id: string) => `myleet-cases:${id}`;
+const SMARTS_FAILED_KEY = "myleet-smarts-failed";
+const PYTHON_CACHED_KEY = "myleet-python-cached";
+
+/** True once Python has loaded on this device, so the next load is a start, not a download. */
+function pythonCached(): boolean {
+  try {
+    return localStorage.getItem(PYTHON_CACHED_KEY) === PYODIDE_URL;
+  } catch {
+    return false;
+  }
+}
+function rememberPythonCached(): void {
+  try {
+    localStorage.setItem(PYTHON_CACHED_KEY, PYODIDE_URL);
+  } catch {
+    // Storage blocked: the card keeps the first-visit wording.
+  }
+}
 
 export async function mountFromPage(personal: Pick<MountOptions, "renderReason" | "renderChanges" | "snapshot" | "resultExtras"> = {}): Promise<void> {
   const root = document.getElementById("workspace");
@@ -194,6 +214,8 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   let slowPass: SpeedVerdict | null = null;
   /** When the last tests came back, so the speed check's own time never counts toward the solve. */
   let solvedAt = 0;
+  /** When this session's last submitted miss happened; a pass after it the same day is a retry. */
+  let missedAt: number | null = null;
   /** True while a green answer's speed check runs: a second press then stops only the check. */
   let speedChecking = false;
   let lastFails: Failure[] = [];
@@ -211,7 +233,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
   let resultOpen = false;
   let vimMode: string | null = null;
-  const load: LoadState = { python: "now", pythonPct: 0, mbDone: 0, mbTotal: 12.1, smarts: "wait", lint: "now", error: null };
+  const load: LoadState = { python: "now", pythonPct: 0, mbDone: 0, mbTotal: 12.1, smarts: "wait", lint: "now", error: null, cached: pythonCached() };
   // The learner's language, from their synced setting. A few problems hand the code Python
   // objects (a callback, an iterator) that only Python can take, so those stay in Python.
   const onlyPython = pythonOnly(data.starter);
@@ -327,7 +349,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const el = $(root, '[data-st="runtime"]');
     if (load.python === "err") el.textContent = "Python failed to load";
     else if (!pythonReady) el.textContent = navigator.onLine === false ? "Offline, Python not saved yet" : `Python loading ${Math.round(load.pythonPct)}%`;
-    else el.textContent = navigator.onLine === false ? "Offline, cached" : `${LANGS[lang].runtime}${lang === "python" && load.smarts === "off" ? " · Autocomplete unavailable" : ""}`;
+    else el.textContent = navigator.onLine === false ? "Offline, cached" : LANGS[lang].runtime;
     const label = root.querySelector<HTMLElement>("[data-run-label]");
     if (label) label.textContent = pythonReady || load.python === "err" ? "Run" : `Run (Python ${Math.round(load.pythonPct)}%)`;
   }
@@ -425,14 +447,16 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   function onEdit(code: string) {
     if (!programmatic) {
       if (attempt.end) {
+        const missed = attempt.end === "failed_submit";
+        if (!missed) missedAt = null;
         attempt = newAttempt();
-        timer = idleTimer();
+        timer = nextAttemptTimer(timer, missed);
         hintsShown = 0;
         unlocked = false;
         renderHints();
         renderSolution();
       }
-      if (timer.startedAt === null && !root.hasAttribute("data-paused")) {
+      if ((timer.startedAt === null || !attempt.opened) && !root.hasAttribute("data-paused")) {
         timer = startTimer(timer, Date.now());
         void attempt.open().catch(() => {});
         tick();
@@ -560,6 +584,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     if (pythonReady) return;
     pythonReady = true;
     load.python = "ok";
+    rememberPythonCached();
     load.pythonPct = 100;
     load.smarts = interview ? "off" : "wait";
     renderLoad();
@@ -579,13 +604,20 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     load.smarts = "now";
     renderLoad();
     runner
-      .complete({ code: "import collections\ncollections", line: 2, col: 12 })
+      .complete(WARM_PROBE)
       .then(() => {
         smartsReady = true;
         load.smarts = "ok";
       })
       .catch(() => {
         load.smarts = "off";
+        try {
+          if (sessionStorage.getItem(SMARTS_FAILED_KEY)) return;
+          sessionStorage.setItem(SMARTS_FAILED_KEY, "1");
+        } catch {
+          // Storage blocked: saying it on each problem beats never saying it.
+        }
+        toast(toastSlot, SMARTS_FAILED);
       })
       .finally(renderLoad);
   }
@@ -767,7 +799,9 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     }
     if (!green) await attempt.submitFailing(r.passed, r.total);
     else await attempt.submit(r.passed, r.total, elapsedMs(timer, solvedAt), speed ?? undefined);
-    timer = stopTimer(timer, solvedAt);
+    // A miss leaves the clock running, so a retry is timed honestly from the first keystroke.
+    if (green) timer = stopTimer(timer, solvedAt);
+    else missedAt = solvedAt;
     tick();
     if (attempt.id) void saveSnapshot(id, attempt.id, code).catch(() => {});
     unlocked = true;
@@ -879,6 +913,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     let title: string;
     let body: string;
     const fell = to < from || (to === 1 && from > 1);
+    const retried = green && mode === "practice" && missedAt !== null && sameDay(missedAt, Date.now());
     if (!green) {
       title = "Counted as a miss";
       body = `It goes back to level 1 and comes back ${back}. The reference solution is unlocked in the Solution tab`;
@@ -900,6 +935,8 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     } else if (over) {
       title = `Passed, ${formatClock(elapsed - targetMs)} over target`;
       body = `Going over the ${Math.round(targetMs / 60_000)}-minute target counts like a hint, so it goes back to level 1 and comes back ${back}`;
+    } else if (retried) {
+      ({ title, body } = retryResult({ clock, level: to, back, guest: !signedIn() }));
     } else if (from === 0) {
       title = `First pass in ${clock}`;
       body = `It starts on level 1 and comes back ${back}. Clean passes on later days level it up`;
@@ -928,10 +965,12 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
         document.head.append(h("link", { rel: "prefetch", href: extras.next.href }));
       }
     }
+    const kept = forRetry(retried, extras);
+    extras = kept.extras;
     // "What this changes" (diagnosis update) mounts here when the shared renderer is present.
     const changes = h("div", { class: "changes", "data-changes": "" });
-    if (opts.renderChanges && trainer) opts.renderChanges(changes, { problem: id, events, trainer, before, after });
-    const clean = green && mode === "practice" && !over && attempt.hints === 0 && attempt.peeks === 0 && attempt.restarts === 0 && !slowPass;
+    if (opts.renderChanges && trainer && kept.changes) opts.renderChanges(changes, { problem: id, events, trainer, before, after });
+    const clean = green && mode === "practice" && !retried && !over && attempt.hints === 0 && attempt.peeks === 0 && attempt.restarts === 0 && !slowPass;
     const followUp = clean && attempt.id ? followUpFor(attempt.id) : null;
     const lad = h("span", { class: "ladder" });
     // A pattern drill picks its own next problem, and says so when three clean passes end it.
@@ -1981,9 +2020,10 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   });
 
   function renderReason() {
-    const el = root.querySelector<HTMLElement>("[data-reason]");
+    const why = root.querySelector<HTMLElement>("[data-why]");
+    const el = why?.querySelector<HTMLElement>("[data-reason]");
     const pace = root.querySelector<HTMLElement>("[data-pace]");
-    if (!el || !pace || !trainer || interview) return;
+    if (!why || !el || !pace || !trainer || interview) return;
     if (opts.renderReason) {
       opts.renderReason(el, { problem: id, events, trainer });
     } else {
@@ -1991,9 +2031,12 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
         const entry = trainer.today(events).find((e) => e.problem === id);
         if (entry?.reason) el.textContent = entry.reason;
       } catch {
-        // No reason: the breadcrumb stays.
+        // No reason: the Problem pane goes without one.
       }
     }
+    // The reason is shown in full here, so the bar's tooltip copy isn't needed.
+    el.removeAttribute("title");
+    why.hidden = !el.textContent?.trim();
     try {
       const usual = trainer.stats(events).median_secs[meta.difficulty];
       const target = Math.round(targetMs / 60_000);
