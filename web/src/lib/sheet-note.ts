@@ -23,6 +23,10 @@ export interface ResultFacts {
   levelAfter: SkillLevel | null;
   /** The level before this attempt; when it equals `levelAfter` the note leaves the level out. */
   levelBefore?: SkillLevel | null;
+  /** The level before today's first attempt on this technique, to tell a recovery from a level-up. */
+  levelToday?: SkillLevel | null;
+  /** Signed out: nothing is scheduled, so the note says what an account would do. */
+  guest?: boolean;
   /** Attempts on the technique so far; the level only gets a line from 3 up, before that it's a first read. */
   attempts: number;
   /** An earlier edge-case miss from another problem: its title and day. */
@@ -38,6 +42,8 @@ const ORDINAL = ["", "first", "second", "third", "fourth", "fifth", "sixth", "se
 const ord = (n: number) => ORDINAL[n] ?? `${n}th`;
 const daysText = (n: number) => (n === 1 ? "1 day" : `${n} days`);
 const EDGE = /empty|single|zero|null|none|negative|duplicate|edge|boundary|corner|min|max/;
+
+const RANK_OF: Record<SkillLevel, number> = { new: 0, shaky: 1, building: 2, solid: 3, strong: 4 };
 
 const LEVEL_CLAUSE: Partial<Record<SkillLevel, string>> = {
   shaky: "is still shaky, and this is how it firms up",
@@ -80,17 +86,26 @@ function join(parts: string[]): string {
 export function resultNote(f: ResultFacts): string | null {
   const tech = f.technique ? midSentence(f.technique) : null;
   const review = daysText(f.reviewDays);
+  const when = f.reviewDays === 1 ? "tomorrow" : `in ${review}`;
+  // A guest has no review schedule, so the note says what an account would do.
+  const account = `With an account, it comes back for review ${when}.`;
   const tie = f.company && tech ? `${f.company}'s set leans on ${tech}${f.daysLeft && f.daysLeft > 0 && f.daysLeft <= 30 ? ` and your interview is ${daysText(f.daysLeft)} away` : ""}.` : "";
   if (f.kind === "clean") {
     const n = Math.max(1, f.cleanThisWeek);
-    const lead = tech ? `That's your ${ord(n)} clean ${tech} solve this week, which ${masteryAfter(f.reviewDays)}.` : `That was a clean pass, which ${masteryAfter(f.reviewDays)}.`;
+    const then = f.guest ? "" : `, which ${masteryAfter(f.reviewDays)}`;
+    const lead = tech ? `That's your ${ord(n)} clean ${tech} solve this week${then}.` : `That was a clean pass${then}.`;
     // An unchanged level is already stated in the sheet's "What this changes" panel.
     const held = f.levelBefore === f.levelAfter && f.levelAfter !== "shaky";
-    const clause = f.levelAfter && !held ? LEVEL_CLAUSE[f.levelAfter] : null;
+    // A level that dropped earlier today and came back is a recovery, not a level-up; one still
+    // below where the day started gets no level line at all.
+    const after = f.levelAfter;
+    const recovering = !!after && !!f.levelToday && RANK_OF[after] <= RANK_OF[f.levelToday];
+    const clause = !after || held ? null : recovering ? (after === f.levelToday ? `is back to ${after} after today's miss` : null) : LEVEL_CLAUSE[after];
     const level = tech && f.attempts >= 3 && clause ? `${tech.charAt(0).toUpperCase()}${tech.slice(1)} ${clause}.` : "";
-    return join([lead, level, tie]);
+    return join([lead, level, f.guest ? account : "", tie]);
   }
   if (f.kind === "hint") {
+    if (f.guest) return join(["You used a hint on this one, so it doesn't count as a clean pass yet.", account, tie]);
     return join([
       `You used a hint on this one, so the review stays at ${review} instead of leveling up.`,
       "A clean pass on a later day gets it moving again.",
@@ -98,7 +113,8 @@ export function resultNote(f: ResultFacts): string | null {
     ]);
   }
   if (f.kind === "over") {
-    return join([`Right answer, but past the ${f.targetMins}-minute target, so it counts like a hint and comes back in ${review}.`, "Same problem under the clock is the fastest fix."]);
+    if (f.guest) return join([`You got the right answer, but past the ${f.targetMins}-minute target, so it counts like a hint.`, account]);
+    return join([`You got the right answer, but past the ${f.targetMins}-minute target, so it counts like a hint and comes back in ${review}.`, "Solving the same problem again under the clock is the fastest fix."]);
   }
   if (!f.total) return null;
   const left = f.total - f.passed;
@@ -106,9 +122,12 @@ export function resultNote(f: ResultFacts): string | null {
   const name = f.failing[0] ? caseName(f.failing[0]) : null;
   const missing = name ? (left > 1 ? ` and missed ${name} plus ${left - 1} more` : ` and only missed ${name}`) : "";
   const edge = name && EDGE.test(name) && f.priorEdge ? ` That's the same kind of edge case that tripped you up on ${f.priorEdge.title} ${dayAgo(f.priorEdge.date, f.now)}.` : "";
-  const when = f.reviewDays === 1 ? "tomorrow" : `in ${review}`;
   // One "!" per note: the cheer on a near miss, the encouragement otherwise.
-  const back = near ? `Let's revisit it ${when} so this one sticks.` : `Let's come back to it ${when} and work through it again!`;
+  const back = f.guest
+    ? `With an account, it comes back ${when} so you can work through it again.`
+    : near
+      ? `Let's revisit it ${when} so this one sticks.`
+      : `Let's come back to it ${when} and work through it again!`;
   return join([`${near ? "Super close! " : ""}You passed ${f.passed} of ${f.total} test cases${missing}.${edge}`, back]);
 }
 

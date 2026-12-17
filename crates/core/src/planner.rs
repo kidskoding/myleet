@@ -529,8 +529,8 @@ pub struct PrepTopic {
     pub practiced_by: Option<String>,
     /// Ready because of your LeetCode history rather than practice here.
     pub from_leetcode: bool,
-    /// What your results there show, for a topic that isn't ready: "2 of your tries there
-    /// failed on edge cases, and a review there is due".
+    /// What your results there show, for a topic that isn't ready: "2 of your attempts
+    /// failed on edge cases, and a review is due".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub why: Option<String>,
 }
@@ -1894,13 +1894,17 @@ fn build_with(
             used += mock_minutes;
             let reason = match days_left {
                 _ if company_mock.is_some() => format!(
-                    "Your {} interview is in {COMPANY_MOCK_DAYS} days. A timed mock, so pick {} on the mock page",
+                    "Your {} interview is in {COMPANY_MOCK_DAYS} days, so this is a timed mock. Pick {} on the mock page",
                     company_mock.as_deref().unwrap_or_default(),
                     company_mock.as_deref().unwrap_or_default()
                 ),
-                Some(1) => "The last mock before your interview".to_string(),
-                Some(n) if near => format!("Interview in {n} days: a mock every {every} days"),
-                _ => format!("Weekly mock: timed, technique hidden, {mock_minutes} min"),
+                Some(1) => "This is your last mock before the interview".to_string(),
+                Some(n) if near => {
+                    format!("Your interview is in {n} days, so a mock comes every {every} days")
+                }
+                _ => format!(
+                    "Your weekly mock is timed at {mock_minutes} minutes and doesn't name the technique"
+                ),
             };
             chosen.push(Chosen {
                 item: PlanItem {
@@ -1934,7 +1938,13 @@ fn build_with(
                     title: "Check-in".into(),
                     technique: None,
                     minutes: CHECKPOINT_MINUTES,
-                    reason: format!("{passes_since} passes since the last check-in"),
+                    reason: if last_ck.is_some() {
+                        format!("You've passed {passes_since} problems since your last check-in")
+                    } else {
+                        format!(
+                            "You've passed {passes_since} problems and haven't had a check-in yet"
+                        )
+                    },
                     note: None,
                     chips: vec![chip("list-checks", "Is it sticking?".into())],
                 },
@@ -2296,9 +2306,12 @@ fn build_with(
                 let ago = days_between(last, day);
                 let reason = match ctx.company(p) {
                     Some((co, _)) => {
-                        format!("{co} leans on {}; last done {ago} days ago", ctx.tech(p))
+                        format!(
+                            "{co} leans on {}, and you last did this one {ago} days ago",
+                            ctx.tech(p)
+                        )
                     }
-                    None => format!("Last done {ago} days ago"),
+                    None => format!("You last did this one {ago} days ago"),
                 };
                 let mut item = ctx.item(ItemKind::Drill, Tag::Sharp, p, m, reason);
                 item.chips.push(chip("rotate-ccw", "Keep sharp".into()));
@@ -2941,17 +2954,11 @@ fn topic_why(
     let cause = weakest.and_then(|s| {
         let k = s.cause?;
         let n = s.cause_count(k);
-        let what = match k {
-            Cause::CantStart => "stalled before a test passed",
-            Cause::WrongApproach => "needed a hint or a restart to find the approach",
-            Cause::EdgeCases => "failed on edge cases",
-            Cause::TooSlow => "ran over the time target",
-            Cause::Forgetting => "slipped after an earlier clean pass",
-        };
+        let what = k.happened();
         match n {
             0 => None,
-            1 => Some(format!("a try there {what}")),
-            n => Some(format!("{n} of your tries there {what}")),
+            1 => Some(format!("one attempt {what}")),
+            n => Some(format!("{n} of your attempts {what}")),
         }
     });
     let due = states
@@ -2962,8 +2969,8 @@ fn topic_why(
         .count();
     let due = match due {
         0 => None,
-        1 => Some("a review there is due".to_string()),
-        n => Some(format!("{n} reviews there are due")),
+        1 => Some("a review is due".to_string()),
+        n => Some(format!("{n} reviews are due")),
     };
     match (cause, due) {
         (Some(a), Some(b)) => Some(format!("{a}, and {b}")),
@@ -3536,21 +3543,20 @@ fn summarize(all: &[Day], forecast: &[Coverage], today: Date, interview: Option<
         count(ItemKind::Mock),
     );
     let days_left = interview.map(|d| days_between(today, d));
-    let lead = match (days_left, interview) {
-        (Some(n), Some(d)) => format!("{n} days to {}", d.strftime("%b %-d")),
-        _ => format!("Next {} days", days.len()),
-    };
     let tail = if forecast.is_empty() || interview.is_none() {
         String::new()
     } else if behind.is_empty() {
-        format!(" On track for all {} target techniques.", forecast.len())
+        format!(
+            " You're on track for all {} target techniques.",
+            forecast.len()
+        )
     } else {
         let names: Vec<String> = behind
             .iter()
             .take(3)
             .map(|f| format!("{} (by {})", skills::mid_sentence(&f.title), f.behind_by))
             .collect();
-        format!(" Behind on {}.", and_list(&names))
+        format!(" You're behind on {}.", and_list(&names))
     };
     let count_of =
         |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
@@ -3566,7 +3572,18 @@ fn summarize(all: &[Day], forecast: &[Coverage], today: Date, interview: Option<
     let work = if work.is_empty() {
         "nothing planned yet".to_string()
     } else {
-        and_list(&work)
+        format!("{} planned", and_list(&work))
+    };
+    let lead = match (days_left, interview) {
+        (Some(n), Some(d)) => format!(
+            "You have {} until {}, with {work}",
+            count_of(n.max(0) as usize, "day", "days"),
+            d.strftime("%b %-d")
+        ),
+        _ => format!(
+            "Over the next {}, you have {work}",
+            count_of(days.len(), "day", "days")
+        ),
     };
     Summary {
         days_left,
@@ -3579,7 +3596,7 @@ fn summarize(all: &[Day], forecast: &[Coverage], today: Date, interview: Option<
         checkpoints: count(ItemKind::Checkpoint),
         on_track: behind.is_empty(),
         behind: behind.iter().map(|f| f.title.clone()).collect(),
-        headline: format!("{lead}: {work}.{tail}"),
+        headline: format!("{lead}.{tail}"),
     }
 }
 
@@ -3757,7 +3774,9 @@ mod tests {
         );
         assert_eq!(p.summary.days_left, Some(7));
         assert!(
-            p.summary.headline.starts_with("7 days to Nov 21"),
+            p.summary
+                .headline
+                .starts_with("You have 7 days until Nov 21"),
             "{}",
             p.summary.headline
         );
@@ -4119,7 +4138,7 @@ mod tests {
         let p = run(&[], &s, at(11, 14, 8));
         assert!(!p.summary.on_track);
         assert!(
-            p.summary.headline.contains("Behind on"),
+            p.summary.headline.contains("behind on"),
             "{}",
             p.summary.headline
         );
@@ -4232,7 +4251,7 @@ mod tests {
         assert!(p.summary.on_track);
         assert!(p.summary.behind.is_empty());
         assert!(
-            !p.summary.headline.contains("Behind"),
+            !p.summary.headline.contains("behind"),
             "{}",
             p.summary.headline
         );

@@ -218,11 +218,13 @@ export function milestoneList(f: MilestoneFacts): Milestone[] {
   });
   let prevStreak = 0;
   for (const n of [7, 30, 100]) {
-    const day = streakReachedOn(f.heat, n);
+    // The current streak counts rest days, which the heatmap leaves blank, so a streak at n
+    // has reached it even when the heatmap alone shows no n-day run.
+    const day = streakReachedOn(f.heat, n) ?? (f.streak >= n ? localDay() : null);
     items.push({
       name: `${n}-day streak`,
       day,
-      detail: day ? `Best so far: ${f.best}` : f.best >= prevStreak ? `${n - f.streak} days to go` : `After ${prevStreak}`,
+      detail: day ? `Your best is ${Math.max(f.best, f.streak)} days` : f.best >= prevStreak ? `${n - f.streak} days to go` : `Comes after the ${prevStreak}-day streak`,
       near: f.streak / n,
     });
     prevStreak = n;
@@ -230,7 +232,7 @@ export function milestoneList(f: MilestoneFacts): Milestone[] {
   items.push({ name: "First mock", day: f.firstMock?.day ?? null, detail: f.firstMock?.detail ?? "One timed round, technique hidden", near: 0.2 });
   for (const n of [50, 100, 250]) {
     const day = f.masteredOn[n] ?? null;
-    items.push({ name: `${n} problems mastered`, day, detail: day ? `Now ${f.mastered}` : `${f.mastered} of ${n}`, near: f.mastered / n });
+    items.push({ name: `${n} problems mastered`, day, detail: day ? `You're at ${f.mastered} now` : `${f.mastered} of ${n}`, near: f.mastered / n });
   }
   const coreDone = f.core.started >= f.core.total && f.core.day;
   items.push({
@@ -274,7 +276,7 @@ export function topWeakSpot(skills: Skill[]): Skill | null {
 
 /** The line under the streak: the next milestone and how the rest day works. */
 export function streakNext(n: number, next: number | null | undefined, rests: string[]): string {
-  if (n === 0) return "No streak yet. Practice one problem today to start one. After that, one rest day a week won't break it.";
+  if (n === 0) return "No streak yet. Practice one problem today to start one. After that, one rest day a week won't break it";
   const rest = rests[0] ? `${weekdayOf(rests[0])} was your rest day` : "one rest day a week won't break it";
-  return `${next ? `Next milestone: ${next} days, ${next - n} to go. ` : ""}Any practice counts, and ${rest}.`;
+  return `${next ? `Next milestone: ${next} days, ${next - n} to go. ` : ""}Any practice counts, and ${rest}`;
 }

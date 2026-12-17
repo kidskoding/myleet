@@ -708,7 +708,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       const failing = r.timedOut ? "a run that never finished" : `${r.total - r.passed} failing test${r.total - r.passed === 1 ? "" : "s"}`;
       const ok = await confirmPop(root, $$<HTMLElement>(root, '[data-act="submit"]').find((b) => b.offsetParent) ?? $(root, '.wbar [data-act="submit"]'), {
         title: `Submit with ${failing}?`,
-        body: "This counts as a miss: it goes back to level 1. Keep working and you can still pass",
+        body: "This counts as a miss, so it goes back to level 1. If you keep working, you can still pass",
         ok: "Submit as a miss",
         cancel: "Keep working",
         danger: true,
@@ -827,6 +827,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const over = elapsed >= targetMs;
     const clock = formatClock(elapsed);
     const dueText = after?.due_ms ? formatDay(after.due_ms) : null;
+    const back = dueText ? `on ${dueText}` : "tomorrow";
     const days = [1, 3, 7, 14, 30][Math.max(0, to - 1)] ?? 1;
     const levelName = `level ${Math.max(1, to)}`;
     let title: string;
@@ -834,31 +835,31 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const fell = to < from || (to === 1 && from > 1);
     if (!green) {
       title = "Counted as a miss";
-      body = `Back to level 1, so it comes back ${dueText ? `on ${dueText}` : "tomorrow"}. The reference is unlocked in the Solution tab`;
+      body = `It goes back to level 1 and comes back ${back}. The reference solution is unlocked in the Solution tab`;
     } else if (mode === "drill") {
       title = attempt.assisted || over ? "Drill complete" : `Sharp: ${clock}`;
       body = "Drills keep a problem warm without moving its review";
     } else if (attempt.peeks > 0) {
       title = "Passed after a peek";
-      body = `Back to level 1, so it comes back ${dueText ? `on ${dueText}` : "tomorrow"}`;
+      body = `It goes back to level 1 and comes back ${back}`;
     } else if (attempt.hints > 0) {
       title = "Passed with a hint";
-      body = `Back to level 1, so it comes back ${dueText ? `on ${dueText}` : "tomorrow"}`;
+      body = `It goes back to level 1 and comes back ${back}`;
     } else if (attempt.restarts > 0) {
       title = `Passed after a restart, ${clock}`;
-      body = `A restart counts like a hint: back to level 1, next review ${dueText ?? "tomorrow"}`;
+      body = `A restart counts like a hint, so it goes back to level 1 and comes back ${back}`;
     } else if (over) {
       title = `Passed, ${formatClock(elapsed - targetMs)} over target`;
-      body = `Over the ${Math.round(targetMs / 60_000)}-minute target counts like a hint: back to level 1, next review ${dueText ?? "tomorrow"}`;
+      body = `Going over the ${Math.round(targetMs / 60_000)}-minute target counts like a hint, so it goes back to level 1 and comes back ${back}`;
     } else if (from === 0) {
       title = `First pass in ${clock}`;
-      body = `On level 1; next review ${dueText ? `on ${dueText}` : "tomorrow"}. Clean passes on later days level it up`;
+      body = `It starts on level 1 and comes back ${back}. Clean passes on later days level it up`;
     } else if (to === from) {
       title = `Clean pass in ${clock}`;
-      body = `Same day as your last finish, so it stays on ${levelName}. Next review on ${dueText ?? "schedule"}`;
+      body = `You already finished it today, so it stays on ${levelName}. The next review is ${dueText ? `on ${dueText}` : "on schedule"}`;
     } else {
       title = `Clean pass in ${clock}`;
-      body = `No hints, under ${Math.round(targetMs / 60_000)} minutes. It levels up to ${levelName}, so the next review is ${dueText ?? "on schedule"}`;
+      body = `You solved it with no hints in under ${Math.round(targetMs / 60_000)} minutes, so it moves up to ${levelName} and the next review is ${dueText ? `on ${dueText}` : "on schedule"}`;
       const spacing = spacingNote(after?.scale ?? 1, data.moduleTitle);
       if (spacing) body += `. ${spacing}`;
     }
@@ -1056,7 +1057,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
             h(
               "div",
               { class: "hint-confirm", role: "alertdialog", "aria-label": "Open a hint?" },
-              h("span", {}, "Open it? This attempt becomes assisted: it goes back to level 1"),
+              h("span", {}, "Open it? This attempt then counts as assisted and goes back to level 1"),
               h("div", { class: "acts" }, cancel, h("button", { class: "btn btn-primary btn-sm", "data-hint-ok": "", onclick: () => revealHint(true) }, `Show ${it.label.toLowerCase()}`)),
             ),
           );
@@ -1128,7 +1129,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
           "div",
           { class: "locked" },
           h("h2", {}, "The solution opens when you're done"),
-          h("p", {}, "It unlocks after you pass with Submit or give up. Peeking before then records this attempt as assisted: it goes back to level 1"),
+          h("p", {}, "It unlocks after you pass with Submit or give up. If you peek before then, this attempt counts as assisted and goes back to level 1"),
           h("div", { class: "acts" }, peek),
         ),
       );
@@ -1497,7 +1498,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     // The last run graded the other language's code, so its results no longer apply.
     lastRun = null;
     lastFails = [];
-    $(root, "[data-console]").textContent = "Nothing printed yet.";
+    $(root, "[data-console]").textContent = "Nothing printed yet";
     testsPanel.replaceChildren();
     customOut?.replaceChildren(customHint());
     renderTestsStatus();

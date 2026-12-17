@@ -119,7 +119,7 @@ export interface TodayEntry {
   index: number;
   kind: "review" | "new" | "practice";
   reason: string | null;
-  /** The skill model's reason line, e.g. `overdue 2d, just learned`. */
+  /** The skill model's reason line, e.g. `This review is 2 days overdue, and you only just learned it`. */
   why?: string;
   overdue_days: number;
   state: State;
@@ -582,7 +582,7 @@ export interface PrepTopic {
   ready_by: string | null;
   practiced_by?: string | null;
   from_leetcode: boolean;
-  /** For a topic that isn't ready: what your results there show, like "a review there is due". */
+  /** For a topic that isn't ready: what your results there show, like "a review is due". */
   why?: string | null;
 }
 

@@ -171,7 +171,7 @@ function dayList(c: Ctx, by: Map<string, DueItem[]>, day: string): SafeHtml {
   const items = by.get(day) ?? [];
   const mins = Math.round(items.reduce((n, x) => n + targetSecs(c, x.id), 0) / 60);
   const head = html`<h3>${day === c.today ? `Today, ${shortDay(day)}` : longDay(day)}</h3>`;
-  if (day < c.today) return html`${head}<p>Past day. Reviews show from today on</p>`;
+  if (day < c.today) return html`${head}<p>This day has passed. Reviews show from today on</p>`;
   if (!items.length) return html`${head}<p>No reviews are due. You can work on new problems today</p>`;
   const more = items.length - DAY_LIST_MAX;
   // A backlog too long for one sitting is not today's workload, so it isn't priced in hours.
@@ -217,7 +217,7 @@ function modulesSection(c: Ctx): SafeHtml {
   return html`<section aria-labelledby="mm">
     <div class="section-head"><h2 id="mm">By module</h2><span class="meta">Track length is module size</span></div>
     <ol class="panel mods">${rows.map(
-      (r) => html`<li class="mod"><a href="${moduleHref(r.module)}">${sentenceCase(r.module.title)}</a><span class="ct">${r.mastered} / ${r.total}</span>
+      (r) => html`<li class="mod"><a href="${moduleHref(r.module)}">${sentenceCase(r.module.title)}</a><span class="ct">${r.mastered} of ${r.total} mastered${r.climbing + r.started ? `, ${r.climbing + r.started} started` : ""}</span>
         <div class="track" style="width:${((r.total / max) * 100).toFixed(1)}%">${bar(
           [
             { value: r.mastered / Math.max(1, r.total), kind: "m" },

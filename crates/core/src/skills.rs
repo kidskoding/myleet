@@ -52,12 +52,17 @@ pub enum Cause {
 impl Cause {
     /// How `n` attempts with this cause read in a sentence: "2 failed on edge cases".
     pub fn counted(self, n: u32) -> String {
+        format!("{n} {}", self.happened())
+    }
+
+    /// What went wrong, as a verb phrase: "stalled before a test passed".
+    pub fn happened(self) -> &'static str {
         match self {
-            Cause::CantStart => format!("{n} stalled before a test passed"),
-            Cause::WrongApproach => format!("{n} needed a hint or a restart to find the approach"),
-            Cause::EdgeCases => format!("{n} failed on edge cases"),
-            Cause::TooSlow => format!("{n} ran over the time target"),
-            Cause::Forgetting => format!("{n} slipped after an earlier clean pass"),
+            Cause::CantStart => "stalled before a test passed",
+            Cause::WrongApproach => "needed a hint or a restart to find the approach",
+            Cause::EdgeCases => "failed on edge cases",
+            Cause::TooSlow => "ran over the time target",
+            Cause::Forgetting => "slipped after an earlier clean pass",
         }
     }
 
@@ -766,10 +771,22 @@ pub fn diagnosis(c: &Catalog, s: &Skill) -> String {
     let missed = n - e.clean;
     if let Some(cause) = s.cause.filter(|_| missed > 0) {
         let k = s.cause_count(cause).min(missed);
-        out += &format!(" Of the {missed} that weren't clean, {}.", cause.counted(k));
+        out += &if missed == 1 {
+            format!(" The one that wasn't clean {}.", cause.happened())
+        } else if k == missed {
+            let h = cause.happened();
+            match (e.clean, missed) {
+                (0, 2) => format!(" Both {h}."),
+                (0, _) => format!(" All of them {h}."),
+                (_, 2) => format!(" The 2 that weren't clean both {h}."),
+                _ => format!(" All {missed} that weren't clean {h}."),
+            }
+        } else {
+            format!(" Of the {missed} that weren't clean, {}.", cause.counted(k))
+        };
         if let Some(h) = s.history.iter().rev().find(|h| h.cause == Some(cause)) {
             out += &format!(
-                " Most recent: {}, {}.",
+                " The most recent was {} ({}).",
                 c.problems()[h.problem].title,
                 h.detail
             );
@@ -777,7 +794,7 @@ pub fn diagnosis(c: &Catalog, s: &Skill) -> String {
         out += match cause {
             Cause::EdgeCases => " Most tests passed each time, so the approach held.",
             Cause::TooSlow => " Each one passed, so the idea has landed; speed is what is left.",
-            Cause::Forgetting => " The idea landed once and faded, rather than never landing.",
+            Cause::Forgetting => " The idea landed once and then faded.",
             Cause::CantStart | Cause::WrongApproach => "",
         };
     } else {
@@ -790,7 +807,7 @@ pub fn diagnosis(c: &Catalog, s: &Skill) -> String {
     if s.recent > 0 && s.recent < SURE_ATTEMPTS {
         let a = if s.recent == 1 { "attempt" } else { "attempts" };
         out += &format!(
-            " With {} {a} this is a first read, not a verdict.",
+            " With {} {a}, this is a first read and could still change.",
             s.recent
         );
     }
@@ -838,7 +855,7 @@ fn actions(
                     problem: None,
                     note: Some(path.to_string_lossy().replace('\\', "/")),
                     reason: why,
-                    title: format!("Re-read the {tech} note"),
+                    title: format!("Re-read the {} note", mid_sentence(tech)),
                     minutes: NOTE_MINUTES,
                 });
             }
@@ -891,7 +908,10 @@ fn actions(
                 p,
                 format!("Warm-up: {}", p.title),
                 with_habit(
-                    format!("The easiest unseen {} problem first", mid_sentence(tech)),
+                    format!(
+                        "Start with the easiest {} problem you haven't tried",
+                        mid_sentence(tech)
+                    ),
                     p,
                     steer,
                 ),
@@ -901,7 +921,7 @@ fn actions(
                 ActionKind::Next,
                 p,
                 format!("Next: {}", p.title),
-                with_habit(format!("Next in {}", mid_sentence(tech)), p, steer),
+                with_habit(format!("It's next in {}", mid_sentence(tech)), p, steer),
             ));
         }
     }
@@ -973,13 +993,12 @@ pub fn feedback(
             )
         } else if s1.flagged() {
             format!(
-                "A clean pass on a weak spot: {} of your {} {tech} attempts are clean now. It stays a weak spot until more of the recent ones are.",
+                "That was a clean pass on a weak spot, and {} of your {} {tech} attempts are clean now. It stays a weak spot until more of the recent ones are.",
                 e.clean, e.attempts
             )
         } else {
             format!(
-                "A clean pass. {} holds at {}.",
-                c.technique_of(p).title,
+                "That was a clean pass, and {tech} holds at {}.",
                 after.word().to_lowercase()
             )
         }
@@ -990,7 +1009,7 @@ pub fn feedback(
                 .to_string()
         } else {
             format!(
-                "It passed in {} min against a {} min target: right, but slow.",
+                "It passed in {} min against a {} min target, so the answer was right but slow.",
                 mins(a.elapsed),
                 mins(t)
             )
@@ -1004,7 +1023,7 @@ pub fn feedback(
         if let (Some(c0), Some(c1)) = (s0.cause, s1.cause)
             && c0 == c1
         {
-            text += &format!(" Same cause as before: {}.", c1.as_str());
+            text += &format!(" It's the same cause as before: {}.", c1.as_str());
         }
         if let Some(next) = s1.actions.iter().find(|x| x.kind != ActionKind::Next) {
             text += &format!(" Next for {tech}: {}.", next.title);
@@ -1378,14 +1397,20 @@ mod tests {
         assert!(s.weak() && !s.flagged() && s.watch());
         assert!(
             s.diagnosis
-                .ends_with("With 2 attempts this is a first read, not a verdict"),
+                .ends_with("With 2 attempts, this is a first read and could still change"),
             "{}",
             s.diagnosis
         );
-        assert!(s.diagnosis.starts_with("None of your 2 one attempts was a clean pass yet. Of the 2 that weren't clean, 2 failed on edge cases."), "{}", s.diagnosis);
+        assert!(
+            s.diagnosis.starts_with(
+                "None of your 2 one attempts was a clean pass yet. Both failed on edge cases."
+            ),
+            "{}",
+            s.diagnosis
+        );
         assert!(
             s.diagnosis
-                .contains("Most recent: P Two, passed 7 of 8 tests."),
+                .contains("The most recent was P Two (passed 7 of 8 tests)."),
             "{}",
             s.diagnosis
         );
@@ -1469,7 +1494,7 @@ mod tests {
         let f = feedback(&c, &events, "miss", at(6, 12), &chicago()).unwrap();
         assert!(
             f.text
-                .starts_with("7 of 8 tests passed. Same cause as before: edge cases."),
+                .starts_with("7 of 8 tests passed. It's the same cause as before: edge cases."),
             "{}",
             f.text
         );

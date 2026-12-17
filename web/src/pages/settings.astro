@@ -41,7 +41,7 @@ const account = [
       <div>
         <section class="grp" aria-labelledby="goals">
           <h2 id="goals">Your goals</h2>
-          <p class="lede grp-lede">What your plan works toward. Today, the plan and the reason shown on each problem all come from these</p>
+          <p class="lede grp-lede">Your plan works toward these, and Today and the reason shown on each problem come from them too</p>
           <div class="panel goals-panel" data-goals-settings></div>
         </section>
 
@@ -183,7 +183,7 @@ const account = [
 
         <section class="grp" aria-labelledby="schedule">
           <h2 id="schedule">Practice schedule</h2>
-          <p class="lede grp-lede">When sessions can go and how long each one runs. <a class="link" href={ROUTES.plan}>Open the plan</a></p>
+          <p class="lede grp-lede">Choose when sessions can go and how long each one runs. <a class="link" href={ROUTES.plan}>Open the plan</a></p>
           <div class="panel" data-plan-settings></div>
         </section>
 
@@ -234,7 +234,7 @@ const account = [
               <div class="ctl"><button class="btn btn-secondary btn-sm" type="button" data-export-local><Icon name="download" />Download events.jsonl</button></div>
             </div>
             <div class="row">
-              <div><div class="lbl" id="imp-l">Import</div><div class="desc">Merge an <code>events.jsonl</code> from the CLI or another browser, or an account export. Nothing is overwritten, and the two histories are merged</div></div>
+              <div><div class="lbl" id="imp-l">Import</div><div class="desc">Merge an <code>events.jsonl</code> from the CLI or another browser, or an account export. Nothing you already have is overwritten</div></div>
               <div class="ctl"><label class="btn btn-ghost btn-sm file-btn"><Icon name="upload" />Choose file<input type="file" accept=".jsonl,.json,.ndjson,application/json" data-import aria-labelledby="imp-l" /></label></div>
             </div>
           </div>

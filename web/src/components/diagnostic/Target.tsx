@@ -6,6 +6,7 @@ import { render } from "solid-js/web";
 import { companySlug } from "../../lib/catalog";
 import { companyLogo } from "../../lib/company-logos";
 import { readPrefs, updatePrefs } from "../../lib/prefs";
+import { daysUntil } from "../../lib/plan";
 import { localDay } from "../../lib/streak";
 import { firstDate, targetOf, targetPatch, type Target as Goal } from "../../lib/target";
 import type { Playlist } from "../../lib/types";
@@ -26,6 +27,15 @@ function Target(p: { companies: Company[]; onChange: (t: Goal) => void }) {
     updatePrefs({ plan: targetPatch(readPrefs().plan, next, today) });
     setT(targetOf(readPrefs().plan, today));
     p.onChange(t());
+  };
+  // Confirms the pick in a sentence, so it's clear what the choice changes.
+  const confirm = (): string => {
+    const co = name();
+    const d = t().date ? daysUntil(t().date as string, today) : null;
+    const when = d === null || d < 0 ? "" : d === 0 ? "today" : d === 1 ? "tomorrow" : `in ${d} days`;
+    if (co && when) return `Your ${co} interview is ${when}, so ${co}'s set shapes your warm-up questions and one coding problem`;
+    if (co) return `${co}'s set shapes your warm-up questions and one coding problem`;
+    return when ? `Your interview is ${when}, and your plan will pace itself to that date` : "";
   };
   const choose = async () => {
     const slug = await pickCompany(p.companies, t().company, { title: "Which company is the interview with?" });
@@ -66,6 +76,7 @@ function Target(p: { companies: Company[]; onChange: (t: Goal) => void }) {
           />
         </div>
       </div>
+      <p class="dtarget-confirm" aria-live="polite">{confirm()}</p>
     </div>
   );
 }

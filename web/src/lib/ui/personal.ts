@@ -3,7 +3,7 @@
 // insights, trend and confidence, and the post-attempt "What this changes" block.
 // Every sentence comes from the core (planner / skill model); these only lay it out.
 import { sentenceCase } from "../display";
-import { fmtM } from "../schedule";
+import { fmtM, midSentence } from "../schedule";
 import type { AttemptFeedback, Forecast, Insight, Level, PlanFixes, PlanItem, PlanNote, PlanTag, Skill, SkillLevel, WhyChip } from "../types";
 import { tag, type TagKind } from "./bits";
 import { html, raw, type SafeHtml } from "./html";
@@ -37,12 +37,16 @@ export function reasonLine(it: Pick<PlanItem, "tag" | "reason">): SafeHtml {
 /** The 12 px reason line under a queue row's sub line. */
 export const whyLine = (text: string): SafeHtml => html`<span class="why">${text}</span>`;
 
+/** Catalog titles are Title Case ("Search On Answer"); chips show them in sentence case like the rest of the UI. */
+const chipText = (t: string): string =>
+  t.replace(/^(Weak spot: )(.+)$/, (_, a: string, x: string) => a + sentenceCase(x)).replace(/^(.+ leans on )(.+)$/, (_, a: string, x: string) => a + midSentence(x));
+
 /** Up to three "why this one" chips under Today's next-up title. */
 export function whyChips(chips: WhyChip[] | undefined, label = "Why this is next"): SafeHtml {
   const list = (chips ?? []).slice(0, 3);
   if (!list.length) return html``;
   return html`<ul class="chips" aria-label="${label}">${list.map(
-    (c) => html`<li class="whychip">${isIcon(c.icon) ? icon(c.icon) : ""}${c.text}</li>`,
+    (c) => html`<li class="whychip">${isIcon(c.icon) ? icon(c.icon) : ""}${chipText(c.text)}</li>`,
   )}</ul>`;
 }
 
@@ -126,8 +130,11 @@ const NOTE_ICON: Record<string, Parameters<typeof icon>[0]> = {
 };
 
 /** Calm by design: ink on sunk, never amber, red or a toast. At most one at a time. */
-/** A note's title leads its body: "You've been away since Friday:", never a full stop. */
-const leadIn = (t: string): string => (/[!?]$/.test(t) ? t : `${t.replace(/[.:]$/, "")}:`);
+/**
+ * A note's title leads its body. A full sentence keeps its stop ("You've been away since
+ * Friday."), so the capitalized body reads as the next sentence; a label gets a colon.
+ */
+const leadIn = (t: string): string => (/[.!?]$/.test(t) ? t : `${t.replace(/:$/, "")}:`);
 
 export function replanNote(n: Pick<PlanNote, "kind" | "title" | "body"> & { actions?: PlanNote["actions"] }, opts: { dismiss?: boolean; link?: SafeHtml; marks?: Marks } = {}): SafeHtml {
   const m = opts.marks ?? {};
@@ -171,19 +178,20 @@ export const LEVELS: SkillLevel[] = ["new", "shaky", "building", "solid", "stron
 export const LEVEL_WORD: Record<SkillLevel, string> = { new: "New", shaky: "Shaky", building: "Building", solid: "Solid", strong: "Strong" };
 export const levelIndex = (l: SkillLevel): number => LEVELS.indexOf(l);
 
-export function trend(t: Skill["trend"], recent = 4): SafeHtml {
+/** `weak`: a flat trend on a weak spot isn't good news, so it says so. */
+export function trend(t: Skill["trend"], recent = 4, weak = false): SafeHtml {
   if (t === "improving") return html`<span class="trend">${icon("trending-up")}Improving</span>`;
   if (t === "slipping") return html`<span class="trend down">${icon("trending-down")}Slipping</span>`;
-  if (t === "flat") return html`<span class="trend">${icon("minus")}Steady</span>`;
-  return recent > 0 ? html`<span class="trend">${icon("circle-help")}Too early to tell</span>` : html``;
+  if (t === "flat") return html`<span class="trend">${icon("minus")}${weak ? "Not improving yet" : "No change lately"}</span>`;
+  return recent > 0 ? html`<span class="trend">${icon("circle-help")}Not enough attempts to tell</span>` : html``;
 }
 
-const SURE_WORD: Record<Skill["sureness"], string> = { none: "No attempts", first_read: "First read", fairly_sure: "Fairly sure", sure: "Sure" };
+const SURE_WORD: Record<Skill["sureness"], string> = { none: "No attempts yet", first_read: "Early read from", fairly_sure: "Fairly sure, from", sure: "Based on" };
 const SURE_BARS: Record<Skill["sureness"], number> = { none: 0, first_read: 1, fairly_sure: 2, sure: 3 };
 
 /** Three bars plus words; the count is always visible. */
 export function confidence(s: Pick<Skill, "sureness" | "recent">): SafeHtml {
-  return html`<span class="conf" data-c="${SURE_BARS[s.sureness]}"><i aria-hidden="true"><b></b><b></b><b></b></i>${SURE_WORD[s.sureness]}: ${s.recent} ${s.recent === 1 ? "attempt" : "attempts"}</span>`;
+  return html`<span class="conf" data-c="${SURE_BARS[s.sureness]}"><i aria-hidden="true"><b></b><b></b><b></b></i>${s.sureness === "none" ? SURE_WORD.none : `${SURE_WORD[s.sureness]} ${s.recent} ${s.recent === 1 ? "attempt" : "attempts"}`}</span>`;
 }
 
 const lvlVar = (l: SkillLevel) => `var(--lvl-${levelIndex(l)})`;
@@ -201,7 +209,7 @@ export function whatThisChanges(fb: AttemptFeedback, opts: { href?: string } = {
       ${moved ? html`<span class="lv lv-from" style="--lvl:${raw(lvlVar(fb.before))}">${LEVEL_WORD[fb.before]}</span>${icon("arrow-right")}` : ""}
       <span class="lv${moved ? " lv-to" : ""}" style="--lvl:${raw(lvlVar(fb.after))}">${LEVEL_WORD[fb.after]}</span>
       ${moved ? "" : html`<span class="text-muted">No change for this topic</span>`}
-      <span class="shift-end">${trend(fb.trend, 1)}${opts.href ? html`<a class="link text-small" href="${opts.href}">See ${fb.technique_title}</a>` : ""}</span>
+      <span class="shift-end">${trend(fb.trend, 1)}${opts.href ? html`<a class="link text-small" href="${opts.href}">See ${sentenceCase(fb.technique_title)}</a>` : ""}</span>
     </div>
   </div>`;
 }

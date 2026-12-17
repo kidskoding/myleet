@@ -77,7 +77,7 @@ function goalStep(): SafeHtml {
     <h1 id="q1">What are you preparing for?</h1>
     <p class="sub">Pick the one closest to you. You can change it later in Settings</p>
     ${radios("goal", "q1", ROLES, g)}
-    <div class="next"><button class="btn btn-primary btn-lg" type="button" data-continue ${g ? "" : "disabled"}>Continue</button><span class="hint">${kbd("1")}–${kbd("2")} to pick, ${kbd("enter")} to continue</span></div>
+    <div class="next"><button class="btn btn-primary btn-lg" type="button" data-continue ${g ? "" : "disabled"}>Continue</button><span class="hint">Press ${kbd("1")} or ${kbd("2")} to pick and ${kbd("enter")} to continue</span></div>
   </section>`;
 }
 
@@ -88,7 +88,7 @@ function goalsStep(error?: string): SafeHtml {
     <p class="sub">Turn on as many as fit. Your plan blends them, and you can edit your goals any time</p>
     <div class="panel ob-goals-panel" data-goals-host></div>
     <p class="err field" id="ge-err" role="alert" ${error ? "" : "hidden"} style="margin-top:var(--space-3)">${error ?? ""}</p>
-    <div class="next"><button class="btn btn-primary btn-lg" type="button" data-continue ${any ? "" : "disabled"}>Continue</button><span class="hint" data-goals-hint>${any ? html`${kbd("1")}–${kbd("4")} to turn goals on or off` : "Turn on at least one goal"}</span></div>
+    <div class="next"><button class="btn btn-primary btn-lg" type="button" data-continue ${any ? "" : "disabled"}>Continue</button><span class="hint" data-goals-hint>${any ? html`Keys ${kbd("1")} to ${kbd("4")} turn goals on or off` : "Turn on at least one goal"}</span></div>
   </section>`;
 }
 
@@ -190,7 +190,7 @@ function mountGoals(): void {
       const btn = root()?.querySelector<HTMLButtonElement>("[data-continue]");
       if (btn) btn.disabled = !any;
       const hint = root()?.querySelector<HTMLElement>("[data-goals-hint]");
-      if (hint) render(hint, any ? html`${kbd("1")}–${kbd("4")} to turn goals on or off` : html`Turn on at least one goal`);
+      if (hint) render(hint, any ? html`Keys ${kbd("1")} to ${kbd("4")} turn goals on or off` : html`Turn on at least one goal`);
     },
     availability: () => go("when"),
   });

@@ -31,7 +31,7 @@ const lede = parts.length
   : `${moduleSubtitle(m)}`;
 ---
 
-<Base title={title} nav="learn" description={`Module ${m.number}: ${lede} ${size} problems with notes.`}>
+<Base title={title} nav="learn" description={`Module ${m.number}: ${lede}. ${size} problems with notes`}>
   <div class="page learn" data-learn="module" data-module={m.id}>
     <nav class="crumbs" aria-label="Breadcrumb"><a href={ROUTES.learn}>Learn</a><Fragment set:html={chevronRight().value} /><span aria-current="page">Module {m.number}</span></nav>
     <div class="detail-head">

@@ -112,7 +112,7 @@ pub fn build(f: &Facts) -> String {
     } else if f.warmup && !f.first_in_tech {
         // A first read: two shaky attempts are not yet a weak spot.
         format!(
-            "it's the easiest {} problem you haven't tried, a gentle way back in",
+            "it's the easiest {} problem you haven't tried, so it's a gentle way back in",
             f.tech
         )
     } else if let (true, Some(l)) = (f.weakest, f.level)
@@ -177,14 +177,12 @@ pub fn build(f: &Facts) -> String {
         more.push(format!("{diff}s usually take you about {m} minutes"));
     }
 
+    // UI text never ends on a period; the ones between sentences stay.
     let mut out = cap(&first);
-    if !more.is_empty() {
-        for m in &more {
-            out += ". ";
-            out += &cap(m);
-        }
+    for m in &more {
+        out += ". ";
+        out += &cap(m);
     }
-    out.push('.');
     out
 }
 
@@ -240,14 +238,14 @@ mod tests {
             first_in_tech: true,
             ..base()
         };
-        assert_eq!(build(&f), "This is your first hashing problem.");
+        assert_eq!(build(&f), "This is your first hashing problem");
         let f = Facts {
             company: Some(("Meta".into(), 1)),
             ..f
         };
         assert_eq!(
             build(&f),
-            "This is your first hashing problem. Hashing shows up in one of Meta's problems."
+            "This is your first hashing problem. Hashing shows up in one of Meta's problems"
         );
     }
 
@@ -261,7 +259,7 @@ mod tests {
         };
         assert_eq!(
             build(&f),
-            "You needed a hint here 6 days ago, so a clean pass now means you've mastered it."
+            "You needed a hint here 6 days ago, so a clean pass now means you've mastered it"
         );
     }
 
@@ -274,7 +272,7 @@ mod tests {
         };
         assert_eq!(
             build(&f),
-            "You got close yesterday but missed an edge case, so a clean pass now brings it back tomorrow."
+            "You got close yesterday but missed an edge case, so a clean pass now brings it back tomorrow"
         );
     }
 
@@ -288,7 +286,7 @@ mod tests {
         };
         assert_eq!(
             build(&f),
-            "Sliding window is your weakest technique right now. Solve this one cleanly and you'll stop needing hints on sliding window."
+            "Sliding window is your weakest technique right now. Solve this one cleanly and you'll stop needing hints on sliding window"
         );
     }
 
@@ -303,7 +301,7 @@ mod tests {
         };
         assert_eq!(
             build(&f),
-            "Your hashing is coming along, and this is the next problem in it. Your interview is 12 days away and hashing shows up in 3 of Meta's problems. Mediums usually take you about 22 minutes."
+            "Your hashing is coming along, and this is the next problem in it. Your interview is 12 days away and hashing shows up in 3 of Meta's problems. Mediums usually take you about 22 minutes"
         );
     }
 
@@ -319,7 +317,7 @@ mod tests {
         };
         assert_eq!(
             build(&f),
-            "This is your first graph traversal problem. Graph traversal shows up in your Stripe and Ramp sets. You picked graphs as a focus topic."
+            "This is your first graph traversal problem. Graph traversal shows up in your Stripe and Ramp sets. You picked graphs as a focus topic"
         );
         let f = Facts {
             sets: vec!["A".into(), "B".into(), "C".into(), "D".into()],
@@ -335,21 +333,21 @@ mod tests {
 
     #[test]
     fn missing_data_leaves_clauses_out() {
-        assert_eq!(build(&base()), "This is next up in hashing.");
+        assert_eq!(build(&base()), "This is next up in hashing");
         let f = Facts {
             pace: Some(("medium".into(), 22)),
             ..base()
         };
         assert_eq!(
             build(&f),
-            "This is next up in hashing. Mediums usually take you about 22 minutes."
+            "This is next up in hashing. Mediums usually take you about 22 minutes"
         );
         // A far interview with no company says nothing.
         let f = Facts {
             days_left: Some(60),
             ..base()
         };
-        assert_eq!(build(&f), "This is next up in hashing.");
+        assert_eq!(build(&f), "This is next up in hashing");
     }
 
     #[test]
@@ -363,7 +361,7 @@ mod tests {
         };
         assert_eq!(
             build(&f),
-            "This is next up in hashing. It tests an empty input, a case you missed in 2 problems this week. Hashing shows up in 3 of Stripe's problems."
+            "This is next up in hashing. It tests an empty input, a case you missed in 2 problems this week. Hashing shows up in 3 of Stripe's problems"
         );
     }
 }

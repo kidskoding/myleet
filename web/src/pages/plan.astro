@@ -4,7 +4,7 @@ import Skeleton from "../components/plan/Skeleton";
 import Base from "../layouts/Base.astro";
 ---
 
-<Base title="Plan" nav="plan" noindex description="Your practice schedule, with sessions that fit your available hours and explanations for each problem">
+<Base title="Plan" nav="plan" noindex description="Your practice schedule, day by day, in the hours you have free, with the reason each problem is on it">
   <PlanApp client:only="solid-js"><div slot="fallback" class="page plan"><Skeleton /></div></PlanApp>
   <p class="visually-hidden" id="plan-sr" aria-live="assertive"></p>
   <p class="visually-hidden" id="ses-hint">Enter opens the session. Space picks it up to move; arrows choose a window</p>
@@ -322,9 +322,6 @@ import Base from "../layouts/Base.astro";
   .drawer .av-editor { margin-top: var(--space-5); }
 
 
-  .plan-progress { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); font-size: var(--text-sm); font-weight: 650; font-variant-numeric: tabular-nums; }
-  .pp-bar { flex: 0 1 220px; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
-  .pp-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
   .on-track { margin: var(--space-2) 0 0; color: var(--ink-2); font-size: var(--text-sm); max-width: 64ch; }
   .fc-lead { margin: var(--space-3) 0; font-size: var(--text-sm); color: var(--ink); max-width: 62ch; }
   .fc-panel details.fc-more summary { cursor: pointer; color: var(--accent); font-weight: 600; }

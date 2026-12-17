@@ -49,6 +49,18 @@ describe("a level that did not move", () => {
     expect(resultNote(facts({ levelAfter: "solid", levelBefore: "solid" }))).not.toContain("solid");
     expect(resultNote(facts({ levelAfter: "solid", levelBefore: "building" }))).toContain("Sliding window feels solid now");
   });
+  it("calls a level regained after today's miss a recovery, not a win", () => {
+    expect(resultNote(facts({ levelAfter: "solid", levelBefore: "building", levelToday: "solid" }))).toContain("Sliding window is back to solid after today's miss");
+    expect(resultNote(facts({ levelAfter: "building", levelBefore: "shaky", levelToday: "strong" }))).not.toContain("solid");
+  });
+});
+
+describe("a guest's result note", () => {
+  it("says a review needs an account instead of promising one", () => {
+    expect(resultNote(facts({ guest: true, reviewDays: 1, levelAfter: null }))).toBe("That's your third clean sliding window solve this week. With an account, it comes back for review tomorrow");
+    expect(resultNote(facts({ guest: true, kind: "miss", passed: 2, total: 7, failing: [], reviewDays: 1 }))).toBe("You passed 2 of 7 test cases. With an account, it comes back tomorrow so you can work through it again");
+    expect(resultNote(facts({ guest: true, kind: "hint", reviewDays: 1 }))).not.toContain("review stays");
+  });
 });
 
 describe("caseName", () => {

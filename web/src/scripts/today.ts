@@ -109,7 +109,7 @@ function where(cat: LoadedCatalog, p: ProblemMeta): string {
   return [m ? sentenceCase(m.title) : "", tech ? midSentence(tech.title) : ""].filter(Boolean).join(", ");
 }
 
-/** "overdue 2d, just learned" reads as "Overdue 2d, just learned". */
+/** Capitalizes the first letter of a reason line. */
 const sentence = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 const targetMins = (p: ProblemMeta | undefined) => Math.round((p?.time_target_secs ?? 1500) / 60);
@@ -221,7 +221,7 @@ function planInfo(c: Ctx): { panel: SafeHtml; inline: string } {
       <p class="countdown"><span class="count-num">${left}</span><span class="text-secondary">${left === 1 ? "day" : "days"} left, ${shortDate(p.interviewDate)}</span></p>
       ${readiness(c, p.interviewDate)}
       ${rows.length ? html`<div class="fc">${forecastRows(rows, { date: p.interviewDate })}</div>` : ""}
-      <p class="fineprint">${rows.length ? "If you keep to the plan. Behind by N means N problems short on the date" : (c.plan?.summary.headline.replace(/\.$/, "") ?? "")}</p>
+      <p class="fineprint">${rows.length ? "This assumes you keep to the plan. Behind by N means you'd be N problems short on the date" : (c.plan?.summary.headline.replace(/\.$/, "") ?? "")}</p>
       <div class="goal-actions">${editGoalsLink()}</div>
     </section>`,
     inline,
@@ -348,7 +348,7 @@ function weakPanel(c: Ctx, skip: string | null, drill: PatternDrill | null): Saf
       const planned = step && inPlanOn(c.plan ?? null, step.problem) === localDay(c.now);
       // One offer to drill, on the top weak spot, while no drill runs.
       const offer = i === 0 && !drill && !c.sample ? html`<button class="btn btn-ghost btn-sm" type="button" data-drill-start="${drillKey(s)}">Drill this pattern</button>` : "";
-      return html`<li><span class="t"><a href="${skillHref(s.module, s.technique)}">${s.technique_title}</a>${trend(s.trend, s.recent)}</span><p>${line(s)}</p>${
+      return html`<li><span class="t"><a href="${skillHref(s.module, s.technique)}">${sentenceCase(s.technique_title)}</a>${trend(s.trend, s.recent, true)}</span><p>${line(s)}</p>${
         planned
           ? html`<span class="text-muted text-small">The next step is in today's plan</span>${offer}`
           : step
@@ -503,7 +503,7 @@ function setupPanel(card: ReturnType<typeof setupCard>, where: "side" | "main" |
 function cardsRow(cards: Card[]): SafeHtml {
   if (!cards.length) return html``;
   return html`<ul class="foryou" aria-label="For you">${cards.map(
-    (k) => html`<li class="panel"><span class="foryou-label">${k.label}</span><a class="foryou-title" href="${k.problem ? problemHref(k.problem) : ROUTES.skills}">${k.title}</a><p>${k.body}</p></li>`,
+    (k) => html`<li class="panel"><span class="foryou-label">${k.label}</span><a class="foryou-title" href="${k.problem ? problemHref(k.problem) : ROUTES.skills}">${k.kind === "weak" ? sentenceCase(k.title) : k.title}</a><p>${k.body}</p></li>`,
   )}</ul>`;
 }
 
@@ -788,7 +788,7 @@ function paint(c: Ctx): void {
       ${setupPanel(setup, "main")}
       ${drills.length
         ? html`<div class="panel state-note" style="margin-top:var(--space-8)"><h2>More practice</h2>
-          <p>If you'd like more, these revisit topics you've practiced, including ones you found hard, and they don't change your review schedule.</p>
+          <p>If you'd like more, these revisit topics you've practiced, including ones you found hard, and they don't change your review schedule</p>
           <ol class="queue" style="margin-top:var(--space-4)" aria-label="Keep sharp drills">${drills.map((e) => entryRow(c, e))}</ol></div>`
         : ""}
       ${done.length ? html`<div class="group"><div class="section-head"><h2>Done today</h2><span class="meta">${plural(cleanCount, "clean pass", "clean passes")}</span></div><ol class="panel queue" aria-label="Done today">${done.map((d) => doneRow(c, d, states))}</ol></div>` : ""}

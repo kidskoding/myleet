@@ -86,7 +86,7 @@ describe("personal cards", () => {
     const skills = [skill({ history: [attempt({ problem: "a", date: "2026-11-13" })] }), skill({ technique_title: "Hashing", level: "solid", need: 0.1 })];
     expect(personalCards(q, skills, title, now)).toEqual([
       { kind: "resume", label: "Jump back in", title: "A", body: "Last time you passed 5 of 7 tests, 2 days ago", problem: "a" },
-      { kind: "weak", label: "Still building", title: "Sliding Window", body: "It's still shaky. A few clean solves and you'll stop needing hints on it", problem: null },
+      { kind: "weak", label: "Still building", title: "Sliding Window", body: "It's still shaky. After a few clean solves you'll stop needing hints on it", problem: null },
     ]);
   });
   it("leaves the hero's problem and a flagged weak spot to their own cards", () => {

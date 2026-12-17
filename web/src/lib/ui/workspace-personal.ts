@@ -123,11 +123,13 @@ export async function resultExtras(c: Ctx & { snapshot: Plan | null; attempt: Re
     // Plan-based lines stay out.
   }
   try {
-    const last = attempts(parseEvents(c.events))
-      .filter((a) => a.problem === c.problem && a.end !== null)
-      .sort((a, b) => (a.end ?? 0) - (b.end ?? 0))
-      .at(-1);
+    const all = attempts(parseEvents(c.events)).filter((a) => a.end !== null).sort((a, b) => (a.end ?? 0) - (b.end ?? 0));
+    const last = all.filter((a) => a.problem === c.problem).at(-1);
     const fb = last ? c.trainer.attemptFeedback(c.events, last.id) : null;
+    // Today's first attempt on this technique: its starting level tells a recovery from a level-up.
+    const sameTech = (id: string) => { const m = byId.get(id); return !!m && !!meta && m.module === meta.module && m.technique === meta.technique; };
+    const first = all.find((a) => localDay(new Date(a.start)) === localDay(now) && sameTech(a.problem));
+    const dayStart = first && first.id !== last?.id ? c.trainer.attemptFeedback(c.events, first.id) : fb;
     const skill = fb ? c.trainer.skills(c.events, planSettings()).techniques.find((s) => s.module === fb.module && s.technique === fb.technique) : null;
     const history = skill?.history ?? [];
     const today = localDay(now);
@@ -142,6 +144,8 @@ export async function resultExtras(c: Ctx & { snapshot: Plan | null; attempt: Re
       cleanThisWeek: history.filter((h) => h.mark === "clean" && h.date >= addDays(today, -6)).length,
       levelAfter: fb?.after ?? null,
       levelBefore: fb?.before ?? null,
+      levelToday: dayStart?.before ?? null,
+      guest: !signedIn(),
       attempts: skill?.evidence.attempts ?? 0,
       priorEdge: edge ? { title: edge.title, date: edge.date } : null,
       company,

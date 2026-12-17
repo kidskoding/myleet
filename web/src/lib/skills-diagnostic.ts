@@ -15,10 +15,10 @@ export const LEVEL_ORDER: Level[] = ["start here", "shaky", "spotted", "strong"]
 
 /** The map's line for a module the learner hasn't started but the diagnostic covered. */
 export const UNSTARTED_PLACED: Record<Level, string> = {
-  strong: "Not started, though it was strong on your diagnostic",
-  spotted: "Not started. You spotted it on your diagnostic",
-  shaky: "Not started. It was shaky on your diagnostic",
-  "start here": "Not started. Your diagnostic says to start here",
+  strong: "You haven't started it yet, though it was strong on your diagnostic",
+  spotted: "You haven't started it yet, but you spotted it on your diagnostic",
+  shaky: "You haven't started it yet, and it was shaky on your diagnostic",
+  "start here": "You haven't started it yet, and your diagnostic says to start here",
 };
 
 export interface DiagnosticStep {

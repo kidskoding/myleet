@@ -1,6 +1,6 @@
 import { createMemo, For, Show, type JSX } from "solid-js";
 import { companyLogo } from "../../lib/company-logos";
-import { clock, dateOf, DAY_SHORT, fmtM, gridHeight, minuteOf, span, toMin, weekdayIndex, windowsOf, yOf, type Win } from "../../lib/schedule";
+import { clock, dateOf, DAY_SHORT, fmtM, fmtMins, gridHeight, minuteOf, span, toMin, weekdayIndex, windowsOf, yOf, type Win } from "../../lib/schedule";
 import type { PlanDay, PlanSession } from "../../lib/types";
 import { kbd, plural } from "../../lib/ui/bits";
 import { icon } from "../../lib/ui/icons";
@@ -24,7 +24,7 @@ function DayHeader(p: { s: PlanState; d: PlanDay }) {
     if (!cx) return null;
     if (past()) {
       const w = was();
-      return w ? `${STATUS_TEXT[w.status]}, ${fmtM(w.practised)} of ${fmtM(w.planned)}` : unplannedDay(cx.events, p.d.date);
+      return w ? `${STATUS_TEXT[w.status]}, ${fmtMins(w.practised)} of ${fmtMins(w.planned)}` : unplannedDay(cx.events, p.d.date);
     }
     if (p.d.off) return "Day off";
     const ivs = interviewsOn(cx.plan, p.d.date);
@@ -190,7 +190,7 @@ function Column(p: { s: PlanState; d: PlanDay; i: number }) {
         )}
       </For>
       <Show when={p.d.off}>
-        <span class="offtag">Day off. Its work moved to the next free windows</span>
+        <span class="offtag">This day is off, and its work moved to the next free windows</span>
       </Show>
       <ol aria-label={`Sessions on ${dayName(p.d.date)}`}>
         <Show when={isToday}>
@@ -240,10 +240,10 @@ export function Week(p: { s: PlanState; mover: MoverApi; ghost: (el: HTMLElement
   const why = () => {
     const days = g()?.days ?? [];
     return days.every((d) => d.off)
-      ? "Every day this week is off. Put one back from its day menu, or add windows for the days around it."
+      ? "Every day this week is off. Put one back from its day menu, or add windows for the days around it"
       : days.every((d) => d.off || !d.windows.length)
-        ? "None of your practice windows fall on these days. Add one and the plan fills it."
-        : "Nothing is due on these days yet. Sessions appear here once a window has room for them.";
+        ? "None of your practice windows fall on these days. Add one and the plan fills it"
+        : "Nothing is due on these days yet. Sessions appear here once a window has room for them";
   };
   const lines = createMemo(() => {
     const gr = g();

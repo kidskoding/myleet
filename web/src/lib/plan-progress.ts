@@ -3,7 +3,7 @@
 // days are then compared with what was actually practised (from the event log).
 import { attempts, parseEvents, type Attempt } from "./attempts";
 import { addDays } from "./streak";
-import { fmtM, isoDay, sittings } from "./schedule";
+import { fmtMins, isoDay, sittings } from "./schedule";
 import type { Plan } from "./types";
 
 export type DayStatus = "done" | "partial" | "missed";
@@ -142,7 +142,7 @@ export function unplannedDay(events: string, date: string): string {
     memo = { events, byDay: new Map([...byDay].map(([k, list]) => [k, Math.round(sittings(list).reduce((m, s) => m + Math.max(10, (s.end - s.start) / 60_000), 0))])) };
   }
   const mins = memo.byDay.get(date) ?? 0;
-  return mins ? `Practiced ${fmtM(mins)}` : "No practice";
+  return mins ? `Practiced ${fmtMins(mins)}` : "No practice";
 }
 
 /** Minutes the slipped days left undone, for the catch-up note. */
