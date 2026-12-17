@@ -2,7 +2,7 @@
   "name": "myleet-worker",
   "private": true,
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --local-upstream localhost:8787",
     "deploy": "wrangler deploy",
     "migrate:local": "wrangler d1 migrations apply DB --local",
     "migrate": "wrangler d1 migrations apply DB --remote"
