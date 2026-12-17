@@ -1,10 +1,11 @@
 name: Preview
 
-# Uploads each pull request as a Worker version with its own link and posts the link on
-# the PR. Uploading a version doesn't deploy it: production keeps serving master.
+# Deploys each pull request as its own Worker, myleet-pr-<n>, at https://pr-<n>.myleet.dev, and
+# posts the link on the PR. Production's Worker, domain and cron jobs are never touched, and
+# closing the PR deletes the preview Worker and its address.
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, closed]
 
 concurrency:
   group: preview-${{ github.event.pull_request.number }}
@@ -17,7 +18,7 @@ permissions:
 jobs:
   preview:
     # GitHub gives fork PRs no secrets, so only branches in this repository get a preview.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     env:
       PR: ${{ github.event.pull_request.number }}
@@ -65,7 +66,7 @@ jobs:
 
       # A PR must never change production's database, so the preview gets its own,
       # myleet-preview, found by name and made on first use. Its migrations come from this PR
-      # and the demo learner is reset on every push (tools/demo/seed.py). The version uploads
+      # and the demo learner is reset on every push (tools/demo/seed.py). The preview deploys
       # with tools/preview/wrangler_config.py's config, which points DB there and turns on the
       # demo sign-in; production's wrangler.jsonc never can (worker/src/magic.rs tests that).
       # If any of this fails, the preview runs as a guest on production's database, as before.
@@ -85,47 +86,46 @@ jobs:
             id=$(preview_db)
           fi
           test -n "$id"
-          origin=$(python3 ../tools/preview/wrangler_config.py wrangler.jsonc "$PR" "$id" preview.wrangler.json)
+          python3 ../tools/preview/wrangler_config.py wrangler.jsonc "$PR" preview.wrangler.json "$id" >/dev/null
           bunx wrangler d1 migrations apply DB --remote --config preview.wrangler.json
           python3 ../tools/demo/seed.py ../web/public/data/catalog.json "$RUNNER_TEMP/demo.sql"
           bunx wrangler d1 execute DB --remote --yes --file "$RUNNER_TEMP/demo.sql" --config preview.wrangler.json
-          echo "config=preview.wrangler.json" >> "$GITHUB_OUTPUT"
-          echo "origin=$origin" >> "$GITHUB_OUTPUT"
 
-      - name: Upload a preview version
-        id: upload
+      - name: Deploy the preview Worker
+        id: deploy
         working-directory: worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
-          CONFIG: ${{ steps.demo.outputs.config || 'wrangler.jsonc' }}
-          ORIGIN: ${{ steps.demo.outputs.origin }}
+          DEMO: ${{ steps.demo.outcome == 'success' }}
         run: |
-          bunx wrangler versions upload --config "$CONFIG" --preview-alias "pr-$PR" --message "PR #$PR at ${SHA::7}"
-          read -r url version < <(jq -r 'select(.type == "version-upload") | "\(.preview_alias_url // .preview_url // "") \(.version_id)"' "$WRANGLER_OUTPUT_FILE_PATH") || true
-          if [ -z "$url" ]; then
-            echo "::error::Cloudflare gave no preview link. Turn on Preview URLs for the myleet Worker (Settings, Domains & Routes) and rerun this job."
+          if [ "$DEMO" != true ]; then
+            python3 ../tools/preview/wrangler_config.py wrangler.jsonc "$PR" preview.wrangler.json >/dev/null
+          fi
+          url=$(jq -r '"https://" + .routes[0].pattern' preview.wrangler.json)
+          case "$url" in
+            "https://pr-$PR.myleet.dev") ;;
+            *) echo "::error::The preview config points at $url, not pr-$PR.myleet.dev."; exit 1 ;;
+          esac
+          if ! bunx wrangler deploy --config preview.wrangler.json --message "PR #$PR at ${SHA::7}"; then
+            echo "::error::Deploying the preview failed. If the log mentions authentication or permissions, the CLOUDFLARE_API_TOKEN secret needs Account > Workers Scripts: Edit plus Zone > Workers Routes: Edit and Zone > DNS: Edit for myleet.dev, so it can create pr-$PR.myleet.dev."
             exit 1
           fi
-          demo=false
-          if [ -n "$ORIGIN" ]; then
-            if [ "${url%/}" = "$ORIGIN" ]; then
-              demo=true
-            else
-              echo "::warning::The preview is at $url, not $ORIGIN, so its demo sign-in won't work. Update tools/preview/wrangler_config.py."
-            fi
-          fi
+          # A new address needs its DNS record and certificate before it answers.
+          up=false
+          for _ in $(seq 60); do
+            if curl -fsS -o /dev/null --max-time 10 "$url/"; then up=true; break; fi
+            sleep 5
+          done
+          [ "$up" = true ] || echo "::warning::$url didn't answer within five minutes. Its certificate may still be on the way; try the link again shortly."
           echo "url=$url" >> "$GITHUB_OUTPUT"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "demo=$demo" >> "$GITHUB_OUTPUT"
+          echo "demo=$DEMO" >> "$GITHUB_OUTPUT"
 
       - name: Post the link on the PR
         env:
           GH_TOKEN: ${{ github.token }}
-          URL: ${{ steps.upload.outputs.url }}
-          VERSION: ${{ steps.upload.outputs.version }}
-          DEMO: ${{ steps.upload.outputs.demo }}
+          URL: ${{ steps.deploy.outputs.url }}
+          DEMO: ${{ steps.deploy.outputs.demo }}
           REPO: ${{ github.repository }}
         run: |
           marker='<!-- myleet-preview -->'
@@ -137,7 +137,7 @@ jobs:
           body="$marker
           **Preview:** $URL
 
-          Built from ${SHA::7} (Worker version \`$VERSION\`). The link always shows this PR's latest push.
+          Built from ${SHA::7}. The address stays the same for this PR and always shows its latest push.
 
           $data"
           id=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" \
@@ -148,3 +148,49 @@ jobs:
             gh api "repos/$REPO/issues/$PR/comments" -f body="$body" >/dev/null
           fi
           printf '%s\n' "$body" >> "$GITHUB_STEP_SUMMARY"
+
+  # Closing the PR takes the preview down: its address first, then the Worker. Both names come
+  # from the PR number, so production's myleet Worker and myleet.dev itself can never match.
+  cleanup:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Delete the preview Worker and its address
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          name="myleet-pr-$PR"
+          host="pr-$PR.myleet.dev"
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers"
+          cf() { curl -sS --fail-with-body -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$@"; }
+          domains=$(cf "$api/domains?service=$name")
+          for id in $(jq -r --arg h "$host" --arg s "$name" '.result[] | select(.hostname == $h and .service == $s) | .id' <<<"$domains"); do
+            cf -X DELETE "$api/domains/$id" >/dev/null
+            echo "Removed $host"
+          done
+          status=$(curl -sS -o "$RUNNER_TEMP/delete.json" -w '%{http_code}' -X DELETE \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/scripts/$name?force=true")
+          case "$status" in
+            200) echo "Deleted the $name Worker" ;;
+            404) echo "No $name Worker to delete" ;;
+            *) cat "$RUNNER_TEMP/delete.json"; exit 1 ;;
+          esac
+
+      - name: Say so on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          marker='<!-- myleet-preview -->'
+          id=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" \
+            --jq "[.[] | select(.user.login == \"github-actions[bot]\" and (.body | contains(\"$marker\")))][0].id // empty")
+          if [ -n "$id" ]; then
+            body="$marker
+          **Preview:** taken down
+
+          The preview at https://pr-$PR.myleet.dev was deleted when this PR closed. Reopening the PR builds it again."
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" >/dev/null
+          fi
