@@ -57,7 +57,7 @@ const ruleIcon = (s: string, cls: string) =>
     (function () {
       try {
         // "/?home" is the footer's Home page link: signed-in learners can still read the landing.
-        if (localStorage.getItem("myleet:me") && !/[?&]home\b/.test(location.search)) location.replace("/app");
+        if (localStorage.getItem("myleet:me") && !/[?&]home\b/.test(location.search)) location.replace(/[?&]signed_in\b/.test(location.search) ? "/app?signed_in" : "/app");
       } catch (e) {}
     })();
   </script>
