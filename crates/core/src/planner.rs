@@ -2790,8 +2790,8 @@ fn and_list(xs: &[String]) -> String {
     }
 }
 
-/// One sentence per way the forecast moved, improvements first: "Graphs is now on track."
-/// or "Heaps and tries are each now behind by 2 instead of 1."
+/// One sentence per way the forecast moved, gains first: "You're back on track in graphs."
+/// or "Heaps and tries each slipped from 1 problem short to 2."
 fn forecast_changes(before: &[Coverage], after: &[Coverage]) -> Vec<String> {
     let mut groups: Vec<((usize, usize), Vec<String>)> = Vec::new();
     for a in after {
@@ -2810,26 +2810,34 @@ fn forecast_changes(before: &[Coverage], after: &[Coverage]) -> Vec<String> {
         }
     }
     groups.sort_by_key(|((b, a), _)| a > b);
+    let short = |n: usize| format!("{n} problem{} short", if n == 1 { "" } else { "s" });
     groups
         .into_iter()
         .map(|((b, a), names)| {
+            let one = names.len() == 1;
             // Titles like "hards and extensions" need commas to keep a pair apart.
             let who = match names.as_slice() {
                 [x, y] if names.iter().any(|n| n.contains(" and ")) => format!("{x}, and {y},"),
                 _ if names.len() > 2 => format!("{} techniques", names.len()),
                 _ => and_list(&names),
             };
-            let verb = match (names.len(), a) {
-                (1, _) => "is now",
-                (_, 0) => "are now",
-                _ => "are each now",
-            };
-            let now = match (b, a) {
-                (_, 0) => "on track".to_string(),
-                (0, _) => format!("behind by {a}"),
-                _ => format!("behind by {a} instead of {b}"),
-            };
-            format!("{} {verb} {now}.", reason::cap(&who))
+            let each = if one { "" } else { " each" };
+            match (b, a) {
+                (_, 0) => format!("You're back on track in {who}.").replace(",.", "."),
+                (0, _) => format!(
+                    "{} {} now {} of {} goal for your interview.",
+                    reason::cap(&who),
+                    if one { "is" } else { "are" },
+                    short(a),
+                    if one { "its" } else { "their" }
+                ),
+                _ => format!(
+                    "{}{each} {} from {} to {a}.",
+                    reason::cap(&who),
+                    if a > b { "slipped" } else { "moved" },
+                    short(b)
+                ),
+            }
         })
         .collect()
 }
@@ -3248,11 +3256,9 @@ fn notes(
                         })
                     };
                     let lead = match (slipped.is_empty(), slipped.iter().any(|a| worked_on(a))) {
-                        (true, _) => "The extra work is counted, so the next days carry less.",
-                        (false, false) => {
-                            "The extra work is counted, but it went to other techniques."
-                        }
-                        (false, true) => "The extra work is counted.",
+                        (true, _) => "All of it counts, so the next few days get lighter.",
+                        (false, false) => "All of it counts, though it went to other techniques.",
+                        (false, true) => "All of it counts.",
                     };
                     out.push(Note {
                         kind: "great_day".into(),
@@ -4805,11 +4811,11 @@ mod tests {
         };
         assert_eq!(
             great_body("2026-11-16", "meta"),
-            "The extra work is counted, but it went to other techniques. Three is now behind by 1."
+            "All of it counts, though it went to other techniques. Three is now 1 problem short of its goal for your interview."
         );
         assert_eq!(
             great_body("2026-11-21", "google"),
-            "The extra work is counted, so the next days carry less. Three is now on track."
+            "All of it counts, so the next few days get lighter. You're back on track in three."
         );
 
         let cram = run(
@@ -4876,15 +4882,15 @@ mod tests {
         assert_eq!(
             forecast_changes(&before, &after),
             [
-                "Grid DFS is now on track.",
-                "Hards and extensions, and trie plus DFS, are each now behind by 2 instead of 1.",
+                "You're back on track in grid DFS.",
+                "Hards and extensions, and trie plus DFS, each slipped from 1 problem short to 2.",
             ]
         );
         let many = [cov("A", 0), cov("B", 0), cov("C", 0)];
         let later = [cov("A", 1), cov("B", 1), cov("C", 1)];
         assert_eq!(
             forecast_changes(&many, &later),
-            ["3 techniques are each now behind by 1."]
+            ["3 techniques are now 1 problem short of their goal for your interview."]
         );
     }
 
