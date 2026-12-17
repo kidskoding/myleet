@@ -35,6 +35,7 @@ import {
   readBudget,
   readSkipped,
   reasonTag,
+  sessionExtras,
   weekStrip,
   writeBudget,
   writeSkipped,
@@ -756,11 +757,14 @@ function paint(c: Ctx): void {
   const work = queue.filter((e) => e.kind !== "practice");
   const nReview = work.filter((e) => e.kind === "review").length;
   const nNew = work.length - nReview;
+  // A planned note or mock sits in the same sessions, so its minutes count too and the total matches Plan.
+  const extras = fromPlan ? sessionExtras(c.plan, localDay(c.now), new Set(work.map((e) => e.problem))) : null;
+  const workMins = mins(work) + (extras?.minutes ?? 0);
   // Counted after the time budget, so it matches the queue below it.
   const backlogNote = backlog && nReview ? backlogLine(reviews.length, nReview) : "";
 
   try {
-    localStorage.setItem("myleet:today", JSON.stringify({ day: localDay(c.now), due: nReview, mins: mins(work), left: work.length }));
+    localStorage.setItem("myleet:today", JSON.stringify({ day: localDay(c.now), due: nReview, mins: workMins, left: work.length }));
     dispatchEvent(new Event("myleet:reminders"));
   } catch {
     // Only the reminders use this.
@@ -795,7 +799,13 @@ function paint(c: Ctx): void {
     </section>`;
   } else {
     const [first, ...rest] = queue as [TodayEntry, ...TodayEntry[]];
-    const parts = [nReview ? reviewCount(nReview, reviews.length) : "", nNew ? plural(nNew, "new problem") : ""].filter(Boolean).join(" and ");
+    const parts = listOf([
+      nReview ? reviewCount(nReview, reviews.length) : "",
+      nNew ? plural(nNew, "new problem") : "",
+      extras?.notes ? plural(extras.notes, "note") + " to read" : "",
+      extras?.mocks ? plural(extras.mocks, "mock interview") : "",
+      extras?.checkins ? plural(extras.checkins, "check-in") : "",
+    ].filter(Boolean));
     const cleanCount = done.filter((d) => d.finish === "clean").length;
     const summary = todaySummary({
       // Once today's windows have passed the plan has no items for today; the queue still does.
@@ -813,7 +823,7 @@ function paint(c: Ctx): void {
     const cards = personalCards(work, c.skills ?? null, (id) => meta(c.cat, id)?.title ?? id, c.now, first.problem);
     const quiet = [onThisDay(work, c.skills ?? null, c.now), c.sample ? null : milestoneNote(states, c.now), c.sample ? null : momentum(streakNow(readStreak(), c.now).n, readStreak().rests)].filter(Boolean);
     body = html`<section aria-labelledby="greet">
-      <div class="greet"><h1 id="greet">${hello}</h1>${noteHtml}${statusHtml}${since ? html`<p>${emphasize(since.text, since.topics, marks(c))}</p>` : ""}${[backlogNote || summary || "", trackLine].filter(Boolean).join("\n\n").split("\n\n").filter(Boolean).map((para) => html`<p>${emphasize(para, [...companyNames(c), ...topicNames(c)], marks(c))}</p>`)}${quiet.length ? html`<p class="quiet">${quiet.join(" · ")}</p>` : ""}<p class="meta">${parts} · About ${formatMinutes(mins(work))}${fromPlan ? sessionTimes(c, new Set(work.map((e) => e.problem))) : ""}</p><p class="countdown-inline">${plan.inline}</p></div>
+      <div class="greet"><h1 id="greet">${hello}</h1>${noteHtml}${statusHtml}${since ? html`<p>${emphasize(since.text, since.topics, marks(c))}</p>` : ""}${[backlogNote || summary || "", trackLine].filter(Boolean).join("\n\n").split("\n\n").filter(Boolean).map((para) => html`<p>${emphasize(para, [...companyNames(c), ...topicNames(c)], marks(c))}</p>`)}${quiet.length ? html`<p class="quiet">${quiet.join(" · ")}</p>` : ""}<p class="meta">${parts} · About ${formatMinutes(workMins)}${fromPlan ? sessionTimes(c, new Set(work.map((e) => e.problem))) : ""}</p><p class="countdown-inline">${plan.inline}</p></div>
       ${cardsRow(cards)}
       <div data-mock-card></div>
       ${nextUp(c, first)}

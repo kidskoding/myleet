@@ -67,6 +67,9 @@ describe("after sign-in", () => {
     expect(afterSignIn(me(60_000), "/plan", true)).toBe("/plan");
     expect(afterSignIn(me(90 * 86_400_000), "/plan", false)).toBe("/plan");
     expect(afterSignIn(me(60_000, { interview_date: "2027-01-10" }), null, false)).toBe("/app");
+    expect(afterSignIn(me(90 * 86_400_000), "/", true)).toBe("/app");
+    expect(afterSignIn(me(90 * 86_400_000), "/?home", true)).toBe("/app");
+    expect(afterSignIn(me(60_000), "/", false)).toBe("/onboarding");
   });
 });
 

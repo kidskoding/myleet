@@ -299,6 +299,10 @@ function routeToSetup(me: Me | null): boolean {
 
 async function bootAccount(): Promise<void> {
   const params = new URLSearchParams(location.search);
+  if (params.has("signed_in")) {
+    params.delete("signed_in");
+    history.replaceState(history.state, "", location.pathname + (params.size ? `?${params}` : "") + location.hash);
+  }
   const err = params.get("auth_error");
   const onSignInPage = location.pathname.replace(/\/$/, "") === ROUTES.signin;
   if (onSignInPage) {
@@ -311,8 +315,17 @@ async function bootAccount(): Promise<void> {
     void openSignIn();
   }
   const me = await fetchMe();
-  paintAccount(me);
   const here = location.pathname + location.search;
+  const sync = me ? await import("../lib/sync") : null;
+  if (me && sync?.heldByOther(me.user.id)) {
+    // A new sign-in over another account's session: its progress, plan and streak leave this
+    // browser before anything paints, then the page loads fresh as the new account.
+    const back = takeReturn();
+    await sync.clearDevice(true);
+    location.replace(afterSignIn(me, back ?? (location.pathname === ROUTES.home ? null : here), false));
+    return;
+  }
+  paintAccount(me);
   if (!me) {
     // The head script let this account page paint on a stale cached account.
     if (document.documentElement.hasAttribute("data-gated")) location.replace(signinHref(here));
@@ -354,6 +367,7 @@ async function keepNudge(): Promise<void> {
 
 function onPage(): void {
   if (routeToSetup(cachedMe())) return;
+  paintAccount(cachedMe());
   if (!cachedMe()) setTimeout(() => void keepNudge(), 2500);
   paintNav();
   paintSigninLinks();

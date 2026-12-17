@@ -104,9 +104,13 @@ function leetcodeStep(): SafeHtml {
 let planEvents = "";
 let whenEditor: AvailabilityEditor | null = null;
 
+/** First run starts from two common patterns, already pressed; painting adjusts them. */
+function seedWindows(): void {
+  if (!readPrefs().plan.availability.length) updatePrefs({ plan: { availability: DEFAULT_WINDOWS } });
+}
+
 function whenStep(): SafeHtml {
-  // First run starts from two common patterns, already pressed; painting adjusts them.
-  if (!readPrefs().plan.availability.length) updatePrefs({ plan: { availability: DEFAULT_WINDOWS } }, { silent: true });
+  seedWindows();
   return html`${head("when")}<section class="q ob-when" aria-labelledby="q5w">
     <h1 id="q5w">When can you practice?</h1>
     <p class="sub">Choose a schedule, then drag to adjust your available hours. Practice sessions stay within those hours. You can change them later</p>
@@ -179,7 +183,7 @@ function mountGoals(): void {
   const host = root()?.querySelector<HTMLElement>("[data-goals-host]");
   if (!host || !cat) return;
   // The editor starts from an hour a day, the planner's default.
-  if (readPrefs().plan.dailyMinutes === null) updatePrefs({ plan: { dailyMinutes: 60 } }, { silent: true });
+  if (readPrefs().plan.dailyMinutes === null) updatePrefs({ plan: { dailyMinutes: 60 } });
   mountGoalsEditor(host, {
     id: "ob-goals",
     catalog: cat.catalog,
@@ -309,3 +313,13 @@ document.addEventListener("change", onChange);
 document.addEventListener("keydown", onKey);
 addEventListener("popstate", () => root() && void paint());
 document.addEventListener("astro:page-load", () => void init());
+// On a fresh load the account's settings land after the step painted and replace its first-run
+// default, so it goes back and saves to the account: leaving setup early still keeps it.
+addEventListener("myleet:account-prefs", () => {
+  if (!root()) return;
+  const step = currentStep();
+  if (step === "when") {
+    seedWindows();
+    whenEditor?.refresh();
+  } else if (step === "goals" && readPrefs().plan.dailyMinutes === null) void paint();
+});

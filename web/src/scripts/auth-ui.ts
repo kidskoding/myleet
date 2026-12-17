@@ -5,7 +5,7 @@ import { safeNext } from "../lib/gate";
 import { mergeEvents, readEvents, type RemoteProgress, type SyncTransport } from "../lib/progress";
 import { ROUTES } from "../lib/routes";
 import { sideSummary, type SideSummary } from "../lib/summary";
-import { decideLater, discardDeviceAndPull, mergeIntoAccount, unlinkDevice } from "../lib/sync";
+import { decideLater, discardDeviceAndPull, mergeIntoAccount, signOutDevice } from "../lib/sync";
 import { loadTrainer } from "../lib/trainer";
 import { plural } from "../lib/ui/bits";
 import { html, render, type SafeHtml } from "../lib/ui/html";
@@ -254,17 +254,26 @@ export async function mountSignInPage(el: HTMLElement, error?: string): Promise<
 }
 
 export async function signOutFlow(): Promise<void> {
+  const sent = await import("./account-sync").then((m) => m.flushProgress()).catch(() => false);
+  if (
+    !sent &&
+    !(await confirmDialog({
+      title: "Sign out before your practice syncs?",
+      body: "Some practice on this browser hasn't reached your account yet, and signing out removes it from this browser. If you stay signed in, it syncs once you're back online",
+      confirm: "Sign out anyway",
+      cancel: "Stay signed in",
+      danger: true,
+    }))
+  )
+    return;
   try {
     await signOut();
   } catch {
     // The cookie may already be gone; local sign-out still happens.
   }
-  unlinkDevice();
-  // An account page has nothing to show once signed out.
-  if (document.documentElement.hasAttribute("data-gated")) return location.assign(ROUTES.home);
-  document.documentElement.dataset.auth = "out";
-  window.dispatchEvent(new CustomEvent("myleet:auth", { detail: null }));
-  toast("Signed out");
+  // Nothing of this account stays on the browser for whoever uses it next.
+  await signOutDevice();
+  location.assign(ROUTES.home);
 }
 
 const ago = (ms: number | null, other: boolean): string => {

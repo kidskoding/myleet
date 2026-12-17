@@ -146,6 +146,28 @@ export const UNSEEN: State = { status: "unseen", rung: -1, due_ms: null, last_ms
 
 const PLAN_KINDS = new Set<PlanItem["kind"]>(["review", "new", "drill"]);
 
+/**
+ * What today's planned sessions hold beside the queue's problems: a note to read, a mock, a
+ * check-in. Counted only in sessions that still hold one of `left`, so Today's minutes add up to
+ * the sessions Plan shows. Null when today has no plan.
+ */
+export function sessionExtras(plan: Plan | null | undefined, today: string, left: Set<string>): { minutes: number; notes: number; mocks: number; checkins: number } | null {
+  const day = plan?.days[0];
+  if (!day || day.date !== today) return null;
+  const out = { minutes: 0, notes: 0, mocks: 0, checkins: 0 };
+  for (const s of day.sessions) {
+    if (!s.items.some((i) => i.problem && left.has(i.problem))) continue;
+    for (const i of s.items) {
+      if (i.problem && PLAN_KINDS.has(i.kind)) continue;
+      out.minutes += i.minutes;
+      if (i.kind === "note") out.notes += 1;
+      else if (i.kind === "mock") out.mocks += 1;
+      else if (i.kind === "checkpoint") out.checkins += 1;
+    }
+  }
+  return out;
+}
+
 /** Today's planned problems in the plan's order, or null when the plan has none for today. Today and
  * the result sheet's Next both follow this list when it exists, so the two never point at different problems. */
 export function plannedToday(plan: Plan | null | undefined, today: string): { problem: string; kind: "new" | "review" }[] | null {

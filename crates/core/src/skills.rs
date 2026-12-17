@@ -762,6 +762,16 @@ fn mid_sentence_keeps_acronyms_and_names() {
     }
 }
 
+/// "2 of your 3 attempts are clean passes", worded right for one attempt or all of them.
+fn clean_share(clean: u32, attempts: u32) -> String {
+    match (clean, attempts) {
+        (1, 1) => "your one attempt is a clean pass".to_string(),
+        (k, n) if k == n => format!("all {n} of your attempts are clean passes"),
+        (1, n) => format!("1 of your {n} attempts is a clean pass"),
+        (k, n) => format!("{k} of your {n} attempts are clean passes"),
+    }
+}
+
 /// The plain-words reading of a technique: counts first, then the cause, then what was right.
 pub fn diagnosis(c: &Catalog, s: &Skill) -> String {
     let e = &s.evidence;
@@ -985,23 +995,23 @@ pub fn feedback(
     let mut text = if a.clean {
         if cleared {
             format!(
-                "{} is no longer a weak spot: {} of your {} attempts are clean passes now.",
+                "{} is no longer a weak spot: {} now.",
                 c.technique_of(p).title,
-                e.clean,
-                e.attempts
+                clean_share(e.clean, e.attempts)
             )
         } else if after > before {
             format!(
-                "{} moved up to {}: {} of your {} attempts are clean passes.",
+                "{} moved up to {}: {}.",
                 c.technique_of(p).title,
                 after.word().to_lowercase(),
-                e.clean,
-                e.attempts
+                clean_share(e.clean, e.attempts)
             )
         } else if s1.flagged() {
             format!(
-                "That was a clean pass on a weak spot, and {} of your {} {tech} attempts are clean now. It stays a weak spot until more of the recent ones are.",
-                e.clean, e.attempts
+                "That was a clean pass on a weak spot, and {} of your {} {tech} attempts {} clean now. It stays a weak spot until more of the recent ones are.",
+                e.clean,
+                e.attempts,
+                if e.clean == 1 { "is" } else { "are" }
             )
         } else {
             format!(
@@ -1059,6 +1069,14 @@ mod tests {
     use super::*;
     use crate::progress::mode;
     use crate::testutil::{chicago, good_catalog, steered_catalog};
+
+    #[test]
+    fn clean_share_reads_right_for_one_and_all() {
+        assert_eq!(clean_share(1, 1), "your one attempt is a clean pass");
+        assert_eq!(clean_share(3, 3), "all 3 of your attempts are clean passes");
+        assert_eq!(clean_share(1, 4), "1 of your 4 attempts is a clean pass");
+        assert_eq!(clean_share(2, 5), "2 of your 5 attempts are clean passes");
+    }
 
     fn at(day: i8, hour: i8) -> Timestamp {
         jiff::civil::date(2026, 10, day)

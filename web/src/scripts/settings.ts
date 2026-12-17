@@ -320,7 +320,7 @@ function resetFlow(): void {
     confirm.setAttribute("aria-busy", "true");
     try {
       await resetProgress();
-      clearDevice(true);
+      await clearDevice(true);
       location.assign(ROUTES.onboarding);
     } catch {
       confirm.removeAttribute("aria-busy");
@@ -368,7 +368,7 @@ function deleteFlow(): void {
     try {
       await deleteAccount();
       unlinkDevice();
-      clearDevice(false);
+      await clearDevice(false);
       location.assign(ROUTES.home);
     } catch {
       confirm.removeAttribute("aria-busy");

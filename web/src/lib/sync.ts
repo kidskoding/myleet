@@ -2,9 +2,14 @@
 // writes land in IndexedDB, then a debounced sync pushes them (lib/progress.ts).
 import { clearNotes } from "./annotations";
 import { clearEvents, readEvents, readMeta, resetSyncMeta, syncProgress, type RemoteProgress, type SyncTransport } from "./progress";
+import { ACCENT_KEY, NIGHT_KEY, THEME_KEY } from "./prefs";
 
 const LINKED = "myleet:linked";
 const LATER = "myleet:merge-later";
+/** Set when an account signs out here: practice after that may be someone else's, so it waits for a yes. */
+const SIGNED_OUT = "myleet:signed-out";
+const HAD_ACCOUNT = "myleet:had-account";
+const APPEARANCE = [THEME_KEY, NIGHT_KEY, ACCENT_KEY];
 
 function get(key: string): string | null {
   try {
@@ -25,6 +30,8 @@ function set(key: string, value: string | null): void {
 /** Device progress is tied to this account and syncs. */
 export const isLinked = (userId: string): boolean => get(LINKED) === userId && get(LATER) !== userId;
 export const deferredMerge = (userId: string): boolean => get(LATER) === userId;
+/** This browser still holds another account's progress and settings (its session ended without a sign-out). */
+export const heldByOther = (userId: string): boolean => get(LINKED) !== null && get(LINKED) !== userId;
 
 export type FirstSync =
   /** Already linked, or nothing on this device: synced (pulled) quietly. */
@@ -34,7 +41,9 @@ export type FirstSync =
   /** Both sides have history: ask before merging. */
   | { kind: "merge"; local: string; remote: RemoteProgress }
   /** The learner chose "Decide later" for this account: stay local. */
-  | { kind: "deferred" };
+  | { kind: "deferred" }
+  /** Practice from after an earlier sign-out on this browser: it joins the account only if the learner says so. */
+  | { kind: "ask"; local: string; remote: RemoteProgress };
 
 /**
  * Runs once per page load when signed in. A different account than the one this device
@@ -47,25 +56,34 @@ export async function firstSync(t: SyncTransport, userId: string): Promise<First
     await syncProgress(t);
     return { kind: "synced" };
   }
+  if (heldByOther(userId)) {
+    await clearEvents();
+    clearNotes();
+  }
   if (get(LINKED) !== null || (await readMeta()).version > 0) await resetSyncMeta();
   const local = await readEvents();
   const remote = await t.get();
+  if (local.trim() && get(SIGNED_OUT) !== null) return { kind: "ask", local, remote };
   if (!local.trim() || !remote.events_jsonl.trim()) {
     const uploaded = local.trim() !== "" && !remote.events_jsonl.trim();
     await syncProgress(t);
-    set(LINKED, userId);
-    set(LATER, null);
+    linked(userId);
     return uploaded ? { kind: "uploaded" } : { kind: "synced" };
   }
   if (get(LATER) === userId) return { kind: "deferred" };
   return { kind: "merge", local, remote };
 }
 
+function linked(userId: string): void {
+  set(LINKED, userId);
+  set(LATER, null);
+  set(SIGNED_OUT, null);
+}
+
 /** "Merge into my account": union both histories (higher rung wins because events are kept). */
 export async function mergeIntoAccount(t: SyncTransport, userId: string): Promise<string> {
   const text = await syncProgress(t);
-  set(LINKED, userId);
-  set(LATER, null);
+  linked(userId);
   return text;
 }
 
@@ -80,15 +98,16 @@ export async function discardDeviceAndPull(t: SyncTransport, userId: string): Pr
   await clearEvents();
   clearNotes();
   const text = await syncProgress(t);
-  set(LINKED, userId);
-  set(LATER, null);
+  linked(userId);
   return text;
 }
 
-/** Signing out keeps local progress but forgets the link. */
-/** Wipes this browser's myleet data. A reset keeps the sign-in; a deleted account keeps only the theme. */
-export function clearDevice(keepAccount: boolean): void {
-  const keep = new Set(keepAccount ? ["myleet:me", "myleet:auth", "myleet:theme"] : ["myleet:theme"]);
+/**
+ * Wipes this browser's myleet data, resolving once the database is gone. A reset keeps the
+ * sign-in; a deleted account keeps only the appearance; `extra` keeps more keys.
+ */
+export function clearDevice(keepAccount: boolean, extra: string[] = []): Promise<void> {
+  const keep = new Set([...APPEARANCE, ...extra, ...(keepAccount ? ["myleet:me", "myleet:auth"] : [])]);
   for (const store of [localStorage, sessionStorage]) {
     try {
       const keys = Array.from({ length: store.length }, (_, i) => store.key(i) ?? "");
@@ -97,11 +116,23 @@ export function clearDevice(keepAccount: boolean): void {
       /* storage refused: nothing was stored to clear */
     }
   }
-  try {
-    indexedDB.deleteDatabase("myleet");
-  } catch {
-    /* no IndexedDB in this browser */
-  }
+  return new Promise((done) => {
+    try {
+      const r = indexedDB.deleteDatabase("myleet");
+      r.onsuccess = r.onerror = r.onblocked = () => done();
+    } catch {
+      done();
+    }
+  });
+}
+
+/**
+ * Signing out takes the account's progress, notes, plan and settings off this browser (they
+ * stay on the account), so the next person to use it starts as a guest. Appearance stays.
+ */
+export async function signOutDevice(): Promise<void> {
+  await clearDevice(false, [HAD_ACCOUNT, "myleet-editor", "myleet-panes"]);
+  set(SIGNED_OUT, "1");
 }
 
 export function unlinkDevice(): void {

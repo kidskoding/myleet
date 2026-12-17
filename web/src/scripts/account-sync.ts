@@ -4,13 +4,14 @@ import { fetchMe, fromServer, googleState, isDefaultServer, patchMe, pushGoogleS
 import { GCAL_KEY, GCAL_SENT, mergeGoogle, upcoming } from "../lib/google-calendar";
 import { DEFAULT_ACCENT, DEFAULT_NIGHT } from "../lib/flavors";
 import { adoptAppearance, onPrefsChange, planSettings, readAccent, readNight, readPrefs, readTheme, updatePrefs } from "../lib/prefs";
-import { apiTransport, readEvents, type SyncTransport } from "../lib/progress";
+import { apiTransport, readEvents, readMeta, syncProgress, type SyncTransport } from "../lib/progress";
 import { publicSummary } from "../lib/summary";
-import { createSyncer, firstSync, isLinked, mergeIntoAccount } from "../lib/sync";
+import { clearDevice, createSyncer, discardDeviceAndPull, firstSync, heldByOther, isLinked, mergeIntoAccount } from "../lib/sync";
 import { takePending } from "../lib/access";
 import { loadTrainer, type TrainerApi } from "../lib/trainer";
 import { html } from "../lib/ui/html";
-import { hideBanner, showBanner, toast } from "../lib/ui/overlay";
+import { confirmDialog, hideBanner, showBanner, toast } from "../lib/ui/overlay";
+import { plural } from "../lib/ui/bits";
 
 let started = false;
 /** The Worker stores night flavor and accent too (older Workers reject unknown fields). */
@@ -146,13 +147,49 @@ async function uploadPlan(): Promise<void> {
   }
 }
 
+let syncedUser: string | null = null;
+
+/** Sends practice that hasn't reached the account yet; false when some of it couldn't be sent. */
+export async function flushProgress(): Promise<boolean> {
+  if (syncedUser === null || !isLinked(syncedUser)) return !(await readMeta()).dirty;
+  try {
+    await syncProgress(transport());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Practice from after someone signed out here joins this account only if the learner says yes. */
+async function askAboutGuest(t: SyncTransport, user: string, local: string): Promise<void> {
+  const n = trainer ? Object.values(trainer.states(local)).filter((s) => s.status !== "unseen").length : 0;
+  const yes = await confirmDialog({
+    title: "Add this browser's practice to your account?",
+    body: `${n ? plural(n, "problem was", "problems were") : "Some problems were"} practiced on this browser while no one was signed in. Add that practice to your account, or leave it out and see only your own`,
+    confirm: "Add to my account",
+    cancel: "Leave it out",
+  });
+  if (yes) {
+    await mergeIntoAccount(t, user);
+    toast("Saved to your account");
+  } else await discardDeviceAndPull(t, user);
+  window.dispatchEvent(new Event("myleet:synced"));
+}
+
 export async function startAccountSync(me: Me): Promise<void> {
   if (started) return;
   started = true;
+  const user = me.user.id;
+  // Another account's session ended without a sign-out: its progress and settings leave this
+  // browser before anything syncs, and the page starts over as this account.
+  if (heldByOther(user)) {
+    await clearDevice(true);
+    return location.reload();
+  }
+  syncedUser = user;
   trainer = await loadTrainer().catch(() => undefined);
   void pullNow();
   const t = transport();
-  const user = me.user.id;
 
   // Settings: a fresh account takes this device's plan; otherwise the account wins. Appearance
   // follows the account once it has one; until then this device's choice is sent up.
@@ -161,6 +198,30 @@ export async function startAccountSync(me: Me): Promise<void> {
   else updatePrefs(fromServer(me.settings), { silent: true });
   if (appearanceSynced && !defaultAppearance(me.settings)) adoptAppearance({ theme: me.settings.theme, night: me.settings.night_flavor, accent: me.settings.accent });
   else if (appearanceSynced && !isDefaultServer(me.settings)) void patchMe({ settings: appearance() }).catch(() => undefined);
+
+  // Settings changes go to the account, debounced; the Settings page shows Saved / Couldn't save.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let tries = 0;
+  const push = (theme = false) => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      try {
+        await patchMe({ settings: theme ? { ...toServer(readPrefs()), ...appearance() } : toServer(readPrefs()) });
+        tries = 0;
+        window.dispatchEvent(new CustomEvent("myleet:prefs-saved", { detail: { ok: true } }));
+        void uploadPlan().catch(() => undefined);
+      } catch {
+        window.dispatchEvent(new CustomEvent("myleet:prefs-saved", { detail: { ok: false } }));
+        tries += 1;
+        if (tries < 6) setTimeout(() => push(theme), 2000 * 2 ** tries);
+      }
+    }, 600);
+  };
+  onPrefsChange(() => push());
+  addEventListener("myleet:theme", () => push(true));
+  // Pages that seed first-run defaults (setup's practice times) put them back now that the
+  // account's settings have landed, and the change goes up like any other.
+  window.dispatchEvent(new Event("myleet:account-prefs"));
 
   const syncer = createSyncer(
     async () => {
@@ -182,7 +243,8 @@ export async function startAccountSync(me: Me): Promise<void> {
     if (r.kind === "merge") {
       await mergeIntoAccount(t, user);
       window.dispatchEvent(new Event("myleet:synced"));
-    } else if (r.kind === "synced") window.dispatchEvent(new Event("myleet:synced"));
+    } else if (r.kind === "ask") await askAboutGuest(t, user, r.local);
+    else if (r.kind === "synced") window.dispatchEvent(new Event("myleet:synced"));
     const pending = takePending();
     if (r.kind === "uploaded" || r.kind === "merge" || (pending !== null && pending !== "calendar-sync")) toast("Saved to your account");
     if (r.kind !== "deferred") void uploadPlan().catch(() => undefined);
@@ -207,26 +269,6 @@ export async function startAccountSync(me: Me): Promise<void> {
     }
   });
 
-  // Settings changes go to the account, debounced; the Settings page shows Saved / Couldn't save.
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let tries = 0;
-  const push = (theme = false) => {
-    clearTimeout(timer);
-    timer = setTimeout(async () => {
-      try {
-        await patchMe({ settings: theme ? { ...toServer(readPrefs()), ...appearance() } : toServer(readPrefs()) });
-        tries = 0;
-        window.dispatchEvent(new CustomEvent("myleet:prefs-saved", { detail: { ok: true } }));
-        void uploadPlan().catch(() => undefined);
-      } catch {
-        window.dispatchEvent(new CustomEvent("myleet:prefs-saved", { detail: { ok: false } }));
-        tries += 1;
-        if (tries < 6) setTimeout(() => push(theme), 2000 * 2 ** tries);
-      }
-    }, 600);
-  };
-  onPrefsChange(() => push());
-  addEventListener("myleet:theme", () => push(true));
 }
 
 /** Runs the hourly LeetCode sync and says so when it found new solves. */

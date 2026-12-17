@@ -38,7 +38,8 @@ export function needsSetup(me: Me, onboarded: boolean): boolean {
 }
 
 export function afterSignIn(me: Me, next: string | null | undefined, onboarded: boolean): string {
-  // Someone sent here from a page (a sign-up prompt) goes straight back to it.
-  const back = safeNext(next, "");
+  // Someone sent here from a page (a sign-up prompt) goes straight back to it. Signing in from
+  // the landing page means no page in particular, so that goes on to the app.
+  const back = safeNext(next, "").replace(/^\/(?:[?#].*)?$/, "");
   return needsSetup(me, onboarded) && !back ? "/onboarding" : back || "/app";
 }

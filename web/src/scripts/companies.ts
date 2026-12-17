@@ -57,7 +57,7 @@ function readyBar(r: Readiness, label: string): SafeHtml {
   );
 }
 
-const readyLabel = (r: Readiness) => `${r.ready} of ${r.tracked} ready: ${r.mastered} mastered, ${r.climbing} leveling up, ${r.started} started`;
+const readyLabel = (r: Readiness) => `${r.ready} of ${r.tracked} problems ready: ${r.mastered} mastered, ${r.climbing} leveling up, ${r.started} started`;
 
 /** This company's techniques in the order your plan picks them: what you need most, weighted by how much the set uses it. */
 const focusOf = (c: Ctx, p: Playlist) => focusOrder(leans(p, c.cat.catalog, c.states, c.clean, c.skills), c.skills);
@@ -89,7 +89,7 @@ function renderPinned(c: Ctx): void {
       const end = left !== null ? tag("outline", left === 0 ? "Interview today" : `Interview in ${plural(left, "day")}`, { dot: false }) : html`<span></span>`;
       return html`<li><a class="pin" href="${ROUTES.companies}/${companySlug(p.id)}">
         <div><div class="name">${companyLogo(companySlug(p.id))}<span>${p.title}</span></div><div class="grp">${p.group}, ${plural(p.entries.length, "problem")}</div></div>
-        <div class="ready"><b>${r.ready}</b> of ${r.tracked} ready${readyBar(r, readyLabel(r))}</div>
+        <div class="ready"><b>${r.ready}</b> of ${r.tracked} problems ready${readyBar(r, readyLabel(r))}</div>
         <div class="next">${next ? html`Next for you<strong>${c.cat.byId.get(next)?.title ?? next}</strong>${top ? html`<small>${sentenceCase(top.title)}, ${FOCUS_TEXT[top.tag].toLowerCase()}</small>` : ""}` : "Every problem is ready"}</div>
         ${end}</a></li>`;
     })}${list.length > 5 ? html`<li class="pin-more">and ${list.length - 5} more</li>` : ""}`,
@@ -208,7 +208,7 @@ function renderReadiness(c: Ctx, p: Playlist): void {
     $("[data-readiness]"),
     html`<h2 id="rd">Readiness</h2>
       ${nextEntry(c, p) ? html`<a class="btn btn-primary" href="${companyProblemHref(nextEntry(c, p)!, companySlug(p.id))}">${r.unseen === r.tracked ? "Start practicing" : "Continue practicing"}</a>` : ""}
-      <div class="big"><b>${r.ready}</b><span class="text-secondary">of ${r.tracked} ready</span></div>
+      <div class="big"><b>${r.ready}</b><span class="text-secondary">of ${r.tracked} problems ready</span></div>
       ${readyBar(r, readyLabel(r))}
       <div class="keys"><span><i style="background:var(--pass-solid)"></i>${r.mastered} mastered</span><span><i style="background:var(--ink)"></i>${r.climbing} leveling up</span><span><i style="background:var(--line-strong)"></i>${r.started} started</span><span>${r.unseen} not started</span></div>
       <p class="f">${
