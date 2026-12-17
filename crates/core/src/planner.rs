@@ -2790,30 +2790,46 @@ fn and_list(xs: &[String]) -> String {
     }
 }
 
-fn status_text(behind: usize) -> String {
-    if behind == 0 {
-        "on track".into()
-    } else {
-        format!("behind by {behind}")
-    }
-}
-
-/// "Graphs moved from behind by 2 to behind by 1." for every technique that changed.
+/// One sentence per way the forecast moved, improvements first: "Graphs is now on track."
+/// or "Heaps and tries are each now behind by 2 instead of 1."
 fn forecast_changes(before: &[Coverage], after: &[Coverage]) -> Vec<String> {
-    after
-        .iter()
-        .filter_map(|a| {
-            let b = before
-                .iter()
-                .find(|b| (&b.module, &b.technique) == (&a.module, &a.technique))?;
-            (b.behind_by != a.behind_by).then(|| {
-                format!(
-                    "{} moved from {} to {}",
-                    a.title,
-                    status_text(b.behind_by),
-                    status_text(a.behind_by)
-                )
-            })
+    let mut groups: Vec<((usize, usize), Vec<String>)> = Vec::new();
+    for a in after {
+        let Some(b) = before
+            .iter()
+            .find(|b| (&b.module, &b.technique) == (&a.module, &a.technique))
+            .filter(|b| b.behind_by != a.behind_by)
+        else {
+            continue;
+        };
+        let name = skills::mid_sentence(&a.title);
+        let key = (b.behind_by, a.behind_by);
+        match groups.iter_mut().find(|(k, _)| *k == key) {
+            Some((_, names)) => names.push(name),
+            None => groups.push((key, vec![name])),
+        }
+    }
+    groups.sort_by_key(|((b, a), _)| a > b);
+    groups
+        .into_iter()
+        .map(|((b, a), names)| {
+            // Titles like "hards and extensions" need commas to keep a pair apart.
+            let who = match names.as_slice() {
+                [x, y] if names.iter().any(|n| n.contains(" and ")) => format!("{x}, and {y},"),
+                _ if names.len() > 2 => format!("{} techniques", names.len()),
+                _ => and_list(&names),
+            };
+            let verb = match (names.len(), a) {
+                (1, _) => "is now",
+                (_, 0) => "are now",
+                _ => "are each now",
+            };
+            let now = match (b, a) {
+                (_, 0) => "on track".to_string(),
+                (0, _) => format!("behind by {a}"),
+                _ => format!("behind by {a} instead of {b}"),
+            };
+            format!("{} {verb} {now}.", reason::cap(&who))
         })
         .collect()
 }
@@ -3188,7 +3204,7 @@ fn notes(
                         format!(" Your {} forecast didn't change.", d.strftime("%b %-d"))
                     }
                     (true, None) => String::new(),
-                    (false, _) => format!(" {}.", and_list(&changes)),
+                    (false, _) => changes.iter().map(|s| format!(" {s}")).collect(),
                 };
                 out.push(Note {
                     kind: "missed".into(),
@@ -3215,6 +3231,29 @@ fn notes(
                     .collect();
                 if planned > 0 && done.len() >= planned + GREAT_DAY_EXTRA {
                     let changes = forecast_changes(&yp.forecast, &plan.forecast);
+                    let slipped: Vec<&Coverage> = plan
+                        .forecast
+                        .iter()
+                        .filter(|a| {
+                            yp.forecast.iter().any(|b| {
+                                (&b.module, &b.technique) == (&a.module, &a.technique)
+                                    && a.behind_by > b.behind_by
+                            })
+                        })
+                        .collect();
+                    let worked_on = |a: &Coverage| {
+                        done.iter().filter_map(|id| c.problem(id)).any(|p| {
+                            (&c.modules[p.module].id, &c.technique_of(p).id)
+                                == (&a.module, &a.technique)
+                        })
+                    };
+                    let lead = match (slipped.is_empty(), slipped.iter().any(|a| worked_on(a))) {
+                        (true, _) => "The extra work is counted, so the next days carry less.",
+                        (false, false) => {
+                            "The extra work is counted, but it went to other techniques."
+                        }
+                        (false, true) => "The extra work is counted.",
+                    };
                     out.push(Note {
                         kind: "great_day".into(),
                         title: format!(
@@ -3222,14 +3261,9 @@ fn notes(
                             done.len(),
                             done.len() - planned
                         ),
-                        body: if changes.is_empty() {
-                            "The extra work is counted, so the next days carry less.".into()
-                        } else {
-                            format!(
-                                "The next days carry less, and {}.",
-                                skills::mid_sentence(&and_list(&changes))
-                            )
-                        },
+                        body: changes
+                            .iter()
+                            .fold(lead.to_string(), |acc, s| format!("{acc} {s}")),
                         actions: Vec::new(),
                     });
                 }
@@ -4753,6 +4787,30 @@ mod tests {
             "{}",
             n.title
         );
+        // Friday's extra work in technique one: a slip elsewhere is explained, a gain is named.
+        let mut friday = Vec::new();
+        for (i, id) in ["p-one", "p-two", "p-three"].iter().enumerate() {
+            friday.extend(pass(id, &format!("g{i}"), at(11, 13, 19), 5));
+        }
+        let great_body = |date: &str, company: &str| {
+            let s = settings(&format!(
+                r#"{{"interview_date":"{date}","target_companies":["{company}"],"daily_minutes":30,"new_per_day":1,{WINDOWS}}}"#
+            ));
+            run(&friday, &s, at(11, 14, 8))
+                .notes
+                .into_iter()
+                .find(|n| n.kind == "great_day")
+                .expect("great day")
+                .body
+        };
+        assert_eq!(
+            great_body("2026-11-16", "meta"),
+            "The extra work is counted, but it went to other techniques. Three is now behind by 1."
+        );
+        assert_eq!(
+            great_body("2026-11-21", "google"),
+            "The extra work is counted, so the next days carry less. Three is now on track."
+        );
 
         let cram = run(
             &[],
@@ -4782,6 +4840,51 @@ mod tests {
         assert!(
             passed.interview_date.is_none(),
             "the plan rolls on without it"
+        );
+    }
+
+    #[test]
+    fn forecast_changes_group_techniques_that_moved_the_same_way() {
+        let cov = |t: &str, behind_by: usize| Coverage {
+            module: "m".into(),
+            technique: t.into(),
+            title: t.into(),
+            module_title: "M".into(),
+            companies: vec![],
+            goal: 5,
+            started_now: 0,
+            mastered_now: 0,
+            projected: 0,
+            status: String::new(),
+            behind_by,
+            mastery: 0.0,
+            confidence: 0.0,
+            cause: None,
+        };
+        let before = [
+            cov("Hards And Extensions", 1),
+            cov("Trie Plus DFS", 1),
+            cov("Grid DFS", 2),
+            cov("Heaps", 0),
+        ];
+        let after = [
+            cov("Hards And Extensions", 2),
+            cov("Trie Plus DFS", 2),
+            cov("Grid DFS", 0),
+            cov("Heaps", 0),
+        ];
+        assert_eq!(
+            forecast_changes(&before, &after),
+            [
+                "Grid DFS is now on track.",
+                "Hards and extensions, and trie plus DFS, are each now behind by 2 instead of 1.",
+            ]
+        );
+        let many = [cov("A", 0), cov("B", 0), cov("C", 0)];
+        let later = [cov("A", 1), cov("B", 1), cov("C", 1)];
+        assert_eq!(
+            forecast_changes(&many, &later),
+            ["3 techniques are each now behind by 1."]
         );
     }
 

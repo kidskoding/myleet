@@ -52,16 +52,19 @@ export function prepChecklist(pc: PrepCover, companies: ChecklistCompany[], drea
   // "3 more" after some are ready, "3 of them" when none are yet.
   const more = (k: number) => (ready ? (k === 1 ? "one more" : `${k} more`) : k === 1 ? "one of them" : `${k} of them`);
   const others = (k: number) => (k === 1 ? "one other" : `${k} others`);
+  // Rows say "continues" for a topic with attempts behind it, so the lead can't call them all new.
+  const going = pc.topics.filter((t) => state(t) === "touched" && t.status === "started").length;
+  const practice = going === 0 ? "starts practice on" : going === touched ? "keeps practicing" : "practices";
   // The count above says how many are ready; the sentence says what happens next.
   const lead = dream
     ? ready === n
       ? `Practice now keeps them sharp while you work through more of ${many ? "their" : `${pc.company}'s`} problems`
       : soon && touched
-        ? `By ${when}, the plan gets ${more(soon)} solid and starts practice on ${others(touched)}`
+        ? `By ${when}, the plan gets ${more(soon)} solid and ${practice} ${others(touched)}`
         : soon
           ? `By ${when}, the plan gets ${more(soon)} solid`
           : touched
-            ? `By ${when}, the plan starts practice on ${more(touched)}`
+            ? `By ${when}, the plan ${practice} ${more(touched)}`
             : "The plan gets to them after your reviews and the topics you're working on now"
     : ready === n
       ? `The time before ${when} goes to more of ${pc.company}'s problems`
@@ -80,8 +83,8 @@ export function prepChecklist(pc: PrepCover, companies: ChecklistCompany[], drea
         : "";
   const row = (t: PrepTopic) => {
     const st = state(t);
-    // A topic with attempts behind it isn't starting; the plan is adding new work to it.
-    const begin = t.status === "started" ? "New work picks up" : "Practice starts";
+    // A topic with attempts behind it isn't starting; the plan keeps adding work to it.
+    const begin = t.status === "started" ? "Practice continues" : "Practice starts";
     const text =
       st === "ready"
         ? t.from_leetcode
@@ -98,21 +101,21 @@ export function prepChecklist(pc: PrepCover, companies: ChecklistCompany[], drea
               : `There's no room for it before ${when}`;
     const calm = dream && st === "late";
     // One line per topic: a status mark, the name and a short date; the sentence is for
-    // screen readers and the hover tip.
+    // screen readers and the hover tip, which leaves out the reason already shown below.
     const tag =
       st === "ready"
         ? "Ready"
         : st === "soon"
           ? `by ${dayWord(t.ready_by as string)}`
           : st === "touched"
-            ? `${t.status === "started" ? "more from" : "starts"} ${dayWord(t.practiced_by as string)}`
+            ? `${t.status === "started" ? "continues" : "starts"} ${dayWord(t.practiced_by as string)}`
             : calm
               ? `after ${when}`
               : "no room";
     const mark = st === "soon" && t.status === "started" ? "half" : st;
     // What your results in a topic show, under its name, for any that isn't ready yet.
     const why = !dream && st !== "ready" && t.why ? t.why.charAt(0).toUpperCase() + t.why.slice(1) : "";
-    return html`<li class="pg-t pg-${st}${calm ? " pg-later" : ""}" title="${why ? `${text}. ${why}` : text}"><span class="pg-mark pg-mark-${mark}" aria-hidden="true">${st === "ready" ? icon("check") : ""}</span><span class="pg-name">${sentenceCase(t.title)}</span>${pc.today === t.title && !tag.includes("today") ? html`<span class="pg-today">Today</span>` : ""}<span class="pg-when" aria-hidden="true">${tag}</span><span class="visually-hidden">${text}${why ? `. ${why}` : ""}</span>${why ? html`<span class="pg-why" aria-hidden="true">${why}</span>` : ""}</li>`;
+    return html`<li class="pg-t pg-${st}${calm ? " pg-later" : ""}" title="${text}"><span class="pg-mark pg-mark-${mark}" aria-hidden="true">${st === "ready" ? icon("check") : ""}</span><span class="pg-name">${sentenceCase(t.title)}</span>${pc.today === t.title && !tag.includes("today") ? html`<span class="pg-today">Today</span>` : ""}<span class="pg-when" aria-hidden="true">${tag}</span><span class="visually-hidden">${text}${why ? `. ${why}` : ""}</span>${why ? html`<span class="pg-why" aria-hidden="true">${why}</span>` : ""}</li>`;
   };
   // What's coming first, then what's ready, then what's further out.
   const rank: Record<State, number> = { soon: 0, touched: 1, late: 2, ready: 3 };

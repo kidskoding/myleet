@@ -131,6 +131,16 @@ describe("Plan copy", () => {
       .join("\n");
     expect(unplannedDay(events, "2026-11-13")).toBe("Practiced 1 h 10 min");
     expect(unplannedDay(events, "2026-11-14")).toBe("No practice");
+    const at = (h: number, m: number) => new Date(2026, 10, 16, h, m).toISOString();
+    const day = (end: [number, number]) =>
+      [
+        { t: at(19, 0), kind: "started", problem: "b", attempt: "y", mode: "practice" },
+        { t: at(...end), kind: "passed", problem: "b", attempt: "y", mode: "practice" },
+      ]
+        .map((e) => JSON.stringify(e))
+        .join("\n");
+    expect(unplannedDay(day([20, 0]), "2026-11-16")).toBe("Practiced 1 h");
+    expect(unplannedDay(day([19, 40]), "2026-11-16")).toBe("Practiced 40 min");
   });
 
   it("never counts a slipped day as kept, so the check-in and catch-up agree", () => {

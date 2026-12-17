@@ -6,6 +6,7 @@ import {
   dropTarget,
   freeDrop,
   fmtM,
+  fmtMins,
   midSentence,
   minuteAt,
   moveFor,
@@ -31,6 +32,7 @@ describe("time text", () => {
     expect(span(21 * 60, 22 * 60 + 40)).toBe("9 to 10:40 pm");
     expect(span(10 * 60 + 30, 12 * 60 + 10)).toBe("10:30 am to 12:10 pm");
     expect([45, 60, 90, 100].map(fmtM)).toEqual(["45 min", "1 h", "1 h 30", "1 h 40"]);
+    expect([45, 60, 109].map(fmtMins)).toEqual(["45 min", "1 h", "1 h 49 min"]);
   });
 });
 
