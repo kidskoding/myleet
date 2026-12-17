@@ -68,7 +68,7 @@ impl Cause {
 
     pub fn as_str(self) -> &'static str {
         match self {
-            Cause::CantStart => "can't start",
+            Cause::CantStart => "stuck at the start",
             Cause::WrongApproach => "wrong approach",
             Cause::EdgeCases => "edge cases",
             Cause::TooSlow => "too slow",
@@ -248,7 +248,7 @@ impl Skill {
         self.weak() && self.recent >= SURE_ATTEMPTS
     }
 
-    /// A first read (1-3 recent attempts) with a cause: shown as "Watching", never weak.
+    /// A first read (1-3 recent attempts) with a cause: shown as "Early sign", never weak.
     pub fn watch(&self) -> bool {
         self.cause.is_some() && (1..SURE_ATTEMPTS).contains(&self.recent)
     }

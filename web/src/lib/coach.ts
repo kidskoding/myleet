@@ -259,7 +259,7 @@ export function reviewWhy(e: Pick<TodayEntry, "problem" | "overdue_days" | "stat
   const last = [...(skills ?? []).flatMap((s) => s.history)].reverse().find((h) => h.problem === e.problem);
   const did = last && (attemptPhrase(last) ?? (last.mark === "clean" ? "solved it cleanly" : null));
   // Imported from LeetCode: the core's reason line carries when, so the review reads as a recall check.
-  const lc = /you solved this on LeetCode (.+?), so let's see if it stuck/.exec(e.why ?? "")?.[1];
+  const lc = /you solved this on LeetCode (.+?), so let's see if it stuck/i.exec(e.why ?? "")?.[1];
   const lead = lc
     ? `You solved this on LeetCode ${lc}, so let's see if it stuck, and a clean pass now`
     : last && did
