@@ -9,6 +9,14 @@
 .flow .track i { height: 4px; border-radius: 2px; background: var(--line); position: relative; overflow: hidden; }
 .flow .track i.on::after { content: ""; position: absolute; inset: 0; background: var(--accent); animation: fill-in var(--dur-base) var(--ease-out); transform-origin: left; }
 @keyframes fill-in { from { transform: scaleX(0); } }
+/* The diagnostic's bar: one group per phase, each named under its segments */
+.flow .track.phases { display: flex; gap: var(--space-3); }
+.flow .track .phase { flex: var(--n) 1 0; min-width: 0; }
+.flow .track .segs { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 4px; }
+.flow .track i.cur { background: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.flow .track i.maybe { background: none; border: 1px dashed var(--line-strong); }
+.flow .track .lbl { display: block; margin-top: var(--space-2); font-size: var(--text-xs); color: var(--ink-3); white-space: nowrap; }
+.flow .track .phase.now .lbl { color: var(--ink-2); font-weight: 600; }
 .flow .q { margin-top: var(--space-10); }
 .flow .q .sub { margin-top: var(--space-3); color: var(--ink-2); font-size: var(--text-lede); max-width: 54ch; line-height: 1.55; }
 .flow .q .sub strong { color: var(--ink); }
@@ -90,6 +98,10 @@
   .flow .opt kbd, .flow .next .hint { display: none; }
   .flow .next { position: fixed; inset: auto 0 0 0; margin: 0; padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--ground) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); z-index: var(--z-sticky); flex-wrap: nowrap; }
   .flow .next .btn { flex: 1; }
+  /* Three actions, or a long main label (.stack), don't fit one row at phone width: the main one gets its own row. */
+  .flow:has(.next:is(.stack, :has(> .btn:nth-of-type(3)))) { padding-bottom: calc(152px + env(safe-area-inset-bottom)); }
+  .flow .next:is(.stack, :has(> .btn:nth-of-type(3))) { flex-wrap: wrap; }
+  .flow .next:is(.stack, :has(> .btn:nth-of-type(3))) > .btn-primary { flex-basis: 100%; }
   .flow .week { grid-template-columns: minmax(0, 1fr) auto; }
   .flow .week .tech { grid-column: 1 / -1; grid-row: 2; }
   .flow .wrow { grid-template-columns: 28px minmax(0, 1fr); padding: var(--space-4) var(--space-2); }

@@ -118,10 +118,15 @@ async function loadStatement(id: string): Promise<void> {
   if (statements.has(id)) return;
   statements.set(id, null);
   const slug = leetcodeSlug(cat?.byId.get(id)?.url ?? "");
+  const json = async (url: string): Promise<{ prompt?: string; markdown?: string }> => {
+    const res = await fetch(url, { credentials: "same-origin" });
+    return res.ok && (res.headers.get("content-type") ?? "").includes("json") ? await res.json() : {};
+  };
   try {
-    const res = await fetch(`/api/statement?slug=${encodeURIComponent(slug ?? "")}`, { credentials: "same-origin" });
-    const body = res.ok && (res.headers.get("content-type") ?? "").includes("json") ? ((await res.json()) as { markdown?: string }) : {};
-    const text = body.markdown ? excerpt(body.markdown) : "";
+    // The problem's own prompt first, as the workspace does; LeetCode's only covers non-premium problems.
+    const own = (await json(`/data/problems/${encodeURIComponent(id)}.json`)).prompt?.trim();
+    const md = own || (slug ? (await json(`/api/statement?slug=${encodeURIComponent(slug)}`)).markdown : "");
+    const text = md ? excerpt(md) : "";
     if (text) {
       const { renderMarkdown } = await import("../components/workspace/markdown");
       statements.set(id, renderMarkdown(text));
@@ -138,13 +143,20 @@ function statementBody(id: string): SafeHtml {
   const url = cat?.byId.get(id)?.url;
   if (s === undefined || s === null) return html`<div class="skel" style="height:18px;width:92%"></div><div class="skel" style="height:18px;width:70%;margin-top:8px"></div>`;
   if (s) return raw(s);
-  return html`<p>The statement didn't load here.</p>${url ? html`<a class="link lc" href="${url}" target="_blank" rel="noopener">${raw(brandIcon("leetcode", 16))}Read it on LeetCode${icon("external-link")}</a>` : ""}`;
+  return html`<p>The statement didn't load here</p>${url ? html`<a class="btn btn-secondary btn-sm" href="${url}" target="_blank" rel="noopener">${raw(brandIcon("leetcode", 16))}Read it on LeetCode${icon("external-link")}</a>` : ""}`;
 }
 
-function steps(text: string, n: number, on: number, stop: boolean): SafeHtml {
+/** The whole run as one bar: the warm-up questions, then the problems, the last of which only comes after a clean pass. */
+function steps(text: string, answered: number, coded: number, stop: boolean, maybe = 1): SafeHtml {
+  const inProblems = answered >= qs.length;
+  const phase = (label: string, n: number, done: number, now: boolean, maybe = 0) =>
+    html`<div class="phase ${now ? "now" : ""}" style="--n:${n}"><div class="segs">${Array.from(
+      { length: n },
+      (_, i) => html`<i class="${i < done ? "on" : now && i === done ? "cur" : i >= n - maybe ? "maybe" : ""}"></i>`,
+    )}</div><span class="lbl">${label}</span></div>`;
   return html`<div class="steps"><span class="count">${text}</span>${
     stop ? html`<button class="btn btn-ghost btn-sm skip" type="button" data-finish>Stop and see results</button>` : ""
-  }</div><div class="track" style="--n:${n}" aria-hidden="true">${Array.from({ length: n }, (_, i) => html`<i class="${i < on ? "on" : ""}"></i>`)}</div>`;
+  }</div><div class="track phases" aria-hidden="true">${phase("Warm-up", qs.length, answered, !inProblems)}${phase("Problems", CODING_MAX, coded, inProblems, maybe)}</div>`;
 }
 
 function intro(): SafeHtml {
@@ -163,7 +175,7 @@ function intro(): SafeHtml {
 
 function questionView(s: DiagnosticState, q: Question, i: number): SafeHtml {
   const p = cat?.byId.get(q.problem);
-  return html`${steps(`Question ${i + 1} of ${qs.length}`, qs.length, i, s.answers.length > 0)}
+  return html`${steps(`Question ${i + 1} of ${qs.length}`, i, 0, s.answers.length > 0)}
     <section class="q" aria-labelledby="dq-h">
       <h1 id="dq-h" tabindex="-1">Which pattern fits this problem?</h1>
       <div class="dq-problem">
@@ -173,7 +185,7 @@ function questionView(s: DiagnosticState, q: Question, i: number): SafeHtml {
       <fieldset class="options dq" role="radiogroup" aria-labelledby="dq-h">${q.options.map(
         (o, j) => html`<label class="opt"><input type="radio" name="dq" value="${o}" ${picked === o ? "checked" : ""} /><strong>${o}</strong>${kbd(String(j + 1))}</label>`,
       )}</fieldset>
-      <div class="next"><button class="btn btn-primary btn-lg" type="button" data-answer ${picked ? "" : "disabled"}>${i + 1 < qs.length ? "Next" : "On to the problems"} ${kbd("enter")}</button><button class="btn btn-ghost dk" type="button" data-dont-know>I don't know this yet</button></div>
+      <div class="next${i + 1 < qs.length ? "" : " stack"}"><button class="btn btn-primary btn-lg" type="button" data-answer ${picked ? "" : "disabled"}>${i + 1 < qs.length ? "Next" : "On to the problems"} ${kbd("enter")}</button><button class="btn btn-ghost dk" type="button" data-dont-know>I don't know this yet</button></div>
     </section>`;
 }
 
@@ -187,7 +199,7 @@ const GRADE_TAG: Record<Grade, SafeHtml> = {
 function codingView(s: DiagnosticState, grades: (Grade | null)[]): SafeHtml {
   const nowIdx = grades.findIndex((g) => g === null);
   const done = grades.filter((g) => g !== null).length;
-  return html`${steps(`Problem ${Math.min(done + 1, s.coding.length)} of up to ${CODING_MAX}`, CODING_MAX, done, true)}
+  return html`${steps(`Problem ${Math.min(done + 1, s.coding.length)} of up to ${CODING_MAX}`, qs.length, done, true, s.coding.length < CODING_MAX ? 1 : 0)}
     <section class="q" aria-labelledby="dc-h">
       <h1 id="dc-h" tabindex="-1">${done ? "Next problem" : "Now a real problem"}</h1>
       <p class="sub">${s.coding.some((c) => c.company) ? html`One comes from your ${runCompany(s)?.title} set, in a pattern you weren't sure about.` : "It comes from a pattern you weren't sure about."} Solve it as you would in an interview, with the timer on and no notes. Submit when you're done, or choose <strong>I don't know this yet</strong> in the editor</p>

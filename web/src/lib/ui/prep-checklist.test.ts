@@ -29,8 +29,25 @@ describe("prepChecklist", () => {
     expect(text({ ...pc, early: true, starts: day(-3) })).toContain("The plan started on them early");
   });
 
+  it("doesn't call a started topic new in the dream headline", () => {
+    const dream = (topics: PrepTopic[]) => String(prepChecklist({ ...pc, topics }, [], true)).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    const fresh = topic("Heaps", { practiced_by: day(5) });
+    const going = topic("Trees", { status: "started", practiced_by: day(5) });
+    expect(dream([topic("Arrays", { status: "ready" }), fresh])).toContain("the plan starts practice on one more");
+    expect(dream([topic("Arrays", { status: "ready" }), going])).toContain("the plan keeps practicing one more");
+    expect(dream([topic("Arrays", { status: "ready" }), fresh, going])).toContain("the plan practices 2 more");
+  });
+
   it("puts what your results show under a topic that isn't ready", () => {
     expect(text(pc)).toContain("2 of your tries there failed on edge cases");
     expect(String(prepChecklist(pc, [], true))).not.toContain("pg-why");
+  });
+
+  it("says once that practice on a started topic continues, and leaves the shown reason out of the tip", () => {
+    const html = String(prepChecklist({ ...pc, topics: [topic("Trees", { status: "started", practiced_by: day(0), why: "2 of your tries there failed on edge cases" })] }, []));
+    expect(html).toContain(">continues today<");
+    expect(html).not.toContain("more from");
+    expect(html).toMatch(/title="Practice continues today but won&#39;t be solid by [^"]*"/);
+    expect(html.match(/failed on edge cases/g)).toHaveLength(2);
   });
 });
