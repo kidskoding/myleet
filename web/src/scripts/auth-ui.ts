@@ -85,7 +85,7 @@ function formView(h: Host, v: Extract<View, { kind: "form" }>): SafeHtml {
         </div>
         <button class="btn btn-primary btn-lg" type="submit" ${busy ? "disabled" : ""}>Email me a sign-in link</button>
       </form>`;
-  const none = !m.oauth.length && !m.email;
+  const none = !m.oauth.length && !m.email && !h.providers.demo;
   return html`${h.inline ? "" : html`<button class="icon-btn auth-close" type="button" data-close aria-label="Close">${icon("x")}</button>`}
     ${h.inline ? html`<h1 id="si-h" tabindex="-1">${c.title}</h1>` : html`<h2 id="si-h" tabindex="-1">${c.title}</h2>`}
     <p class="auth-sub" id="si-d">${c.sub}</p>
