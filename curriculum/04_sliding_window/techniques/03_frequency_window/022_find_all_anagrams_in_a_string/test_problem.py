@@ -22,3 +22,12 @@ def test_large_every_fourth_index_matches():
         s = block * 7_500
         p = s[:length]
         assert find_anagrams(s, p) == list(range(0, len(s) - len(p) + 1, 4))
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 30_000}
+
+
+def speed_case(n: int):
+    s = "abcd" * (n // 4)
+    p = s[: n // 2 - 1]
+    return lambda: find_anagrams(s, p)

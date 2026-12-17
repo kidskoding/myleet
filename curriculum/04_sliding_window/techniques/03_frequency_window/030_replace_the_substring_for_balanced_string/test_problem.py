@@ -20,3 +20,12 @@ def test_balanced_string_one_letter_only():
 def test_large_two_letters_in_excess():
     s = "Q" * 15_000 + "W" * 15_000 + "E" * 5_000 + "R" * 5_000
     assert balanced_string(s) == 10_000
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 40_000}
+
+
+def speed_case(n: int):
+    q = n // 8
+    s = "Q" * (3 * q) + "W" * (3 * q) + "E" * q + "R" * q
+    return lambda: balanced_string(s)

@@ -30,3 +30,11 @@ def test_large_pair_at_the_end():
     for start, step in ((0, 1), (-(10**9), 100_000), (5, -3), (999_999_999, -100_000), (-7, 2)):
         nums = [start + step * i for i in range(n)]
         assert two_sum(nums, nums[-2] + nums[-1]) == [n - 2, n - 1]
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 10_000}
+
+
+def speed_case(n: int):
+    nums = list(range(n))
+    return lambda: two_sum(nums, 2 * n - 3)

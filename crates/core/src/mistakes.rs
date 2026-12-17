@@ -1,6 +1,7 @@
 //! How the learner's code tends to fail, from the tests that failed on Run and Submit:
 //! edge cases by kind (empty input, one element, duplicates, ...), answers too slow for the
-//! large input, loops that never finish, and crashes. Everything comes from test names and
+//! large input, loops that never finish, and crashes. Passes that the speed check found
+//! growing faster than the problem expects count too. Everything comes from test names and
 //! the error each test raised, so it needs no model, and history is re-tagged whenever
 //! these rules change.
 //!
@@ -19,6 +20,11 @@ use crate::progress::{Event, kind};
 /// `hang` (any other test ran out of time) or the exception class, with `:none` added when
 /// the message blames a missing value (`TypeError:none`).
 pub const TESTS: &str = "tests";
+/// Data on a `passed` event when the speed check found the answer's time growing faster
+/// than the problem expects: the growth it measured ("O(n²)"), or `1` when it fell between
+/// the names. `EXPECTED` holds the problem's own ("O(n)") on every pass the check ran on.
+pub const SLOW: &str = "slow";
+pub const EXPECTED: &str = "expected";
 
 /// A habit needs this many problems in the last four weeks to show.
 pub const MIN_PROBLEMS: usize = 2;
@@ -37,6 +43,7 @@ pub enum Habit {
     Zeros,
     NoAnswer,
     Slow,
+    SlowPass,
     Hang,
     Index,
     Recursion,
@@ -44,7 +51,7 @@ pub enum Habit {
 }
 
 impl Habit {
-    pub const ALL: [Habit; 11] = [
+    pub const ALL: [Habit; 12] = [
         Habit::Empty,
         Habit::Single,
         Habit::Duplicates,
@@ -52,6 +59,7 @@ impl Habit {
         Habit::Zeros,
         Habit::NoAnswer,
         Habit::Slow,
+        Habit::SlowPass,
         Habit::Hang,
         Habit::Index,
         Habit::Recursion,
@@ -67,6 +75,7 @@ impl Habit {
             Habit::Zeros => "zeros",
             Habit::NoAnswer => "no_answer",
             Habit::Slow => "slow",
+            Habit::SlowPass => "slow_pass",
             Habit::Hang => "hang",
             Habit::Index => "index",
             Habit::Recursion => "recursion",
@@ -88,6 +97,7 @@ impl Habit {
             Habit::Zeros => "Zeros",
             Habit::NoAnswer => "No valid answer",
             Habit::Slow => "Too slow for large input",
+            Habit::SlowPass => "Slower than expected",
             Habit::Hang => "Loops that never end",
             Habit::Index => "Index out of range",
             Habit::Recursion => "Recursion too deep",
@@ -119,7 +129,7 @@ impl Habit {
             Habit::Zeros => "Has a zeros test",
             Habit::NoAnswer => "Has a no-answer test",
             Habit::Slow => "Has a large input test",
-            Habit::Hang | Habit::Index | Habit::Recursion | Habit::Missing => "",
+            Habit::SlowPass | Habit::Hang | Habit::Index | Habit::Recursion | Habit::Missing => "",
         }
     }
 
@@ -133,6 +143,7 @@ impl Habit {
             Habit::Zeros => "zeros",
             Habit::NoAnswer => "an input with no valid answer",
             Habit::Slow => "a large input",
+            Habit::SlowPass => "growing inputs",
             Habit::Hang => "a loop that has to stop",
             Habit::Index => "the ends of a list",
             Habit::Recursion => "deep recursion",
@@ -156,6 +167,9 @@ impl Habit {
             Habit::Zeros => format!("Zeros broke your answer in {p}"),
             Habit::NoAnswer => format!("You missed the case with no valid answer in {p}"),
             Habit::Slow => format!("Your answer was too slow for the large input in {p}"),
+            Habit::SlowPass => {
+                format!("Your answer passed but was slower than expected on big inputs in {p}")
+            }
             Habit::Hang => format!("A loop never finished in {p}"),
             Habit::Index => format!("You read past the end of a list in {p}"),
             Habit::Recursion => format!("Your recursion went too deep in {p}"),
@@ -180,6 +194,9 @@ impl Habit {
             }
             Habit::Slow => {
                 "Say the time complexity out loud and compare it with the input size limits"
+            }
+            Habit::SlowPass => {
+                "Before you code, say the time you're aiming for and check each nested loop against it"
             }
             Habit::Hang => "Name what makes each while loop's condition false before you run it",
             Habit::Index => "Check the first and last index your loop touches",
@@ -355,7 +372,8 @@ pub struct HabitStat {
 pub struct Profile {
     /// Habits seen in at least `MIN_PROBLEMS` problems in four weeks, the most pressing first.
     pub habits: Vec<HabitStat>,
-    /// Problems with a recorded test failure in four weeks: zero means nothing to say yet.
+    /// Problems with a recorded test failure or slow pass in four weeks: zero means nothing to
+    /// say yet.
     pub problems: usize,
 }
 
@@ -440,6 +458,38 @@ pub fn profile(events: &[Event], now: Timestamp) -> Profile {
             s.week |= e.time >= week_start;
             s.fixed &= fixed;
         }
+    }
+    // A slow pass is fixed once a later pass of the same problem clears the speed check. Only a
+    // checked pass carries `EXPECTED`: exams, imports and other languages skip the check.
+    let mut clean_after: HashMap<&str, Timestamp> = HashMap::new();
+    for e in events.iter().filter(|e| {
+        e.kind == kind::PASSED
+            && e.data.contains_key(EXPECTED)
+            && !e.data.contains_key(SLOW)
+            && e.time <= now
+    }) {
+        let t = clean_after.entry(e.problem.as_str()).or_insert(e.time);
+        *t = (*t).max(e.time);
+    }
+    for e in events.iter().filter(|e| {
+        e.kind == kind::PASSED && e.data.contains_key(SLOW) && e.time >= since && e.time <= now
+    }) {
+        problems.insert(e.problem.as_str());
+        let fixed = clean_after
+            .get(e.problem.as_str())
+            .is_some_and(|t| *t > e.time);
+        let s = by
+            .entry(Habit::SlowPass)
+            .or_default()
+            .entry(e.problem.as_str())
+            .or_insert(Seen {
+                last: e.time,
+                week: false,
+                fixed: true,
+            });
+        s.last = s.last.max(e.time);
+        s.week |= e.time >= week_start;
+        s.fixed &= fixed;
     }
     let mut habits: Vec<HabitStat> = by
         .into_iter()
@@ -701,5 +751,40 @@ mod tests {
             stat(Habit::Slow, 0, 2).because(),
             "it has a large input test, and your answer was too slow for one in 2 problems in the last four weeks"
         );
+    }
+
+    fn checked_pass(problem: &str, attempt: &str, day: i64) -> Event {
+        let mut e = pass(problem, attempt, day);
+        e.data.insert(EXPECTED.into(), "O(n)".into());
+        e
+    }
+
+    fn slow_pass(problem: &str, attempt: &str, day: i64) -> Event {
+        let mut e = checked_pass(problem, attempt, day);
+        e.data.insert(SLOW.into(), "O(n²)".into());
+        e
+    }
+
+    #[test]
+    fn slow_passes_are_a_habit() {
+        let now = t(0);
+        let events = [
+            slow_pass("two-sum", "a1", 3),
+            slow_pass("contains-duplicate", "a2", 2),
+            checked_pass("contains-duplicate", "a3", 1),
+            pass("two-sum", "a4", 1),
+            pass("valid-anagram", "a5", 1),
+        ];
+        let p = profile(&events, now);
+        let h = p.get(Habit::SlowPass).expect("slow pass habit");
+        assert_eq!((h.week, h.month, h.fixed), (2, 2, 1));
+        assert_eq!(h.problems, ["contains-duplicate", "two-sum"]);
+        assert_eq!(
+            h.text,
+            "Your answer passed but was slower than expected on big inputs in **2 problems** this week"
+        );
+        assert_eq!(p.problems, 2);
+        assert!(!Habit::SlowPass.checkable());
+        assert_eq!(profile(&events[..1], now).get(Habit::SlowPass), None);
     }
 }

@@ -21,3 +21,11 @@ def test_large_one_block_fits_both_windows():
         start = (97 * t) % (n - first_len - second_len + 1)
         nums[start : start + first_len + second_len] = [1000] * (first_len + second_len)
         assert max_sum_two_no_overlap(nums, first_len, second_len) == 1000 * (first_len + second_len)
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 1_000}
+
+
+def speed_case(n: int):
+    nums = [(i * 7919) % 1001 for i in range(n)]
+    return lambda: max_sum_two_no_overlap(nums, 3, 5)

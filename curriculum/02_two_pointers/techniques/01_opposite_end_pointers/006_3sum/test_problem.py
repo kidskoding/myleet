@@ -24,3 +24,11 @@ def test_large_many_repeated_values():
     expected = sorted([a, b, -a - b] for a in values for b in values if a <= b <= -a - b <= 100)
     result = sorted(sorted(triplet) for triplet in three_sum(nums))
     assert result == expected
+
+
+SPEED = {"expected": "O(n²)", "growth": 2, "max_n": 2_000}
+
+
+def speed_case(n: int):
+    nums = random.Random(6).sample(range(-100_000, 100_001), n)
+    return lambda: three_sum(nums)

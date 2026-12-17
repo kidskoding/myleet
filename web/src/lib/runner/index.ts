@@ -1,8 +1,10 @@
 import type { Replies, Request, Response } from "./protocol";
 import { LANGS } from "../langs";
+import { speedSpec, speedVerdict, type SpeedVerdict } from "./speed";
 import type { BuildProgress, Completion, LoadProgress, Position, RunInput, RunResult, Signature } from "./types";
 
 export * from "./types";
+export { speedSpec, speedVerdict, type SpeedRaw, type SpeedVerdict } from "./speed";
 export { format, lint, type Diagnostic } from "./ruff";
 
 export const PYODIDE_VERSION = "314.0.7";
@@ -15,6 +17,8 @@ export const DEFAULT_TIMEOUT_MS = 10_000;
  * budget (`LANGS`), so this limit only stops code that never returns.
  */
 const FOREIGN_TIMEOUT_FACTOR = 2;
+/** `speed.py` stops itself after about 3 seconds; this only catches code that never returns. */
+const SPEED_TIMEOUT_MS = 8_000;
 
 export interface RunHooks {
   /** A compiled language's build, which happens before the time limit starts. */
@@ -118,6 +122,35 @@ export class TestRunner {
       };
     }
     return { ...result, durationMs: performance.now() - start };
+  }
+
+  /**
+   * Times passing code on growing inputs. Null when the problem has no speed check, when another
+   * language's bridge would hide the growth (it copies the input on every call), or when the check
+   * failed. A check that runs out of time restarts Python like a timed-out run and counts as slow.
+   */
+  async speed(input: RunInput): Promise<SpeedVerdict | null> {
+    await this.load();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timedOut = new Promise<"timeout">((res) => (timer = setTimeout(() => res("timeout"), SPEED_TIMEOUT_MS)));
+    let raw;
+    try {
+      raw = await Promise.race([this.send({ type: "speed", input }), timedOut]);
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+    if (raw === "timeout") {
+      this.restart();
+      void this.load();
+      // The check stops itself long before this unless one call takes seconds, so that is slow.
+      const spec = speedSpec(input.test);
+      return spec && (!input.foreign || spec.growth >= 1) ? { slow: true, expected: spec.expected, measured: null, slope: null } : null;
+    }
+    if (!raw || raw.error || !raw.spec) return null;
+    if (input.foreign && !(raw.spec.growth >= 1)) return null;
+    return speedVerdict(raw);
   }
 
   async complete(pos: Position): Promise<Completion[]> {

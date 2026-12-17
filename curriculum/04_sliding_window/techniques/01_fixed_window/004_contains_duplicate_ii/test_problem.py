@@ -21,3 +21,12 @@ def test_large_every_repeat_just_out_of_reach():
     n, k = 100_000, 25_000
     nums = [i % (k + 1) for i in range(n)]
     assert contains_nearby_duplicate(nums, k) is False
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    k = n // 4
+    nums = [i % (k + 1) for i in range(n)]
+    return lambda: contains_nearby_duplicate(nums, k)

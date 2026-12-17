@@ -24,3 +24,11 @@ def test_shortest_subarray_negative_breaks_plain_sliding_window():
 def test_large_zigzag_prefix_sums():
     # A window that starts and ends on a 2 and holds t twos sums to t + 1.
     assert shortest_subarray([2, -1] * 50_000, 25_000) == 49_997
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    nums = [2, -1] * (n // 2)
+    return lambda: shortest_subarray(nums, n // 4)

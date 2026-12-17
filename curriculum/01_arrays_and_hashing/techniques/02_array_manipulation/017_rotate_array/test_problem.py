@@ -53,3 +53,11 @@ def test_large_rotate_by_more_than_half():
         nums = list(range(n))
         rotate(nums, k)
         assert nums == list(range(n - shift, n)) + list(range(n - shift))
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    nums = list(range(n))
+    return lambda: rotate(nums, n // 2 + 1)

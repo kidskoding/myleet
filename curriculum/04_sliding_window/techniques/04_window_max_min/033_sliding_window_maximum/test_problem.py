@@ -22,3 +22,11 @@ def test_large_maximum_is_the_last_even_index():
     nums = [i // 20 if i % 2 == 0 else -10_000 for i in range(n)]
     expected = [(end - end % 2) // 20 for end in range(k - 1, n)]
     assert max_sliding_window(nums, k) == expected
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    nums = [(i * 7_919) % 20_001 - 10_000 for i in range(n)]
+    return lambda: max_sliding_window(nums, n // 2)

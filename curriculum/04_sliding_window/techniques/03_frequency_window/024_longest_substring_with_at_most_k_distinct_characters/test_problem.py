@@ -20,3 +20,11 @@ def test_length_of_longest_substring_k_distinct_k_exceeds_distinct():
 def test_large_window_straddles_two_blocks():
     s = "abc" * 8_000 + "dcb" * 8_000
     assert length_of_longest_substring_k_distinct(s, 3) == 24_002
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 48_000}
+
+
+def speed_case(n: int):
+    s = "abc" * (n // 6) + "dcb" * (n // 6)
+    return lambda: length_of_longest_substring_k_distinct(s, 3)

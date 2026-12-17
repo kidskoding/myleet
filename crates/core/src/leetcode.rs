@@ -175,6 +175,7 @@ pub fn solved_attempts(events: &[Event]) -> Vec<Attempt> {
                 hints: 0,
                 peeks: 0,
                 restarts: 0,
+                slow: false,
                 mode: mode::LEETCODE.into(),
             }
         })

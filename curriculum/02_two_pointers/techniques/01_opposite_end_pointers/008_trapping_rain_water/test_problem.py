@@ -18,3 +18,11 @@ def test_large_v_shaped_valley():
     for scale in (1, 4, 10):
         height = [scale * abs(i - c) for i in range(2 * c + 1)]
         assert trap(height) == scale * c * c
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 19_999}
+
+
+def speed_case(n: int):
+    height = [(i * 7_919) % 100_001 for i in range(n)]
+    return lambda: trap(height)

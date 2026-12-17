@@ -57,3 +57,21 @@ def test_my_hash_map_colliding_keys_stay_separate():
 
     expected = {key: key + 1 for key in keys} | {769: 5, 1000: -1}
     assert [hash_map.get(key) for key in keys] == [expected[key] for key in keys]
+
+
+SPEED = {"expected": "O(1) per call", "growth": 1, "max_n": 10_000}
+
+
+def speed_case(n: int):
+    keys = [i * 7_919 % 1_000_001 for i in range(n // 2)]
+
+    def run():
+        hash_map = MyHashMap()
+        for i, key in enumerate(keys):
+            hash_map.put(key, i)
+        for key in keys[::2]:
+            hash_map.get(key + 1)
+        for key in keys[1::2]:
+            hash_map.remove(key)
+
+    return run

@@ -21,3 +21,12 @@ def test_large_two_odds_far_apart():
     m = 16_666
     nums = [2] * m + [1] + [2] * m + [1] + [2] * m
     assert number_of_subarrays(nums, 1) == 2 * (m + 1) ** 2
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 50_000}
+
+
+def speed_case(n: int):
+    m = (n - 2) // 3
+    nums = [2] * m + [1] + [2] * m + [1] + [2] * m
+    return lambda: number_of_subarrays(nums, 1)

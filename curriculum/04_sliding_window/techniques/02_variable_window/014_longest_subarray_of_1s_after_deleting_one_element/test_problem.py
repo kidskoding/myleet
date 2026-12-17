@@ -22,3 +22,13 @@ def test_large_two_zeros_in_long_runs():
     nums[30_000] = 0
     nums[70_000] = 0
     assert longest_subarray(nums) == 69_999
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    nums = [1] * n
+    nums[n // 3] = 0
+    nums[2 * n // 3] = 0
+    return lambda: longest_subarray(nums)

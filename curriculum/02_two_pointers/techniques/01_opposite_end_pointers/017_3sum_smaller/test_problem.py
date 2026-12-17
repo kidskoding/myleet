@@ -22,3 +22,12 @@ def test_large_three_repeated_values():
     random.Random(17).shuffle(nums)
     expected = comb(a, 3) + comb(a, 2) * b + comb(a, 2) * c + a * comb(b, 2)
     assert three_sum_smaller(nums, 0) == expected
+
+
+SPEED = {"expected": "O(n²)", "growth": 2, "max_n": 1_650}
+
+
+def speed_case(n: int):
+    rng = random.Random(17)
+    nums = [rng.randint(-100, 100) for _ in range(n)]
+    return lambda: three_sum_smaller(nums, 0)

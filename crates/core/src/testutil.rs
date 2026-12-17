@@ -65,6 +65,7 @@ pub fn attempt(problem: &str, outcome: Outcome) -> Attempt {
         hints: 0,
         peeks: 0,
         restarts: 0,
+        slow: false,
         mode: String::new(),
     }
 }

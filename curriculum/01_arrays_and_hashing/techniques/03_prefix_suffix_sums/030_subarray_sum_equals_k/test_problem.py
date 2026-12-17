@@ -22,3 +22,11 @@ def test_large_every_subarray_of_zeros_counts():
     assert subarray_sum([0] * n, 0) == n * (n + 1) // 2
     zeros, ones = n // 2 + 1, n // 2
     assert subarray_sum([1, -1] * (n // 2), 0) == zeros * (zeros - 1) // 2 + ones * (ones - 1) // 2
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 20_000}
+
+
+def speed_case(n: int):
+    nums = [i % 3 - 1 for i in range(n)]
+    return lambda: subarray_sum(nums, 0)

@@ -17,3 +17,11 @@ def test_large_long_runs_of_ones():
         left_run, right_run = blocker, n - blocker - 1
         expected = left_run * (left_run + 1) // 2 + right_run * (right_run + 1) // 2
         assert num_subarray_product_less_than_k(nums, 2) == expected
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 30_000}
+
+
+def speed_case(n: int):
+    nums = [1] * n
+    return lambda: num_subarray_product_less_than_k(nums, 2)

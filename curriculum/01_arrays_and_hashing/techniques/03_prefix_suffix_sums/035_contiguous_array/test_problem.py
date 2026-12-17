@@ -21,3 +21,11 @@ def test_large_balanced_run_is_half_the_array():
     n = 100_000
     nums = [0] * (3 * n // 4) + [1] * (n // 4)
     assert find_max_length(nums) == n // 2
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    nums = [0] * (3 * n // 4) + [1] * (n // 4)
+    return lambda: find_max_length(nums)

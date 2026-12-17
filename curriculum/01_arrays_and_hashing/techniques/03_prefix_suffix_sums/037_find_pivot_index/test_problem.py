@@ -18,3 +18,11 @@ def test_large_pivot_is_the_last_index():
     for a in range(1, 1_000, 66):
         nums = [a, -a] * m + [a - 1_000]
         assert pivot_index(nums) == 2 * m
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 9_999}
+
+
+def speed_case(n: int):
+    nums = [7, -7] * ((n - 1) // 2) + [-993]
+    return lambda: pivot_index(nums)

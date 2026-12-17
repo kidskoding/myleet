@@ -25,3 +25,11 @@ def test_large_every_printable_character_once():
     printable = "".join(chr(c) for c in range(32, 127))
     s = "ab" * 12_000 + printable + "ab" * 12_952
     assert length_of_longest_substring(s) == len(printable)
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 50_000}
+
+
+def speed_case(n: int):
+    s = "".join(chr(32 + (i * 7) % 95) for i in range(n))
+    return lambda: length_of_longest_substring(s)

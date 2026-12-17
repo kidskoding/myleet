@@ -22,3 +22,12 @@ def test_large_wide_radius_on_constant_grids():
         mat = [[value] * size for _ in range(size)]
         expected = [[value * span[r] * span[c] for c in range(size)] for r in range(size)]
         assert matrix_block_sum(mat, k) == expected
+
+
+SPEED = {"expected": "O(m·n)", "growth": 1, "max_n": 800}
+
+
+def speed_case(n: int):
+    rows = n // 8
+    mat = [[(r * 31 + c * 17) % 100 + 1 for c in range(50)] for r in range(rows)]
+    return lambda: matrix_block_sum(mat, rows)

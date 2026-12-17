@@ -27,3 +27,13 @@ def test_large_rising_pairs_that_never_chain():
     for base in range(n, 0, -2):
         nums += [base, base + 1]
     assert increasing_triplet(nums) is False
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 200_000}
+
+
+def speed_case(n: int):
+    nums = []
+    for base in range(n, 0, -2):
+        nums += [base, base + 1]
+    return lambda: increasing_triplet(nums)

@@ -49,3 +49,20 @@ def test_large_many_random_picks():
     picks = [randomized_set.get_random() for _ in range(3 * n // 2)]
     assert all(0 < pick < n for pick in picks)
     assert len(set(picks)) > n // 4
+
+
+SPEED = {"expected": "O(1) per call", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    half = n // 2
+
+    def run():
+        randomized_set = RandomizedSet()
+        for value in range(half):
+            randomized_set.insert(value)
+        for value in range(half - 1, half - 1 - n // 2, -2):
+            randomized_set.get_random()
+            randomized_set.remove(value)
+
+    return run

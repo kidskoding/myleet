@@ -46,7 +46,7 @@ import { planSettings, readPrefs, updatePrefs } from "../../lib/prefs";
 import { signedIn } from "../../lib/account";
 import { appendEvent, loadDraft, readEvents, saveDraft, type Draft } from "../../lib/progress";
 import { failedTests } from "../../lib/mistakes";
-import { getRunner, PYODIDE_URL, stoppedOnLargeInput, type RunInput, type RunResult } from "../../lib/runner";
+import { getRunner, PYODIDE_URL, speedSpec, stoppedOnLargeInput, type RunInput, type RunResult, type SpeedVerdict } from "../../lib/runner";
 import type { TrainerApi } from "../../lib/trainer";
 import type { Mode, PatternDrill, Plan, ProblemFiles, ProblemMeta, State } from "../../lib/types";
 import type { ResultAttempt, ResultExtras } from "../../lib/ui/workspace-personal";
@@ -63,7 +63,7 @@ import { followUpCard } from "./follow-up";
 import { climb, ladderRung, renderLadder } from "./ladder";
 import { setupPanes, type Panes } from "./panes";
 import { fetchStatement, leetcodeSlug } from "./statement";
-import { agoText, buildStage, loadCard, renderResults, runningRows, runStage, testNames, type CaseRow, type LoadState } from "./tests-view";
+import { agoText, buildStage, loadCard, renderResults, runningRows, runStage, speedRow, testNames, type CaseRow, type LoadState } from "./tests-view";
 import { $, $$, announcer, closePopover, confirmPop, formatDateTime, formatDay, h, popover, toast } from "./ui";
 
 export interface WorkspaceReport {
@@ -187,6 +187,14 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   let timer: TimerState = idleTimer();
   let targetMs = (opts.targetSecs ?? meta.time_target_secs) * 1000;
   let lastRun: RunResult | null = null;
+  /** The speed check of the last green code, so Submit after a green Run doesn't time it twice. */
+  let speedSeen: { code: string; lang: string; v: SpeedVerdict | null } | null = null;
+  /** The last Submit's slow pass, for the result sheet. */
+  let slowPass: SpeedVerdict | null = null;
+  /** When the last tests came back, so the speed check's own time never counts toward the solve. */
+  let solvedAt = 0;
+  /** True while a green answer's speed check runs: a second press then stops only the check. */
+  let speedChecking = false;
   let lastFails: Failure[] = [];
   let ranAt = 0;
   let running = false;
@@ -645,6 +653,13 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   }
 
   async function run(submit: boolean) {
+    if (running && speedChecking) {
+      // The tests already passed, so a second press stops only the speed check.
+      speedChecking = false;
+      runner.dispose();
+      startPython();
+      return;
+    }
     if (running) {
       // A second press cancels: Python is restarted.
       runner.dispose();
@@ -666,12 +681,46 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       return;
     }
     const cases = submit ? [] : await runCases(code);
-    setRunning(false);
     showResults(r, code, cases, submit);
     const green = r.total > 0 && r.passed === r.total;
+    solvedAt = Date.now();
+    const speed = green ? await checkSpeed(code, submit) : null;
+    setRunning(false);
     if (!green) await attempt.failed(failedTests(r), submit ? "submit" : "run").catch(() => {});
-    if (submit) await finishSubmit(r, code, green);
+    if (submit) await finishSubmit(r, code, green, speed);
     else report("run", r);
+  }
+
+  /**
+   * Times a green answer on growing inputs and shows the finding under the results. Practice
+   * only: exams time the learner, not the code. Another language only when the expected time is
+   * at least linear, since its bridge copies the input on every call.
+   */
+  async function checkSpeed(code: string, submit: boolean): Promise<SpeedVerdict | null> {
+    if (exam) return null;
+    const f = files ?? (await filesP);
+    const growth = f ? (speedSpec(f.test)?.growth ?? null) : null;
+    if (!f || growth === null || (lang !== "python" && growth < 1)) return null;
+    const head = testsPanel.querySelector(".tsum");
+    const seen = speedSeen?.code === code && speedSeen.lang === lang ? speedSeen : null;
+    const row = seen ? null : speedRow("checking");
+    if (row) head?.after(row);
+    speedChecking = true;
+    const v = seen ? seen.v : await runner.speed({ test: f.test, code, ...foreign() });
+    const stopped = !speedChecking;
+    speedChecking = false;
+    if (stopped) {
+      row?.remove();
+      return null;
+    }
+    // Null here means the check couldn't finish, so the next press tries again.
+    if (v) speedSeen = { code, lang, v };
+    const out = v ? speedRow(v) : null;
+    if (row) row.replaceWith(...(out ? [out] : []));
+    else if (out) head?.after(out);
+    // On Submit the result sheet announces it.
+    if (v?.slow && !submit) announce(`Passed, but slower than ${v.expected}`);
+    return v;
   }
 
   function report(event: WorkspaceReport["event"], r: RunResult | null) {
@@ -692,7 +741,8 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     root.dispatchEvent(new CustomEvent("myleet:workspace-report", { detail: rep, bubbles: true }));
   }
 
-  async function finishSubmit(r: RunResult, code: string, green: boolean) {
+  async function finishSubmit(r: RunResult, code: string, green: boolean, speed: SpeedVerdict | null) {
+    slowPass = green && speed?.slow ? speed : null;
     if (!trainer) await trainerP;
     if (!trainer) {
       toast(toastSlot, "Couldn't record this attempt: progress storage didn't load. Your code is saved");
@@ -701,7 +751,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const before = trainer.states(events)[id];
     const snapshot = opts.snapshot?.({ problem: id, events, trainer }) ?? null;
     if (exam) {
-      await attempt.submit(r.passed, r.total, elapsedMs(timer, Date.now()));
+      await attempt.submit(r.passed, r.total, elapsedMs(timer, solvedAt));
       report("submit", r);
       // The diagnostic picks the next problem from this result.
       if (mode === "placement") location.href = backHref;
@@ -722,9 +772,9 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       }
       await attempt.submitFailing(r.passed, r.total);
     } else {
-      await attempt.submit(r.passed, r.total, elapsedMs(timer, Date.now()));
+      await attempt.submit(r.passed, r.total, elapsedMs(timer, solvedAt), speed ?? undefined);
     }
-    timer = stopTimer(timer, Date.now());
+    timer = stopTimer(timer, solvedAt);
     tick();
     if (attempt.id) void saveSnapshot(id, attempt.id, code).catch(() => {});
     unlocked = true;
@@ -851,6 +901,9 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     } else if (attempt.restarts > 0) {
       title = `Passed after a restart, ${clock}`;
       body = `A restart counts like a hint, so it goes back to level 1 and comes back ${back}`;
+    } else if (slowPass) {
+      title = `Passed, but slower than ${slowPass.expected}`;
+      body = `${slowPass.measured ? `Your code's time grew like ${slowPass.measured}` : "Your code's time grew faster than that"} as the input doubled. That counts like a hint, so it goes back to level 1 and comes back ${back}`;
     } else if (over) {
       title = `Passed, ${formatClock(elapsed - targetMs)} over target`;
       body = `Going over the ${Math.round(targetMs / 60_000)}-minute target counts like a hint, so it goes back to level 1 and comes back ${back}`;
@@ -869,8 +922,8 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const mastered = to >= 4 && from < 4 && green;
     let extras: ResultExtras | null = null;
     if (mode === "practice" && opts.resultExtras && trainer) {
-      const kind = !green ? "miss" : attempt.hints > 0 || attempt.peeks > 0 || attempt.restarts > 0 ? "hint" : over ? "over" : "clean";
-      const attemptFacts: ResultAttempt = { kind, passed: r.passed, total: r.total, failing: stripShared(lastFails.map((f) => f.test), r.tests.map((t) => t.name)), reviewDays: green && kind === "clean" ? days : 1, targetMins: Math.round(targetMs / 60_000) };
+      const kind = !green ? "miss" : attempt.hints > 0 || attempt.peeks > 0 || attempt.restarts > 0 ? "hint" : slowPass ? "slow" : over ? "over" : "clean";
+      const attemptFacts: ResultAttempt = { kind, passed: r.passed, total: r.total, failing: stripShared(lastFails.map((f) => f.test), r.tests.map((t) => t.name)), reviewDays: green && kind === "clean" ? days : 1, targetMins: Math.round(targetMs / 60_000), speed: slowPass ? { expected: slowPass.expected, measured: slowPass.measured } : null };
       // Capped so a slow plan build never delays the sheet.
       extras = await Promise.race([
         opts.resultExtras({ problem: id, events, trainer, snapshot, attempt: attemptFacts }).catch(() => null),
@@ -885,7 +938,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     // "What this changes" (diagnosis update) mounts here when the shared renderer is present.
     const changes = h("div", { class: "changes", "data-changes": "" });
     if (opts.renderChanges && trainer) opts.renderChanges(changes, { problem: id, events, trainer, before, after });
-    const clean = green && mode === "practice" && !over && attempt.hints === 0 && attempt.peeks === 0 && attempt.restarts === 0;
+    const clean = green && mode === "practice" && !over && attempt.hints === 0 && attempt.peeks === 0 && attempt.restarts === 0 && !slowPass;
     const followUp = clean && attempt.id ? followUpFor(attempt.id) : null;
     const lad = h("span", { class: "ladder" });
     // A pattern drill picks its own next problem, and says so when three clean passes end it.

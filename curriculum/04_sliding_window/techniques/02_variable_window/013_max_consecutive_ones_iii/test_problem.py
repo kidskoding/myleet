@@ -23,3 +23,11 @@ def test_longest_ones_all_zeros_no_flips():
 
 def test_large_alternating_bits():
     assert longest_ones([1, 0] * 50_000, 25_000) == 50_001
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    nums = [(i + 1) % 2 for i in range(n)]
+    return lambda: longest_ones(nums, n // 4)

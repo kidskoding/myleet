@@ -1,8 +1,10 @@
+import type { SpeedRaw } from "./speed";
 import type { BuildProgress, Completion, LoadStage, Position, RunInput, RunResult, Signature } from "./types";
 
 export type Request =
   | { id: number; type: "init"; indexURL: string; lib: Record<string, string> }
   | { id: number; type: "run"; input: RunInput }
+  | { id: number; type: "speed"; input: RunInput }
   | { id: number; type: "build"; input: RunInput }
   | { id: number; type: "complete"; pos: Position }
   | { id: number; type: "hover"; pos: Position }
@@ -11,6 +13,7 @@ export type Request =
 export interface Replies {
   init: null;
   run: RunResult;
+  speed: SpeedRaw;
   build: null;
   complete: Completion[];
   hover: string;

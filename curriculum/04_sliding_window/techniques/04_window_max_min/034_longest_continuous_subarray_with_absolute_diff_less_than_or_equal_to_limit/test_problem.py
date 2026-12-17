@@ -32,3 +32,12 @@ def test_longest_subarray_within_limit_single_element():
 def test_large_three_bands_that_cannot_join():
     nums = [6, 1] * 15_000 + [9, 4] * 20_000 + [12, 7] * 15_000
     assert longest_subarray_within_limit(nums, 5) == 40_000
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    half = n // 2
+    nums = [1 + i % 3 for i in range(half)] + [7 + i % 3 for i in range(n - half)]
+    return lambda: longest_subarray_within_limit(nums, 2)

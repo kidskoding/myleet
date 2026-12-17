@@ -24,3 +24,11 @@ def test_check_subarray_sum_run_of_zeros():
 def test_large_no_sum_reaches_k():
     n = 100_000
     assert check_subarray_sum([1] * n, n + 1) is False
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    nums = [1] * n
+    return lambda: check_subarray_sum(nums, n + 1)

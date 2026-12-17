@@ -50,7 +50,9 @@ pub mod mode {
     pub const DRILL: &str = "drill";
 }
 
-/// Data keys: test_run passed,total; passed elapsed_ms; say_aloud_checked item;
+/// Data keys: test_run passed,total; passed elapsed_ms, slow, expected (the speed check found
+/// the time growing faster than `expected`; `slow` names the growth it measured, or is `1`);
+/// say_aloud_checked item;
 /// hint_revealed penalty_ms (interview mode); tests_failed via, tests.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Event {

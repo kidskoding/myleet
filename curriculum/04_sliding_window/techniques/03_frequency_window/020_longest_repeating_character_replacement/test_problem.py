@@ -19,3 +19,11 @@ def test_character_replacement_no_budget():
 
 def test_large_alternating_letters():
     assert character_replacement("AB" * 30_000, 15_000) == 30_001
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 60_000}
+
+
+def speed_case(n: int):
+    s = "AB" * (n // 2)
+    return lambda: character_replacement(s, n // 4)

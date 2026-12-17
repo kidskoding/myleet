@@ -17,3 +17,12 @@ def test_interval_intersection_normal():
 
 def test_interval_intersection_empty_second():
     assert interval_intersection([[1, 3], [5, 9]], []) == []
+
+
+SPEED = {"expected": "O(n + m)", "growth": 1, "max_n": 1_000}
+
+
+def speed_case(n: int):
+    first = [[4 * i, 4 * i + 2] for i in range(n)]
+    second = [[4 * i + 1, 4 * i + 3] for i in range(n)]
+    return lambda: interval_intersection(first, second)

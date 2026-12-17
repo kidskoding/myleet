@@ -6,7 +6,8 @@ import { sentenceCase } from "./display";
 import { midSentence } from "./schedule";
 import type { Plan, SkillLevel } from "./types";
 
-export type ResultKind = "clean" | "hint" | "over" | "miss";
+/** `slow` passed every test, but the speed check found its time growing faster than expected. */
+export type ResultKind = "clean" | "hint" | "slow" | "over" | "miss";
 
 export interface ResultFacts {
   kind: ResultKind;
@@ -34,6 +35,8 @@ export interface ResultFacts {
   /** The company whose set leans on this technique, only when the plan says so. */
   company: string | null;
   daysLeft: number | null;
+  /** For a slow pass: the time the problem expects ("O(n)") and the growth measured, when it has a name. */
+  speed?: { expected: string; measured: string | null } | null;
   targetMins: number;
   now: Date;
 }
@@ -111,6 +114,16 @@ export function resultNote(f: ResultFacts): string | null {
       "A clean pass on a later day gets it moving again.",
       tie,
     ]);
+  }
+  if (f.kind === "slow" && f.speed) {
+    const { expected, measured } = f.speed;
+    const lead = measured
+      ? `It passes, but its time grew like ${measured} as the input doubled, and this problem expects ${expected}.`
+      : `It passes, but its time grew faster than the ${expected} this problem expects as the input doubled.`;
+    // Only a company the learner named gets this line, so the expectation is theirs.
+    const push = f.company ? `In a ${f.company} interview, expect to be asked for the ${expected} version${f.daysLeft && f.daysLeft > 0 && f.daysLeft <= 30 ? `, and yours is ${daysText(f.daysLeft)} away` : ""}.` : "";
+    if (f.guest) return join([lead, "So it doesn't count as a clean pass yet.", account, push]);
+    return join([lead, `That counts like a hint, so it comes back ${when} for a faster approach.`, push]);
   }
   if (f.kind === "over") {
     if (f.guest) return join([`You got the right answer, but past the ${f.targetMins}-minute target, so it counts like a hint.`, account]);

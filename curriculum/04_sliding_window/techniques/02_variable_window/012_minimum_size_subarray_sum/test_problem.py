@@ -20,3 +20,11 @@ def test_min_sub_array_len_no_valid_subarray():
 def test_large_dense_block_in_the_middle():
     nums = [1] * 40_000 + [2] * 20_000 + [1] * 40_000
     assert min_sub_array_len(40_000, nums) == 20_000
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    nums = [i % 3 + 1 for i in range(n)]
+    return lambda: min_sub_array_len(n, nums)

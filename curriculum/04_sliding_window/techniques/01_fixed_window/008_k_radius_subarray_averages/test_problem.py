@@ -22,3 +22,11 @@ def test_large_alternating_values():
     low = 100_000 * k // width
     middle = [high if (i - k) % 2 == 0 else low for i in range(k, n - k)]
     assert get_averages(nums, k) == [-1] * k + middle + [-1] * k
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    nums = [(i * 7_919) % 1_001 for i in range(n)]
+    return lambda: get_averages(nums, n // 4)

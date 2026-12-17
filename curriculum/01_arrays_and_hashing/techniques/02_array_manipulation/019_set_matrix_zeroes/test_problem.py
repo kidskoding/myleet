@@ -29,3 +29,11 @@ def test_set_zeroes_single_row():
     matrix = [[1, 0, 3]]
     set_zeroes(matrix)
     assert matrix == [[0, 0, 0]]
+
+
+SPEED = {"expected": "O(m·n)", "growth": 2, "max_n": 200}
+
+
+def speed_case(n: int):
+    matrix = [[0 if (i + j) % 3 == 0 else i * n + j + 1 for j in range(n)] for i in range(n)]
+    return lambda: set_zeroes(matrix)

@@ -19,3 +19,11 @@ def test_large_best_block_among_negatives():
     nums[20_000:21_000] = [2] * 1_000
     nums[60_000:60_500] = [3] * 500
     assert max_subarray(nums) == 2_000
+
+
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 100_000}
+
+
+def speed_case(n: int):
+    nums = [(i * 7919) % 20_001 - 10_000 for i in range(n)]
+    return lambda: max_subarray(nums)

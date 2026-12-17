@@ -1,7 +1,8 @@
 // One attempt at a problem, recorded as events.jsonl lines the same way the Rust trainer
 // did: `opened` on the first real action, `hint_revealed`, `solution_peeked`,
 // `say_aloud_checked`, `timer_restarted`, and on Submit `test_run` then `passed`
-// (with `elapsed_ms`) or, after a confirm, `gave_up`. A Run or Submit with failing tests
+// (with `elapsed_ms`, plus `slow` and `expected` when the speed check flagged it) or, after a
+// confirm, `gave_up`. A Run or Submit with failing tests
 // also records `tests_failed` with the tests that failed for the first time in this
 // attempt; Run records nothing else.
 //
@@ -103,14 +104,19 @@ export class Attempt {
     await this.write("tests_failed", { via, tests: testsValue(fresh) });
   }
 
-  /** Submit's run. Returns true when this attempt now records a pass. */
-  async submit(passed: number, total: number, elapsedMs: number): Promise<boolean> {
+  /**
+   * Submit's run. Returns true when this attempt now records a pass. `slow` is the speed
+   * check's finding on a pass that grew faster than expected, which keeps it from counting
+   * as clean (`crates/core/src/mistakes.rs`).
+   */
+  /** `speed` is the speed check's verdict when one ran: `expected` marks a checked pass, `slow` a slow one. */
+  async submit(passed: number, total: number, elapsedMs: number, speed?: { slow: boolean; expected: string; measured: string | null }): Promise<boolean> {
     await this.open();
     await this.write("test_run", { passed: String(passed), total: String(total) });
     const green = total > 0 && passed === total;
     if (!green || this.exam || this.end) return false;
     this.end = "passed";
-    await this.write("passed", { elapsed_ms: String(Math.round(elapsedMs)) });
+    await this.write("passed", { elapsed_ms: String(Math.round(elapsedMs)), ...(speed ? { expected: speed.expected } : {}), ...(speed?.slow ? { slow: speed.measured ?? "1" } : {}) });
     return true;
   }
 

@@ -59,7 +59,7 @@ impl Cause {
     pub fn happened(self) -> &'static str {
         match self {
             Cause::CantStart => "stalled before a test passed",
-            Cause::WrongApproach => "needed a hint or a restart to find the approach",
+            Cause::WrongApproach => "missed the intended approach",
             Cause::EdgeCases => "failed on edge cases",
             Cause::TooSlow => "ran over the time target",
             Cause::Forgetting => "slipped after an earlier clean pass",
@@ -372,7 +372,7 @@ pub fn classify(a: &Attempt, target: SignedDuration, r: Runs) -> Option<Cause> {
             Some(Cause::EdgeCases)
         }
         Outcome::Fail => Some(Cause::WrongApproach),
-        Outcome::Pass if a.hints > 0 || a.peeks > 0 => Some(Cause::WrongApproach),
+        Outcome::Pass if a.hints > 0 || a.peeks > 0 || a.slow => Some(Cause::WrongApproach),
         Outcome::Pass if a.elapsed >= target => Some(Cause::TooSlow),
         _ => None,
     }
@@ -396,6 +396,9 @@ pub fn score(a: &Attempt, target: SignedDuration, r: Runs) -> f64 {
     }
     if a.restarts > 0 {
         s -= 0.1;
+    }
+    if a.slow {
+        s -= 0.3;
     }
     if a.elapsed >= target {
         s -= 0.2;
@@ -517,6 +520,10 @@ fn mark_of(s: &Scored) -> (Mark, String) {
             };
             (Mark::Hint, what.to_string())
         }
+        Outcome::Pass if a.slow => (
+            Mark::Hint,
+            "passed, but was slower than expected on big inputs".to_string(),
+        ),
         Outcome::Pass if a.elapsed >= target => (
             Mark::Over,
             format!("{} min against {}", mins(a.elapsed), mins(target)),
@@ -846,7 +853,7 @@ fn actions(
                     )
                 } else {
                     format!(
-                        "{} of {} attempts needed a hint or a restart",
+                        "{} of {} attempts missed the intended approach",
                         e.wrong_approach, e.attempts
                     )
                 };
@@ -1006,6 +1013,9 @@ pub fn feedback(
         let t = target_of(p);
         if a.hints > 0 || a.peeks > 0 {
             "It passed with help, so it counts toward the approach, not as a clean pass."
+                .to_string()
+        } else if a.slow {
+            "It passed, but its time grew faster than the problem expects, so it counts toward the approach, not as a clean pass."
                 .to_string()
         } else {
             format!(
