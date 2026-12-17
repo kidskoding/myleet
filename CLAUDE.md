@@ -163,7 +163,27 @@ Run `just ci` (everything) before a push that touches more than one area. Run th
 
 ## Designing UI
 
-Every UI change, however small, goes through the design skills before it ships: `impeccable` (critique and polish, plus its `impeccable detect` scan) and an independent `design-critic` review, with `apple-design` for motion and `design-taste-frontend` for new surfaces. Look at the rendered result at desktop and phone width before committing; the bar is Stripe and Linear polish in Catppuccin, with no italics.
+Every UI change, however small, goes through the design skills before it ships. The bar is Stripe and Linear polish in Catppuccin, with no italics, built from the tokens in `web/src/styles/tokens.css`. A screen that reads as generic AI output has failed, even when it works.
+
+Pick the skill by the job, and invoke it before writing UI code:
+
+| Job                                                                  | Skill                                                 |
+| -------------------------------------------------------------------- | ----------------------------------------------------- |
+| Change or polish an existing screen (Today, Plan, workspace, Skills) | `impeccable`, including its `impeccable detect` scan  |
+| A new app screen or component                                        | `frontend-design`                                     |
+| A new marketing page (landing, How it works, About)                  | `hallmark`, or `design-taste-frontend`                |
+| Motion, sheets, drawers, transitions                                 | `apple-design`                                        |
+| Review before committing                                             | an independent `design-critic` agent, on every change |
+
+Before committing, check all of these:
+
+- The copy is real myleet copy from the code and data (problem names, the ladder, time targets), and it passed `humanizer`.
+- None of the generated-page tells: identical rounded cards with the same soft shadow, gradient washes, tracked all-caps eyebrow labels, 01/02/03 markers on things that aren't a sequence, a fade-up on every section, "→" on every link.
+- Every state exists: loading, empty, error, a guest with no history, a long problem title, one item and many items.
+- You rendered it with `just dev` and looked at it at 1440 and 390 wide, including focus states, contrast and reduced motion.
+- `impeccable` and `design-critic` findings are fixed, and you looked again after fixing them.
+
+For anything bigger than a one-line tweak, the `design-pass` workflow runs that whole loop with separate agents (see the global design rule). Here, give it a clean worktree off master as `workdir`, never the main folder, which often holds other sessions' unsaved work. Its render step serves the site with `just dev` on localhost:8787, signed in as the demo learner.
 
 ## Writing for people
 
