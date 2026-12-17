@@ -25,7 +25,7 @@ def test_move_zeroes_no_zeroes():
     assert nums == [1, 2, 3]
 
 
-SPEED = {"expected": "O(n)", "growth": 1, "max_n": 10_000}
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 200_000}
 
 
 def speed_case(n: int):

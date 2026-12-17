@@ -27,7 +27,7 @@ def test_remove_duplicates_with_dupes():
     assert nums[:k] == [0, 1, 2, 3, 4]
 
 
-SPEED = {"expected": "O(n)", "growth": 1, "max_n": 30_000}
+SPEED = {"expected": "O(n)", "growth": 1, "max_n": 200_000}
 
 
 def speed_case(n: int):
