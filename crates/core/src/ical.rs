@@ -92,13 +92,12 @@ pub fn summary(s: &Session) -> String {
 pub fn description(s: &Session, site: &str) -> String {
     let mut desc = Vec::new();
     for it in &s.items {
-        desc.push(format!(
-            "{}: {} ({} min) - {}",
-            label(it.kind),
-            it.title,
-            it.minutes,
-            it.reason
-        ));
+        // A note's title already says "Read:" or "Re-read:".
+        let what = match it.kind {
+            ItemKind::Note => it.title.clone(),
+            k => format!("{}: {}", label(k), it.title),
+        };
+        desc.push(format!("{what} ({} min) - {}", it.minutes, it.reason));
         desc.push(match (&it.problem, it.kind) {
             (Some(id), _) => format!("{site}/p/{id}"),
             (None, ItemKind::Mock) => format!("{site}/mock"),
@@ -181,6 +180,36 @@ pub(crate) mod tests {
     use super::*;
     use crate::planner::{self, Settings};
     use crate::testutil::{chicago, good_catalog};
+
+    #[test]
+    fn a_note_keeps_its_own_read_label() {
+        let item = |kind, title: &str| crate::planner::PlanItem {
+            kind,
+            tag: crate::planner::Tag::New,
+            problem: None,
+            title: title.into(),
+            technique: None,
+            minutes: 10,
+            reason: "Why".into(),
+            note: None,
+            chips: vec![],
+        };
+        let s = Session {
+            id: "2026-12-17-1".into(),
+            start_ms: 0,
+            end_ms: 0,
+            minutes: 20,
+            title: "Sequence DP".into(),
+            items: vec![
+                item(ItemKind::Note, "Read: Sequence DP"),
+                item(ItemKind::Note, "Re-read: Grid DFS"),
+            ],
+            moved_from: None,
+        };
+        let d = description(&s, "https://myleet.dev");
+        assert!(d.starts_with("Read: Sequence DP (10 min) - Why\n"), "{d}");
+        assert!(d.contains("\nRe-read: Grid DFS (10 min)"), "{d}");
+    }
 
     /// A strict reader for what `render` must produce: CRLF lines of at most 75
     /// octets, balanced components, required properties, valid UTC times, and no
