@@ -1,6 +1,7 @@
 // The interviewer follow-up card on the result sheet after a clean pass: one question, three
 // or four answers, and a Skip. Answering never blocks Next; a miss brings the problem back.
-import { missedNote, shuffled, verdict, type FollowUpResult } from "../../lib/follow-up";
+import { shuffled, type FollowUpResult } from "../../lib/follow-up";
+import { followUpMissNote, followUpVerdict } from "../../lib/sheet-note";
 import type { FollowUp, FollowUpPick } from "../../lib/types";
 import { icon } from "./icons";
 import { h } from "./ui";
@@ -10,9 +11,8 @@ export interface FollowUpCardOptions {
   pick: FollowUpPick;
   /** Orders the choices; the attempt id, so the order holds for this attempt. */
   seed: string;
-  /** Records the answer and resolves to the review date it leads to, if any. */
+  /** Records the answer and resolves to the earlier review date a miss leads to, if any. */
   record(result: FollowUpResult): Promise<string | null>;
-  announce(text: string): void;
   /** Called after Skip removes the card, to put focus back on the sheet. */
   onSkip(): void;
 }
@@ -57,12 +57,11 @@ export function followUpCard(o: FollowUpCardOptions): HTMLElement {
       opts.find((c) => c.el === chosen)!.mark.innerHTML = icon("x", 14);
     }
     skip.remove();
-    const line = verdict(f, right);
+    // The sheet is a polite live region, so these lines are read out as they land.
+    const line = followUpVerdict(f.why, right);
     result.replaceChildren(h("p", { class: "fu-verdict" }, line));
     const due = await o.record(right ? "right" : "missed").catch(() => null);
-    const next = right ? null : missedNote(due);
-    if (next) result.append(h("p", { class: "fu-next" }, next));
-    o.announce(next ? `${line}. ${next}` : line);
+    if (!right) result.append(h("p", { class: "fu-next" }, followUpMissNote(due)));
   }
 
   async function skipIt() {

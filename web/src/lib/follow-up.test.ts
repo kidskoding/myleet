@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { missedNote, shuffled, verdict } from "./follow-up";
+import { askedOn, shuffled } from "./follow-up";
+import { followUpMissNote, followUpVerdict } from "./sheet-note";
 import type { FollowUp } from "./types";
 
 const F: FollowUp = {
@@ -23,14 +24,27 @@ describe("shuffled", () => {
   });
 });
 
+describe("askedOn", () => {
+  it("finds a follow-up already recorded on this attempt and nothing else", () => {
+    const events = [
+      '{"t":"2026-12-16T10:00:00Z","kind":"passed","problem":"two-sum","attempt":"a1","mode":"practice"}',
+      "not json",
+      '{"t":"2026-12-16T10:01:00Z","kind":"follow_up","problem":"two-sum","attempt":"a1","mode":"practice","data":{"id":"sorted","result":"missed"}}',
+    ].join("\n");
+    expect(askedOn(events, "a1")).toBe(true);
+    expect(askedOn(events, "a2")).toBe(false);
+    expect(askedOn("", "a1")).toBe(false);
+  });
+});
+
 describe("copy", () => {
   it("says right or not, then why, with no trailing period", () => {
-    expect(verdict(F, true)).toBe("That's right. Sorted input lets two pointers meet in the middle with no extra space");
-    expect(verdict(F, false)).toMatch(/^Not quite\. Sorted input/);
+    expect(followUpVerdict(F.why, true)).toBe("That's right. Sorted input lets two pointers meet in the middle with no extra space");
+    expect(followUpVerdict(F.why, false)).toMatch(/^Not quite\. Sorted input/);
   });
 
-  it("names the review date after a miss when there is one", () => {
-    expect(missedNote("Dec 20")).toBe("This problem comes back for review on Dec 20, and you'll get this question again after a clean pass");
-    expect(missedNote(null)).toBe("You'll get this question again after your next clean pass");
+  it("names the earlier review date after a miss when there is one", () => {
+    expect(followUpMissNote("Dec 20")).toBe("Your next review moves up to Dec 20, and you'll get this question again after a clean pass");
+    expect(followUpMissNote(null)).toBe("You'll get this question again after your next clean pass");
   });
 });

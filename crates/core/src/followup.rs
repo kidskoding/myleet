@@ -94,7 +94,8 @@ pub fn results(events: &[Event]) -> Vec<Answered<'_>> {
     out
 }
 
-/// Problems whose latest follow-up answer was a miss, with when it was missed.
+/// Problems whose latest answered (not skipped) follow-up was a miss, with when it was
+/// missed. `pick` reads answers the same way, so the missed question is the one asked next.
 pub fn missed(events: &[Event]) -> HashMap<String, Timestamp> {
     let mut latest: HashMap<&str, Answered<'_>> = HashMap::new();
     for r in results(events) {
@@ -172,12 +173,15 @@ pub fn pick(
         leans,
         now,
     } = *l;
+    // A skip says nothing about whether they know it, so it never hides an earlier answer.
     let mut last: HashMap<&str, Answered<'_>> = HashMap::new();
     for r in results(events)
         .into_iter()
         .filter(|r| r.problem == problem.id)
     {
-        last.insert(r.id, r);
+        if r.answer != Answer::Skipped || !last.contains_key(r.id) {
+            last.insert(r.id, r);
+        }
     }
     let module_index = |id: &str| c.modules.iter().position(|m| m.id == id);
     let weak = |m: usize| {
@@ -333,6 +337,14 @@ mod tests {
             pick_for(&evs, &fus, &Leans::new(), &Profile::default()).id,
             "stream"
         );
+        // Skipping a missed question doesn't let a fresh one jump ahead of it.
+        let evs = [
+            answered(day(10), "two-sum", "stream", Answer::Missed),
+            answered(day(13), "two-sum", "stream", Answer::Skipped),
+        ];
+        let p = pick_for(&evs, &fus, &Leans::new(), &Profile::default());
+        assert_eq!(p.id, "stream");
+        assert!(p.because.unwrap().starts_with("You missed this question"));
     }
 
     #[test]

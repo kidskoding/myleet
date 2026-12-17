@@ -26,5 +26,4 @@ choices = [
   "Windows only work on strings",
 ]
 why = "A window needs every new element to push the sum the same way, and negative numbers break that"
-module = "sliding_window"
 habit = "negatives"

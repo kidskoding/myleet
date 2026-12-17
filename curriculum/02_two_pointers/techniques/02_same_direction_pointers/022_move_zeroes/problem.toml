@@ -8,14 +8,14 @@ hints = []
 prompt = ""
 
 [[follow_ups]]
-id = "fewer-writes"
-ask = "What if writing to the array is expensive and you want as few writes as you can?"
+id = "any-value"
+ask = "What if you have to move every copy of some value val to the end instead, still in place and in order?"
 choices = [
-  "Swap only when the two indexes differ",
-  "Copy nonzeros forward, then fill in zeros",
-  "Sort with zeros last",
+  "Run the same pass, comparing each number with val instead of 0",
+  "Sort the array so every copy of val lands together",
+  "Keep a hash map of where each copy of val sits",
 ]
-why = "Numbers already in place never get touched, while copying and filling writes every slot"
+why = "Nothing in the pass depends on the value being 0, so the write pointer keeps every other number in order and the tail gets filled with val"
 
 [[follow_ups]]
 id = "keep-order"

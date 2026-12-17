@@ -1,5 +1,6 @@
-// The interviewer follow-up on the result sheet: which order its choices show in, and what
-// the sheet says once it's answered. The question itself is picked in crates/core/src/followup.rs.
+// The interviewer follow-up on the result sheet: which order its choices show in, and whether
+// this attempt already had one. The question is picked in crates/core/src/followup.rs, and the
+// lines the sheet shows once it's answered live in sheet-note.ts.
 import type { FollowUp } from "./types";
 
 export type FollowUpResult = "right" | "missed" | "skipped";
@@ -29,15 +30,15 @@ export function shuffled(f: FollowUp, seed: string): Choice[] {
   return out;
 }
 
-/** The line under the choices once one is picked, ending without a period like all UI text. */
-export function verdict(f: FollowUp, right: boolean): string {
-  const why = f.why.replace(/\.$/, "");
-  return `${right ? "That's right" : "Not quite"}. ${why}`;
-}
-
-/** What a miss changes. `due` is the review date after it, `null` for a guest or a problem off the schedule. */
-export function missedNote(due: string | null): string {
-  return due
-    ? `This problem comes back for review on ${due}, and you'll get this question again after a clean pass`
-    : "You'll get this question again after your next clean pass";
+/** Whether `attempt` already had a follow-up, so submitting the same pass again can't re-ask it. */
+export function askedOn(events: string, attempt: string): boolean {
+  return events.split("\n").some((l) => {
+    if (!l.includes('"follow_up"')) return false;
+    try {
+      const e = JSON.parse(l) as { kind?: string; attempt?: string };
+      return e.kind === "follow_up" && e.attempt === attempt;
+    } catch {
+      return false;
+    }
+  });
 }

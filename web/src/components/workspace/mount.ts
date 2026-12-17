@@ -57,6 +57,7 @@ import { companyPracticeContext, type PracticeContext } from "../../lib/practice
 import { ROUTES, skillHref } from "../../lib/routes";
 import { sentenceCase } from "../../lib/display";
 import { drillKey, drillLine, drillNextHref, isRunning, PATTERN_PARAM, streakSentence, streakText } from "../../lib/pattern-drill";
+import { askedOn } from "../../lib/follow-up";
 import { icon } from "./icons";
 import { followUpCard } from "./follow-up";
 import { climb, ladderRung, renderLadder } from "./ladder";
@@ -956,7 +957,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   /** The interviewer follow-up after a clean pass, or null when the problem has none to ask now. */
   function followUpFor(attemptId: string): HTMLElement | null {
     const asks = files?.follow_ups;
-    if (!trainer || !asks?.length) return null;
+    if (!trainer || !asks?.length || askedOn(events, attemptId)) return null;
     const t = trainer;
     try {
       const pick = t.followUp(events, id, asks, planSettings());
@@ -967,11 +968,11 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
         pick,
         seed: attemptId,
         record: async (result) => {
+          const was = t.states(events)[id]?.due_ms;
           events = await appendEvent(t.eventLine({ kind: "follow_up", problem: id, attempt: attemptId, mode: "practice", data: { id: f.id, result } }));
           const due = result === "missed" && signedIn() ? t.states(events)[id]?.due_ms : null;
-          return due ? formatDay(due) : null;
+          return due && (!was || due < was) ? formatDay(due) : null;
         },
-        announce,
         onSkip: () => resultSlot.querySelector<HTMLElement>(".acts .btn-primary")?.focus({ preventScroll: true }),
       });
     } catch {
