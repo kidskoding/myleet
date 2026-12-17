@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { memoryStorage } from "./memory-storage";
 import { appendEvent, clearEvents, readEvents, resetProgressStore, type PutOutcome, type RemoteProgress, type SyncTransport } from "./progress";
-import { clearDevice, createSyncer, decideLater, deferredMerge, discardDeviceAndPull, firstSync, isLinked, mergeIntoAccount, signOutDevice, unlinkDevice } from "./sync";
+import { awaitingFirstPull, clearDevice, createSyncer, decideLater, deferredMerge, discardDeviceAndPull, firstSync, isLinked, mergeIntoAccount, signOutDevice, unlinkDevice } from "./sync";
 
 const ev = (t: string, problem = "two-sum") => JSON.stringify({ t, kind: "passed", problem, attempt: t, mode: "practice" });
 const A = ev("2026-11-14T10:00:00Z");
@@ -42,7 +42,9 @@ describe("first sign-in", () => {
 
   it("pulls quietly when this device has nothing", async () => {
     const { transport } = fakeServer({ events_jsonl: `${C}\n`, version: 3 });
+    expect(awaitingFirstPull("u1")).toBe(true);
     expect(await firstSync(transport, "u1")).toEqual({ kind: "synced" });
+    expect(awaitingFirstPull("u1")).toBe(false);
     expect(await readEvents()).toContain("contains-duplicate");
   });
 

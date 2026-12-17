@@ -2,6 +2,7 @@
 import { editGoalsLabel, editGoalsLink } from "../lib/ui/goals-editor";
 import { navigate } from "astro:transitions/client";
 import { cachedMe } from "../lib/account";
+import { awaitingFirstPull } from "../lib/sync";
 import { signedIn } from "../lib/account";
 import { signupHref } from "../lib/access";
 import { moduleOneStart, topicOf } from "../lib/diagnostic";
@@ -682,11 +683,28 @@ function sinceLast(c: Ctx, evs: Ev[], mocks: MockResult[]): { text: string; topi
   return line;
 }
 
+/** Longest Today keeps its loading skeleton for an account's first pull before painting what it has. */
+const PULL_WAIT_MS = 8000;
+let pullWaitOver = false;
+let pullTimer: ReturnType<typeof setTimeout> | undefined;
+
+function waitingForPull(): boolean {
+  const id = cachedMe()?.user.id;
+  if (!id || pullWaitOver || !awaitingFirstPull(id)) return false;
+  pullTimer ??= setTimeout(() => {
+    pullWaitOver = true;
+    void refresh();
+  }, PULL_WAIT_MS);
+  return true;
+}
+
 function paint(c: Ctx): void {
   const main = $("[data-today-main]");
   const aside = $("[data-today-aside]");
   if (!main || !aside) return;
   if (!signedIn()) return paintGuest(c, main, aside);
+  // Until a switched-in account's history arrives, the loading skeleton stays rather than a first-run welcome.
+  if (!c.sample && c.events.trim() === "" && waitingForPull()) return;
   const prefs = readPrefs();
   const planned = c.plan?.days[0]?.minutes ?? 0;
   const budget = readBudget(c.now, planned > 0);
@@ -1189,6 +1207,10 @@ setInterval(paintMock, 60_000);
 document.addEventListener("astro:page-load", () => void init());
 window.addEventListener("myleet:auth", () => void init());
 for (const ev of ["myleet:synced", "myleet:progress", "myleet:prefs"]) addEventListener(ev, () => void refresh());
+addEventListener("myleet:sync-failed", () => {
+  pullWaitOver = true;
+  void refresh();
+});
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") paintMock();
   if (document.visibilityState === "visible" && ctx && localDay(ctx.now) !== localDay()) void refresh();

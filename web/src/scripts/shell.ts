@@ -291,6 +291,8 @@ async function scheduleReminder(): Promise<void> {
 
 /** Pages that would sit half empty before setup; a new or reset account goes to onboarding instead, as after sign-up. */
 const SETUP_FIRST: string[] = [ROUTES.today, ROUTES.plan, ROUTES.progress];
+/** Set on the page a sign-in lands on, where the cached account can still be the one signed in before. */
+let signInLanding = new URLSearchParams(location.search).has("signed_in");
 function routeToSetup(me: Me | null): boolean {
   if (!me || !SETUP_FIRST.includes(location.pathname.replace(/\/$/, "")) || !needsSetup(me, readPrefs().plan.onboarded)) return false;
   void navigate(ROUTES.onboarding, { history: "replace" });
@@ -366,7 +368,10 @@ async function keepNudge(): Promise<void> {
 }
 
 function onPage(): void {
-  if (routeToSetup(cachedMe())) return;
+  const landing = signInLanding;
+  signInLanding = false;
+  // bootAccount routes a fresh sign-in once /api/me answers, so a stale cached account can't send it to setup.
+  if (!landing && routeToSetup(cachedMe())) return;
   paintAccount(cachedMe());
   if (!cachedMe()) setTimeout(() => void keepNudge(), 2500);
   paintNav();
