@@ -521,7 +521,7 @@ fn mark_of(s: &Scored) -> (Mark, String) {
             (Mark::Hint, what.to_string())
         }
         Outcome::Pass if a.slow => (
-            Mark::Over,
+            Mark::Hint,
             "passed, but was slower than expected on big inputs".to_string(),
         ),
         Outcome::Pass if a.elapsed >= target => (

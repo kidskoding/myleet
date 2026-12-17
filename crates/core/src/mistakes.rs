@@ -22,7 +22,7 @@ use crate::progress::{Event, kind};
 pub const TESTS: &str = "tests";
 /// Data on a `passed` event when the speed check found the answer's time growing faster
 /// than the problem expects: the growth it measured ("O(n²)"), or `1` when it fell between
-/// the names. `EXPECTED` holds the problem's own ("O(n)").
+/// the names. `EXPECTED` holds the problem's own ("O(n)") on every pass the check ran on.
 pub const SLOW: &str = "slow";
 pub const EXPECTED: &str = "expected";
 
@@ -459,12 +459,15 @@ pub fn profile(events: &[Event], now: Timestamp) -> Profile {
             s.fixed &= fixed;
         }
     }
-    // A slow pass is fixed once a later pass of the same problem clears the speed check.
+    // A slow pass is fixed once a later pass of the same problem clears the speed check. Only a
+    // checked pass carries `EXPECTED`: exams, imports and other languages skip the check.
     let mut clean_after: HashMap<&str, Timestamp> = HashMap::new();
-    for e in events
-        .iter()
-        .filter(|e| e.kind == kind::PASSED && !e.data.contains_key(SLOW) && e.time <= now)
-    {
+    for e in events.iter().filter(|e| {
+        e.kind == kind::PASSED
+            && e.data.contains_key(EXPECTED)
+            && !e.data.contains_key(SLOW)
+            && e.time <= now
+    }) {
         let t = clean_after.entry(e.problem.as_str()).or_insert(e.time);
         *t = (*t).max(e.time);
     }
@@ -750,10 +753,15 @@ mod tests {
         );
     }
 
-    fn slow_pass(problem: &str, attempt: &str, day: i64) -> Event {
+    fn checked_pass(problem: &str, attempt: &str, day: i64) -> Event {
         let mut e = pass(problem, attempt, day);
-        e.data.insert(SLOW.into(), "O(n²)".into());
         e.data.insert(EXPECTED.into(), "O(n)".into());
+        e
+    }
+
+    fn slow_pass(problem: &str, attempt: &str, day: i64) -> Event {
+        let mut e = checked_pass(problem, attempt, day);
+        e.data.insert(SLOW.into(), "O(n²)".into());
         e
     }
 
@@ -763,8 +771,9 @@ mod tests {
         let events = [
             slow_pass("two-sum", "a1", 3),
             slow_pass("contains-duplicate", "a2", 2),
-            pass("contains-duplicate", "a3", 1),
-            pass("valid-anagram", "a4", 1),
+            checked_pass("contains-duplicate", "a3", 1),
+            pass("two-sum", "a4", 1),
+            pass("valid-anagram", "a5", 1),
         ];
         let p = profile(&events, now);
         let h = p.get(Habit::SlowPass).expect("slow pass habit");

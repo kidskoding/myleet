@@ -109,13 +109,14 @@ export class Attempt {
    * check's finding on a pass that grew faster than expected, which keeps it from counting
    * as clean (`crates/core/src/mistakes.rs`).
    */
-  async submit(passed: number, total: number, elapsedMs: number, slow?: { expected: string; measured: string | null }): Promise<boolean> {
+  /** `speed` is the speed check's verdict when one ran: `expected` marks a checked pass, `slow` a slow one. */
+  async submit(passed: number, total: number, elapsedMs: number, speed?: { slow: boolean; expected: string; measured: string | null }): Promise<boolean> {
     await this.open();
     await this.write("test_run", { passed: String(passed), total: String(total) });
     const green = total > 0 && passed === total;
     if (!green || this.exam || this.end) return false;
     this.end = "passed";
-    await this.write("passed", { elapsed_ms: String(Math.round(elapsedMs)), ...(slow ? { slow: slow.measured ?? "1", expected: slow.expected } : {}) });
+    await this.write("passed", { elapsed_ms: String(Math.round(elapsedMs)), ...(speed ? { expected: speed.expected } : {}), ...(speed?.slow ? { slow: speed.measured ?? "1" } : {}) });
     return true;
   }
 

@@ -18,6 +18,8 @@ call. The engine only measures; the verdict is decided in TypeScript (`speed.ts`
 
 import gc
 import time
+from collections.abc import Callable
+from types import ModuleType
 
 START = 32
 # Stop climbing once one call takes this long: a slow answer has shown its curve by then.
@@ -34,7 +36,7 @@ BATCH_VALUES = 400_000
 ROUNDS = 3
 
 
-def _time_batch(case, n, reps):
+def _time_batch(case: Callable[[int], Callable[[], object]], n: int, reps: int) -> float:
     calls = [case(n) for _ in range(reps)]
     enabled = gc.isenabled()
     gc.disable()
@@ -48,13 +50,13 @@ def _time_batch(case, n, reps):
             gc.enable()
 
 
-def _measure(case, n, deadline):
+def _measure(case: Callable[[int], Callable[[], object]], n: int, deadline: float) -> float:
     """The fastest of a few samples of one call at size `n`, in seconds."""
     reps = 1
-    best = None
+    best = float("inf")
     for _ in range(ROUNDS):
         dt = _time_batch(case, n, reps)
-        best = dt if best is None else min(best, dt)
+        best = min(best, dt)
         if dt > SLOW_CALL / 2 or time.perf_counter() > deadline:
             break
         if dt * reps < MIN_BATCH:
@@ -63,7 +65,7 @@ def _measure(case, n, deadline):
     return best
 
 
-def check(module):
+def check(module: ModuleType) -> dict[str, object] | None:
     """`{"spec": SPEED, "points": [[n, seconds], ...], "error": str | None}`, or None when
     the problem has no speed check."""
     spec = getattr(module, "SPEED", None)
@@ -73,8 +75,8 @@ def check(module):
     max_n = int(spec.get("max_n", 0))
     start = time.perf_counter()
     deadline = start + BUDGET
-    points = []
-    error = None
+    points: list[list[float]] = []
+    error: str | None = None
     n = min(START, max_n)
     while n <= max_n:
         if len(points) >= 2:

@@ -10,6 +10,12 @@ export interface SpeedSpec {
   max_n: number;
 }
 
+/** The `SPEED` line of a problem's tests, read without running them, or null when it has none. */
+export function speedSpec(test: string): Pick<SpeedSpec, "expected" | "growth"> | null {
+  const m = /^SPEED = \{"expected":\s*"([^"]+)",\s*"growth":\s*([\d.]+)/m.exec(test);
+  return m ? { expected: m[1]!, growth: Number(m[2]) } : null;
+}
+
 export interface SpeedRaw {
   spec: SpeedSpec;
   /** `[n, seconds]` per size, smallest first. */

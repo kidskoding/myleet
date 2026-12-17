@@ -1,10 +1,10 @@
 import type { Replies, Request, Response } from "./protocol";
 import { LANGS } from "../langs";
-import { speedVerdict, type SpeedVerdict } from "./speed";
+import { speedSpec, speedVerdict, type SpeedVerdict } from "./speed";
 import type { BuildProgress, Completion, LoadProgress, Position, RunInput, RunResult, Signature } from "./types";
 
 export * from "./types";
-export { speedVerdict, type SpeedRaw, type SpeedVerdict } from "./speed";
+export { speedSpec, speedVerdict, type SpeedRaw, type SpeedVerdict } from "./speed";
 export { format, lint, type Diagnostic } from "./ruff";
 
 export const PYODIDE_VERSION = "314.0.7";
@@ -127,7 +127,7 @@ export class TestRunner {
   /**
    * Times passing code on growing inputs. Null when the problem has no speed check, when another
    * language's bridge would hide the growth (it copies the input on every call), or when the check
-   * itself ran out of time, which restarts Python like a timed-out run.
+   * failed. A check that runs out of time restarts Python like a timed-out run and counts as slow.
    */
   async speed(input: RunInput): Promise<SpeedVerdict | null> {
     await this.load();
@@ -144,7 +144,9 @@ export class TestRunner {
     if (raw === "timeout") {
       this.restart();
       void this.load();
-      return null;
+      // The check stops itself long before this unless one call takes seconds, so that is slow.
+      const spec = speedSpec(input.test);
+      return spec && (!input.foreign || spec.growth >= 1) ? { slow: true, expected: spec.expected, measured: null, slope: null } : null;
     }
     if (!raw || raw.error || !raw.spec) return null;
     if (input.foreign && !(raw.spec.growth >= 1)) return null;

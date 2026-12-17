@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { speedVerdict, type SpeedRaw } from "./speed";
+import { speedSpec, speedVerdict, type SpeedRaw } from "./speed";
 
 /** Timings for `t = c · n^power`, doubling n from 32 the way `speed.py` does. */
 function curve(power: number, c: number, sizes = 8, expected = "O(n)", growth = 1): SpeedRaw {
@@ -46,5 +46,12 @@ describe("speedVerdict", () => {
   it("measures against the problem's own growth", () => {
     expect(speedVerdict(curve(2, 1e-7, 6, "O(n²)", 2)).slow).toBe(false);
     expect(speedVerdict(curve(3, 1e-9, 6, "O(n²)", 2))).toMatchObject({ slow: true, measured: "O(n³)" });
+  });
+});
+
+describe("speedSpec", () => {
+  it("reads the expected time and growth from the tests", () => {
+    expect(speedSpec('from solution import f\n\nSPEED = {"expected": "O(n log n)", "growth": 1, "max_n": 50_000}\n')).toEqual({ expected: "O(n log n)", growth: 1 });
+    expect(speedSpec("def test_a():\n    pass\n")).toBeNull();
   });
 });
