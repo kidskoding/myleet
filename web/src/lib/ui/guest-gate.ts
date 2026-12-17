@@ -45,7 +45,7 @@ export function inviteCopy(company: string | null): SafeHtml {
 }
 
 const INVITE_STEPS: [string, string][] = [
-  ["About 15 minutes", "Two or three real interview problems you code and run, after a few quick warm-up questions"],
+  ["About 15 minutes", "A few quick warm-up questions, then two or three real interview problems you code and run"],
   ["Your map, topic by topic", "See what you already know and where you'll grow fastest"],
   ["A plan built for you", "Practice builds on what you know and fits the time you have"],
 ];

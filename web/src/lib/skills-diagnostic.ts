@@ -3,7 +3,7 @@
 // the pattern since, and one next step. The diagnostic's own results only live in the
 // browser that took it, so everything here comes from events.jsonl, which syncs.
 import { attempts, type Ev } from "./attempts";
-import { findingText, topicById, TOPICS, topicProblems, type Finding, type Grade, type Topic } from "./diagnostic";
+import { findingText, topicOf, topicProblems, type Finding, type Grade, type Topic } from "./diagnostic";
 import { midSentence } from "./schedule";
 import { noteHref, problemHref } from "./routes";
 import type { Catalog, Difficulty, Item, Level, Plan, ProblemMeta, Skill } from "./types";
@@ -57,10 +57,10 @@ const OUTCOME_GRADE: Record<string, Grade> = { clean: "clean", spotted: "clean",
 
 /** The diagnostic topic a result row names, or a stand-in built from its module for older runs. */
 export function topicOfItem(it: Pick<Item, "topic" | "module">): Topic {
-  const known = topicById(it.topic) ?? TOPICS.find((t) => t.label.toLowerCase().replace(/[:,]/g, "") === it.topic);
+  const known = topicOf(it.topic);
   if (known) return known;
   const label = it.topic.charAt(0).toUpperCase() + it.topic.slice(1);
-  return { id: it.topic, label, module: it.module, techniques: [], confusions: [] };
+  return { id: it.topic, label, module: it.module, techniques: [], confusions: [], noun: it.topic };
 }
 
 /** True when the topic's pattern covers this technique. */

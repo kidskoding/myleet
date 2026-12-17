@@ -4,6 +4,7 @@
 import { createSignal, Show } from "solid-js";
 import { render } from "solid-js/web";
 import { companySlug } from "../../lib/catalog";
+import { targetLine } from "../../lib/diagnostic";
 import { companyLogo } from "../../lib/company-logos";
 import { readPrefs, updatePrefs } from "../../lib/prefs";
 import { daysUntil } from "../../lib/plan";
@@ -28,15 +29,7 @@ function Target(p: { companies: Company[]; onChange: (t: Goal) => void }) {
     setT(targetOf(readPrefs().plan, today));
     p.onChange(t());
   };
-  // Confirms the pick in a sentence, so it's clear what the choice changes.
-  const confirm = (): string => {
-    const co = name();
-    const d = t().date ? daysUntil(t().date as string, today) : null;
-    const when = d === null || d < 0 ? "" : d === 0 ? "today" : d === 1 ? "tomorrow" : `in ${d} days`;
-    if (co && when) return `Your ${co} interview is ${when}, so ${co}'s set shapes your warm-up questions and one coding problem`;
-    if (co) return `${co}'s set shapes your warm-up questions and one coding problem`;
-    return when ? `Your interview is ${when}, and your plan will pace itself to that date` : "";
-  };
+  const confirm = () => targetLine(name(), t().date ? daysUntil(t().date as string, today) : null);
   const choose = async () => {
     const slug = await pickCompany(p.companies, t().company, { title: "Which company is the interview with?" });
     if (slug !== undefined) save({ ...t(), company: slug });
@@ -46,7 +39,9 @@ function Target(p: { companies: Company[]; onChange: (t: Goal) => void }) {
       <h2 id="dt-h">
         Which interview is it for? <span class="dtarget-opt">Optional</span>
       </h2>
-      <p>Your warm-up questions and one coding problem lean on that company's practice set, and your plan paces itself to the date</p>
+      <Show when={!confirm()}>
+        <p>Your warm-up questions and one coding problem lean on that company's practice set, and your plan paces itself to the date</p>
+      </Show>
       <div class="dtarget-row">
         <div class="field">
           <span class="label" id="dt-co">Company</span>

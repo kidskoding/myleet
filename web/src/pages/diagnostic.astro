@@ -36,6 +36,8 @@ import "../components/flow.css";
   .flow .dtarget-co { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
   .flow .dtarget-co > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .flow .dtarget input[type="date"] { width: 100%; }
+  .flow .dtarget .dtarget-confirm { margin-top: var(--space-4); color: var(--ink); font-weight: 550; }
+  .flow .dtarget .dtarget-confirm:empty { margin: 0; }
   @media (max-width: 560px) { .flow .dtarget { padding: var(--space-4); } .flow .dtarget-row { grid-template-columns: minmax(0, 1fr); } }
   /* Results: a wider page with the verdict as a mesh, a split bar and the save card beside it */
   .flow.is-results { max-width: var(--content-max); overflow-x: clip; }

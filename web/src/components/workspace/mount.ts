@@ -14,6 +14,7 @@
 import { brandIcon } from "../../lib/ui/brand";
 import { addToHistory, draftHistory, loadSnapshot, opening, saveSnapshot } from "../../lib/editor/drafts";
 import { Attempt, isExam } from "../../lib/editor/attempt";
+import { DONT_KNOW_COPY, failingSubmitCopy } from "../../lib/diagnostic";
 import { chipText, failures, type Failure } from "../../lib/editor/failure";
 import { diffLines, sideBySide } from "../../lib/editor/diff";
 import { attemptsFor, eventsThrough, outcomeTag } from "../../lib/editor/history";
@@ -750,6 +751,13 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     }
     const before = trainer.states(events)[id];
     const snapshot = opts.snapshot?.({ problem: id, events, trainer }) ?? null;
+    if (!green && (!exam || mode === "placement")) {
+      const ok = await confirmPop(root, $$<HTMLElement>(root, '[data-act="submit"]').find((b) => b.offsetParent) ?? $(root, '.wbar [data-act="submit"]'), failingSubmitCopy(mode === "placement", r));
+      if (!ok) {
+        report("run", r);
+        return;
+      }
+    }
     if (exam) {
       await attempt.submit(r.passed, r.total, elapsedMs(timer, solvedAt));
       report("submit", r);
@@ -757,23 +765,8 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       if (mode === "placement") location.href = backHref;
       return;
     }
-    if (!green) {
-      const failing = r.timedOut ? "a run that never finished" : `${r.total - r.passed} failing test${r.total - r.passed === 1 ? "" : "s"}`;
-      const ok = await confirmPop(root, $$<HTMLElement>(root, '[data-act="submit"]').find((b) => b.offsetParent) ?? $(root, '.wbar [data-act="submit"]'), {
-        title: `Submit with ${failing}?`,
-        body: "This counts as a miss, so it goes back to level 1. If you keep working, you can still pass",
-        ok: "Submit as a miss",
-        cancel: "Keep working",
-        danger: true,
-      });
-      if (!ok) {
-        report("run", r);
-        return;
-      }
-      await attempt.submitFailing(r.passed, r.total);
-    } else {
-      await attempt.submit(r.passed, r.total, elapsedMs(timer, solvedAt), speed ?? undefined);
-    }
+    if (!green) await attempt.submitFailing(r.passed, r.total);
+    else await attempt.submit(r.passed, r.total, elapsedMs(timer, solvedAt), speed ?? undefined);
     timer = stopTimer(timer, solvedAt);
     tick();
     if (attempt.id) void saveSnapshot(id, attempt.id, code).catch(() => {});
@@ -1860,6 +1853,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   }
 
   async function dontKnow() {
+    if (!attempt.end && !(await confirmPop(root, $(root, '[data-act="dontKnow"]'), DONT_KNOW_COPY))) return;
     await attempt.skip().catch(() => {});
     location.href = backHref;
   }
