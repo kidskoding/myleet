@@ -100,12 +100,12 @@ import { ROUTES } from "../lib/routes";
 
   <h2 id="sure">How sure myleet is</h2>
   <p>A score built from one attempt says very little, and calling a technique a weakness after a single bad evening would be wrong and discouraging. So every score comes with a confidence that grows with the number of recent attempts. It reaches one half at about three attempts, weighted for how recent they are, and keeps rising from there.</p>
-  <p>Low-confidence scores are drawn faintly on the skill map. A technique with only one to three attempts in the last six weeks is marked Watching, with whatever pattern myleet has noticed so far, and is never called a weak spot. It becomes a Weak spot only when its score is below 0.7 with at least four attempts in the last six weeks.</p>
+  <p>Low-confidence scores are drawn faintly on the skill map. A technique with only one to three attempts in the last six weeks is marked Early sign, with whatever pattern myleet has noticed so far, and is never called a weak spot. It becomes a Weak spot only when its score is below 0.7 with at least four attempts in the last six weeks.</p>
 
   <h2 id="causes">Why you are stuck, and what helps</h2>
   <p>A low score says where you are weak, but the fix depends on why. Once a technique has at least two attempts and a score below 0.7, myleet looks at how those attempts went and names the most likely cause. Each cause comes with a next step that fits it:</p>
   <ul>
-    <li>Can't start. You gave up without running the tests, or no test ever passed. The pattern itself has not clicked yet, so the next step is to re-read the technique's note and then try an easier warm-up in the same technique.</li>
+    <li>Stuck at the start. You gave up without running the tests, or no test ever passed. The pattern itself has not clicked yet, so the next step is to re-read the technique's note and then try an easier warm-up in the same technique.</li>
     <li>Wrong approach. Few tests pass, or a pass needed hints or the solution. You can write code for the problem, but you reach for the wrong idea first. The note comes first again, followed by a problem where the pattern shows clearly.</li>
     <li>Edge cases. Your best run passed at least half the tests. The idea is right and the details are not, so the next step is to redo the near miss and look hard at the failing input.</li>
     <li>Too slow. You pass, but over the target. You know the technique; you need it to be automatic, so the next step is a timed rep.</li>
@@ -114,7 +114,7 @@ import { ROUTES } from "../lib/routes";
   <p>The <a href={`${ROUTES.progress}/skills`}>Skills</a> page explains each diagnosis in plain words, with the evidence first, for example "You passed 2 of 6 grid DFS problems. 3 of the 4 misses failed on edge cases." After every attempt, the result sheet shows what that attempt changed in the diagnosis.</p>
 
   <h2 id="pattern-drill">Pattern drills</h2>
-  <p>A weak spot usually means one pattern hasn't clicked yet, and a single redo rarely fixes that. A pattern drill gives you problems from that one technique, one after another, until you pass three clean in a row on three different problems. A technique with fewer than three problems ends at as many as it has. You can start one from the card of any technique marked Weak spot or Watching on the <a href={`${ROUTES.progress}/skills`}>Skills</a> page, when it shows weak spots first, or from your top weak spot on Today, and Today keeps it in view with your streak and the next problem until it ends. Only one drill runs at a time, so starting another replaces it, and you can stop it from Today whenever you like.</p>
+  <p>A weak spot usually means one pattern hasn't clicked yet, and a single redo rarely fixes that. A pattern drill gives you problems from that one technique, one after another, until you pass three clean in a row on three different problems. A technique with fewer than three problems ends at as many as it has. You can start one from the card of any technique marked Weak spot or Early sign on the <a href={`${ROUTES.progress}/skills`}>Skills</a> page, when it shows weak spots first, or from your top weak spot on Today, and Today keeps it in view with your streak and the next problem until it ends. Only one drill runs at a time, so starting another replaces it, and you can stop it from Today whenever you like.</p>
   <p>Each pick follows how the last one went:</p>
   <ul>
     <li>The first problem is easy. After a clean pass the next one is a step harder, up to hard, and after a try that isn't clean it steps back down, so a rough patch doesn't leave you stuck on problems you can't finish yet.</li>

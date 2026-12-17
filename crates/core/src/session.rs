@@ -178,7 +178,10 @@ pub fn why(
             n => format!("This review is {n} days overdue, and {stage}"),
         };
         return match lc.get(&it.problem.id) {
-            Some(n) => format!("{base}, {}", crate::reason::leetcode_clause(*n)),
+            Some(n) => {
+                let lc = crate::reason::leetcode_clause(*n);
+                format!("{base}. {}{}", lc[..1].to_uppercase(), &lc[1..])
+            }
             None => base,
         };
     }

@@ -515,7 +515,7 @@ export interface Skill {
   recent: number;
   /** Weak with 4+ recent attempts: the only case the UI says "Weak spot". */
   weak_spot: boolean;
-  /** A first read (1-3 attempts) with a cause: "Watching". */
+  /** A first read (1-3 attempts) with a cause: "Early sign". */
   watch: boolean;
   diagnosis: string;
   history: SkillAttempt[];
