@@ -96,7 +96,7 @@ function leetcodeStep(): SafeHtml {
   return html`${head("leetcode")}<section class="q" aria-labelledby="q3b">
     <h1 id="q3b">Connect your <span class="co-inline">${raw(brandIcon("leetcode", 30))}LeetCode</span></h1>
     <p class="sub">This is optional. If you already practice on LeetCode, your plan can skip what you know and start with the topics you've done least</p>
-    <div data-lc-host></div>
+    <div class="ob-lc" data-lc-host></div>
     <div class="next"><button class="btn btn-primary btn-lg" type="button" data-continue>Continue</button></div>
   </section>`;
 }
