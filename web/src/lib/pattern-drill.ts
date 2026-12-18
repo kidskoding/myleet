@@ -22,7 +22,6 @@ export function drillNextHref(d: PatternDrill): string | null {
 
 export const drillNoteHref = (d: PatternDrill): string | null => (d.next?.note ? noteHref(d.next.note) : null);
 
-/** "2 of 3 clean in a row". */
 export const streakText = (d: PatternDrill): string => `${d.streak} of ${d.need} clean in a row`;
 
 /** "You have 2 of 3 clean passes in a row", for copy that needs a whole sentence. */

@@ -129,13 +129,13 @@ const NOTE_ICON: Record<string, Parameters<typeof icon>[0]> = {
   no_date: "calendar-days",
 };
 
-/** Calm by design: ink on sunk, never amber, red or a toast. At most one at a time. */
 /**
  * A note's title leads its body. A full sentence keeps its stop ("You've been away since
  * Friday."), so the capitalized body reads as the next sentence; a label gets a colon.
  */
 const leadIn = (t: string): string => (/[.!?]$/.test(t) ? t : `${t.replace(/:$/, "")}:`);
 
+/** Calm by design: ink on sunk, never amber, red or a toast. At most one at a time. */
 export function replanNote(n: Pick<PlanNote, "kind" | "title" | "body"> & { actions?: PlanNote["actions"] }, opts: { dismiss?: boolean; link?: SafeHtml; marks?: Marks } = {}): SafeHtml {
   const m = opts.marks ?? {};
   return html`<div class="replan" role="status" data-note="${n.kind}" data-note-title="${n.title}">

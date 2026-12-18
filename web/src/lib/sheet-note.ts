@@ -183,7 +183,7 @@ export interface NextFacts {
   overdueDays: number;
   started: boolean;
   weak: boolean;
-  /** The problem just solved. */
+  /** The `current*` fields describe the problem just solved. */
   currentTechnique: string | null;
   currentDifficulty: string;
 }

@@ -69,10 +69,10 @@ export interface RemindPlan {
 }
 
 const PLAN_KEY = "myleet:remind-plan";
-/** Reminders look this many days ahead, so they stop a week after the last visit. */
 /** Capitalize a mid-sentence phrase that opens a line, leaving names like BFS alone. */
 const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** Reminders look this many days ahead, so they stop a week after the last visit. */
 export const REMIND_DAYS = 7;
 
 export function remindPlan(p: Plan, mockLead: number): RemindPlan {
