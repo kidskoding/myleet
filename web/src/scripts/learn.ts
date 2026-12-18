@@ -334,6 +334,7 @@ async function showUpNext(c: Ctx, plan: Plan | null): Promise<void> {
   const up = upNext({ catalog: c.cat.catalog, plan, next: signedIn() ? c.next : null, reads: c.reads, signedIn: signedIn(), fresh: !Object.keys(c.states).length, started: (id) => pstatus(c.states[id]) !== "unseen" });
   if (!up) {
     el.hidden = true;
+    $("[data-start]")?.removeAttribute("hidden");
     return;
   }
   const { mountUpNext } = await import("../components/learn/UpNext");
@@ -346,8 +347,12 @@ async function showUpNext(c: Ctx, plan: Plan | null): Promise<void> {
     today,
     problems: c.cat.byId,
     modIndex: up.module ? c.cat.catalog.modules.indexOf(up.module) : null,
+    noteMinutes: c.minutes,
   });
   el.hidden = false;
+  // A start-here note on the card lists the ones after it, so the row below would repeat them.
+  const start = $("[data-start]");
+  if (start) start.hidden = !up.module;
 }
 
 async function load(): Promise<void> {
@@ -388,6 +393,7 @@ async function load(): Promise<void> {
     else renderModulePage(ctx);
   } catch {
     $("[data-error]")?.removeAttribute("hidden");
+    $("[data-upnext]")?.setAttribute("hidden", "");
   }
 }
 

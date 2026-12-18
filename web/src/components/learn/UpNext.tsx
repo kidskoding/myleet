@@ -20,6 +20,8 @@ export interface UpNextProps {
   problems: Map<string, ProblemMeta>;
   /** The module's index in the catalog, for its chip. */
   modIndex: number | null;
+  /** Reading minutes per note path. */
+  noteMinutes: Record<string, number>;
 }
 
 /** The example file next to the note: /learn/example/<note path>.json. */
@@ -33,6 +35,7 @@ function when(date: string | null, today: string): string | null {
   const d = new Date(`${date}T12:00:00`);
   const days = Math.round((d.getTime() - new Date(`${today}T12:00:00`).getTime()) / 86_400_000);
   if (days === 1) return "In tomorrow's plan";
+  if (days < 1 || days > 6) return null;
   return `In your plan for ${d.toLocaleDateString(undefined, { weekday: "long" })}`;
 }
 
@@ -56,6 +59,8 @@ function Card(props: UpNextProps) {
   onCleanup(() => unmount?.());
 
   const started = () => up().pct > 0.02;
+  // Nothing to show beside the lesson (a failed fetch included): the card takes one column.
+  const solo = () => (ex.state === "ready" || ex.state === "errored") && !ex()?.code && !ex()?.headings.length;
   const crumb = () => {
     const m = up().module;
     if (!m) return "Start here";
@@ -94,7 +99,7 @@ function Card(props: UpNextProps) {
   }
 
   return (
-    <article class="l2 upnext" classList={{ stepping: stepping() }} aria-labelledby="un-title">
+    <article class="l2 upnext" classList={{ stepping: stepping(), solo: solo() }} aria-labelledby="un-title">
       <div class="un-main">
         <div class="un-tags">
           <span innerHTML={tag(up().tag, label()).value} />
@@ -106,22 +111,37 @@ function Card(props: UpNextProps) {
           {crumb()}
         </p>
         <h2 id="un-title">
-          <a href={noteHref(up().note.path)}>{sentenceCase(up().note.title)}</a>
+          <a href={noteHref(up().note.path)}>{up().note.title}</a>
         </h2>
-        <Show when={ex()?.lede}>{(l) => <p class="un-lede">{l()}</p>}</Show>
+        <Show when={!stepping() && ex()?.lede}>{(l) => <p class="un-lede">{l()}</p>}</Show>
         <p class="un-meta">
           <span innerHTML={icon("book-open").value} />
           <span>
             <span class="fig">{props.minutes}</span> min read
           </span>
           <Show when={started()}>
-            <span class="un-read" role="img" aria-label={`${Math.round(up().pct * 100)}% read`}>
+            <span class="un-read" aria-hidden="true">
               <i style={{ width: `${Math.round(up().pct * 100)}%` }} />
             </span>
             <span>{Math.round(up().pct * 100)}% read</span>
           </Show>
         </p>
-        <Show when={up().then.length}>
+        <Show when={!stepping() && up().thenNotes.length}>
+          <div class="un-then">
+            <h3>Then the rest of start here</h3>
+            <ul>
+              <For each={up().thenNotes}>
+                {(n) => (
+                  <li>
+                    <a href={noteHref(n.path)}>{n.title}</a>
+                    <span class="fig">{props.noteMinutes[n.path] ?? ""} min</span>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </div>
+        </Show>
+        <Show when={!stepping() && up().then.length}>
           <div class="un-then">
             <h3>Then you'll practice</h3>
             <ul>
@@ -130,8 +150,10 @@ function Card(props: UpNextProps) {
                   const p = props.problems.get(id);
                   return (
                     <li>
+                      <Show when={p} fallback={<span />}>
+                        {(pm) => <span innerHTML={diff(pm().difficulty).value} />}
+                      </Show>
                       <a href={problemHref(id)}>{p?.title ?? id}</a>
-                      <Show when={p}>{(pm) => <span innerHTML={diff(pm().difficulty).value} />}</Show>
                     </li>
                   );
                 }}
@@ -141,7 +163,7 @@ function Card(props: UpNextProps) {
         </Show>
       </div>
 
-      <div class="un-code" hidden={stepping()}>
+      <div class="un-code" hidden={stepping() || solo()}>
         <Show
           when={ex.state === "ready" || ex.state === "errored"}
           fallback={
@@ -153,7 +175,7 @@ function Card(props: UpNextProps) {
           <Show
             when={ex()?.code}
             fallback={
-              <Show when={ex()?.headings.length} fallback={<p class="un-nocode">This note has no runnable example, so open it to read</p>}>
+              <Show when={ex()?.headings.length}>
                 <div class="un-code-head">
                   <span>What the note covers</span>
                   <span class="fig">{ex()?.headings.length} sections</span>
@@ -175,14 +197,14 @@ function Card(props: UpNextProps) {
         </Show>
       </div>
 
-      <div class="un-step" ref={slot} hidden={!stepping()} />
+      <div class="un-step" id="un-step" ref={slot} hidden={!stepping()} />
 
       <div class="why">
         <p>
           <strong class="why-lead">Why this one:</strong> {up().reason}
         </p>
         <Show when={ex()?.code}>
-          <button class="btn btn-ghost" type="button" ref={stepBtn} onClick={step} aria-expanded={stepping()}>
+          <button class="btn btn-ghost" type="button" ref={stepBtn} onClick={step} aria-expanded={stepping()} aria-controls="un-step">
             <span innerHTML={icon(stepping() ? "x" : "footprints").value} />
             {stepping() ? "Close the example" : "Step through the example"}
           </button>

@@ -14,6 +14,8 @@ export interface UpNext {
   reason: string;
   /** Problem ids to practice after it: the plan's next ones in that session, else the technique's first unstarted. */
   then: string[];
+  /** For a start-here note, the start-here notes after it, so the card stands in for that list. */
+  thenNotes: NoteRef[];
   /** Where in the note the learner stopped, 0-1. */
   pct: number;
   source: "plan" | "next" | "book";
@@ -50,6 +52,7 @@ export function findNote(c: Catalog, path: string): { note: NoteRef; module: Mod
 
 export function upNext(i: UpNextInput): UpNext | null {
   const up = pickNote(i);
+  if (up && !up.module) up.thenNotes = i.catalog.guide.slice(i.catalog.guide.indexOf(up.note) + 1).filter((n) => !i.reads[n.path]?.read);
   if (up && !up.then.length && up.technique) up.then = up.technique.problems.map((n) => i.catalog.problems[n]?.id ?? "").filter((id) => id && !i.started?.(id)).slice(0, 3);
   return up;
 }
@@ -64,7 +67,7 @@ function pickNote(i: UpNextInput): UpNext | null {
       const at = s.items.findIndex((it) => it.kind === "note" && it.note && !read(it.note));
       const item = s.items[at];
       const hit = item?.note ? findNote(i.catalog, item.note) : null;
-      if (item && hit) return { ...hit, reason: stop(item.reason), then: s.items.slice(at + 1).flatMap((x) => (x.problem ? [x.problem] : [])).slice(0, 3), pct: pct(hit.note.path), source: "plan", date: day.date, tag: item.tag === "weak" ? "weak" : item.tag === "new" ? "new" : "progress" };
+      if (item && hit) return { ...hit, reason: stop(item.reason), then: s.items.slice(at + 1).flatMap((x) => (x.problem ? [x.problem] : [])).slice(0, 3), pct: pct(hit.note.path), thenNotes: [], source: "plan", date: day.date, tag: item.tag === "weak" ? "weak" : item.tag === "new" ? "new" : "progress" };
     }
 
   // 2. The note behind today's first problem, when it isn't read yet.
@@ -74,7 +77,7 @@ function pickNote(i: UpNextInput): UpNext | null {
     const t = m?.techniques[p.technique];
     if (m && t?.note && !read(t.note)) {
       const hit = findNote(i.catalog, t.note);
-      if (hit) return { ...hit, reason: `Your next problem, ${p.title}, uses ${midSentence(t.title)}, and this note teaches it`, then: [], pct: pct(t.note), source: "next", date: null, tag: "new" };
+      if (hit) return { ...hit, reason: `Your next problem, ${p.title}, uses ${midSentence(t.title)}, and this note teaches it`, then: [], pct: pct(t.note), thenNotes: [], source: "next", date: null, tag: "new" };
     }
   }
 
@@ -90,6 +93,7 @@ function pickNote(i: UpNextInput): UpNext | null {
           ? "New to coding interviews? This short note explains how the rounds work and how to prepare for them"
           : "The start-here notes come before the modules, and this is the next one you haven't read",
       then: [],
+      thenNotes: [],
       pct: pct(guide.path),
       source: "book",
       date: null,
@@ -98,7 +102,7 @@ function pickNote(i: UpNextInput): UpNext | null {
   for (const m of i.catalog.modules) {
     if (m.bank) continue;
     const note = m.notes.find((n) => !read(n.path));
-    if (note) return { note, module: m, technique: m.techniques.find((t) => t.note === note.path) ?? null, reason: `It's the next note in ${midSentence(m.title)} that you haven't read`, then: [], pct: pct(note.path), source: "book", date: null, tag: "new" };
+    if (note) return { note, module: m, technique: m.techniques.find((t) => t.note === note.path) ?? null, reason: `It's the next note in ${midSentence(m.title)} that you haven't read`, then: [], pct: pct(note.path), thenNotes: [], source: "book", date: null, tag: "new" };
   }
   return null;
 }
