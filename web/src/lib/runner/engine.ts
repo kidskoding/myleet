@@ -103,6 +103,20 @@ def _myleet_speed_run(test_src, code_src):
             res = {"spec": None, "points": [], "error": repr(e)[:200]}
     return json.dumps(res)
 
+def _myleet_trace_test(test_src, code_src, name):
+    import _myleet_trace
+    d = _myleet_stage(test_src, code_src)
+    if d not in sys.path:
+        sys.path.insert(0, d)
+
+    def run():
+        test = getattr(importlib.import_module("test_problem"), name, None)
+        if test is None:
+            raise LookupError(f"no test named {name}")
+        test()
+
+    return _myleet_trace.trace_call(os.path.join(d, "solution.py"), code_src, run)
+
 def _myleet_script(code, line, col):
     import jedi
     return jedi.Script(code, path=${JSON.stringify(RUN_DIR + "/solution.py")}), line, col
@@ -268,6 +282,20 @@ export function traceBlock(py: PyodideAPI, code: string, before: string[] = []):
   } finally {
     mod.destroy();
   }
+}
+
+/**
+ * Records the learner's `solution.py` while the test `name` from `test` runs. The test is a plain
+ * function, called directly rather than through pytest. Python solutions only.
+ */
+export function traceTest(py: PyodideAPI, test: string, code: string, name: string): Trace {
+  const bridge = py.pyimport("_myleet_bridge") as unknown as { configure(...a: unknown[]): void; destroy(): void };
+  try {
+    bridge.configure("", "null", null, null);
+  } finally {
+    bridge.destroy();
+  }
+  return expandFrames(JSON.parse(call(py, "_myleet_trace_test", test, code, name)) as RawTrace);
 }
 
 const jediLoaded = new WeakMap<PyodideAPI, Promise<unknown>>();

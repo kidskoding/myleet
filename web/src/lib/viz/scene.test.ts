@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadPyodide, type PyodideAPI } from "pyodide";
 import { beforeAll, describe, expect, it } from "vitest";
-import { bootPython, traceBlock } from "../runner/engine";
+import { bootPython, traceBlock, traceTest } from "../runner/engine";
 import type { Trace } from "../runner/types";
 import { ROOT } from "../test-util";
 import { branchNote, buildScene, codeUse, type Scene, type Struct } from "./scene";
@@ -362,6 +362,47 @@ assert b.val == 3`));
     const r = run("total = 0\nfor i in range(10_000):\n    total += i\nassert total");
     expect(r.trace.truncated).toBe(true);
     expect(r.trace.steps.length).toBe(1000);
+  });
+});
+
+describe("a learner's own code, during one test", () => {
+  const test = readFileSync(join(ROOT, "../curriculum/01_arrays_and_hashing/techniques/01_hashing/001_two_sum/test_problem.py"), "utf8");
+  const code = `def two_sum(nums, target):
+    seen = {}
+    for i, n in enumerate(nums):
+        if target - n in seen:
+            return [i, seen[target - n]]
+        seen[n] = i
+    return []
+`;
+
+  it("records only the solution's lines, from the call with the test's arguments", () => {
+    const t = traceTest(py, test, code, "test_two_sum_normal");
+    const all = t.steps.map((_, index) => buildScene({ trace: t, index, code }));
+    expect(t.steps.every((s) => s.f.every((f) => f.n === "two_sum" || f.n === "<module>"))).toBe(true);
+    expect(all.find((s) => s.event === "call")?.caption).toBe("`two_sum` is called with `nums = [2, 7, 11, 15]`, `target = 9`");
+    expect(all.at(-1)?.returns).toBe("[1, 0]");
+    // The swapped pair fails the test's assert, which happens outside the solution.
+    expect(t.error?.type).toBe("AssertionError");
+    // enumerate's index rides along the list.
+    expect(all.some((x) => x.structs.some((st) => st.kind === "array" && st.pointers.some((p) => p.name === "i" && p.at === 1)))).toBe(true);
+  });
+
+  it("stops where the solution raises", () => {
+    const t = traceTest(py, test, "def two_sum(nums, target):\n    return nums[99]\n", "test_two_sum_normal");
+    expect(t.steps.find((x) => x.e === "exception")?.x?.[0]).toBe("IndexError");
+    expect(t.error).toMatchObject({ type: "IndexError", line: 2 });
+  });
+
+  it("walks enumerate's index only when it lines up with the list", () => {
+    const use = codeUse("for i, x in enumerate(nums):\n    pass\nfor j, y in enumerate(nums, 1):\n    pass\nfor k, z in enumerate(rest[1:]):\n    pass");
+    expect([...(use.walk.get("nums") ?? [])]).toEqual(["i"]);
+    expect(use.walk.has("rest")).toBe(false);
+    expect(use.one.has("nums")).toBe(false);
+  });
+
+  it("reports a test name that doesn't exist", () => {
+    expect(traceTest(py, test, code, "test_nope").error?.type).toBe("LookupError");
   });
 });
 

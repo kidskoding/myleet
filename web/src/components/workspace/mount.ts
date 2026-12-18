@@ -674,6 +674,13 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
         allPass: green,
         onJump: (line) => editor.jumpTo(line),
         onNext: () => cycleProblem(1),
+        onStep:
+          lang === "python" && files
+            ? (name) => {
+                const test = files!.test;
+                void import("./step-sheet").then((m) => m.openStepSheet({ test, code, tests: r.tests, fails: lastFails, start: name, trace: (i) => runner.trace(i) }));
+              }
+            : undefined,
       }),
     );
     $(root, "[data-console]").textContent = r.output.trim() || "Nothing printed";
@@ -1981,7 +1988,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       const active = document.activeElement as HTMLElement | null;
       const inEditor = !!active?.closest(".cm-editor");
       const inField = !inEditor && !!active && (active.isContentEditable || (/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) && (active as HTMLInputElement).type !== "checkbox"));
-      if (root.querySelector(".scrim")) return;
+      if (root.querySelector(".scrim") || document.querySelector("dialog.step-dlg[open]")) return;
       const ctx = { mac, inEditor, inField, inCustomField: !!active?.hasAttribute("data-custom-field") };
       const a = actionFor(e, ctx) ?? chord(e, ctx, performance.now());
       if (!a) return;
