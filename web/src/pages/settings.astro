@@ -303,6 +303,10 @@ const account = [
   .settings .input { height: 36px; font-size: var(--text-sm); }
   .settings .tt { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
   .settings .tt select { width: auto; }
+  /* Three label-over-menu columns fit the 300px control column, where side-by-side pairs wrapped "Hard" onto its own line */
+  .settings .tts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); width: 100%; }
+  .settings .tts .tt { display: grid; gap: 4px; }
+  .settings .tts .tt select { width: 100%; }
   .settings .prefix { display: flex; width: 100%; }
   .settings .prefix span { display: grid; place-items: center; padding: 0 var(--space-3); border: 1px solid var(--control-edge); border-right: 0; border-radius: var(--radius-sm) 0 0 var(--radius-sm); background: var(--surface-sunk); font-size: var(--text-sm); color: var(--ink-3); }
   .settings .prefix .input { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
@@ -347,9 +351,6 @@ const account = [
   .settings .credit a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
   @media (max-width: 760px) {
     .settings .flavors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .settings .tts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
-    .settings .tts .tt { display: grid; gap: 4px; }
-    .settings .tts .tt select { width: 100%; }
   }
   .settings .codeprev { margin-top: var(--space-2); font-family: var(--font-code); line-height: 1.6; background: var(--code-bg); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); white-space: pre; overflow-x: auto; font-size: 14px; }
   .settings .codeprev.no-lig { font-variant-ligatures: none; }
