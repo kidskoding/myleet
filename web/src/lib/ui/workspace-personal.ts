@@ -7,7 +7,8 @@ import { wrapUp } from "../coach";
 import { daysUntil } from "../plan";
 import { nextInterview, planSettings, readPrefs } from "../prefs";
 import { planDayHref, problemHref, ROUTES, skillHref } from "../routes";
-import { nextReason, planChange, resultNote, type ResultKind } from "../sheet-note";
+import { missLink, type LearnLink } from "../learn-links";
+import { EDGE, nextReason, planChange, resultNote, type ResultKind } from "../sheet-note";
 import { addDays, localDay } from "../streak";
 import { EXTRA_NEW_FOR_LONG_DAY, plannedToday, readBudget, readSkipped, UNSEEN } from "../today";
 import type { TrainerApi } from "../trainer";
@@ -74,6 +75,8 @@ export interface ResultExtras {
   end: { text: string; tomorrowHref: string; extra: { href: string; title: string } | null } | null;
   /** Signed out: Next follows curriculum order and the sheet offers a free account. */
   guest: boolean;
+  /** After a miss, the reading that fits its cause: the technique's note, or a guide section. */
+  learn: LearnLink | null;
   /** Logos for the learner's companies, for the lines that name them. */
   marks: Marks;
 }
@@ -116,7 +119,7 @@ export async function resultExtras(c: Ctx & { snapshot: Plan | null; attempt: Re
   };
   const technique = techTitle(c.problem);
   const prefs = readPrefs().plan;
-  const out: ResultExtras = { note: null, change: null, next: null, end: null, guest: false, marks: companyMarks(catalog.playlists, [...prefs.companies, ...prefs.interviews.map((i) => i.company)]) };
+  const out: ResultExtras = { note: null, change: null, next: null, end: null, guest: false, learn: null, marks: companyMarks(catalog.playlists, [...prefs.companies, ...prefs.interviews.map((i) => i.company)]) };
 
   let plan: Plan | null = null;
   try {
@@ -168,6 +171,13 @@ export async function resultExtras(c: Ctx & { snapshot: Plan | null; attempt: Re
       now,
     });
     if (signedIn()) out.change = planChange(c.snapshot, plan, technique);
+    if (c.attempt.kind === "miss" && meta) {
+      const notePath = catalog.modules[meta.module]?.techniques[meta.technique]?.note ?? null;
+      const cause = [...history].reverse().find((h) => h.problem === c.problem)?.cause ?? null;
+      // Most tests passing and every failure an edge case reads as an edge-case miss, not the approach.
+      const edgy = c.attempt.total > 0 && c.attempt.passed * 2 >= c.attempt.total && c.attempt.failing.length > 0 && c.attempt.failing.every((n) => EDGE.test(n));
+      out.learn = missLink(cause, notePath && technique ? { path: notePath, technique } : null, edgy);
+    }
   } catch {
     // The sheet keeps its plain copy.
   }

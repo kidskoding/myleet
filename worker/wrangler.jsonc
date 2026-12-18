@@ -12,10 +12,10 @@
   // same-site check against .dev.vars' SITE_ORIGIN and refuses every write with a 403.
   "dev": { "port": 8787, "host": "localhost:8787", "upstream_protocol": "http" },
 
-  // worker-build compiles the crate to wasm and writes build/. Installed on first use;
-  // installing it needs OpenSSL headers (see README).
+  // worker-build compiles the crate to wasm and writes build/. The devenv shell provides it
+  // (see README).
   "build": {
-    "command": "command -v worker-build >/dev/null 2>&1 || cargo install -q --locked worker-build@0.9.0; worker-build --release"
+    "command": "worker-build --release"
   },
 
   // The same Worker serves the Astro site. Only /api/* runs Rust; everything else is a

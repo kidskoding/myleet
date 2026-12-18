@@ -49,12 +49,12 @@ cd worker
 bun install
 ```
 
-`wrangler` builds the wasm with [`worker-build`]. The build command installs it on
-first use with `cargo install`, which needs OpenSSL headers. The devenv shell has
-none, so install it once from a shell that does, for example:
+`wrangler` builds the wasm with [`worker-build`], which the devenv shell provides from
+nixpkgs. Its version has to match the `worker` crate in `Cargo.lock` (0.9.0). Outside
+devenv, install that version yourself, for example:
 
 ```sh
-nix shell nixpkgs#openssl.dev nixpkgs#pkg-config --command cargo install --locked worker-build@0.9.0
+cargo install --locked worker-build@0.9.0
 ```
 
 ## One-time setup

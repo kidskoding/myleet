@@ -493,6 +493,10 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 .result .nextwhy { flex-basis: 100%; color: var(--ink-3); font-size: var(--text-xs); margin: 0; }
 .result .guest-link { text-decoration: underline; text-underline-offset: 2px; }
 .result .acts .btn { min-width: 0; max-width: 100%; }
+/* After a miss, the reading that fits it: a quiet link under the buttons, not a third button. */
+.result .acts .reread { flex: 0 1 auto; height: auto; min-height: 0; padding: var(--space-1) 0; gap: 6px; color: var(--accent); font-size: var(--text-sm); font-weight: 600; white-space: normal; text-align: left; }
+.result .acts .reread:hover { background: none; text-decoration: underline; text-underline-offset: 3px; }
+.result .acts .reread .icon { flex: none; }
 .result .nx-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .result .txt > p, .result .txt > .followup, .result .acts > * { animation: wsx-fade-up var(--dur-base) var(--ease-out) both; animation-delay: calc(420ms + var(--n, 0) * 70ms); }
@@ -632,6 +636,7 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
   .result h2 { font-size: var(--text-lg); }
   .result { grid-template-columns: minmax(0, 1fr); grid-template-areas: "l" "t" "a"; gap: var(--space-3); left: var(--space-2); right: var(--space-2); bottom: var(--space-2); padding: var(--space-5); }
   .result .acts .btn { flex: 1; }
+  .result .acts .reread { flex: 0 1 auto; justify-content: flex-start; }
   .popover.confirm, .popover.settings-pop, .popover.drafts-pop { left: var(--space-2) !important; right: var(--space-2) !important; width: auto; }
   .statement { padding: var(--space-4) var(--space-4) var(--space-8); }
   .diff2 { grid-template-columns: 1fr; }

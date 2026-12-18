@@ -6,3 +6,6 @@ inputs:
     inputs:
       nixpkgs:
         follows: nixpkgs
+  # worker-build only: it must match the worker crate, and devenv-nixpkgs lags behind
+  nixpkgs-unstable:
+    url: github:NixOS/nixpkgs/nixos-unstable
