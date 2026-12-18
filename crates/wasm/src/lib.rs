@@ -243,6 +243,7 @@ impl Trainer {
                     "module_title": m.title,
                     "technique": t.id,
                     "technique_title": t.title,
+                    "gloss": t.gloss,
                     "mastery": s.mastery,
                     "confidence": s.confidence,
                     "trend": s.trend,
@@ -1223,7 +1224,7 @@ mod tests {
         assert_eq!(three["sureness"], "first_read");
         assert_eq!(three["history"][0]["mark"], "clean");
         assert_eq!(three["history"][0]["title"], "Two Sum");
-        assert!(three["diagnosis"].as_str().unwrap().contains("first read"));
+        assert!(three["diagnosis"].as_str().unwrap().contains("early read"));
 
         let f = parse(
             &t.fixes_json(

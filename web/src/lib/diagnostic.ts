@@ -19,6 +19,8 @@ export interface Topic {
   confusions: string[];
   /** The pattern as a noun before "problem" or "pattern": "an interval problem". */
   noun: string;
+  /** What solves these problems, as a noun phrase after "this one needs". */
+  fits?: string;
 }
 
 const GREEDY = "Greedy";
@@ -27,16 +29,16 @@ const SORTING = "Sort first";
 const PREFIX = "Prefix sums";
 
 export const TOPICS: Topic[] = [
-  { id: "hashing", label: "Hash map or set", module: "arrays_and_hashing", techniques: ["hashing"], giveaway: /hash/i, confusions: ["Two pointers", SORTING, "Sliding window", PREFIX], noun: "hash map" },
-  { id: "two-pointers", label: "Two pointers", module: "two_pointers", techniques: [], giveaway: /pointer/i, confusions: ["Hash map or set", "Sliding window", "Binary search", SORTING], noun: "two-pointer" },
-  { id: "sliding-window", label: "Sliding window", module: "sliding_window", techniques: [], giveaway: /window/i, confusions: ["Two pointers", PREFIX, "Hash map or set", "Dynamic programming"], noun: "sliding window" },
-  { id: "binary-search", label: "Binary search", module: "binary_search", techniques: [], giveaway: /binary search|search/i, confusions: ["Two pointers", SORTING, GREEDY, "Heap"], noun: "binary search" },
-  { id: "trees", label: "Tree DFS or BFS", module: "trees", techniques: [], confusions: ["Graph BFS or DFS", BACKTRACKING, "Dynamic programming", "Stack"], noun: "tree" },
-  { id: "graphs", label: "Graph BFS or DFS", module: "graphs", techniques: ["graph_basics", "grid_dfs", "grid_bfs", "components_cycles_and_bipartite", "implicit_state_bfs"], confusions: ["Tree DFS or BFS", BACKTRACKING, "Dynamic programming", GREEDY], noun: "graph" },
-  { id: "stack", label: "Stack", module: "stacks_and_queues", techniques: ["stack_fundamentals", "monotonic_stack"], giveaway: /stack/i, confusions: ["Two pointers", "Hash map or set", "Heap", "Sliding window"], noun: "stack" },
-  { id: "heaps", label: "Heap", module: "heaps", techniques: ["top_k", "two_heaps", "k_way_merge"], giveaway: /heap/i, confusions: [SORTING, "Binary search", "Intervals: sort and sweep", GREEDY], noun: "heap" },
-  { id: "dp", label: "Dynamic programming", module: "dp", techniques: [], confusions: [GREEDY, BACKTRACKING, "Graph BFS or DFS", "Sliding window"], noun: "dynamic programming" },
-  { id: "intervals", label: "Intervals: sort and sweep", module: "intervals", techniques: [], giveaway: /interval/i, confusions: [GREEDY, "Heap", "Two pointers", SORTING], noun: "interval" },
+  { id: "hashing", label: "Hash map or set", module: "arrays_and_hashing", techniques: ["hashing"], giveaway: /hash/i, confusions: ["Two pointers", SORTING, "Sliding window", PREFIX], noun: "hash map", fits: "a hash map or set that remembers what you've already seen" },
+  { id: "two-pointers", label: "Two pointers", module: "two_pointers", techniques: [], giveaway: /pointer/i, confusions: ["Hash map or set", "Sliding window", "Binary search", SORTING], noun: "two-pointer", fits: "two indexes walking through the input together" },
+  { id: "sliding-window", label: "Sliding window", module: "sliding_window", techniques: [], giveaway: /window/i, confusions: ["Two pointers", PREFIX, "Hash map or set", "Dynamic programming"], noun: "sliding window", fits: "a window that slides along, adding on one end and dropping from the other" },
+  { id: "binary-search", label: "Binary search", module: "binary_search", techniques: [], giveaway: /binary search|search/i, confusions: ["Two pointers", SORTING, GREEDY, "Heap"], noun: "binary search", fits: "binary search, halving the range at each step" },
+  { id: "trees", label: "Tree DFS or BFS", module: "trees", techniques: [], confusions: ["Graph BFS or DFS", BACKTRACKING, "Dynamic programming", "Stack"], noun: "tree", fits: "a DFS or BFS walk over the tree" },
+  { id: "graphs", label: "Graph BFS or DFS", module: "graphs", techniques: ["graph_basics", "grid_dfs", "grid_bfs", "components_cycles_and_bipartite", "implicit_state_bfs"], confusions: ["Tree DFS or BFS", BACKTRACKING, "Dynamic programming", GREEDY], noun: "graph", fits: "a BFS or DFS walk over the graph" },
+  { id: "stack", label: "Stack", module: "stacks_and_queues", techniques: ["stack_fundamentals", "monotonic_stack"], giveaway: /stack/i, confusions: ["Two pointers", "Hash map or set", "Heap", "Sliding window"], noun: "stack", fits: "a stack that holds what's still waiting for its match" },
+  { id: "heaps", label: "Heap", module: "heaps", techniques: ["top_k", "two_heaps", "k_way_merge"], giveaway: /heap/i, confusions: [SORTING, "Binary search", "Intervals: sort and sweep", GREEDY], noun: "heap", fits: "a heap that keeps the smallest or largest item on top" },
+  { id: "dp", label: "Dynamic programming", module: "dp", techniques: [], confusions: [GREEDY, BACKTRACKING, "Graph BFS or DFS", "Sliding window"], noun: "dynamic programming", fits: "dynamic programming, building the answer from smaller answers" },
+  { id: "intervals", label: "Intervals: sort and sweep", module: "intervals", techniques: [], giveaway: /interval/i, confusions: [GREEDY, "Heap", "Two pointers", SORTING], noun: "interval", fits: "sorting the intervals by start and sweeping through them" },
 ];
 
 /** Asked every time; two of the rest join them, the target company's most-asked first. */
@@ -225,14 +227,14 @@ export function companyPick(c: Catalog, pl: Playlist, unsure: Topic[], used: Set
 }
 
 /** Where a result row came from: a problem the learner coded, or a pattern answer. */
-export type Finding = { source: "coded"; grade: Grade; mins: number | null } | { source: "answered"; grade: Grade };
+export type Finding = { source: "coded"; grade: Grade; mins: number | null } | { source: "answered"; grade: Grade; chose?: string | null };
 
 /** One finding per problem id, for the results page to say where each row came from. */
 export function findings(s: DiagnosticState, qs: Question[], graded: (Grade | null)[], mins: (number | null)[]): Record<string, Finding> {
   const out: Record<string, Finding> = {};
   for (const a of s.answers) {
     const q = qs.find((x) => x.topic === a.topic);
-    if (q) out[a.problem] = { source: "answered", grade: gradeAnswer(q, a) };
+    if (q) out[a.problem] = { source: "answered", grade: gradeAnswer(q, a), chose: a.choice };
   }
   s.coding.forEach((c, i) => {
     const g = graded[i];
@@ -243,9 +245,11 @@ export function findings(s: DiagnosticState, qs: Question[], graded: (Grade | nu
 
 const minutes = (m: number | null) => (m === null ? "" : ` in ${m} minute${m === 1 ? "" : "s"}`);
 
-/** "You coded the sliding window problem cleanly in 9 minutes" or "You weren't sure which pattern fits interval problems". */
+/** "You coded the sliding window problem cleanly in 9 minutes", or for a wrong answer what they picked and what fits. */
 export function findingText(f: Finding, topic: string): string {
-  const n = TOPICS.find((t) => t.label === topic)?.noun ?? midSentence(topic);
+  const t = TOPICS.find((x) => x.label === topic);
+  const n = t?.noun ?? midSentence(topic);
+  const fits = t?.fits;
   if (f.source === "coded") {
     if (f.grade === "clean") return `You coded the ${n} problem cleanly${minutes(f.mins)}`;
     if (f.grade === "hinted") return `You solved the ${n} problem, but with hints or extra time${minutes(f.mins)}`;
@@ -254,16 +258,19 @@ export function findingText(f: Finding, topic: string): string {
   }
   if (f.grade === "clean") return `You spotted the ${n} pattern right away`;
   if (f.grade === "hinted") return `You found the ${n} pattern, but slowly`;
-  if (f.grade === "skipped") return `You weren't sure which pattern fits ${n} problems`;
-  return `You picked the wrong pattern for ${/^[aeio]/i.test(n) ? "an" : "a"} ${n} problem`;
+  if (f.grade === "skipped") return fits ? `You weren't sure which pattern fits, and this one needs ${fits}` : `You weren't sure which pattern fits ${n} problems`;
+  if (!fits) return `You picked the wrong pattern for ${/^[aeio]/i.test(n) ? "an" : "a"} ${n} problem`;
+  return `${f.chose ? `You picked "${f.chose}"` : "You picked a different pattern"}, but this one needs ${fits}`;
 }
 
-/** The verdict counts, e.g. "2 patterns strong, 3 spotted and 1 to start on". A verdict with none is left out. */
+/** The verdict counts as a sentence, e.g. "You're strong on 2 patterns, you spotted 3, and you'll start on 1". A verdict with none is left out. */
 export function countsLine(n: { strong: number; spotted: number; shaky: number; start: number }): string {
-  const parts = ([[n.strong, "strong"], [n.spotted, "spotted"], [n.shaky, "shaky"], [n.start, "to start on"]] as const)
-    .filter(([c]) => c > 0)
-    .map(([c, w], i) => `${i === 0 ? `${c} pattern${c === 1 ? "" : "s"}` : c} ${w}`);
-  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : (parts[0] ?? "");
+  const verbs = { strong: "you're strong on", spotted: "you spotted", shaky: "you're shaky on", start: "you'll start on" } as const;
+  const parts = (["strong", "spotted", "shaky", "start"] as const)
+    .filter((k) => n[k] > 0)
+    .map((k, i) => `${verbs[k]} ${n[k]}${i === 0 ? ` pattern${n[k] === 1 ? "" : "s"}` : ""}`);
+  const line = parts.length > 1 ? `${parts.slice(0, -1).join(", ")}, and ${parts[parts.length - 1]}` : (parts[0] ?? "");
+  return line.charAt(0).toUpperCase() + line.slice(1);
 }
 
 /** The results headline: what they coded comes first, pattern answers only fill in the rest. */
@@ -358,7 +365,7 @@ export function codingLead(item: CodingItem, answered: Grade | null, company: st
 export function targetLine(company: string | null, days: number | null): string {
   const d = days !== null && days >= 0 ? days : null;
   const who = company ? `${company} ` : "";
-  const when = d === null ? "" : d === 0 ? `Your ${who}interview is today` : d === 1 ? `Your ${who}interview is tomorrow` : `${d} days to your ${who}interview`;
+  const when = d === null ? "" : d === 0 ? `Your ${who}interview is today` : d === 1 ? `Your ${who}interview is tomorrow` : `Your ${who}interview is ${d} days away`;
   const what = company ? `Your warm-up questions lean on ${company}'s set, and one of your problems will likely come from it` : when ? "Your plan will pace itself to that date" : "";
   return [when, what].filter(Boolean).join(". ");
 }

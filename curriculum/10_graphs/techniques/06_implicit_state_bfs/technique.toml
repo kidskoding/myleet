@@ -1,2 +1,3 @@
 title = "Implicit-State BFS"
 note = "notes/06_implicit_state_bfs.md"
+gloss = "breadth-first search where each state is a position in a puzzle"

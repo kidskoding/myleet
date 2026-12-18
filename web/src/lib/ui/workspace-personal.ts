@@ -147,6 +147,9 @@ export async function resultExtras(c: Ctx & { snapshot: Plan | null; attempt: Re
       daysLeft = booked && next ? daysUntil(next.date, today) : null;
     }
     const edge = [...history].reverse().find((h) => h.cause === "edge_cases" && h.problem !== c.problem && h.date >= addDays(today, -14));
+    // A run that never finished has no counts; the attempt's failure log says what stopped it.
+    const stopLog = c.attempt.total || !last ? undefined : parseEvents(c.events).filter((e) => e.kind === "tests_failed" && e.attempt === last.id).map((e) => e.data.tests ?? "").reverse().find((t) => /:(slow|hang)\b/.test(t));
+    const stopped = stopLog ? (/:slow\b/.test(stopLog) ? "slow" : "hang") : null;
     out.note = resultNote({
       ...c.attempt,
       // Test names often start with the function name (test_two_sum_empty); that's not the case.
@@ -161,6 +164,7 @@ export async function resultExtras(c: Ctx & { snapshot: Plan | null; attempt: Re
       priorEdge: edge ? { title: edge.title, date: edge.date } : null,
       company,
       daysLeft,
+      stopped,
       now,
     });
     if (signedIn()) out.change = planChange(c.snapshot, plan, technique);
@@ -172,7 +176,7 @@ export async function resultExtras(c: Ctx & { snapshot: Plan | null; attempt: Re
     const i = catalog.problems.findIndex((p) => p.id === c.problem);
     const after = i >= 0 ? catalog.problems[i + 1] : undefined;
     out.guest = true;
-    if (after) out.next = { href: problemHref(after.id), title: after.title, reason: "The next one in the curriculum" };
+    if (after) out.next = { href: problemHref(after.id), title: after.title, reason: "It's the next one in the curriculum" };
     return out;
   }
   const evs = parseEvents(c.events);

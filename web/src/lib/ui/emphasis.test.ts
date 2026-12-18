@@ -7,6 +7,11 @@ describe("emphasize", () => {
       "Today we&#39;re focusing on <strong>sliding window</strong>, your weakest spot. Your <strong>Meta</strong> interview is <strong>12 days</strong> away",
     );
   });
+  it("bolds the topic and leaves its gloss plain", () => {
+    expect(emphasize("Today we're spending most of our time on sequence DP (dynamic programming over one or two sequences, like LCS)").value).toBe(
+      "Today we&#39;re spending most of our time on <strong>sequence DP</strong> (dynamic programming over one or two sequences, like LCS)",
+    );
+  });
   it("bolds review counts", () => {
     expect(emphasize("You have 44 reviews waiting and 1 review today").value).toBe("You have <strong>44 reviews</strong> waiting and <strong>1 review</strong> today");
   });

@@ -1,2 +1,3 @@
 title = "Window Max/Min"
 note = "notes/04_window_max_min.md"
+gloss = "tracking the largest or smallest value in a sliding window"

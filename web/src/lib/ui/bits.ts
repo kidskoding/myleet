@@ -6,9 +6,9 @@ import { ladder, type LadderOpts } from "./ladder";
 /** Route-tape tag kinds; each hold colour means one thing. */
 export type TagKind = "due" | "new" | "weak" | "progress" | "sharp" | "pass" | "fail" | "outline" | "plain";
 
-export function tag(kind: TagKind, label: string, opts: { dot?: boolean } = {}): SafeHtml {
+export function tag(kind: TagKind, label: string, opts: { dot?: boolean; title?: string | undefined } = {}): SafeHtml {
   const cls = `tag${kind === "plain" ? "" : ` tag-${kind}`}${opts.dot === false ? " no-dot" : ""}`;
-  return html`<span class="${cls}">${label}</span>`;
+  return opts.title ? html`<span class="${cls}" title="${opts.title}">${label}</span>` : html`<span class="${cls}">${label}</span>`;
 }
 
 const DIFF_LABEL: Record<Difficulty, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };

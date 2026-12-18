@@ -39,6 +39,8 @@ pub struct ModuleData {
 pub struct TechniqueData {
     pub id: String,
     pub title: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub gloss: String,
     pub number: u64,
     pub note: Option<String>,
     /// Indices into `problems`.
@@ -133,6 +135,7 @@ impl Catalog {
                         .map(|t| TechniqueData {
                             id: t.id.clone(),
                             title: t.title.clone(),
+                            gloss: t.gloss.clone(),
                             number: t.number,
                             note: t.note.as_deref().map(|n| rel(root, n)),
                             problems: t.problems.clone(),
@@ -249,6 +252,7 @@ impl Catalog {
                     .map(|t| Technique {
                         id: t.id,
                         title: t.title,
+                        gloss: t.gloss,
                         note: t.note.map(|n| root.join(n)),
                         number: t.number,
                         problems: t.problems,

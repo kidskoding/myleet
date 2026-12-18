@@ -1,2 +1,3 @@
 title = "Topological Sort"
 note = "notes/05_topological_sort.md"
+gloss = "ordering tasks so each one comes after what it depends on"

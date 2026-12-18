@@ -1,2 +1,3 @@
 title = "Sweep Line"
 note = "notes/04_sweep_line.md"
+gloss = "scanning start and end points in order"

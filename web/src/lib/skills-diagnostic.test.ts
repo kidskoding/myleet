@@ -60,7 +60,7 @@ describe("diagnostic read on Skills", () => {
     expect(read.topics.map((t) => t.level)).toEqual(["start here", "strong"]);
     expect(read.topics[0]!.since).toEqual({ attempts: 2, clean: 1 });
     expect(read.topics[1]!.since).toEqual({ attempts: 0, clean: 0 });
-    expect(read.topics[0]!.text).toBe("You picked the wrong pattern for a tree problem");
+    expect(read.topics[0]!.text).toBe("You picked a different pattern, but this one needs a DFS or BFS walk over the tree");
     expect(diagnosticRead(c, [], evs, null)).toBeNull();
     expect(diagnosticRead(c, [item("tree dfs or bfs", "x", "failed", "start here")], [], null)).toBeNull();
   });

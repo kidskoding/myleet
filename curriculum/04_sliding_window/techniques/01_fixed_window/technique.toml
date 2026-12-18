@@ -1,2 +1,3 @@
 title = "Fixed Window"
 note = "notes/01_fixed_size_window.md"
+gloss = "a window of fixed size sliding across the input"

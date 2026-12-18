@@ -58,6 +58,16 @@ describe("todaySummary", () => {
     expect(todaySummary({ items: [item("new", "BFS"), item("new", "DFS")], skills: null, daysLeft: 6, now, prep: done })).toBe(
       "Every topic Meta leans on is ready, so today we'll work through two more problems from Meta's list. Your Meta interview is 6 days away",
     );
+    // A reviews-only day says what those reviews do for the interview the checklist is behind on.
+    expect(todaySummary({ items: [item("review", "Arrays"), item("review", "Trees")], skills: null, daysLeft: 19, now, prep })).toBe(
+      "Today we'll work through two of your oldest reviews, so what you've already learned stays fresh for Meta. Once that pile is smaller, the plan moves on to new problems in the Meta topics you're not ready for yet",
+    );
+  });
+  it("says what an unfamiliar technique name means the first time the day names it", () => {
+    const items = [item("new", "Search On Answer"), item("new", "Search On Answer")];
+    expect(todaySummary({ items, skills: null, daysLeft: null, now, glosses: { "Search On Answer": "binary searching over the possible answers" } })).toMatch(
+      /^Today we're spending most of our time on search on answer \(binary searching over the possible answers\)/,
+    );
   });
   it("folds a short why and the plan into one paragraph", () => {
     const items = [item("new", "Hashing"), item("new", "Trees"), item("new", "Graphs")];
@@ -113,9 +123,9 @@ describe("on this day, milestones and momentum", () => {
     expect(milestoneLine(1000)).toBe("That's your 1000th clean pass");
   });
   it("only shows momentum when true", () => {
-    expect(momentum(3)).toBe("3 days in a row");
-    expect(momentum(12, ["2026-11-15"])).toBe("12 days, with your rest day on Sunday");
-    expect(momentum(20, ["2026-11-15", "2026-11-06"])).toBe("20 days, with a rest day each week");
+    expect(momentum(3)).toBe("You've practiced 3 days in a row");
+    expect(momentum(12, ["2026-11-15"])).toBe("You're on a 12-day streak, and Sunday is your rest day");
+    expect(momentum(20, ["2026-11-15", "2026-11-06"])).toBe("You're on a 20-day streak, with a rest day each week");
     expect(momentum(1)).toBeNull();
   });
 });

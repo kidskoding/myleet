@@ -1,2 +1,3 @@
 title = "Minimum Spanning Tree"
 note = "notes/03_mst.md"
+gloss = "connecting every point for the least total cost"

@@ -1,2 +1,3 @@
 title = "Divide And Conquer"
 note = "notes/06_divide_and_conquer.md"
+gloss = "splitting a problem in half, solving each half and combining them"

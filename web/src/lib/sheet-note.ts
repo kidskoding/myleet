@@ -38,6 +38,8 @@ export interface ResultFacts {
   /** For a slow pass: the time the problem expects ("O(n)") and the growth measured, when it has a name. */
   speed?: { expected: string; measured: string | null } | null;
   targetMins: number;
+  /** A miss whose run never finished: stopped on a large input (`slow`) or by a loop that never ends (`hang`). */
+  stopped?: "slow" | "hang" | null;
   now: Date;
 }
 
@@ -69,13 +71,16 @@ export function caseName(test: string): string | null {
  * `test_length_of_lis_empty` reads as "the empty case" and not "the length of lis empty case".
  */
 export function stripShared(names: string[], all: string[]): string[] {
-  const words = all.map((n) => n.replace(/\[.*$/, "").split("_"));
+  // `test_large_*` tests are named for how their input is built, not for the function, so they
+  // don't break the shared prefix and keep their own name for caseName.
+  const large = (n: string) => /^test_large(_|$)/i.test(n);
+  const words = all.filter((n) => !large(n)).map((n) => n.replace(/\[.*$/, "").split("_"));
   if (words.length < 2) return names;
   let k = 0;
   // Stops one word short of the shortest name, so no name is stripped to nothing.
   const max = Math.min(...words.map((w) => w.length)) - 1;
   while (k < max && words.every((w) => w[k] === words[0]?.[k])) k++;
-  return names.map((n) => n.split("_").slice(k).join("_"));
+  return names.map((n) => (large(n) ? n : n.split("_").slice(k).join("_")));
 }
 
 /** Sentences joined with spaces; a lone sentence loses its period, per the UI copy rule. */
@@ -91,7 +96,7 @@ export function resultNote(f: ResultFacts): string | null {
   const review = daysText(f.reviewDays);
   const when = f.reviewDays === 1 ? "tomorrow" : `in ${review}`;
   // A guest has no review schedule, so the note says what an account would do.
-  const account = `With an account, it comes back for review ${when}.`;
+  const account = `With an account, this comes back for review ${when}.`;
   const tie = f.company && tech ? `${f.company}'s set leans on ${tech}${f.daysLeft && f.daysLeft > 0 && f.daysLeft <= 30 ? ` and your interview is ${daysText(f.daysLeft)} away` : ""}.` : "";
   if (f.kind === "clean") {
     const n = Math.max(1, f.cleanThisWeek);
@@ -129,15 +134,29 @@ export function resultNote(f: ResultFacts): string | null {
     if (f.guest) return join([`You got the right answer, but past the ${f.targetMins}-minute target, so it counts like a hint.`, account]);
     return join([`You got the right answer, but past the ${f.targetMins}-minute target, so it counts like a hint and comes back in ${review}.`, "Solving the same problem again under the clock is the fastest fix."]);
   }
-  if (!f.total) return null;
+  if (!f.total) {
+    // Nothing finished, so there are no counts to report, only what stopped the run.
+    const lead =
+      f.stopped === "slow"
+        ? "Your code was too slow for a large input, so the tests stopped before they finished."
+        : f.stopped === "hang"
+          ? "Your code never finished, which usually means a loop that doesn't end."
+          : "The tests couldn't finish this time, so it counts as a miss.";
+    const again = f.guest
+      ? `With an account, this comes back ${when} so you can work through it again.`
+      : f.stopped === "slow"
+        ? `Let's come back to it ${when} and look for a faster approach!`
+        : `Let's come back to it ${when} and work through it again!`;
+    return join([lead, again]);
+  }
   const left = f.total - f.passed;
   const near = f.passed / f.total >= 0.7;
   const name = f.failing[0] ? caseName(f.failing[0]) : null;
-  const missing = name ? (left > 1 ? ` and missed ${name} plus ${left - 1} more` : ` and only missed ${name}`) : "";
+  const missing = name ? (left > 1 ? ` but missed ${name} and ${left === 2 ? "one other test" : `${left - 1} other tests`}` : ` and only missed ${name}`) : "";
   const edge = name && EDGE.test(name) && f.priorEdge ? ` That's the same kind of edge case that tripped you up on ${f.priorEdge.title} ${dayAgo(f.priorEdge.date, f.now)}.` : "";
   // One "!" per note: the cheer on a near miss, the encouragement otherwise.
   const back = f.guest
-    ? `With an account, it comes back ${when} so you can work through it again.`
+    ? `With an account, this comes back ${when} so you can work through it again.`
     : near
       ? `Let's revisit it ${when} so this one sticks.`
       : `Let's come back to it ${when} and work through it again!`;
@@ -175,15 +194,15 @@ export function nextReason(n: NextFacts): string {
   const tech = n.technique ? midSentence(n.technique) : null;
   if (n.kind === "review") {
     const due = n.overdueDays <= 0 ? "due today" : n.overdueDays === 1 ? "due since yesterday" : `${n.overdueDays} days overdue`;
-    return `A review that's ${due}, so a clean pass keeps it on schedule`;
+    return `It's a review that's ${due}, and a clean pass keeps it on schedule`;
   }
   if (tech && n.technique === n.currentTechnique) {
     const up = (RANK[n.difficulty] ?? 0) - (RANK[n.currentDifficulty] ?? 0);
-    return up > 0 ? `More ${tech}, one step harder` : up < 0 ? `More ${tech}, a step easier to lock it in` : `More ${tech} while it's fresh`;
+    return up > 0 ? `It's more ${tech}, one step harder` : up < 0 ? `It's more ${tech}, a step easier so the idea locks in` : `It's more ${tech} while the idea is fresh`;
   }
   if (tech && n.weak) return `${tech.charAt(0).toUpperCase()}${tech.slice(1)} is your weakest spot right now`;
-  if (tech && n.started) return `You started it before, and it's ${tech}`;
-  return tech ? `A fresh topic for today: ${tech}` : "Next in today's queue";
+  if (tech && n.started) return "You've started this one before, so it's a chance to finish it";
+  return tech ? `It moves you on to ${tech}` : "It's next in today's queue";
 }
 
 type Days = Plan["days"];

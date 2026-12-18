@@ -1,2 +1,3 @@
 title = "Top-K"
 note = "notes/02_top_k.md"
+gloss = "keeping the k largest or smallest items with a heap"

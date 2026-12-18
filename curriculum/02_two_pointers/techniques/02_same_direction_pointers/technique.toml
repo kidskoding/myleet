@@ -1,2 +1,3 @@
 title = "Same-Direction Pointers"
 note = "notes/02_same_direction_pointers.md"
+gloss = "a fast and a slow index moving the same way"

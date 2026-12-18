@@ -1,2 +1,3 @@
 title = "1D DP"
 note = "notes/02_1d_dp.md"
+gloss = "building an answer from smaller answers along a line"

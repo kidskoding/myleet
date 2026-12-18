@@ -360,7 +360,7 @@ export function Agenda(p: { s: PlanState; c: Ctx }) {
                   <div>
                     <div class="h">{ses.title}</div>
                     {raw(mixBar(ses.items))}
-                    <div class="r">{ses.items[0]?.reason.replace(/\.$/, "") ?? ""}</div>
+                    <div class="r">{ses.items[0]?.reason.split(". ")[0]?.replace(/\.$/, "") ?? ""}</div>
                     {isToday && j === 0 ? (
                       <span
                         class="btn btn-primary"

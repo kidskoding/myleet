@@ -1,2 +1,3 @@
 title = "Variable Window"
 note = "notes/02_variable_size_window.md"
+gloss = "a window that grows and shrinks to fit a condition"

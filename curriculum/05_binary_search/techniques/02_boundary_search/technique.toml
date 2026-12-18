@@ -1,2 +1,3 @@
 title = "Boundary Search"
 note = "notes/02_boundary_search.md"
+gloss = "binary searching for the first or last place a condition holds"

@@ -11,6 +11,8 @@ export interface NoteRef {
 export interface Technique {
   id: string;
   title: string;
+  /** What the name means in plain words, for names a beginner wouldn't know; absent when it explains itself. */
+  gloss?: string;
   number: number;
   note: string | null;
   /** Indices into `Catalog.problems`. */
@@ -517,6 +519,8 @@ export interface Skill {
   module_title: string;
   technique: string;
   technique_title: string;
+  /** A plain-words gloss of a jargon technique name; empty when the name explains itself. */
+  gloss: string;
   mastery: number;
   confidence: number;
   trend: "improving" | "flat" | "slipping" | null;
@@ -601,7 +605,7 @@ export interface PrepTopic {
   ready_by: string | null;
   practiced_by?: string | null;
   from_leetcode: boolean;
-  /** For a topic that isn't ready: what your results there show, like "a review is due". */
+  /** For a topic that isn't ready: what your results there show, like "3 of its reviews are waiting". */
   why?: string | null;
 }
 

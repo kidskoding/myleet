@@ -1,2 +1,3 @@
 title = "Sequence DP"
 note = "notes/05_sequence_dp.md"
+gloss = "dynamic programming over one or two sequences, like the longest common subsequence"

@@ -1,2 +1,3 @@
 title = "XOR Patterns"
 note = "notes/03_xor_patterns.md"
+gloss = "using XOR so matching pairs cancel out"

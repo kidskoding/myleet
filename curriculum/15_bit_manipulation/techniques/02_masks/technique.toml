@@ -1,2 +1,3 @@
 title = "Masks"
 note = "notes/02_masks.md"
+gloss = "using the bits of an integer as on and off flags"

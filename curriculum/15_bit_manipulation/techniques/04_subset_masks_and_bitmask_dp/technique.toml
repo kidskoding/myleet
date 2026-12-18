@@ -1,2 +1,3 @@
 title = "Subset Masks and Bitmask DP"
 note = "notes/04_subset_masks.md"
+gloss = "letting an integer's bits stand for a subset"

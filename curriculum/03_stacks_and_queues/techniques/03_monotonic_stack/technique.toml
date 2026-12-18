@@ -1,2 +1,3 @@
 title = "Monotonic Stack"
 note = "notes/03_monotonic_stack.md"
+gloss = "a stack kept in order to find the next bigger or smaller value"

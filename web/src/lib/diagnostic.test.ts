@@ -201,9 +201,9 @@ describe("finding text", () => {
   it("says where each row came from", () => {
     expect(findingText({ source: "coded", grade: "clean", mins: 9 }, "Sliding window")).toBe("You coded the sliding window problem cleanly in 9 minutes");
     expect(findingText({ source: "coded", grade: "clean", mins: 1 }, "Stack")).toBe("You coded the stack problem cleanly in 1 minute");
-    expect(findingText({ source: "answered", grade: "skipped" }, "Intervals: sort and sweep")).toBe("You weren't sure which pattern fits interval problems");
+    expect(findingText({ source: "answered", grade: "skipped" }, "Intervals: sort and sweep")).toBe("You weren't sure which pattern fits, and this one needs sorting the intervals by start and sweeping through them");
     expect(findingText({ source: "answered", grade: "clean" }, "Tree DFS or BFS")).toBe("You spotted the tree pattern right away");
-    expect(findingText({ source: "answered", grade: "failed" }, "Heap")).toContain("wrong pattern");
+    expect(findingText({ source: "answered", grade: "failed", chose: "Sort first" }, "Heap")).toBe(`You picked "Sort first", but this one needs a heap that keeps the smallest or largest item on top`);
   });
 
   it("builds findings from coding and answers, and the summary leads with code", () => {
@@ -261,9 +261,9 @@ describe("questions for a target company", () => {
 
 describe("countsLine", () => {
   it("names only the verdicts that came up", () => {
-    expect(countsLine({ strong: 2, spotted: 3, shaky: 0, start: 1 })).toBe("2 patterns strong, 3 spotted and 1 to start on");
-    expect(countsLine({ strong: 0, spotted: 1, shaky: 0, start: 0 })).toBe("1 pattern spotted");
-    expect(countsLine({ strong: 0, spotted: 0, shaky: 2, start: 3 })).toBe("2 patterns shaky and 3 to start on");
+    expect(countsLine({ strong: 2, spotted: 3, shaky: 0, start: 1 })).toBe("You're strong on 2 patterns, you spotted 3, and you'll start on 1");
+    expect(countsLine({ strong: 0, spotted: 1, shaky: 0, start: 0 })).toBe("You spotted 1 pattern");
+    expect(countsLine({ strong: 0, spotted: 0, shaky: 2, start: 3 })).toBe("You're shaky on 2 patterns, and you'll start on 3");
   });
 });
 
@@ -290,7 +290,7 @@ describe("summaryLine", () => {
     expect(summaryLine([failed, failed, skipped])).toBe("You coded 2 problems, but neither passed cleanly");
   });
   it("names the pattern as a noun, with an before a vowel", () => {
-    expect(findingText({ source: "answered", grade: "failed" }, "Intervals: sort and sweep")).toBe("You picked the wrong pattern for an interval problem");
+    expect(findingText({ source: "answered", grade: "failed" }, "Intervals: sort and sweep")).toBe("You picked a different pattern, but this one needs sorting the intervals by start and sweeping through them");
     expect(findingText({ source: "answered", grade: "failed" }, "Union find")).toBe("You picked the wrong pattern for a union find problem");
     expect(findingText({ source: "coded", grade: "skipped", mins: null }, "Graph BFS or DFS")).toBe(`You chose "I don't know this yet" on the graph problem`);
   });
@@ -337,11 +337,11 @@ describe("codingLead", () => {
 
 describe("targetLine", () => {
   it("confirms the company and the date in a sentence", () => {
-    expect(targetLine("Google", 21)).toBe("21 days to your Google interview. Your warm-up questions lean on Google's set, and one of your problems will likely come from it");
+    expect(targetLine("Google", 21)).toBe("Your Google interview is 21 days away. Your warm-up questions lean on Google's set, and one of your problems will likely come from it");
     expect(targetLine("Google", 1)).toMatch(/^Your Google interview is tomorrow\. /);
     expect(targetLine("Google", 0)).toMatch(/^Your Google interview is today\. /);
     expect(targetLine("Google", null)).toBe("Your warm-up questions lean on Google's set, and one of your problems will likely come from it");
-    expect(targetLine(null, 9)).toBe("9 days to your interview. Your plan will pace itself to that date");
+    expect(targetLine(null, 9)).toBe("Your interview is 9 days away. Your plan will pace itself to that date");
     expect(targetLine(null, null)).toBe("");
     expect(targetLine(null, -2)).toBe("");
   });

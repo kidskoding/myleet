@@ -132,8 +132,8 @@ describe("milestones", () => {
 
 describe("streakNext", () => {
   it("names the rest day and the next milestone", () => {
-    expect(streakNext(13, 30, ["2026-11-06"])).toBe("Next milestone: 30 days, 17 to go. Any practice counts, and Friday was your rest day");
-    expect(streakNext(3, 7, [])).toBe("Next milestone: 7 days, 4 to go. Any practice counts, and one rest day a week won't break it");
-    expect(streakNext(0, 7, [])).toContain("Practice one problem today to start one.");
+    expect(streakNext(13, 30, ["2026-11-06"])).toBe("Your next milestone is a 30-day streak, 17 more days away. Any practice counts, and Friday was your rest day");
+    expect(streakNext(3, 7, [])).toBe("Your next milestone is a 7-day streak, 4 more days away. Any practice counts, and one rest day a week won't break it");
+    expect(streakNext(0, 7, [])).toContain("Practice one problem today to start one,");
   });
 });

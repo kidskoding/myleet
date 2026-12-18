@@ -331,6 +331,17 @@ export function presetOn(on: Set<string>, ws: Availability[]): boolean {
   return cells.size > 0 && [...cells].every((k) => on.has(k));
 }
 
+/**
+ * The presets to show pressed: the ones whose cells, together, are exactly what's painted.
+ * A grid that only contains a preset (6 to 9 pm every day holds "Weeknights 7 to 8:30 pm")
+ * presses none, so a chip never claims a schedule the grid doesn't show.
+ */
+export function pressedPresets(on: Set<string>): Set<string> {
+  const full = PRESETS.filter((p) => presetOn(on, p.windows));
+  const union = new Set(full.flatMap((p) => [...cellsFromWindows(p.windows)]));
+  return union.size === on.size && on.size > 0 ? new Set(full.map((p) => p.id)) : new Set();
+}
+
 /** The first-run default: weeknights 7 to 8:30 and weekend mornings. */
 export const DEFAULT_WINDOWS: Availability[] = [...(PRESETS[0]?.windows ?? []), ...(PRESETS[2]?.windows ?? [])];
 

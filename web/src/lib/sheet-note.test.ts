@@ -34,7 +34,7 @@ describe("resultNote", () => {
     expect(resultNote(facts({ attempts: 1 }))).not.toContain("feel solid");
   });
   it("handles a first solve with no history", () => {
-    expect(resultNote(facts({ cleanThisWeek: 0, levelAfter: null, attempts: 0, reviewDays: 1 }))).toBe("That's your first clean sliding window solve this week, which brings it back tomorrow");
+    expect(resultNote(facts({ cleanThisWeek: 0, levelAfter: null, attempts: 0, reviewDays: 1 }))).toBe("That's your first clean sliding window solve this week, which brings it back tomorrow, which helps it stick");
   });
   it("names the missed case and the earlier edge-case miss on a near miss", () => {
     const n = resultNote(facts({ kind: "miss", passed: 6, total: 7, failing: ["test_empty_array"], reviewDays: 1, priorEdge: { title: "Two Sum", date: "2026-11-08" } }));
@@ -42,7 +42,7 @@ describe("resultNote", () => {
   });
   it("is plain on a far miss without a case name", () => {
     expect(resultNote(facts({ kind: "miss", passed: 2, total: 7, failing: ["test_case_3"], reviewDays: 1 }))).toBe("You passed 2 of 7 test cases. Let's come back to it tomorrow and work through it again!");
-    expect(resultNote(facts({ kind: "miss", passed: 0, total: 0 }))).toBeNull();
+    expect(resultNote(facts({ kind: "miss", passed: 0, total: 0, reviewDays: 1 }))).toBe("The tests couldn't finish this time, so it counts as a miss. Let's come back to it tomorrow and work through it again!");
   });
   it("says what a hint means for the review", () => {
     expect(resultNote(facts({ kind: "hint", reviewDays: 1 }))).toBe("You used a hint on this one, so the review stays at 1 day instead of leveling up. A clean pass on a later day gets it moving again");
@@ -65,9 +65,12 @@ describe("a level that did not move", () => {
 
 describe("a guest's result note", () => {
   it("says a review needs an account instead of promising one", () => {
-    expect(resultNote(facts({ guest: true, reviewDays: 1, levelAfter: null }))).toBe("That's your third clean sliding window solve this week. With an account, it comes back for review tomorrow");
-    expect(resultNote(facts({ guest: true, kind: "miss", passed: 2, total: 7, failing: [], reviewDays: 1 }))).toBe("You passed 2 of 7 test cases. With an account, it comes back tomorrow so you can work through it again");
+    expect(resultNote(facts({ guest: true, reviewDays: 1, levelAfter: null }))).toBe("That's your third clean sliding window solve this week. With an account, this comes back for review tomorrow");
+    expect(resultNote(facts({ guest: true, kind: "miss", passed: 2, total: 7, failing: [], reviewDays: 1 }))).toBe("You passed 2 of 7 test cases. With an account, this comes back tomorrow so you can work through it again");
     expect(resultNote(facts({ guest: true, kind: "hint", reviewDays: 1 }))).not.toContain("review stays");
+    expect(resultNote(facts({ guest: true, kind: "miss", passed: 0, total: 0, failing: [], reviewDays: 1, stopped: "slow" }))).toBe("Your code was too slow for a large input, so the tests stopped before they finished. With an account, this comes back tomorrow so you can work through it again");
+    expect(resultNote(facts({ kind: "miss", passed: 0, total: 0, failing: [], reviewDays: 1, stopped: "slow" }))).toBe("Your code was too slow for a large input, so the tests stopped before they finished. Let's come back to it tomorrow and look for a faster approach!");
+    expect(resultNote(facts({ kind: "miss", passed: 0, total: 0, failing: [], reviewDays: 1, stopped: "hang" }))).toContain("never finished");
   });
 });
 
@@ -85,22 +88,28 @@ describe("caseName", () => {
     expect(stripShared(["test_a"], ["test_a"])).toEqual(["test_a"]);
     expect(stripShared(["test_two_sum"], ["test_two_sum", "test_two_sum"])).toEqual(["sum"]);
   });
+  it("keeps large-input tests from hiding the function name", () => {
+    const all = ["test_length_of_lis_empty", "test_length_of_lis_normal", "test_large_decreasing_blocks"];
+    const out = stripShared(["test_length_of_lis_empty", "test_large_decreasing_blocks"], all);
+    expect(out.map(caseName)).toEqual(["the empty case", "a large input"]);
+    expect(resultNote({ ...facts({ kind: "miss", passed: 3, total: 5, reviewDays: 1 }), failing: out })).toBe("You passed 3 of 5 test cases but missed the empty case and one other test. Let's come back to it tomorrow and work through it again!");
+  });
 });
 
 describe("nextReason", () => {
   it("steps up within the same technique", () => {
-    expect(nextReason(next())).toBe("More sliding window, one step harder");
+    expect(nextReason(next())).toBe("It's more sliding window, one step harder");
   });
   it("names a due review", () => {
-    expect(nextReason(next({ kind: "review", overdueDays: 2 }))).toBe("A review that's 2 days overdue, so a clean pass keeps it on schedule");
+    expect(nextReason(next({ kind: "review", overdueDays: 2 }))).toBe("It's a review that's 2 days overdue, and a clean pass keeps it on schedule");
   });
   it("calls out a weak or started topic, else a fresh one", () => {
     expect(nextReason(next({ technique: "Trees", weak: true }))).toBe("Trees is your weakest spot right now");
-    expect(nextReason(next({ technique: "Trees", started: true }))).toBe("You started it before, and it's trees");
-    expect(nextReason(next({ technique: "Trees" }))).toBe("A fresh topic for today: trees");
+    expect(nextReason(next({ technique: "Trees", started: true }))).toBe("You've started this one before, so it's a chance to finish it");
+    expect(nextReason(next({ technique: "Trees" }))).toBe("It moves you on to trees");
   });
   it("falls back with no technique", () => {
-    expect(nextReason(next({ technique: null, currentTechnique: null }))).toBe("Next in today's queue");
+    expect(nextReason(next({ technique: null, currentTechnique: null }))).toBe("It's next in today's queue");
   });
 });
 

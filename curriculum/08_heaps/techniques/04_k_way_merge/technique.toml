@@ -1,2 +1,3 @@
 title = "K-Way Merge"
 note = "notes/04_k_way_merge.md"
+gloss = "merging several sorted lists with a heap"

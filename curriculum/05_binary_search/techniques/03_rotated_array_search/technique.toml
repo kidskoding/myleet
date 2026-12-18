@@ -1,2 +1,3 @@
 title = "Rotated Array Search"
 note = "notes/03_rotated_arrays.md"
+gloss = "binary search on a sorted array that was rotated"
