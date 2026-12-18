@@ -13,7 +13,7 @@ const clockText = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStar
 
 function setupDemo(demo: HTMLElement): void {
   const rows = [...demo.querySelectorAll<HTMLElement>(".trow")];
-  const lines = [...demo.querySelectorAll<HTMLElement>(".editor li")];
+  const lines = [...demo.querySelectorAll<HTMLElement>(".editor li:not(.given)")];
   const sum = demo.querySelector<HTMLElement>("[data-sum]");
   const btn = demo.querySelector<HTMLButtonElement>("[data-run]");
   const label = demo.querySelector<HTMLElement>("[data-run-label]");
@@ -84,7 +84,7 @@ function setupDemo(demo: HTMLElement): void {
     label.textContent = "Run tests";
   };
 
-  // Types the solution line by line (indentation arrives at once, like an editor), then presses Run.
+  // Types the solution line by line under the given signature (indentation arrives at once, like an editor), then presses Run.
   const type = () => {
     reset();
     secs = START_SECS;
