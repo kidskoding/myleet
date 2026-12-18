@@ -150,10 +150,10 @@ describe("clearDevice", () => {
     for (const keep of [true, false]) {
       globalThis.localStorage = memoryStorage();
       globalThis.sessionStorage = memoryStorage();
-      for (const k of ["myleet:me", "myleet:auth", "myleet-theme", "myleet-accent", "myleet-prefs", "myleet:progress", "other:key"]) localStorage.setItem(k, "x");
+      for (const k of ["myleet:me", "myleet:auth", "myleet-dark", "myleet-mode", "myleet-accent", "myleet-prefs", "myleet:progress", "other:key"]) localStorage.setItem(k, "x");
       sessionStorage.setItem("myleet:gcal", "x");
       await clearDevice(keep);
-      expect(Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).sort()).toEqual((keep ? ["myleet-theme", "myleet:auth", "myleet:me", "other:key"] : ["myleet-theme", "other:key"]).sort());
+      expect(Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).sort()).toEqual((keep ? ["myleet-dark", "myleet-mode", "myleet:auth", "myleet:me", "other:key"] : ["myleet-dark", "myleet-mode", "other:key"]).sort());
       expect(sessionStorage.length).toBe(0);
     }
   });

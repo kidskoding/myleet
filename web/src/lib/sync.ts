@@ -2,14 +2,14 @@
 // writes land in IndexedDB, then a debounced sync pushes them (lib/progress.ts).
 import { clearNotes } from "./annotations";
 import { clearEvents, readEvents, readMeta, resetSyncMeta, syncProgress, type RemoteProgress, type SyncTransport } from "./progress";
-import { THEME_KEY } from "./prefs";
+import { DARK_KEY, LIGHT_KEY, MODE_KEY } from "./prefs";
 
 const LINKED = "myleet:linked";
 const LATER = "myleet:merge-later";
 /** Set when an account signs out here: practice after that may be someone else's, so it waits for a yes. */
 const SIGNED_OUT = "myleet:signed-out";
 const HAD_ACCOUNT = "myleet:had-account";
-const APPEARANCE = [THEME_KEY];
+const APPEARANCE = [MODE_KEY, DARK_KEY, LIGHT_KEY];
 
 function get(key: string): string | null {
   try {

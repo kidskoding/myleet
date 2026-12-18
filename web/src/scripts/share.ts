@@ -3,8 +3,8 @@ import { cachedMe, type PublicProfile } from "../lib/account";
 import { loadCatalog } from "../lib/catalog";
 import { readEvents } from "../lib/progress";
 import { profileHref, ROUTES } from "../lib/routes";
-import { FLAVOR_NAMES, isLight, type Flavor } from "../lib/flavors";
-import { readTheme } from "../lib/prefs";
+import { flavorName, isLight, type Flavor } from "../lib/flavors";
+import { readAppearance, readTheme } from "../lib/prefs";
 import { cardLabel, drawCard, type CardData } from "../lib/share-card";
 import { loadTrainer } from "../lib/trainer";
 import { html, render } from "../lib/ui/html";
@@ -51,9 +51,10 @@ export function profileCard(p: PublicProfile): CardData {
 export async function openShare(opts: { profile?: PublicProfile } = {}): Promise<void> {
   const full = opts.profile ? profileCard(opts.profile) : await localCard();
   const show = { streak: true, mastered: true, strongest: true };
-  // The card in your theme, or in Latte or Macchiato for a lighter or darker one.
+  // The card in your theme, or in its other mode.
   let theme: Flavor = readTheme();
-  const cardThemes = [...new Set<Flavor>([theme, isLight(theme) ? "macchiato" : "latte"])];
+  const other = readAppearance();
+  const cardThemes = [...new Set<Flavor>([theme, isLight(theme) ? other.dark : other.light])];
   const username = full.username;
   const url = username ? new URL(profileHref(username), location.origin).href : null;
 
@@ -70,7 +71,7 @@ export async function openShare(opts: { profile?: PublicProfile } = {}): Promise
         <label class="switch"><input type="checkbox" data-show="streak" checked />Streak</label>
         <label class="switch"><input type="checkbox" data-show="mastered" checked />Mastered count</label>
         ${full.strongest ? html`<label class="switch"><input type="checkbox" data-show="strongest" checked />Strongest techniques</label>` : ""}
-        <div class="seg" role="group" aria-label="Card colors">${cardThemes.map((f) => html`<button type="button" data-theme-card="${f}" aria-pressed="${f === theme ? "true" : "false"}">${FLAVOR_NAMES[f]}</button>`)}</div>
+        <div class="seg" role="group" aria-label="Card colors">${cardThemes.map((f) => html`<button type="button" data-theme-card="${f}" aria-pressed="${f === theme ? "true" : "false"}">${flavorName(f)}</button>`)}</div>
       </div>
       ${url
         ? html`<div class="share-link"><label class="visually-hidden" for="sh-url">Profile link</label><input class="input" id="sh-url" readonly value="${url}" /><button class="btn btn-secondary" type="button" data-copy>Copy link</button><span class="visually-hidden" role="status" data-copied></span></div>`

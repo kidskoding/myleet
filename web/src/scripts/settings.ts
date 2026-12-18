@@ -13,8 +13,8 @@ import {
   type Provider,
   type SessionInfo,
 } from "../lib/account";
-import { FLAVOR_NAMES, isFlavor } from "../lib/flavors";
-import { readPrefs, readTheme, setTheme, updatePrefs, type Prefs } from "../lib/prefs";
+import { FAMILIES, familyOf, flavorName, isFlavor, isLight } from "../lib/flavors";
+import { readPrefs, readTheme, setFamily, setMode, setTheme, updatePrefs, type Prefs } from "../lib/prefs";
 import { exportEvents, importEvents, mergeEvents, readEvents } from "../lib/progress";
 import { profileHref, ROUTES } from "../lib/routes";
 import { clearDevice, unlinkDevice } from "../lib/sync";
@@ -78,9 +78,19 @@ function paintPrefs(): void {
 
 function paintAppearance(): void {
   const theme = readTheme();
-  for (const r of root()?.querySelectorAll<HTMLInputElement>('input[name="theme"]') ?? []) r.checked = r.value === theme;
+  const fam = familyOf(theme);
+  const shown: readonly string[] = isLight(theme) ? fam.light : fam.dark;
+  for (const r of root()?.querySelectorAll<HTMLInputElement>('input[name="mode"]') ?? []) r.checked = r.value === (isLight(theme) ? "light" : "dark");
+  for (const r of root()?.querySelectorAll<HTMLInputElement>('input[name="family"]') ?? []) r.checked = r.value === fam.id;
+  for (const r of root()?.querySelectorAll<HTMLInputElement>('input[name="variant"]') ?? []) {
+    r.checked = r.value === theme;
+    const l = r.closest("label");
+    if (l) l.hidden = !shown.includes(r.value);
+  }
+  const variants = $("[data-variants]");
+  if (variants) variants.hidden = shown.length < 2;
   const name = $("[data-theme-name]");
-  if (name) name.textContent = FLAVOR_NAMES[theme];
+  if (name) name.textContent = flavorName(theme);
 }
 
 const PROVIDERS: { id: Provider; label: string; icon: IconName; add: string }[] = [
@@ -361,8 +371,11 @@ function deleteFlow(): void {
 function onChange(e: Event): void {
   if (!root()) return;
   const el = e.target as HTMLInputElement | HTMLSelectElement;
-  if (el.name === "theme") {
-    if (isFlavor(el.value)) setTheme(el.value);
+  if (el.name === "mode" || el.name === "family" || el.name === "variant") {
+    const fam = FAMILIES.find((f) => f.id === el.value);
+    if (el.name === "mode") setMode(el.value === "light" ? "light" : "dark");
+    else if (fam) setFamily(fam);
+    else if (isFlavor(el.value)) setTheme(el.value);
     showSaved("ok");
     return;
   }

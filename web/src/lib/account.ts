@@ -14,6 +14,9 @@ export interface ServerSettings {
   /** Absent on a Worker that predates them; then only a light/dark theme can be sent. */
   night_flavor?: NightFlavor;
   accent?: string;
+  /** The variant each mode shows; absent on a Worker that predates the light and dark toggle. */
+  dark_theme?: Flavor;
+  light_theme?: Flavor;
   editor_keymap: "standard" | "vim";
   editor_font_size: number;
   new_per_day: number;

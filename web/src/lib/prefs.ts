@@ -1,7 +1,7 @@
 // Device preferences and the learner's plan. Local-first (localStorage); the account
 // copy is pushed by lib/account.ts when signed in. Theme lives under its own key so the
 // blocking head script can read it before first paint.
-import { SITE_FLAVOR, flavorTokens, isFlavor, isLight, type Flavor } from "./flavors";
+import { SITE_FLAVOR, SITE_LIGHT, familyOf, flavorTokens, isFlavor, isLight, type DarkFlavor, type Family, type Flavor, type LightFlavor, type Mode } from "./flavors";
 import type { Lang } from "./langs";
 import { localDay } from "./streak";
 import type { Availability, BusyBlock, Difficulty, Interview, PlanMove, PlanSettings } from "./types";
@@ -86,7 +86,9 @@ export interface Prefs {
   plan: Plan;
 }
 
-export const THEME_KEY = "myleet-theme";
+export const MODE_KEY = "myleet-mode";
+export const DARK_KEY = "myleet-dark";
+export const LIGHT_KEY = "myleet-light";
 const PREFS_KEY = "myleet-prefs";
 
 export const DEFAULT_PREFS: Prefs = {
@@ -262,28 +264,73 @@ function write(key: string, value: string | null): void {
   }
 }
 
-/** The chosen theme; anything else (an old "system" or "dark", or nothing) is Macchiato. */
+/** Light or dark mode, and the variant picked for each; anything unknown falls back to Macchiato and Latte. */
+export interface Appearance {
+  mode: Mode;
+  dark: DarkFlavor;
+  light: LightFlavor;
+}
+
+export function readAppearance(): Appearance {
+  const s = storage();
+  const d = s?.getItem(DARK_KEY);
+  const l = s?.getItem(LIGHT_KEY);
+  return {
+    mode: s?.getItem(MODE_KEY) === "light" ? "light" : "dark",
+    dark: isFlavor(d) && !isLight(d) ? d : SITE_FLAVOR,
+    light: isFlavor(l) && isLight(l) ? l : SITE_LIGHT,
+  };
+}
+
+/** The theme showing now. */
 export function readTheme(): Flavor {
-  const v = storage()?.getItem(THEME_KEY);
-  return isFlavor(v) ? v : SITE_FLAVOR;
+  const a = readAppearance();
+  return a.mode === "light" ? a.light : a.dark;
 }
 
 /** Only the scheme, for callers that don't care which theme. */
-export function resolvedTheme(pref: Flavor = readTheme()): "light" | "dark" {
+export function resolvedTheme(pref: Flavor = readTheme()): Mode {
   return isLight(pref) ? "light" : "dark";
 }
 
-/** Writes the choice and applies it with the 240 ms theme ease. */
-export function setTheme(pref: Flavor): void {
-  write(THEME_KEY, pref === SITE_FLAVOR ? null : pref);
-  applyTheme(pref, true);
-  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("myleet:theme", { detail: pref }));
+function saveAppearance(a: Appearance, announce: boolean): void {
+  write(MODE_KEY, a.mode === "light" ? "light" : null);
+  write(DARK_KEY, a.dark === SITE_FLAVOR ? null : a.dark);
+  write(LIGHT_KEY, a.light === SITE_LIGHT ? null : a.light);
+  applyTheme(readTheme(), true);
+  if (announce && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("myleet:theme", { detail: readTheme() }));
 }
 
-/** The account's copy, without the sync event. */
-export function adoptAppearance(a: { theme?: unknown }): void {
-  write(THEME_KEY, isFlavor(a.theme) && a.theme !== SITE_FLAVOR ? a.theme : null);
-  applyTheme(readTheme(), true);
+/** Shows `f` and switches to its mode. The other mode follows to the same family, keeping its variant if it is already there. */
+export function setTheme(f: Flavor): void {
+  const a = readAppearance();
+  const fam = familyOf(f);
+  if (isLight(f)) saveAppearance({ mode: "light", light: f, dark: familyOf(a.dark) === fam ? a.dark : fam.dark[0] }, true);
+  else saveAppearance({ mode: "dark", dark: f, light: familyOf(a.light) === fam ? a.light : fam.light[0] }, true);
+}
+
+/** Switches family in the current mode, keeping the variant if this family is already showing. */
+export function setFamily(fam: Family): void {
+  const now = readTheme();
+  if (familyOf(now) !== fam) setTheme(isLight(now) ? fam.light[0] : fam.dark[0]);
+}
+
+export function setMode(mode: Mode): void {
+  saveAppearance({ ...readAppearance(), mode }, true);
+}
+
+/** The account's copy, without the sync event. `theme` is the one showing; an unknown or `system` theme is the default. */
+export function adoptAppearance(a: { theme?: unknown; dark_theme?: unknown; light_theme?: unknown }): void {
+  const t = isFlavor(a.theme) ? a.theme : SITE_FLAVOR;
+  const light = isLight(t);
+  saveAppearance(
+    {
+      mode: light ? "light" : "dark",
+      dark: isFlavor(a.dark_theme) && !isLight(a.dark_theme) ? a.dark_theme : light ? familyOf(t).dark[0] : t,
+      light: isFlavor(a.light_theme) && isLight(a.light_theme) ? a.light_theme : light ? t : familyOf(t).light[0],
+    },
+    false,
+  );
 }
 
 export function applyTheme(pref: Flavor = readTheme(), ease = false): void {

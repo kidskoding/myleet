@@ -159,12 +159,25 @@ pub enum Theme {
     SolarizedDark,
     SolarizedLight,
     TokyoNight,
+    TokyoNightStorm,
+    TokyoNightMoon,
+    TokyoNightDay,
     Dracula,
+    DraculaAlucard,
     Nord,
+    NordLight,
     OneDark,
+    OneLight,
     RosePine,
-    Kanagawa,
-    Everforest,
+    RosePineMoon,
+    RosePineDawn,
+    #[serde(alias = "kanagawa")]
+    KanagawaWave,
+    KanagawaDragon,
+    KanagawaLotus,
+    #[serde(alias = "everforest")]
+    EverforestDark,
+    EverforestLight,
 }
 
 /// The dark flavor `system` uses at night.
@@ -303,6 +316,11 @@ pub const MAX_EXTRA_BYTES: usize = 32 * 1024;
 pub struct Extra {
     pub night_flavor: NightFlavor,
     pub accent: Accent,
+    /// The variant each mode shows; `theme` is whichever mode is on.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dark_theme: Option<Theme>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub light_theme: Option<Theme>,
     /// Saturday and Sunday budget; `null` means the same as `daily_minutes`.
     #[serde(deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub weekend_minutes: Option<Option<u32>>,
@@ -444,6 +462,8 @@ pub struct SettingsPatch {
     pub reminder_minutes: Option<Option<u32>>,
     pub night_flavor: Option<NightFlavor>,
     pub accent: Option<Accent>,
+    pub dark_theme: Option<Theme>,
+    pub light_theme: Option<Theme>,
     #[serde(default, deserialize_with = "present")]
     pub weekend_minutes: Option<Option<u32>>,
     pub day_minutes: Option<BTreeMap<String, u32>>,
@@ -572,6 +592,12 @@ impl Extra {
         }
         if let Some(v) = p.accent {
             x.accent = v;
+        }
+        if p.dark_theme.is_some() {
+            x.dark_theme = p.dark_theme;
+        }
+        if p.light_theme.is_some() {
+            x.light_theme = p.light_theme;
         }
         if let Some(v) = p.weekend_minutes {
             if v.is_some_and(|m| !DAILY_MINUTES.contains(&m)) {
@@ -813,12 +839,23 @@ impl Theme {
             Theme::SolarizedDark => "solarized-dark",
             Theme::SolarizedLight => "solarized-light",
             Theme::TokyoNight => "tokyo-night",
+            Theme::TokyoNightStorm => "tokyo-night-storm",
+            Theme::TokyoNightMoon => "tokyo-night-moon",
+            Theme::TokyoNightDay => "tokyo-night-day",
             Theme::Dracula => "dracula",
+            Theme::DraculaAlucard => "dracula-alucard",
             Theme::Nord => "nord",
+            Theme::NordLight => "nord-light",
             Theme::OneDark => "one-dark",
+            Theme::OneLight => "one-light",
             Theme::RosePine => "rose-pine",
-            Theme::Kanagawa => "kanagawa",
-            Theme::Everforest => "everforest",
+            Theme::RosePineMoon => "rose-pine-moon",
+            Theme::RosePineDawn => "rose-pine-dawn",
+            Theme::KanagawaWave => "kanagawa-wave",
+            Theme::KanagawaDragon => "kanagawa-dragon",
+            Theme::KanagawaLotus => "kanagawa-lotus",
+            Theme::EverforestDark => "everforest-dark",
+            Theme::EverforestLight => "everforest-light",
         }
     }
 }
@@ -1116,6 +1153,7 @@ mod tests {
         let t = |j: &str| serde_json::from_str::<Theme>(j).unwrap();
         assert_eq!(t(r#""light""#), Theme::Latte);
         assert_eq!(t(r#""dark""#), Theme::Mocha);
+        assert_eq!(t(r#""kanagawa""#), Theme::KanagawaWave);
         for name in [
             "system",
             "latte",
@@ -1123,8 +1161,10 @@ mod tests {
             "macchiato",
             "mocha",
             "gruvbox-dark",
-            "rose-pine",
-            "tokyo-night",
+            "rose-pine-dawn",
+            "tokyo-night-storm",
+            "kanagawa-wave",
+            "everforest-light",
         ] {
             assert_eq!(t(&format!("\"{name}\"")).as_str(), name);
         }
@@ -1137,6 +1177,15 @@ mod tests {
         assert_eq!(
             (s.theme, s.extra.night_flavor, s.extra.accent),
             (Theme::Frappe, NightFlavor::Macchiato, Accent::Lavender)
+        );
+        let s = base
+            .apply(patch(
+                r#"{"theme":"nord-light","dark_theme":"nord","light_theme":"nord-light"}"#,
+            ))
+            .unwrap();
+        assert_eq!(
+            (s.extra.dark_theme, s.extra.light_theme),
+            (Some(Theme::Nord), Some(Theme::NordLight))
         );
         for bad in [
             r#"{"night_flavor":"latte"}"#,

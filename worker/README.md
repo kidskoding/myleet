@@ -267,11 +267,15 @@ body as `GET /api/me`. Validation:
 - `username`: 3-30 characters of `a-z 0-9 - _`, starting with a letter or digit,
   not a reserved word (`admin`, `api`, `u`, ...). Taken is `409`.
 - `display_name`: up to 60 characters, no control characters; `null` or empty clears.
-- `theme`: `system` (the default, which the web app shows as Catppuccin Macchiato),
-  `latte`, `frappe`, `macchiato`, `mocha`, `gruvbox-dark`, `gruvbox-light`,
-  `solarized-dark`, `solarized-light`, `tokyo-night`, `dracula`, `nord`, `one-dark`,
-  `rose-pine`, `kanagawa` or `everforest`. Legacy `light` and `dark` are accepted and read
-  as `latte` and `mocha`. `night_flavor` (`frappe`, `macchiato` or `mocha`) and `accent`
+- `theme`: the theme showing now. `system` (the default, which the web app shows as
+  Catppuccin Macchiato), `latte`, `frappe`, `macchiato`, `mocha`, `gruvbox-dark`,
+  `gruvbox-light`, `solarized-dark`, `solarized-light`, `tokyo-night`, `tokyo-night-storm`,
+  `tokyo-night-moon`, `tokyo-night-day`, `dracula`, `dracula-alucard`, `nord`, `nord-light`,
+  `one-dark`, `one-light`, `rose-pine`, `rose-pine-moon`, `rose-pine-dawn`, `kanagawa-wave`,
+  `kanagawa-dragon`, `kanagawa-lotus`, `everforest-dark` or `everforest-light`. Legacy
+  `light` and `dark` are accepted and read as `latte` and `mocha`. `dark_theme` and
+  `light_theme` (same values, absent until set) are the variants the dark and light modes
+  remember; the mode is whichever one `theme` is. `night_flavor` (`frappe`, `macchiato` or `mocha`) and `accent`
   (one of `rosewater flamingo pink mauve red maroon peach yellow green teal sky sapphire blue lavender`,
   default `mauve`) are still stored, but the web app no longer changes them. `editor_keymap`: `standard` or `vim`.
   `editor_font_size`: 10-28. `new_per_day`: 0-20. `interview_date`: `YYYY-MM-DD`.

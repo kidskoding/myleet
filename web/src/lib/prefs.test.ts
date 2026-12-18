@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { fromServer, isDefaultServer, toServer, type ServerSettings } from "./account";
+import { FAMILIES } from "./flavors";
 import { memoryStorage } from "./memory-storage";
 import {
   adoptAppearance,
@@ -8,8 +9,12 @@ import {
   readPrefs,
   readTheme,
   resolvedTheme,
+  readAppearance,
+  setFamily,
+  setMode,
   setTheme,
-  THEME_KEY,
+  DARK_KEY,
+  MODE_KEY,
   dropPastInterviews,
   updatePrefs,
 } from "./prefs";
@@ -19,25 +24,35 @@ beforeEach(() => {
 });
 
 describe("theme", () => {
-  it("defaults to Macchiato, including old system and light/dark values", () => {
+  it("defaults to Macchiato in dark mode and Latte in light, ignoring unknown values", () => {
     expect(readTheme()).toBe("macchiato");
-    for (const old of ["system", "dark", "light", "neon"]) {
-      localStorage.setItem(THEME_KEY, old);
-      expect(readTheme()).toBe("macchiato");
-    }
+    localStorage.setItem(DARK_KEY, "latte");
+    expect(readTheme()).toBe("macchiato");
+    localStorage.setItem(DARK_KEY, "neon");
+    expect(readTheme()).toBe("macchiato");
+    localStorage.setItem(MODE_KEY, "light");
+    expect(readTheme()).toBe("latte");
   });
-  it("keeps a chosen theme and stores nothing for the default", () => {
-    setTheme("gruvbox-dark");
-    expect(readTheme()).toBe("gruvbox-dark");
-    expect(resolvedTheme()).toBe("dark");
-    setTheme("solarized-light");
+  it("picks a family per mode and keeps each mode's variant", () => {
+    setTheme("tokyo-night-storm");
+    expect(readAppearance()).toEqual({ mode: "dark", dark: "tokyo-night-storm", light: "tokyo-night-day" });
+    setMode("light");
+    expect(readTheme()).toBe("tokyo-night-day");
     expect(resolvedTheme()).toBe("light");
-    setTheme("macchiato");
-    expect(localStorage.getItem(THEME_KEY)).toBeNull();
+    setMode("dark");
+    expect(readTheme()).toBe("tokyo-night-storm");
+    setFamily(FAMILIES[0]);
+    expect(readTheme()).toBe("macchiato");
+    expect(localStorage.getItem(DARK_KEY)).toBeNull();
+    setTheme("mocha");
+    setFamily(FAMILIES[0]);
+    expect(readTheme()).toBe("mocha");
   });
   it("adopts the account's theme and ignores anything unknown", () => {
-    adoptAppearance({ theme: "tokyo-night" });
-    expect(readTheme()).toBe("tokyo-night");
+    adoptAppearance({ theme: "rose-pine-dawn", dark_theme: "rose-pine-moon" });
+    expect(readAppearance()).toEqual({ mode: "light", dark: "rose-pine-moon", light: "rose-pine-dawn" });
+    adoptAppearance({ theme: "gruvbox-dark" });
+    expect(readAppearance()).toEqual({ mode: "dark", dark: "gruvbox-dark", light: "gruvbox-light" });
     adoptAppearance({ theme: "system" });
     expect(readTheme()).toBe("macchiato");
     adoptAppearance({ theme: 3 });

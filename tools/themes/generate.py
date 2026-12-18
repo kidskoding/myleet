@@ -54,350 +54,119 @@ NEUTRALS = [
 ]
 CATPPUCCIN = ["latte", "frappe", "macchiato", "mocha"]
 
-# id: (light, wall partner for light themes, 14 hues in HUES order, neutrals given; the rest are
-# placed between base and text where Macchiato or Latte puts them).
-THEMES: dict[str, tuple[bool, str | None, list[str], dict[str, str]]] = {
-    "gruvbox-dark": (
-        False,
-        None,
-        [
-            "#ebdbb2",
-            "#d65d0e",
-            "#d3869b",
-            "#fe8019",
-            "#fb4934",
-            "#cc241d",
-            "#fe8019",
-            "#fabd2f",
-            "#b8bb26",
-            "#8ec07c",
-            "#83a598",
-            "#689d6a",
-            "#83a598",
-            "#b16286",
-        ],
-        {
-            "text": "#ebdbb2",
-            "subtext1": "#d5c4a1",
-            "subtext0": "#bdae93",
-            "overlay2": "#a89984",
-            "overlay1": "#928374",
-            "overlay0": "#7c6f64",
-            "surface2": "#665c54",
-            "surface1": "#504945",
-            "surface0": "#3c3836",
-            "base": "#282828",
-            "crust": "#1d2021",
-        },
-    ),
-    "gruvbox-light": (
-        True,
-        "gruvbox-dark",
-        [
-            "#af3a03",
-            "#af3a03",
-            "#8f3f71",
-            "#af3a03",
-            "#9d0006",
-            "#cc241d",
-            "#af3a03",
-            "#b57614",
-            "#79740e",
-            "#427b58",
-            "#076678",
-            "#427b58",
-            "#076678",
-            "#8f3f71",
-        ],
-        {
-            "text": "#282828",
-            "subtext1": "#3c3836",
-            "subtext0": "#504945",
-            "overlay2": "#665c54",
-            "overlay1": "#7c6f64",
-            "overlay0": "#928374",
-            "surface2": "#a89984",
-            "surface1": "#bdae93",
-            "surface0": "#d5c4a1",
-            "base": "#fbf1c7",
-            "mantle": "#f2e5bc",
-            "crust": "#ebdbb2",
-        },
-    ),
-    "tokyo-night": (
-        False,
-        None,
-        [
-            "#c0caf5",
-            "#ff9e64",
-            "#bb9af7",
-            "#7aa2f7",
-            "#f7768e",
-            "#db4b4b",
-            "#ff9e64",
-            "#e0af68",
-            "#9ece6a",
-            "#73daca",
-            "#7dcfff",
-            "#2ac3de",
-            "#7aa2f7",
-            "#9d7cd8",
-        ],
-        {
-            "text": "#c0caf5",
-            "subtext1": "#a9b1d6",
-            "subtext0": "#9aa5ce",
-            "overlay2": "#787c99",
-            "overlay1": "#737aa2",
-            "overlay0": "#565f89",
-            "surface2": "#414868",
-            "surface1": "#3b4261",
-            "surface0": "#292e42",
-            "base": "#1a1b26",
-            "mantle": "#16161e",
-            "crust": "#121218",
-        },
-    ),
-    "dracula": (
-        False,
-        None,
-        [
-            "#f8f8f2",
-            "#ffb86c",
-            "#ff79c6",
-            "#bd93f9",
-            "#ff5555",
-            "#ff6e6e",
-            "#ffb86c",
-            "#f1fa8c",
-            "#50fa7b",
-            "#8be9fd",
-            "#8be9fd",
-            "#8be9fd",
-            "#6272a4",
-            "#bd93f9",
-        ],
-        {
-            "text": "#f8f8f2",
-            "overlay0": "#6272a4",
-            "surface1": "#44475a",
-            "base": "#282a36",
-            "mantle": "#21222c",
-            "crust": "#191a21",
-        },
-    ),
-    "nord": (
-        False,
-        None,
-        [
-            "#d8dee9",
-            "#d08770",
-            "#b48ead",
-            "#88c0d0",
-            "#bf616a",
-            "#bf616a",
-            "#d08770",
-            "#ebcb8b",
-            "#a3be8c",
-            "#8fbcbb",
-            "#88c0d0",
-            "#81a1c1",
-            "#5e81ac",
-            "#b48ead",
-        ],
-        {
-            "text": "#eceff4",
-            "subtext1": "#d8dee9",
-            "surface2": "#4c566a",
-            "surface1": "#434c5e",
-            "surface0": "#3b4252",
-            "base": "#2e3440",
-            "mantle": "#292e39",
-            "crust": "#242933",
-        },
-    ),
-    "one-dark": (
-        False,
-        None,
-        [
-            "#d7dae0",
-            "#d19a66",
-            "#c678dd",
-            "#61afef",
-            "#e06c75",
-            "#be5046",
-            "#d19a66",
-            "#e5c07b",
-            "#98c379",
-            "#56b6c2",
-            "#56b6c2",
-            "#61afef",
-            "#61afef",
-            "#c678dd",
-        ],
-        {
-            "text": "#d7dae0",
-            "subtext1": "#abb2bf",
-            "overlay0": "#5c6370",
-            "surface0": "#3e4451",
-            "base": "#282c34",
-            "mantle": "#21252b",
-            "crust": "#181a1f",
-        },
-    ),
-    "rose-pine": (
-        False,
-        None,
-        [
-            "#ebbcba",
-            "#ebbcba",
-            "#ebbcba",
-            "#c4a7e7",
-            "#eb6f92",
-            "#eb6f92",
-            "#f6c177",
-            "#f6c177",
-            "#9ccfd8",
-            "#3e8fb0",
-            "#9ccfd8",
-            "#3e8fb0",
-            "#9ccfd8",
-            "#c4a7e7",
-        ],
-        {
-            "text": "#e0def4",
-            "subtext0": "#908caa",
-            "overlay0": "#6e6a86",
-            "surface2": "#524f67",
-            "surface1": "#403d52",
-            "surface0": "#26233a",
-            "base": "#1f1d2e",
-            "crust": "#191724",
-        },
-    ),
-    "kanagawa": (
-        False,
-        None,
-        [
-            "#c8c093",
-            "#ffa066",
-            "#d27e99",
-            "#7e9cd8",
-            "#e46876",
-            "#c34043",
-            "#ffa066",
-            "#e6c384",
-            "#98bb6c",
-            "#7aa89f",
-            "#7fb4ca",
-            "#7fb4ca",
-            "#7e9cd8",
-            "#957fb8",
-        ],
-        {
-            "text": "#dcd7ba",
-            "subtext1": "#c8c093",
-            "overlay0": "#727169",
-            "surface2": "#54546d",
-            "surface1": "#363646",
-            "surface0": "#2a2a37",
-            "base": "#1f1f28",
-            "mantle": "#1a1a22",
-            "crust": "#16161d",
-        },
-    ),
-    "everforest": (
-        False,
-        None,
-        [
-            "#d3c6aa",
-            "#e69875",
-            "#d699b6",
-            "#7fbbb3",
-            "#e67e80",
-            "#e67e80",
-            "#e69875",
-            "#dbbc7f",
-            "#a7c080",
-            "#83c092",
-            "#7fbbb3",
-            "#7fbbb3",
-            "#7fbbb3",
-            "#d699b6",
-        ],
-        {
-            "text": "#d3c6aa",
-            "overlay2": "#9da9a0",
-            "overlay1": "#859289",
-            "overlay0": "#7a8478",
-            "surface2": "#475258",
-            "surface1": "#3d484d",
-            "surface0": "#343f44",
-            "base": "#2d353b",
-            "mantle": "#272e33",
-            "crust": "#232a2e",
-        },
-    ),
-    "solarized-dark": (
-        False,
-        None,
-        [
-            "#eee8d5",
-            "#cb4b16",
-            "#d33682",
-            "#268bd2",
-            "#dc322f",
-            "#dc322f",
-            "#cb4b16",
-            "#b58900",
-            "#859900",
-            "#2aa198",
-            "#2aa198",
-            "#268bd2",
-            "#268bd2",
-            "#6c71c4",
-        ],
-        {
-            "text": "#93a1a1",
-            "subtext1": "#8a9899",
-            "subtext0": "#839496",
-            "overlay2": "#7a8d91",
-            "overlay1": "#6c8186",
-            "overlay0": "#586e75",
-            "surface0": "#073642",
-            "base": "#002b36",
-            "crust": "#001f27",
-        },
-    ),
-    "solarized-light": (
-        True,
-        "solarized-dark",
-        [
-            "#cb4b16",
-            "#cb4b16",
-            "#d33682",
-            "#268bd2",
-            "#dc322f",
-            "#dc322f",
-            "#cb4b16",
-            "#b58900",
-            "#859900",
-            "#2aa198",
-            "#2aa198",
-            "#268bd2",
-            "#268bd2",
-            "#6c71c4",
-        ],
-        {
-            "text": "#073642",
-            "subtext1": "#586e75",
-            "subtext0": "#657b83",
-            "base": "#fdf6e3",
-            "mantle": "#eee8d5",
-            "crust": "#e6dfca",
-        },
-    ),
-}
+# One block per theme: `id mode [wall partner]`, then indented lines of hex colours. Bare hexes are
+# the 14 hues in HUES order (mauve is the accent); `slot=hex` pairs are neutrals. Missing neutrals
+# sit where Macchiato (dark) or Latte (light) puts them between base and text. A light theme's
+# wall (the dark band on the landing page) uses its partner's colours.
+PALETTES = """
+gruvbox-dark dark
+  ebdbb2 d65d0e d3869b fe8019 fb4934 cc241d fe8019 fabd2f b8bb26 8ec07c 83a598 689d6a 83a598 b16286
+  text=ebdbb2 subtext1=d5c4a1 subtext0=bdae93 overlay2=a89984 overlay1=928374 overlay0=7c6f64
+  surface2=665c54 surface1=504945 surface0=3c3836 base=282828 crust=1d2021
+gruvbox-light light gruvbox-dark
+  af3a03 af3a03 8f3f71 af3a03 9d0006 cc241d af3a03 b57614 79740e 427b58 076678 427b58 076678 8f3f71
+  text=282828 subtext1=3c3836 subtext0=504945 overlay2=665c54 overlay1=7c6f64 overlay0=928374
+  surface2=a89984 surface1=bdae93 surface0=d5c4a1 base=fbf1c7 mantle=f2e5bc crust=ebdbb2
+solarized-dark dark
+  eee8d5 cb4b16 d33682 268bd2 dc322f dc322f cb4b16 b58900 859900 2aa198 2aa198 268bd2 268bd2 6c71c4
+  text=93a1a1 subtext1=8a9899 subtext0=839496 overlay2=7a8d91 overlay1=6c8186 overlay0=586e75
+  surface0=073642 base=002b36 crust=001f27
+solarized-light light solarized-dark
+  cb4b16 cb4b16 d33682 268bd2 dc322f dc322f cb4b16 b58900 859900 2aa198 2aa198 268bd2 268bd2 6c71c4
+  text=073642 subtext1=586e75 subtext0=657b83 base=fdf6e3 mantle=eee8d5 crust=e6dfca
+tokyo-night dark
+  c0caf5 ff9e64 bb9af7 7aa2f7 f7768e db4b4b ff9e64 e0af68 9ece6a 73daca 7dcfff 2ac3de 7aa2f7 9d7cd8
+  text=c0caf5 subtext1=a9b1d6 subtext0=9aa5ce overlay2=787c99 overlay1=737aa2 overlay0=565f89
+  surface2=414868 surface1=3b4261 surface0=292e42 base=1a1b26 mantle=16161e crust=121218
+tokyo-night-storm dark
+  c0caf5 ff9e64 bb9af7 7aa2f7 f7768e db4b4b ff9e64 e0af68 9ece6a 73daca 7dcfff 2ac3de 7aa2f7 9d7cd8
+  text=c0caf5 subtext1=a9b1d6 subtext0=9aa5ce overlay2=787c99 overlay1=737aa2 overlay0=565f89
+  surface2=414868 surface1=3b4261 surface0=2f344d base=24283b mantle=1f2335 crust=1b1e2d
+tokyo-night-moon dark
+  c8d3f5 ff966c fca7ea 82aaff ff757f c53b53 ff966c ffc777 c3e88d 4fd6be 86e1fc 65bcff 82aaff c099ff
+  text=c8d3f5 overlay2=828bb8 overlay1=737aa2 overlay0=636da6
+  surface2=444a73 surface1=3b4261 surface0=2f334d base=222436 mantle=1e2030 crust=191a2a
+tokyo-night-day light tokyo-night
+  3760bf b15c00 9854f1 2e7de9 f52a65 c64343 b15c00 8c6c3e 587539 118c74 007197 006a83 2e7de9 7847bd
+  text=3760bf subtext1=4c5a96 overlay2=737ba3 overlay0=a8aecb surface0=c4c8da base=e1e2e7 mantle=d6d8df crust=d0d5e3
+dracula dark
+  f8f8f2 ffb86c ff79c6 bd93f9 ff5555 ff6e6e ffb86c f1fa8c 50fa7b 8be9fd 8be9fd 8be9fd 6272a4 bd93f9
+  text=f8f8f2 overlay0=6272a4 surface1=44475a base=282a36 mantle=21222c crust=191a21
+dracula-alucard light dracula
+  1f1f1f a34d14 a3144d 644ac9 cb3a2a cb3a2a a34d14 846e15 14710a 036a96 036a96 036a96 644ac9 644ac9
+  text=1f1f1f overlay1=6c664b base=fffbeb mantle=f5f0dc crust=ece6cc
+nord dark
+  d8dee9 d08770 b48ead 88c0d0 bf616a bf616a d08770 ebcb8b a3be8c 8fbcbb 88c0d0 81a1c1 5e81ac b48ead
+  text=eceff4 subtext1=d8dee9 surface2=4c566a surface1=434c5e surface0=3b4252
+  base=2e3440 mantle=292e39 crust=242933
+nord-light light nord
+  d8dee9 d08770 b48ead 5e81ac bf616a bf616a d08770 ebcb8b a3be8c 8fbcbb 88c0d0 81a1c1 5e81ac b48ead
+  text=2e3440 subtext1=3b4252 subtext0=434c5e overlay2=4c566a surface0=d8dee9
+  base=eceff4 mantle=e5e9f0 crust=dfe4ec
+one-dark dark
+  d7dae0 d19a66 c678dd 61afef e06c75 be5046 d19a66 e5c07b 98c379 56b6c2 56b6c2 61afef 61afef c678dd
+  text=d7dae0 subtext1=abb2bf overlay0=5c6370 surface0=3e4451 base=282c34 mantle=21252b crust=181a1f
+one-light light one-dark
+  383a42 986801 a626a4 4078f2 e45649 ca1243 986801 c18401 50a14f 0184bc 0184bc 4078f2 4078f2 a626a4
+  text=383a42 overlay0=a0a1a7 surface0=e5e5e6 base=fafafa mantle=f0f0f1 crust=eaeaeb
+rose-pine dark
+  ebbcba ebbcba ebbcba c4a7e7 eb6f92 eb6f92 f6c177 f6c177 9ccfd8 3e8fb0 9ccfd8 3e8fb0 9ccfd8 c4a7e7
+  text=e0def4 subtext0=908caa overlay0=6e6a86 surface2=524f67 surface1=403d52 surface0=26233a
+  base=1f1d2e crust=191724
+rose-pine-moon dark
+  ea9a97 ea9a97 ea9a97 c4a7e7 eb6f92 eb6f92 f6c177 f6c177 9ccfd8 3e8fb0 9ccfd8 3e8fb0 9ccfd8 c4a7e7
+  text=e0def4 subtext0=9a96b4 overlay0=6e6a86 surface2=56526e surface1=44415a surface0=393552
+  base=2a273f crust=232136
+rose-pine-dawn light rose-pine
+  d7827e d7827e d7827e 907aa9 b4637a b4637a ea9d34 ea9d34 56949f 286983 56949f 286983 56949f 907aa9
+  text=575279 subtext1=6e6a86 overlay0=9893a5 surface1=cecacd surface0=dfdad9
+  base=fffaf3 mantle=faf4ed crust=f2e9e1
+kanagawa-wave dark
+  c8c093 ffa066 d27e99 7e9cd8 e46876 c34043 ffa066 e6c384 98bb6c 7aa89f 7fb4ca 7fb4ca 7e9cd8 957fb8
+  text=dcd7ba subtext1=c8c093 overlay0=727169 surface2=54546d surface1=363646 surface0=2a2a37
+  base=1f1f28 mantle=1a1a22 crust=16161d
+kanagawa-dragon dark
+  c8c093 b6927b a292a3 8ba4b0 c4746e c4746e b6927b c4b28a 87a987 8ea4a2 8ea4a2 8ba4b0 8ba4b0 8992a7
+  text=c5c9c5 subtext1=a6a69c subtext0=9e9b93 overlay1=7a8382 overlay0=625e5a
+  surface2=4a4845 surface1=393836 surface0=282727 base=181616 mantle=12120f crust=0d0c0c
+kanagawa-lotus light kanagawa-wave
+  545464 cc6d00 b35b79 4d699b c84053 c84053 cc6d00 77713f 6f894e 597b75 4e8ca2 6693bf 4d699b 624c83
+  text=545464 overlay0=8a8980 surface0=dcd5ac base=f2ecbc mantle=e5ddb0 crust=e7dba0
+everforest-dark dark
+  d3c6aa e69875 d699b6 7fbbb3 e67e80 e67e80 e69875 dbbc7f a7c080 83c092 7fbbb3 7fbbb3 7fbbb3 d699b6
+  text=d3c6aa overlay2=9da9a0 overlay1=859289 overlay0=7a8478 surface2=475258 surface1=3d484d
+  surface0=343f44 base=2d353b mantle=272e33 crust=232a2e
+everforest-light light everforest-dark
+  5c6a72 f57d26 df69ba 3a94c5 f85552 f85552 f57d26 dfa000 8da101 35a77c 3a94c5 3a94c5 3a94c5 df69ba
+  text=5c6a72 subtext1=5c6a72 overlay2=829181 overlay1=939f91 overlay0=a6b0a0 surface2=bdc3af surface1=e0dcc7
+  surface0=e6e2cc base=fdf6e3 mantle=f4f0d9 crust=efebd4
+"""
+
+Theme = tuple[bool, str | None, list[str], dict[str, str]]
+
+
+def parse_palettes(text: str) -> dict[str, Theme]:
+    out: dict[str, Theme] = {}
+    tid = ""
+    for line in text.strip().split("\n"):
+        if not line.startswith(" "):
+            tid, mode, *partner = line.split()
+            out[tid] = (mode == "light", partner[0] if partner else None, [], {})
+            continue
+        for tok in line.split():
+            if "=" in tok:
+                k, v = tok.split("=")
+                out[tid][3][k] = f"#{v}"
+            else:
+                out[tid][2].append(f"#{tok}")
+    for tid, (_, partner, hues, given) in out.items():
+        assert len(hues) == len(HUES), tid
+        assert {"text", "base", "crust"} <= given.keys(), tid
+        assert partner is None or partner in out, tid
+    return out
+
+
+THEMES = parse_palettes(PALETTES)
 
 # Tokens read as text on the surface; mixed toward the theme's text colour until they reach 4.5:1.
 TEXT_TOKENS = ["pass", "fail", "due", "weak", "sharp", "accent", "code-gutter-active"] + [
@@ -628,6 +397,7 @@ def main() -> None:
         accents = data[f].pop("accents", None)
         if accents:
             data[f] |= accents["mauve"]
+    data = {f: data[f] for f in CATPPUCCIN}  # drop themes no longer in PALETTES
 
     out = ["/* GENERATED by tools/themes/generate.py. Do not hand-edit; change the palettes there and re-run. */"]
     report = []

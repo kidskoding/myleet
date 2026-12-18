@@ -2,8 +2,8 @@
 import { navigate } from "astro:transitions/client";
 import { cachedMe } from "../lib/account";
 import { highlight, KIND_ORDER, search, type Hit, type PaletteItem, type PaletteKind } from "../lib/palette-search";
-import { FLAVOR_NAMES, FLAVORS, flavorTokens } from "../lib/flavors";
-import { setTheme, updatePrefs } from "../lib/prefs";
+import { FLAVORS, flavorName, flavorTokens } from "../lib/flavors";
+import { setMode, setTheme, updatePrefs } from "../lib/prefs";
 import { companyLogo } from "../lib/company-logos";
 import { ROUTES } from "../lib/routes";
 import { kbd } from "../lib/ui/bits";
@@ -30,18 +30,20 @@ interface Command extends PaletteItem {
   run?: () => void | Promise<unknown>;
 }
 
-const APPEARANCE = "theme flavor catppuccin gruvbox solarized dark light colour color";
+const APPEARANCE = "theme flavor mode catppuccin gruvbox tokyo night rose pine kanagawa nord dracula one everforest solarized dark light colour color";
 const FONT = "font typeface monospace mono appearance";
 
 function appearanceCommands(): Command[] {
   return [
     { key: "cmd:font-mono", kind: "command", title: "Interface font: JetBrains Mono", hint: "appearance", keywords: FONT, icon: "settings", run: () => void updatePrefs({ font: "mono" }) },
     { key: "cmd:font-archivo", kind: "command", title: "Interface font: Archivo", hint: "appearance", keywords: FONT, icon: "settings", run: () => void updatePrefs({ font: "archivo" }) },
+    { key: "cmd:mode-light", kind: "command", title: "Light mode", hint: "appearance", keywords: APPEARANCE, icon: "sun-moon", run: () => setMode("light") },
+    { key: "cmd:mode-dark", kind: "command", title: "Dark mode", hint: "appearance", keywords: APPEARANCE, icon: "sun-moon", run: () => setMode("dark") },
     ...FLAVORS.map(
       (f): Command => ({
         key: `cmd:theme-${f}`,
         kind: "command",
-        title: `Theme: ${FLAVOR_NAMES[f]}`,
+        title: `Theme: ${flavorName(f)}`,
         hint: "appearance",
         keywords: APPEARANCE,
         icon: "sun-moon",
