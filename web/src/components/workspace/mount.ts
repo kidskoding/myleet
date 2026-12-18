@@ -674,6 +674,13 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
         allPass: green,
         onJump: (line) => editor.jumpTo(line),
         onNext: () => cycleProblem(1),
+        onStep:
+          lang === "python" && files
+            ? (name) => {
+                const test = files!.test;
+                void import("./step-sheet").then((m) => m.openStepSheet({ test, code, tests: r.tests, fails: lastFails, start: name, trace: (i) => runner.trace(i) }));
+              }
+            : undefined,
       }),
     );
     $(root, "[data-console]").textContent = r.output.trim() || "Nothing printed";

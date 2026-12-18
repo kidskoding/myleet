@@ -227,6 +227,8 @@ export function codeUse(code: string): CodeUse {
   }
   for (const m of code.matchAll(/([A-Za-z_]\w*)\s*\[([^[\]]*)\]/g)) add(one, m[1] as string, m[2] as string);
   for (const m of code.matchAll(/heapq\.\w+\(\s*(?:self\.)?([A-Za-z_]\w*)/g)) heaps.add(m[1] as string);
+  // `for i, x in enumerate(nums)` walks `i` along `nums`.
+  for (const m of code.matchAll(/for\s+([A-Za-z_]\w*)\s*,\s*[A-Za-z_]\w*\s+in\s+enumerate\(\s*([A-Za-z_]\w*)/g)) add(one, m[2] as string, m[1] as string);
   return { one, two, heaps };
 }
 

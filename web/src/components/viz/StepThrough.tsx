@@ -24,6 +24,18 @@ export interface StepOptions {
   onClose?: () => void;
   /** Records the run; the notes page uses the shared Pyodide runner. */
   record: (src: StepSource) => Promise<Trace | null>;
+  /** What to say on the last step of a finished run, in place of the default. */
+  endNote?: (trace: Trace) => EndNote | null;
+  /** Shown when the run recorded no lines at all, in place of the default. */
+  emptyNote?: string;
+}
+
+export interface EndNote {
+  /** May wrap code in backticks. */
+  text: string;
+  bad?: boolean;
+  /** A wrong answer: shown as the two values side by side under `text`. */
+  answer?: { got: string; expected: string };
 }
 
 const PLAY_MS = 750;
@@ -42,10 +54,21 @@ export function hues(): (name: string) => string {
 const HueCtx = createContext(hues());
 
 /** Caption text with `code` in backticks, as nodes. */
+/** Backticks become code chips. Punctuation right after a chip stays on its line. */
 function rich(text: string): JSX.Element {
-  return (
-    <For each={text.split("`")}>{(part, i) => (i() % 2 ? <code>{part}</code> : part)}</For>
-  );
+  const parts = text.split("`");
+  const out: JSX.Element[] = [];
+  for (let i = 0; i < parts.length; i++) {
+    let part = parts[i] ?? "";
+    if (i % 2 === 0) {
+      if (i > 0) part = part.replace(/^[,.;:)]+/, "");
+      if (part) out.push(part);
+      continue;
+    }
+    const tail = /^[,.;:)]+/.exec(parts[i + 1] ?? "")?.[0];
+    out.push(tail ? <span class="stp-nowrap"><code>{part}</code>{tail}</span> : <code>{part}</code>);
+  }
+  return <>{out}</>;
 }
 
 const kindName: Record<Struct["kind"], string> = {
@@ -135,22 +158,20 @@ function GridView(props: { s: Extract<Struct, { kind: "grid" }> }) {
   return (
     <div class="stp-grid-wrap">
       <div class="stp-grid" style={{ "--cols": props.s.cols, "--pitch": pitch() }} role="table" aria-label={props.s.label}>
-        <div class="stp-grid-row" role="row" aria-hidden="true">
-          <span class="stp-gh corner" />
-          <Index each={Array.from({ length: props.s.cols })}>
-            {(_, c) => (
-              <span class="stp-gh" classList={{ on: props.s.col?.at === c }}>
-                <Show when={props.s.col?.at === c}>
-                  <b>{props.s.col?.name}</b>
-                </Show>
-                {c}
-              </span>
-            )}
-          </Index>
-        </div>
+        <span class="stp-gh corner" aria-hidden="true" />
+        <Index each={Array.from({ length: props.s.cols })}>
+          {(_, c) => (
+            <span class="stp-gh" classList={{ on: props.s.col?.at === c }} aria-hidden="true">
+              <Show when={props.s.col?.at === c}>
+                <b>{props.s.col?.name}</b>
+              </Show>
+              {c}
+            </span>
+          )}
+        </Index>
         <Index each={props.s.rows}>
           {(row, r) => (
-            <div class="stp-grid-row" role="row">
+            <>
               <span class="stp-gh" classList={{ on: props.s.row?.at === r }} aria-hidden="true">
                 <Show when={props.s.row?.at === r}>
                   <b>{props.s.row?.name}</b>
@@ -177,7 +198,7 @@ function GridView(props: { s: Extract<Struct, { kind: "grid" }> }) {
                   );
                 }}
               </Index>
-            </div>
+            </>
           )}
         </Index>
       </div>
@@ -492,7 +513,7 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
       }
       if (!t.steps.length) {
         setTrace(t);
-        setStatus(t.error ? "ready" : "empty");
+        setStatus(t.error && !props.opts.emptyNote ? "ready" : "empty");
         return;
       }
       params = paramsOf(t);
@@ -565,12 +586,13 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
 
   // The last step of a run that finished: its line has run, nothing is next.
   const finished = () => index() >= last() && !!trace() && !trace()?.truncated && !scene.s?.raised;
-  const endNote = createMemo(() => {
+  const endNote = createMemo((): EndNote | null => {
     const t = trace();
     if (!t || index() < last()) return null;
-    if (t.truncated) return `This run is longer than ${t.steps.length.toLocaleString()} steps, so the viewer shows only the first ${t.steps.length.toLocaleString()}`;
+    if (t.truncated) return { text: `This run is longer than ${t.steps.length.toLocaleString()} steps, so the viewer shows only the first ${t.steps.length.toLocaleString()}` };
+    if (props.opts.endNote) return props.opts.endNote(t);
     if (t.error) return null;
-    return "That was the last step, and every assert passed";
+    return { text: "That was the last step, and every assert passed" };
   });
 
   return (
@@ -627,7 +649,7 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
           </Match>
           <Match when={status() === "empty"}>
             <div class="stp-status" role="status">
-              <p>This code ran no lines, so there's nothing to step through</p>
+              <p>{props.opts.emptyNote ?? "This code ran no lines, so there's nothing to step through"}</p>
             </div>
           </Match>
           <Match when={status() === "ready" && !trace()?.steps.length && trace()?.error}>
@@ -646,7 +668,23 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
                   {rich(plain()?.caption ?? "")}
                 </p>
                 <Show when={endNote()}>
-                  <p class="stp-end-note">{endNote()}</p>
+                  <p class="stp-end-note" classList={{ bad: !!endNote()?.bad }}>
+                    {rich(endNote()?.text ?? "")}
+                  </p>
+                  <Show when={endNote()?.answer}>
+                    {(a) => (
+                      <dl class="stp-answer">
+                        <div class="got">
+                          <dt>Your code returned</dt>
+                          <dd>{a().got}</dd>
+                        </div>
+                        <div class="exp">
+                          <dt>The test expected</dt>
+                          <dd>{a().expected}</dd>
+                        </div>
+                      </dl>
+                    )}
+                  </Show>
                 </Show>
                 <For each={s().structs}>{(st) => <StructView s={st} />}</For>
                 <Show when={(plain()?.frames.length ?? 0) > 1}>

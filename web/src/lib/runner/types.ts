@@ -92,6 +92,11 @@ export interface TraceInput {
   code: string;
   /** Code that runs first, untraced: a note's earlier blocks. */
   before?: string[];
+  /**
+   * Record the learner's solution (`code`) while one test from `src` runs, instead of running
+   * `code` as a block. Only the solution's own lines are recorded.
+   */
+  test?: { src: string; name: string };
 }
 
 /**
