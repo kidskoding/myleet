@@ -28,7 +28,6 @@ in {
     rusty-man
     trunk
     wasm-pack
-    
     # must match the worker crate version in worker/Cargo.lock
     unstable.worker-build
 
