@@ -72,7 +72,8 @@ export function renderNote(md: string, notePath = ""): RenderedNote {
         if (l === "python") {
           const runs = /^\s*assert\b/m.test(text);
           const body = highlightLines(text).join("\n");
-          const tools = `<div class="code-tools"><span>${runs ? "Python, runs as written" : "Python"}</span>${runs ? '<button class="btn btn-ghost btn-sm" type="button" data-try>Try it</button>' : ""}${COPY}</div>`;
+          const step = '<button class="btn btn-ghost btn-sm" type="button" data-step aria-expanded="false">Step through</button>';
+          const tools = `<div class="code-tools"><span>${runs ? "Python, runs as written" : "Python"}</span>${runs ? `${step}<button class="btn btn-ghost btn-sm" type="button" data-try>Try it</button>` : ""}${COPY}</div>`;
           return `<div class="codeblock" data-lang="python">${tools}<pre><code>${body}</code></pre></div>`;
         }
         if (l === "mermaid") {

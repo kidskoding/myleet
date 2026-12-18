@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 import type { PyodideAPI } from "pyodide";
-import { bootPython, complete, hover, runTests, signatures, speedCheck } from "./engine";
+import { bootPython, complete, hover, runTests, signatures, speedCheck, traceBlock } from "./engine";
 import { loadForeign } from "./foreign";
 import type { Request, Response } from "./protocol";
 
@@ -46,6 +46,8 @@ async function handle(m: Request): Promise<unknown> {
       if (foreign) await loadForeign(foreign.lang, code, foreign.pyStarter, foreign.indent, (p) => post({ id: m.id, building: p }));
       return null;
     }
+    case "trace":
+      return traceBlock(p, m.input.code, m.input.before);
     case "complete":
       return complete(p, m.pos);
     case "hover":
