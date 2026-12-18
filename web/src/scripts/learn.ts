@@ -11,7 +11,8 @@ import { readEvents } from "../lib/progress";
 import { moduleHref, noteHref, problemHref } from "../lib/routes";
 import { recordStats } from "../lib/streak";
 import { loadTrainer } from "../lib/trainer";
-import type { Module, State, Technique } from "../lib/types";
+import type { Module, Plan, State, Technique } from "../lib/types";
+import { upNext } from "../lib/up-next";
 import { bar, diff, queueRow, tag } from "../lib/ui/bits";
 import { html, raw, render, type SafeHtml } from "../lib/ui/html";
 import { icon } from "../lib/ui/icons";
@@ -324,6 +325,31 @@ function nextPanel(c: Ctx, m: Module): SafeHtml {
   return html`${head}<p class="text-small text-secondary" style="margin-top:var(--space-2)">You have read every note and started every problem. Upcoming reviews will appear on Today</p>`;
 }
 
+let unmountUpNext: (() => void) | null = null;
+
+/** The lesson the plan needs next, at the top of the map. */
+async function showUpNext(c: Ctx, plan: Plan | null): Promise<void> {
+  const el = $("[data-upnext]");
+  if (!el) return;
+  const up = upNext({ catalog: c.cat.catalog, plan, next: signedIn() ? c.next : null, reads: c.reads, signedIn: signedIn(), fresh: !Object.keys(c.states).length, started: (id) => pstatus(c.states[id]) !== "unseen" });
+  if (!up) {
+    el.hidden = true;
+    return;
+  }
+  const { mountUpNext } = await import("../components/learn/UpNext");
+  unmountUpNext?.();
+  const d = new Date(c.now);
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  unmountUpNext = mountUpNext(el, {
+    up,
+    minutes: c.minutes[up.note.path] ?? 10,
+    today,
+    problems: c.cat.byId,
+    modIndex: up.module ? c.cat.catalog.modules.indexOf(up.module) : null,
+  });
+  el.hidden = false;
+}
+
 async function load(): Promise<void> {
   const root = $("[data-learn]");
   if (!root) return;
@@ -348,7 +374,15 @@ async function load(): Promise<void> {
     } catch {
       next = null;
     }
+    let plan: Plan | null = null;
+    if (events.trim())
+      try {
+        plan = t.plan(events, planSettings(), { now });
+      } catch {
+        plan = null;
+      }
     ctx = { cat, states, weak, next, now, reads: signedIn() ? allReads() : {}, minutes };
+    if (root.dataset["learn"] === "map") void showUpNext(ctx, plan);
     $("[data-error]")?.setAttribute("hidden", "");
     if (root.dataset["learn"] === "map") renderMap(ctx);
     else renderModulePage(ctx);

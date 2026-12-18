@@ -82,6 +82,69 @@
 .learn .detail-grid aside h2 { font-size: var(--text-base); }
 .learn .techs { display: grid; gap: var(--space-8); }
 
+/* Up next: the lesson the plan needs next. The page's one featured (L2) surface. */
+.learn .upnext-slot { margin-top: var(--space-6); }
+.learn .upnext { padding: var(--space-8) var(--space-8) var(--space-6); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: var(--space-6) var(--space-8); }
+.learn .upnext .un-main { min-width: 0; }
+.learn .upnext .un-tags { display: flex; gap: var(--space-2); }
+.learn .upnext .un-crumb { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-4); color: var(--ink-2); font-size: var(--text-sm); }
+.learn .upnext h2 { margin-top: var(--space-2); font-size: clamp(1.75rem, 1.1rem + 1.6vw, 2.5rem); font-weight: 720; letter-spacing: var(--track-hero); line-height: 1.05; font-variation-settings: "wdth" 84; text-wrap: balance; }
+.learn .upnext h2 a { text-decoration: none; }
+.learn .upnext h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.learn .upnext .un-lede { margin-top: var(--space-3); max-width: 60ch; color: var(--ink-2); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.learn .upnext .un-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin-top: var(--space-4); color: var(--ink-2); font-size: var(--text-sm); }
+.learn .upnext .un-meta .icon { width: 16px; height: 16px; display: block; color: var(--ink-3); }
+.learn .upnext .un-read { width: 72px; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.learn .upnext .un-read i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.learn .upnext .un-then { margin-top: var(--space-5); }
+.learn .upnext .un-then h3 { font-size: var(--text-xs); font-weight: 600; color: var(--ink-3); }
+.learn .upnext .un-then ul { list-style: none; padding: 0; margin-top: var(--space-2); display: grid; gap: var(--space-1); }
+.learn .upnext .un-then li { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-sm); }
+.learn .upnext .un-then li a { font-weight: 600; text-decoration: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.learn .upnext .un-then li a:hover { text-decoration: underline; }
+
+.learn .upnext .un-code { align-self: start; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-sunk); overflow: hidden; }
+.learn .upnext .un-code-head { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--line); font-size: var(--text-xs); font-weight: 600; color: var(--ink-3); }
+.learn .upnext .un-code pre { margin: 0; padding: var(--space-3) var(--space-4); font-family: var(--font-code); font-size: 0.8125rem; line-height: 1.6; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* A long line wraps under itself, indented, so the code's own indentation still reads. */
+.learn .upnext .un-code .ln { display: block; padding-left: 4ch; text-indent: -4ch; }
+.learn .upnext .un-outline { margin: 0; padding: var(--space-3) var(--space-4) var(--space-4) calc(var(--space-4) + 2.5ch); display: grid; gap: var(--space-2); font-size: var(--text-sm); color: var(--ink-2); }
+.learn .upnext .un-outline li::marker { color: var(--ink-3); font-family: var(--font-code); font-size: var(--text-xs); }
+/* Long examples fade out at the bottom; Step through shows all of it. */
+.learn .upnext .un-code pre.clipped { max-height: calc(12 * 1.6em + 2 * var(--space-3)); mask-image: linear-gradient(to bottom, var(--ink) 70%, transparent); }
+.learn .upnext .un-code .sk { color: var(--syn-keyword); } .learn .upnext .un-code .sd { color: var(--syn-def); font-weight: 600; } .learn .upnext .un-code .sb { color: var(--syn-builtin); }
+.learn .upnext .un-code .ss { color: var(--syn-string); } .learn .upnext .un-code .sn { color: var(--syn-number); } .learn .upnext .un-code .sc { color: var(--syn-comment); }
+.learn .upnext .un-code .so { color: var(--syn-operator); } .learn .upnext .un-code .sp { color: var(--syn-punct); }
+.learn .upnext .un-code-skel { display: grid; gap: 10px; padding: var(--space-5) var(--space-4); }
+.learn .upnext .un-code-skel i { display: block; height: 10px; border-radius: 3px; background: var(--line); }
+.learn .upnext .un-nocode { padding: var(--space-5) var(--space-4); font-size: var(--text-sm); color: var(--ink-2); }
+
+/* Stepping: the viewer takes the card's full width, between the lesson and the footer. */
+.learn .upnext .un-step { grid-column: 1 / -1; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: clip; }
+.learn .upnext .un-step[hidden] { display: none; }
+.learn .upnext .un-step .stp:focus { outline: none; }
+
+.learn .upnext .why { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-3) var(--space-4); padding-top: var(--space-5); border-top: 1px solid var(--line); }
+.learn .upnext .why p { color: var(--ink-2); font-size: var(--text-sm); max-width: 60ch; }
+.learn .upnext .why-lead { color: var(--ink); font-weight: 600; }
+.learn .upnext .why .btn .icon { width: 16px; height: 16px; }
+
+@media (max-width: 1100px) {
+  .learn .upnext { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .learn .upnext { padding: var(--space-5); gap: var(--space-5); }
+  .learn .upnext h2 { font-size: 1.875rem; }
+  .learn .upnext .why { grid-template-columns: 1fr; }
+  .learn .upnext .why .btn { width: 100%; justify-content: center; }
+  /* On a phone the code keeps its lines and scrolls sideways; wrapping a narrow column reads worse. */
+  .learn .upnext .un-code pre { white-space: pre; overflow-x: auto; font-size: 0.75rem; }
+  .learn .upnext .un-code .ln { padding-left: 0; text-indent: 0; }
+  .learn .upnext .un-code pre.clipped { max-height: calc(8 * 1.6em + 2 * var(--space-3)); }
+  /* The viewer runs edge to edge across the card, so its controls and counter fit. */
+  .learn .upnext .un-step { margin-inline: calc(-1 * var(--space-5)); border-inline: 0; border-radius: 0; }
+}
+
 @media (max-width: 1100px) {
   .learn .mods-head { display: none; }
   .learn .mods { margin-top: var(--space-8); }
