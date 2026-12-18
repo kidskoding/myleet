@@ -133,7 +133,7 @@ export function resultNote(f: ResultFacts): string | null {
   }
   if (f.kind === "over") {
     if (f.guest) return join([`You got the right answer, but past the ${f.targetMins}-minute target, so it counts like a hint.`, account]);
-    return join([`You got the right answer, but past the ${f.targetMins}-minute target, so it counts like a hint and comes back in ${review}.`, "Solving the same problem again under the clock is the fastest fix."]);
+    return join([`You got the right answer, but past the ${f.targetMins}-minute target, so it counts like a hint and comes back in ${review}.`, "When it comes back, solve it again with the clock running."]);
   }
   if (!f.total) {
     // Nothing finished, so there are no counts to report, only what stopped the run.
@@ -247,7 +247,7 @@ export function planChange(before: Plan | null, after: Plan | null, technique: s
   }
   const was = count(before.days.slice(1, 8), (k) => k === "review");
   const now = count(after.days.slice(1, 8), (k) => k === "review");
-  if (now < was) return was - now === 1 ? "One less review needed this week" : `${was - now} fewer reviews needed this week`;
+  if (now < was) return was - now === 1 ? "You need one fewer review this week" : `You need ${was - now} fewer reviews this week`;
   if (now > was) return now - was === 1 ? "One more review is on this week's plan" : `${now - was} more reviews are on this week's plan`;
   return null;
 }
