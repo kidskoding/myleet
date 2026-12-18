@@ -2,6 +2,7 @@
 // classes and a toolbar; headings get ids for the contents; raw HTML is shown as text.
 import { posix } from "node:path";
 import { Marked, type Tokens } from "marked";
+import { codeSpan } from "../components/workspace/markdown";
 import { highlightLines } from "./editor/highlight";
 import { noteWords } from "./build-notes";
 import { noteHref } from "./routes";
@@ -19,6 +20,8 @@ export interface RenderedNote {
   code: number;
 }
 
+// Headings are rendered as text by the page, so their entities go back to characters
+const unesc = (s: string) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export const slug = (s: string): string =>
@@ -53,6 +56,9 @@ export function renderNote(md: string, notePath = ""): RenderedNote {
       image({ text }) {
         return esc(text);
       },
+      codespan({ text }) {
+        return codeSpan(text, esc);
+      },
       heading({ tokens, depth, text }: Tokens.Heading) {
         if (depth === 1) {
           title ??= text;
@@ -63,7 +69,7 @@ export function renderNote(md: string, notePath = ""): RenderedNote {
         let id = slug(text) || "section";
         for (let i = 2; used.has(id); i++) id = `${slug(text)}-${i}`;
         used.add(id);
-        if (depth === 2) headings.push({ id, text: inner.replace(/<[^>]+>/g, "") });
+        if (depth === 2) headings.push({ id, text: unesc(inner.replace(/<[^>]+>/g, "")) });
         return `<h${depth} id="${id}">${inner}<a class="anchor" href="#${id}" aria-label="Link to this section">#</a></h${depth}>`;
       },
       code({ text, lang }: Tokens.Code) {

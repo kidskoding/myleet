@@ -53,7 +53,8 @@
 .learn .tech-collapsed { display: grid; grid-template-columns: minmax(0, 1fr) 200px 150px; gap: var(--space-5); align-items: center; padding: var(--space-3) var(--space-4); width: 100%; text-align: left; border-top: 1px solid var(--line); border-radius: var(--radius-sm); }
 .learn .tech-collapsed:hover, .learn .tech-collapsed.is-kbd { background: var(--surface-sunk); }
 .learn .tech-collapsed strong { font-weight: 600; }
-.learn .tech-collapsed .t { font-size: var(--text-sm); color: var(--ink-3); margin-left: var(--space-2); }
+/* Its own line under the title, so every collapsed row has the same height */
+.learn .tech-collapsed .t { display: block; margin-top: 2px; font-size: var(--text-sm); color: var(--ink-3); }
 .learn .tech-collapsed .k { font-size: var(--text-sm); color: var(--ink-3); text-align: right; white-space: nowrap; }
 .learn .tech-collapsed > span:first-child { text-wrap: pretty; }
 .learn .tech-empty { padding: var(--space-4); color: var(--ink-3); font-size: var(--text-sm); }
@@ -170,6 +171,13 @@
 .learn .pcheck .pc-unsaved { color: var(--ink-3); }
 .learn .pcheck .pc-statement { margin-top: var(--space-2); color: var(--ink-2); font-size: var(--text-sm); line-height: 1.6; max-height: 16rem; overflow: auto; overflow-wrap: break-word; }
 .learn .pcheck .pc-statement .prose { font-size: inherit; }
+/* The card is already sunk, so code chips sit one step up to stay visible */
+.learn .pcheck .pc-statement .prose code { background: var(--line); }
+/* A statement taller than the box fades at the cut, so it reads as scrollable */
+@supports (animation-timeline: scroll()) {
+  .learn .pcheck .pc-statement::after { content: ""; position: sticky; bottom: 0; display: block; height: 48px; margin-top: -48px; background: linear-gradient(transparent, var(--surface-sunk)); pointer-events: none; opacity: 0; animation: pc-more linear both; animation-timeline: scroll(nearest block); }
+  @keyframes pc-more { from { opacity: 1; } 90% { opacity: 1; } to { opacity: 0; } }
+}
 /* Like the workspace statement: LeetCode's emphasis reads as weight, never italics. */
 .learn .pcheck .pc-statement :is(em, i) { font-style: normal; font-weight: 600; }
 .learn .pcheck .pc-statement pre { white-space: pre-wrap; }
@@ -291,6 +299,8 @@
   .learn .detail-head, .learn .detail-grid { grid-template-columns: 1fr; }
   .learn .detail-grid aside { position: static; order: -1; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
 }
+/* Side by side, the stacked divider would push "Next in this module" below its neighbour */
+@media (min-width: 761px) and (max-width: 1100px) { .learn .detail-grid aside > .panel { padding-top: 0; border-top: 0; } }
 @media (max-width: 760px) {
   .learn .tools { width: 100%; } .learn .filter-input { width: 100%; }
   .learn .tools .seg { width: 100%; } .learn .tools .seg button { flex: 1; padding: 0 var(--space-1); }

@@ -35,7 +35,7 @@ const links: { key: NavKey; href: string; label: string; icon: IconName }[] = [
         <Icon name="flame" /><span class="num" data-streak-num>0</span><span class="unit" data-streak-unit>days</span>
       </a>
       <a class="btn btn-ghost btn-sm when-out" href={ROUTES.signin} data-signin-link="in">Sign in</a>
-      <a class="btn btn-primary btn-sm when-out" href={`${ROUTES.signin}?mode=signup`} data-signin-link="up">Sign up for free</a>
+      <a class="btn btn-primary btn-sm when-out" href={`${ROUTES.signin}?mode=signup`} data-signin-link="up">Sign up<span class="free"> for free</span></a>
       <button class="avatar-btn when-in" type="button" data-account-menu aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu" aria-label="Account and settings">
         <span class="avatar" data-avatar></span>
       </button>
