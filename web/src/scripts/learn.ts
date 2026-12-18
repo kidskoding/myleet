@@ -479,16 +479,23 @@ document.addEventListener("astro:before-swap", () => {
 });
 
 /** The lesson the plan needs next, at the top of the map. */
-async function showUpNext(c: Ctx, plan: Plan | null): Promise<void> {
+async function showUpNext(c: Ctx, plan: Plan | null, run: number): Promise<void> {
   const el = $("[data-upnext]");
   if (!el) return;
   const up = upNext({ catalog: c.cat.catalog, plan, next: signedIn() ? c.next : null, reads: c.reads, signedIn: signedIn(), fresh: !Object.keys(c.states).length, started: (id) => pstatus(c.states[id]) !== "unseen" });
   if (!up) {
+    delete el.dataset["up"];
     el.hidden = true;
     $("[data-start]")?.removeAttribute("hidden");
     return;
   }
+  // A sync that changes nothing on the card leaves it mounted, so an open step-through stays open.
+  const key = JSON.stringify([up.note.path, up.module?.id, up.reason, up.then, up.thenNotes.map((n) => n.path), up.pct]);
+  if (key === el.dataset["up"] && !el.hidden) return;
   const { mountUpNext } = await import("../components/learn/UpNext");
+  // A newer load started while the card's code loaded; it paints instead.
+  if (run !== loads) return;
+  el.dataset["up"] = key;
   unmountUpNext?.();
   const d = new Date(c.now);
   const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -547,7 +554,7 @@ async function load(): Promise<void> {
         plan = null;
       }
     ctx = { cat, states, weak, next, now, reads: signedIn() ? allReads() : {}, minutes, checks };
-    if (root.dataset["learn"] === "map") void showUpNext(ctx, plan);
+    if (root.dataset["learn"] === "map") void showUpNext(ctx, plan, run);
     $("[data-error]")?.setAttribute("hidden", "");
     if (root.dataset["learn"] === "map") {
       renderMap(ctx);
