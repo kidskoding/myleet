@@ -112,7 +112,8 @@ function Check(props: PatternCheckProps) {
   }
 
   function onKey(e: KeyboardEvent) {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
+    // Before a mixed round starts its first question is built but not on screen.
+    if (!going() || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
     const target = e.target as HTMLElement;
     if (target.closest("a, input, textarea")) return;
     const n = Number(e.key);
