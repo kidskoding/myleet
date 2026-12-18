@@ -153,12 +153,51 @@ bun run dev                      # http://localhost:8787
 ```
 
 `wrangler dev` runs D1 and KV locally, so nothing touches your Cloudflare account. It
-serves `../web/dist`, so build the site first (that directory must exist). For OAuth
-locally, register separate dev OAuth apps whose callback URLs use
-`http://localhost:8787`, and set `SITE_ORIGIN=http://localhost:8787` in `.dev.vars`.
-Browsers accept the `Secure` session cookie on `localhost`. The dev script passes
+serves `../web/dist`, so build the site first (that directory must exist). `just dev` does
+all of this from the repo root, and it also signs you in as the demo learner. Browsers
+accept the `Secure` session cookie on `localhost`. The dev script passes
 `--local-upstream localhost:8787` because otherwise wrangler rewrites the browser's `Origin`
 header to the `myleet.dev` route, and the Worker refuses every sign-in and sync as cross-site.
+
+### Google and GitHub sign-in on localhost
+
+The Worker builds every OAuth redirect from `SITE_ORIGIN`, so with
+`SITE_ORIGIN=http://localhost:8787` in `.dev.vars` the providers send you back to
+`http://localhost:8787/api/auth/<provider>/callback`. The production OAuth apps don't list
+that address, so each provider needs one change. The sign-in page shows a provider's
+button only once its client id is set, and an empty value in `.dev.vars` hides it.
+
+1. **GitHub.** An OAuth App takes one callback URL, and GitHub refuses a redirect to any
+   other host, so the production app can't serve localhost. Register a second app at
+   GitHub, Settings, Developer settings, OAuth Apps, New OAuth App, named for example
+   "myleet (localhost)":
+
+   - Homepage URL: `http://localhost:8787`
+   - Authorization callback URL: `http://localhost:8787/api/auth/github/callback`
+
+   Generate a client secret, then set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` in
+   `.dev.vars` to that app's values.
+
+2. **Google.** One OAuth client can list several redirect URIs, and Google allows plain
+   `http` for `localhost`, so the production client works. In Google Cloud Console, APIs
+   & Services, Credentials, open the web client and add:
+
+   - Authorized JavaScript origin: `http://localhost:8787`
+   - Authorized redirect URIs: `http://localhost:8787/api/auth/google/callback` and
+     `http://localhost:8787/api/calendar/google/callback` (calendar sync, which local dev
+     always offers)
+
+   Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.dev.vars`. A separate dev client
+   works too if you'd rather keep production's list short. While the consent screen is in
+   Testing, only the test users it lists can sign in.
+
+3. **Calendar sync** also needs `CALENDAR_TOKEN_KEY`. Any 32 random bytes will do for
+   local dev: `openssl rand -base64 32`.
+
+Restart `just dev` (or `bun run dev`) after editing `.dev.vars`, since wrangler reads it at
+startup. Accounts made this way live in the local D1 database, so they never touch
+production. A Preview can't use these flows, because each Preview has its own address and
+neither provider accepts a wildcard callback, so Previews keep the demo sign-in.
 
 Tests and checks:
 
