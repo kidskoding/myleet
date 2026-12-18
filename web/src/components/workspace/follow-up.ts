@@ -1,6 +1,7 @@
 // The interviewer follow-up card on the result sheet after a clean pass: one question, three
 // or four answers, and a Skip. Answering never blocks Next; a miss brings the problem back.
 import { shuffled, type FollowUpResult } from "../../lib/follow-up";
+import type { LearnLink } from "../../lib/learn-links";
 import { followUpMissNote, followUpVerdict } from "../../lib/sheet-note";
 import type { FollowUp, FollowUpPick } from "../../lib/types";
 import { icon } from "./icons";
@@ -15,6 +16,8 @@ export interface FollowUpCardOptions {
   record(result: FollowUpResult): Promise<string | null>;
   /** Called after Skip removes the card, to put focus back on the sheet. */
   onSkip(): void;
+  /** The reading to offer after a wrong answer. */
+  learn?: () => Promise<LearnLink | null>;
 }
 
 export function followUpCard(o: FollowUpCardOptions): HTMLElement {
@@ -60,8 +63,11 @@ export function followUpCard(o: FollowUpCardOptions): HTMLElement {
     // The sheet is a polite live region, so these lines are read out as they land.
     const line = followUpVerdict(f.why, right);
     result.replaceChildren(h("p", { class: "fu-verdict" }, line));
-    const due = await o.record(right ? "right" : "missed").catch(() => null);
-    if (!right) result.append(h("p", { class: "fu-next" }, followUpMissNote(due)));
+    // The reading loads alongside the save, so both lines land together.
+    const [due, read] = await Promise.all([o.record(right ? "right" : "missed").catch(() => null), right ? null : (o.learn?.().catch(() => null) ?? null)]);
+    if (right) return;
+    result.append(h("p", { class: "fu-next" }, followUpMissNote(due)));
+    if (read) result.append(h("a", { class: "fu-read", href: read.href }, h("span", { html: icon("book-open", 16) }), read.text));
   }
 
   async function skipIt() {

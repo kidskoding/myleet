@@ -51,5 +51,34 @@ export function missLink(cause: SkillCause | null, note: { path: string; techniq
   return note ? { href: noteHref(note.path), text: `Re-read the ${midSentence(note.technique)} note` } : null;
 }
 
+/**
+ * The reading after a wrong follow-up answer. The follow-up's own habit or module comes first,
+ * since it names what the answer turns on; otherwise the problem's technique note.
+ */
+export function followUpLink(
+  f: { module?: string | undefined; habit?: string | undefined },
+  modules: { id: string; number: number; title: string; techniques: { title: string; note: string | null }[] }[],
+  note: { path: string; technique: string } | null,
+): LearnLink | null {
+  const habit = f.habit ? habitLink(f.habit) : null;
+  if (habit) return habit;
+  // The module's first note teaches its core technique, the one a follow-up turns on.
+  const m = f.module ? modules.find((x) => x.id === f.module) : undefined;
+  const first = m?.techniques.find((t) => t.note);
+  if (first?.note) return { href: noteHref(first.note), text: `Read the ${midSentence(first.title)} note` };
+  return note ? { href: noteHref(note.path), text: `Re-read the ${midSentence(note.technique)} note` } : null;
+}
+
+/**
+ * Readings for a mock round's self-check: approach, complexity, edge case, each yes, no or
+ * unanswered. A "no" on complexity or edge cases points at the guide section for it.
+ */
+export function selfCheckLinks(checks: readonly (boolean | null)[] | null): LearnLink[] {
+  const out: LearnLink[] = [];
+  if (checks?.[1] === false) out.push(SLOW);
+  if (checks?.[2] === false) out.push(EDGE);
+  return out;
+}
+
 /** Every link above, for the test that checks each anchor is a real heading. */
 export const ALL_LINKS: LearnLink[] = [EDGE, SLOW, INDEX, TRAPS, DEEP];
