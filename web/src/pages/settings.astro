@@ -29,7 +29,7 @@ const account = [
   <div class="page settings" data-settings>
     <div class="set-head">
       <h1>Settings</h1>
-      <span class="saved" data-saved aria-live="polite"><span class="when-in">Changes save as you go</span><span class="when-out">Saved on this device</span></span>
+      <span class="saved" data-saved aria-live="polite">Changes save as you go</span>
     </div>
     <div class="set">
       <nav class="side" aria-label="Settings sections">
@@ -47,10 +47,6 @@ const account = [
 
         <section class="grp" aria-labelledby="profile">
           <h2 id="profile">Profile</h2>
-          <div class="panel signedout when-out">
-            <p>Your progress and settings are saved in this browser. Sign in to sync them across devices and keep your existing progress</p>
-            <button class="btn btn-primary" type="button" data-signin>Keep my progress</button>
-          </div>
           <div class="panel when-in">
             <div class="row">
               <div><div class="lbl">Photo</div><div class="desc">From GitHub or Google, or your initials</div></div>
@@ -222,7 +218,6 @@ const account = [
               <div>
                 <div class="lbl" id="pub-l">Make my profile public</div>
                 <div class="desc">Shows your name, streak, mastered and practiced counts and the practice heatmap at <code data-profile-path>/u/you</code>. Never your code, attempts, notes, hints, weak spots or interview date</div>
-                <p class="desc when-out" style="margin-top:var(--space-2)">Sign in to turn this on</p>
               </div>
               <div class="ctl"><label class="switch"><input type="checkbox" data-pref="publicProfile" aria-labelledby="pub-l" /></label></div>
             </div>
@@ -371,8 +366,6 @@ const account = [
   .settings .danger { margin-top: var(--space-24); padding-top: var(--space-6); border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: var(--space-6); flex-wrap: wrap; }
   .settings .danger h2 { font-size: var(--text-base); }
   .settings .danger p { font-size: var(--text-sm); color: var(--ink-2); margin-top: 2px; max-width: 58ch; }
-  .settings .signedout { padding: var(--space-5) var(--space-6) !important; display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap; }
-  .settings .signedout p { font-size: var(--text-sm); color: var(--ink-2); margin-right: auto; max-width: 52ch; }
   .settings .file-btn { position: relative; overflow: hidden; }
   .settings .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
   .settings .file-btn:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }

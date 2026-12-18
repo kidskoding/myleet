@@ -47,7 +47,7 @@ function showSaved(state: "ok" | "err" | "idle"): void {
   el.classList.toggle("err", state === "err");
   if (state === "ok") render(el, html`${icon("check")}Saved`);
   else if (state === "err") render(el, html`${icon("triangle-alert")}Couldn't save to your account. Kept on this device; retrying`);
-  else render(el, html`<span class="when-in">Changes save as you go</span><span class="when-out">Saved on this device</span>`);
+  else render(el, html`Changes save as you go`);
   if (state === "ok") savedTimer = setTimeout(() => showSaved("idle"), 2000);
 }
 
