@@ -1,4 +1,4 @@
-# Queues and Deques
+# Queues and deques
 
 A **queue** is a type of data structure where elements/items are added at the **back** and removed from the **front**. While elements/items in a [stack](01_stack.md) are added and removed from the **same end** (the top), elements/items in a queue are added and removed from **different ends**, the front and back respectively.
 

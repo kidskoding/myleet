@@ -1,4 +1,4 @@
-# Tree Path Problems
+# Tree path problems
 
 A **path** in a binary tree is a route you walk by starting at some node and
 repeatedly stepping down into one of its children. Each step goes strictly

@@ -1,4 +1,4 @@
-# Fast And Slow Pointers
+# Fast and slow pointers
 
 **Fast and slow pointers** are two pointers walking the *same* linked list at the
 same time, arranged so that one is always ahead of the other. The answer to the

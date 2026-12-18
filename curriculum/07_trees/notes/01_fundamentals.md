@@ -1,4 +1,4 @@
-# Tree Fundamentals
+# Tree fundamentals
 
 A **tree** is a collection of **nodes** where each node holds a value and points
 to some number of other nodes, called its **children**. A

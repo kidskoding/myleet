@@ -1,4 +1,4 @@
-# Linked List Basics
+# Linked list basics
 
 A **linked list** is a sequence in which every element lives in its own object,
 called a **node**, and each node carries exactly two things: a value, and a

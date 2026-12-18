@@ -1,4 +1,4 @@
-# Rotated Arrays
+# Rotated arrays
 
 A **rotated sorted array** starts sorted, then moves some prefix from the front
 to the back. Nothing inside either piece changes order.

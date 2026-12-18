@@ -1,4 +1,4 @@
-# Dynamic Arrays
+# Dynamic arrays
 
 An **array** stores values in numbered positions called **indices**. Python's
 `list` is a **dynamic array**, which means it keeps those positions while also

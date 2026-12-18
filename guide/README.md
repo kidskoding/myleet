@@ -1,4 +1,4 @@
-# Start Here
+# Start here
 
 Read these before the first module. They also open from the top of the map in
 `myleet`.

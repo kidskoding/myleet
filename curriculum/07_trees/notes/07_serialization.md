@@ -1,4 +1,4 @@
-# Tree Serialization
+# Tree serialization
 
 **Serialization** turns a structure in memory into a flat sequence of characters
 that can be written to a file, sent over a network, or handed to another process.

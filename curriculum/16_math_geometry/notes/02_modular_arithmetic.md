@@ -1,4 +1,4 @@
-# Modular Arithmetic
+# Modular arithmetic
 
 Dividing 17 by 5 gives two separate facts, and ordinary division throws one of
 them away. The **quotient** is 3, because five fits into seventeen three whole

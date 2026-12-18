@@ -1,4 +1,4 @@
-# Binary Search Trees
+# Binary search trees
 
 A **binary search tree (BST)** is a binary tree carrying one extra promise about
 where values live. For every node in the tree:

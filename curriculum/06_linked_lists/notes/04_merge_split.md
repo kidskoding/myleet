@@ -1,4 +1,4 @@
-# Merge And Split
+# Merge and split
 
 **Merging** two linked lists means ending up with a single list that holds the
 nodes of both. **Splitting** one list means ending up with two lists that

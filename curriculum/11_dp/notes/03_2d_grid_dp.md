@@ -1,4 +1,4 @@
-# 2D and Grid DP
+# 2D and grid DP
 
 A **2D DP** is a dynamic program whose state needs **two numbers to name it**
 instead of one. In [1D DP](02_1d_dp.md) a subproblem was identified by a single

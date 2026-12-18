@@ -1,4 +1,4 @@
-# Grid Backtracking
+# Grid backtracking
 
 A grid is a decision tree wearing a disguise. Standing on a cell, the moves
 available are the neighbours above, below, left, and right, so walking a grid is

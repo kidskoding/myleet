@@ -1,4 +1,4 @@
-# Timed Solving
+# Timed solving
 
 A **time box** is a fixed amount of clock time assigned to one phase of work,
 decided before the phase starts, together with a rule for what happens when that

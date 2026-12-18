@@ -1,4 +1,4 @@
-# Components, Cycles, And Bipartite Graphs
+# Components, cycles and bipartite graphs
 
 Reachability asks a question about one starting point, which is whether some
 target can be reached from it. The three questions in this topic are questions

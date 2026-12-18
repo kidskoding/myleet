@@ -1,4 +1,4 @@
-# Same-Direction Pointers
+# Same-direction pointers
 
 **Same-direction pointers** move through a sequence in the same general
 direction while representing different jobs. The most common pair is a **read

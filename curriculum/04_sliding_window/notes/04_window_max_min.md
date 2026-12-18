@@ -1,4 +1,4 @@
-# Window Maximums And Minimums
+# Window maximums and minimums
 
 A running sum survives a slide because the leaving value can be subtracted. A
 running maximum does not. If the maximum leaves, one number cannot tell you

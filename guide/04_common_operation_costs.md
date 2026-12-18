@@ -1,4 +1,4 @@
-# Common Operation Costs
+# Common operation costs
 
 A correct algorithm can still time out because one innocent-looking Python
 operation repeats expensive hidden work. Choosing a container means choosing

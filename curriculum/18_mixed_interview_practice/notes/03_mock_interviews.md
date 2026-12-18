@@ -1,4 +1,4 @@
-# Mock Interviews
+# Mock interviews
 
 A **mock interview** is one full interview round, rehearsed under the conditions
 of the real thing. Four things have to be true at once for a session to count as

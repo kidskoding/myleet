@@ -1,4 +1,4 @@
-# Linked List Reversal
+# Linked list reversal
 
 **Reversing** a linked list means making the same nodes read in the opposite
 order, so the node that used to be last is the one the caller starts from and the

@@ -1,4 +1,4 @@
-# Wildcard And Near-Miss Search Over A Trie
+# Wildcard and near-miss search over a trie
 
 In [trie basics](01_trie_basics.md) a search is a walk. You stand on a node, read
 the next character of the word, and that character names exactly one child to

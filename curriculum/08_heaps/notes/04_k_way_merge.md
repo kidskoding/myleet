@@ -1,4 +1,4 @@
-# Merging k Sorted Sources
+# Merging k sorted sources
 
 A **k-way merge** takes `k` sequences that are each already sorted and produces
 one sorted sequence containing everything in them. The `k` is the number of

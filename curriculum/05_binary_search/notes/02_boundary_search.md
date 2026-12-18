@@ -1,4 +1,4 @@
-# Boundary Search
+# Boundary search
 
 An exact binary search stops at any matching value. A **boundary search** keeps
 going until it finds the edge of a whole region, such as the first 7, the first

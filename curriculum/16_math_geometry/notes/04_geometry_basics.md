@@ -1,4 +1,4 @@
-# Geometry Basics
+# Geometry basics
 
 A **point** in the plane is an ordered pair of numbers `(x, y)`, where `x` says how
 far right it sits and `y` says how far up. That is a different convention from the

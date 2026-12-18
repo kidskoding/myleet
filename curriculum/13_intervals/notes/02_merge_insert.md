@@ -1,4 +1,4 @@
-# Merging And Inserting Intervals
+# Merging and inserting intervals
 
 A **disjoint interval set** is a list of intervals in which no two of them
 overlap, kept sorted by their start. It is the interval world's version of a

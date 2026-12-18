@@ -1,4 +1,4 @@
-# Tree Construction
+# Tree construction
 
 A traversal flattens a tree into a list. **Construction** runs that arrow
 backwards: you are handed one or two flat lists, and you have to return the root

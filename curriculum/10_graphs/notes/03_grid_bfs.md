@@ -1,4 +1,4 @@
-# Grid BFS And Multi-Source BFS
+# Grid BFS and multi-source BFS
 
 A grid is an implicit graph whose cells are nodes and whose neighbors are edges,
 which [grid DFS](02_grid_dfs.md) already established. Every move between two

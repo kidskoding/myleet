@@ -1,4 +1,4 @@
-# Hash Table Internals
+# Hash table internals
 
 The previous notes used dictionaries and sets to avoid repeated scans. A **hash
 table** is the structure underneath that fast lookup. Instead of comparing a key

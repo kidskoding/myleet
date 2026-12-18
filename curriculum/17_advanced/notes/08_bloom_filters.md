@@ -1,4 +1,4 @@
-# Bloom Filters
+# Bloom filters
 
 A **Bloom filter** is a membership test that stores no keys. You hand it a key,
 it hands back one of two answers: **definitely not present**, or **probably

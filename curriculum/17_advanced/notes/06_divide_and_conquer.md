@@ -1,4 +1,4 @@
-# Divide And Conquer
+# Divide and conquer
 
 **Divide and conquer** is a way of building an algorithm out of three moves, and
 the name lists two of them while hiding the one that matters

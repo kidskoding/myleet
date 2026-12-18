@@ -1,4 +1,4 @@
-# Topological Sort
+# Topological sort
 
 A **topological sort** of a directed graph is an ordering of all its nodes in
 which every edge points forward. If there is an edge from `u` to `v`, then `u`

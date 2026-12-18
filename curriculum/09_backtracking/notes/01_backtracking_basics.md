@@ -1,4 +1,4 @@
-# Backtracking Basics
+# Backtracking basics
 
 **Backtracking** is how you search for answers that have to be **built** rather
 than found. Every problem so far handed you a structure and asked a question

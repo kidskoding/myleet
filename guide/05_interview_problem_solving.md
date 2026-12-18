@@ -1,4 +1,4 @@
-# Solving a Problem in a Live Interview
+# Solving a problem in a live interview
 
 A live-coding interview is a conversation in which code is one piece of
 evidence. The interviewer needs to see how you remove ambiguity, compare

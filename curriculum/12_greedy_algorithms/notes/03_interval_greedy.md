@@ -1,4 +1,4 @@
-# Interval Greedy
+# Interval greedy
 
 An **interval** is a pair `[start, end]` that claims a stretch of a line. A
 meeting that runs from 1 o'clock to 4 is the interval `[1, 4]`, a balloon

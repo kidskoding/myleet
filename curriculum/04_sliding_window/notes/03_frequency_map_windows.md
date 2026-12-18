@@ -1,4 +1,4 @@
-# Frequency-Map Windows
+# Frequency-map windows
 
 A **frequency map** stores `value -> number of live copies`. It is the right
 window state when validity depends not only on whether a value is present, but

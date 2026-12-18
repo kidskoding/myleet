@@ -1,4 +1,4 @@
-# Graph Basics And Reachability
+# Graph basics and reachability
 
 A **graph** is a set of things plus a set of connections between pairs of them.
 The things are called **nodes** (or **vertices**), the connections are called

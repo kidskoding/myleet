@@ -1,4 +1,4 @@
-# Fixed-Size Sliding Window
+# Fixed-size sliding window
 
 A **window** is one contiguous part of an array or string. **Contiguous** means
 the elements sit next to one another, so a window cannot skip from index 1 to

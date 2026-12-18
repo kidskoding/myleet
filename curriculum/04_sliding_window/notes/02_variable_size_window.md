@@ -1,4 +1,4 @@
-# Variable-Size Sliding Window
+# Variable-size sliding window
 
 In a [fixed-size window](01_fixed_size_window.md), the problem gives you the
 width and both edges move together. A **variable-size window** is different:

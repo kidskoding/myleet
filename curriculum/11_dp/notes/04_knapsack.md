@@ -1,4 +1,4 @@
-# Knapsack: Dynamic Programming Under A Budget
+# Knapsack: dynamic programming under a budget
 
 A **knapsack problem** hands you a collection of items, each with a **weight** and
 a **value**, plus a bag that can carry only so much total weight. That limit is

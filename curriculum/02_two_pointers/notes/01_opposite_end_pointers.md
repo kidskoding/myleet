@@ -1,4 +1,4 @@
-# Opposite-End Pointers
+# Opposite-end pointers
 
 **Opposite-end pointers** keep one index at the left end of a sequence and one
 at the right, then move them toward each other. The indices are usually called

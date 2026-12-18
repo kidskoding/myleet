@@ -1,4 +1,4 @@
-# Dynamic Programming Fundamentals
+# Dynamic programming fundamentals
 
 **Dynamic programming** is a way of solving a problem by solving smaller versions
 of the same problem, writing each smaller answer down the first time it is

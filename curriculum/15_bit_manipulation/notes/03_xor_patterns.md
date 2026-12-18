@@ -1,4 +1,4 @@
-# XOR Patterns
+# XOR patterns
 
 You already know from [bitwise basics](01_bitwise_basics.md) that `^` sets a bit
 exactly where its two operands disagree. This topic is about the consequence of

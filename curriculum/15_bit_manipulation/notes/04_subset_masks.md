@@ -1,4 +1,4 @@
-# Subset Masks
+# Subset masks
 
 A **subset mask** is one integer standing in for a subset of a fixed list of
 items. Bit `i` is 1 when item `i` is in the subset and 0 when it is out, so the

@@ -1,4 +1,4 @@
-# Search on the Answer
+# Search on the answer
 
 **Search on the answer** applies binary search to the values an answer could
 take instead of to indices in an array. The answer might be an eating speed, a

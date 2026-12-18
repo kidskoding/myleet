@@ -1,4 +1,4 @@
-# Trie-Guided Search
+# Trie-guided search
 
 In [trie basics](01_trie_basics.md) and [wildcard search](02_word_dictionary.md)
 you always arrived holding a string. The trie's job was to answer a question

@@ -1,4 +1,4 @@
-# Time and Space Complexity
+# Time and space complexity
 
 **Complexity analysis** describes how an algorithm's work and memory grow as
 the input grows. It does not predict an exact number of milliseconds. Instead,

@@ -1,4 +1,4 @@
-# Kadane's Algorithm
+# Kadane's algorithm
 
 A **subarray** is a contiguous slice of an array. You may choose where it starts
 and ends, but you may not skip a value in between. That makes "find the maximum

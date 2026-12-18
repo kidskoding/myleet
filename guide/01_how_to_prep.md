@@ -1,4 +1,4 @@
-# How to Prepare
+# How to prepare
 
 Technical interview preparation is the process of turning a new idea into
 something you can recognize, code, and explain without notes. Solving a large

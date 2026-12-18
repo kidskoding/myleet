@@ -63,6 +63,8 @@ Not a mandate — a default to depart from when the topic wants something else.
 **The names below are placeholders describing what each part does, not headings to
 copy.** Name every heading for the topic in front of you. `Why Recomputing Each Window Dies` says something; `The Brute Force` does not. `Counting Events In A Time Window` tells a new reader what the section is about; `Draining A Stale Front` only makes sense once you already know the pattern.
 
+The `# Title` line is the note's name across the app (map, palette, note page), so write it in sentence case like every other label there: `# Fast and slow pointers`, keeping names and acronyms (`Kadane's`, `Dijkstra`, `BFS`, `DP`) as they are.
+
 Use headings that describe the topic in front of the reader. Keep the compact
 revision layer easy to find, but let narration and pitfalls appear beside the
 decision or branch where they matter.

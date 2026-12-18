@@ -1,4 +1,4 @@
-# Tries (Prefix Trees)
+# Tries (prefix trees)
 
 A **trie** is a [tree](../../07_trees/notes/01_fundamentals.md) whose edges are
 labelled with single characters, so that walking from the root down to any node

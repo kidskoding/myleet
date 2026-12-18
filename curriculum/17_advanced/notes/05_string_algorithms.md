@@ -1,4 +1,4 @@
-# String Matching: KMP, Z, And Rolling Hashes
+# String matching: KMP, Z and rolling hashes
 
 Every algorithm in this topic answers one question: **where does one string appear
 inside another?** The string being searched for is the **pattern**, the string

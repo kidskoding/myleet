@@ -1,4 +1,4 @@
-# Greedy Fundamentals
+# Greedy fundamentals
 
 A **greedy algorithm** builds an answer one commitment at a time. At every step
 it looks at the options in front of it, picks the one that scores best under a

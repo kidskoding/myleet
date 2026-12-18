@@ -1,4 +1,4 @@
-# BFS Over States You Generate
+# BFS over states you generate
 
 A **state** is a complete snapshot of a situation: the four digits currently
 showing on a combination lock, the word you are currently standing on, the square

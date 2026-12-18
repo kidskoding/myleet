@@ -1,4 +1,4 @@
-# Two Heaps
+# Two heaps
 
 **Two heaps** means running two separate heaps at the same time, arranged so that
 their tops face each other across a boundary. One heap holds the values on one

@@ -1,4 +1,4 @@
-# Union Find
+# Union find
 
 Sometimes the only thing you need to know about a pile of items is **which ones
 belong together**. Not their order, not the distance between them, not the route

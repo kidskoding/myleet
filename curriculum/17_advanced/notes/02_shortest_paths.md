@@ -1,4 +1,4 @@
-# Shortest Paths Beyond Dijkstra
+# Shortest paths beyond Dijkstra
 
 [Dijkstra](../../10_graphs/notes/07_weighted_shortest_paths.md) rests on one
 promise: the cheapest unsettled node in the heap can never get cheaper later,

@@ -1,4 +1,4 @@
-# Pattern Review
+# Pattern review
 
 **Pattern recognition** is the skill of reading a problem you have never seen and
 naming the technique it wants, before writing anything. Every module before this

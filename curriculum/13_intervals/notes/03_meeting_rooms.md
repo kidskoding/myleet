@@ -1,4 +1,4 @@
-# Meeting Rooms
+# Meeting rooms
 
 Pick any single moment in time and count how many intervals contain it. That
 count is the **concurrency** at that moment, also called the **overlap depth**.

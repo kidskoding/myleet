@@ -1,4 +1,4 @@
-# Sweep Line
+# Sweep line
 
 A **sweep line** is an imaginary vertical line that slides left to right across the
 coordinate axis while you keep track of what it is currently touching. The

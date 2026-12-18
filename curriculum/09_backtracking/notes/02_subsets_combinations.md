@@ -1,4 +1,4 @@
-# Subsets And Combinations
+# Subsets and combinations
 
 A **subset** of a collection is any selection of its elements where each element
 is taken at most once and the order you list them in does not matter. `[1, 3]`

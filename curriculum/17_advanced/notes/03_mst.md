@@ -1,4 +1,4 @@
-# Minimum Spanning Tree
+# Minimum spanning tree
 
 A **spanning tree** of a connected undirected graph is a set of edges that keeps
 every node reachable from every other node while containing **no cycles**. You

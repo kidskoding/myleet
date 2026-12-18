@@ -1,4 +1,4 @@
-# Segment Trees and Fenwick Trees
+# Segment trees and Fenwick trees
 
 A **range query** asks for one aggregate over a slice of an array, such as the sum
 of `nums[2..7]`, the maximum of `nums[0..4]`, or how many values sit in

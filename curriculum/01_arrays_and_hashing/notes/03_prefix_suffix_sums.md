@@ -1,4 +1,4 @@
-# Prefix and Suffix Sums
+# Prefix and suffix sums
 
 A **prefix** is everything from the beginning through some boundary. For
 `[3, -1, 4, 2]`, the prefix ending after the first three values is

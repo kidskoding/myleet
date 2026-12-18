@@ -1,4 +1,4 @@
-# Monotonic Stacks
+# Monotonic stacks
 
 A **monotonic stack** is a [stack](01_stack.md) whose values stay ordered from
 bottom to top. A decreasing stack never rises as you read upward, while an

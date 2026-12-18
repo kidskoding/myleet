@@ -1,4 +1,4 @@
-# Binary Search Basics
+# Binary search basics
 
 **Binary search** finds a value by repeatedly cutting an ordered search space in
 half. A left-to-right scan settles one value per comparison. Binary search uses

@@ -1,4 +1,4 @@
-# Hashing Techniques
+# Hashing techniques
 
 Many array problems are slow for one reason: they repeatedly scan to answer a
 question they have already asked. "Have I seen 12?", "How many times did `a`

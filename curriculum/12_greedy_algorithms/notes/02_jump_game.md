@@ -1,4 +1,4 @@
-# The Reachability Frontier
+# The reachability frontier
 
 A **jump game** gives you an array where the number at each index says how far
 forward you are allowed to move from that index, and asks either whether you can

@@ -1,4 +1,4 @@
-# Tree Complexity
+# Tree complexity
 
 An array's cost is written in one number, because `n` values sitting in a row admit
 exactly one arrangement and there is no second question to ask about it. A tree of

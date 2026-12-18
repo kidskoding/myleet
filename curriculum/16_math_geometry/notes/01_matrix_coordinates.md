@@ -1,4 +1,4 @@
-# Matrix Coordinates and In-Place Transforms
+# Matrix coordinates and in-place transforms
 
 A **matrix** is a `list[list[...]]` addressed by two numbers instead of one, so
 `matrix[r][c]` names the cell in row `r` and column `c`. The row index always

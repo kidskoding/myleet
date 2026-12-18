@@ -1,4 +1,4 @@
-# Bitwise Basics
+# Bitwise basics
 
 Every integer a computer stores is written in **binary**, meaning base 2. Decimal
 gives each digit a place worth a power of ten, so `205` is `2*100 + 0*10 + 5*1`.

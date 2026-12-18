@@ -1,4 +1,4 @@
-# Weighted Shortest Paths
+# Weighted shortest paths
 
 Every edge in this topic carries a **weight**, which is a number attached to the
 edge saying what it costs to cross: a travel time, a toll, a distance, a

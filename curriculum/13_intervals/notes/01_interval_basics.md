@@ -1,4 +1,4 @@
-# Interval Basics
+# Interval basics
 
 An **interval** is a pair of numbers `[start, end]` that stands for every point
 between them. It is one element of your input, but unlike an integer or a
