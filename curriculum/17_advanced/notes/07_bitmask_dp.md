@@ -34,7 +34,7 @@ mask computed from `dp` at the smaller masks inside it
 > out to be a legal fill order, the second dimension you sometimes need beside
 > the mask, and how to walk only the subsets of a mask instead of all `2^n`
 
-## Where The Set Of Finished Items Is The Whole State
+## Where the set of finished items is the whole state
 
 The loudest signal is in the constraints. When a problem caps its input at
 something tiny and oddly specific, like `n <= 14` or `n <= 16` or `n <= 20`, that
@@ -68,7 +68,7 @@ Three things look like this and are not:
   while computing another's, there is no dp table at all and you are doing
   [plain subset enumeration](../../15_bit_manipulation/notes/04_subset_masks.md)
 
-## Why Every Ordering Collapses Onto A Subset
+## Why every ordering collapses onto a subset
 
 Take the standard shape: `n` workers, `n` jobs, and a cost matrix where
 `cost[i][j]` is what it costs to give job `j` to worker `i`. Every worker takes
@@ -123,7 +123,7 @@ An integer carries the same information in one machine word, hashes for free, an
 indexes a flat list directly, which is why the table is a list of `2^n` numbers
 rather than a dictionary of sets
 
-## Adding An Item Always Makes The Number Bigger
+## Adding an item always makes the number bigger
 
 Two facts about masks carry the rest of this topic, and only the second one is
 new
@@ -164,7 +164,7 @@ it from plain counting rather than from reasoning about rows and columns. It is 
 good line to say out loud, because an interviewer who asks "why is that a safe
 order to fill the table in?" is asking for precisely this sentence
 
-## Filling The Table For The Assignment Problem
+## Filling the table for the assignment problem
 
 `dp[mask]` is the cheapest total cost of having assigned exactly the jobs in
 `mask`. The workers are handed jobs in order, so the number of jobs given out and
@@ -223,7 +223,7 @@ The degenerate call `min_assignment_cost([])` returns 0 and is worth keeping. It
 runs one iteration with `mask = 0`, finds `worker == n == 0`, skips, and reads
 `dp[0]`, since the full mask of an empty set is the empty set
 
-## Dry Run: Three Workers And Three Jobs
+## Dry run: three workers and three jobs
 
 Use `cost = [[9, 2, 7], [6, 4, 3], [5, 8, 1]]`, so bit 0 is job A, bit 1 is job
 B, and bit 2 is job C. Row `i` of `cost` is worker `i`
@@ -265,7 +265,7 @@ before `mask=100` at step 9, and both of its feeders `001` and `010` were
 processed before it. That is the upward loop earning its keep, and if you
 iterated masks in any other order you would read `dp[011]` while it still said 13
 
-## When One Choice Sets Many Bits At Once
+## When one choice sets many bits at once
 
 *Smallest Sufficient Team* changes the transition. The bits are **skills**, but
 the thing you choose is a **person**, and hiring one person covers every skill on
@@ -329,7 +329,7 @@ Neither is required for correctness, since a strictly worse team would lose the
 length comparison anyway, but both keep the table from filling with entries that
 can never win
 
-## Walking Only The Subsets Of A Mask
+## Walking only the subsets of a mask
 
 *Parallel Courses II* breaks the one-bit-at-a-time transition. A semester takes
 **up to `k` courses at once**, so a move from `mask` adds a whole group, and the
@@ -411,7 +411,7 @@ under-filling a semester wastes a slot you can never get back. The `n + 1`
 sentinel stands in for unreachable, because no answer can need more semesters
 than there are courses
 
-## Which Side Belongs In The Mask
+## Which side belongs in the mask
 
 *Number Of Ways To Wear Different Hats To Each Other* gives at most 10 people and
 40 hat types, and asks how many assignments give everybody a different hat. The
@@ -470,7 +470,7 @@ because the mask says which cities are done and says nothing about where you are
 standing. That gives `2^n * n` states and an `O(2^n * n^2)` fill, and reaching for
 it when you do not need it is as much of a mistake as omitting it when you do
 
-## A Mask For Each Row
+## A mask for each row
 
 *Maximum Students Taking Exam* uses the mask for something different again: not a
 set of consumed items but a **row of the seating chart**, where bit `j` says a
@@ -532,7 +532,7 @@ The `-1` is again the unreachable sentinel, and skipping those entries is what
 stops an illegal row from being extended. Note that vertical neighbours are
 allowed by the problem, which is why there is no `mask & pmask` test
 
-## Worked Example: [Partition to K Equal Sum Subsets](https://leetcode.com/problems/partition-to-k-equal-sum-subsets/)
+## Worked example: [Partition to K Equal Sum Subsets](https://leetcode.com/problems/partition-to-k-equal-sum-subsets/)
 
 Given a list of positive integers, decide whether they can be split into exactly
 `k` groups whose sums are all equal. Every number goes into exactly one group
@@ -648,7 +648,7 @@ correct and does more work
 - **Space Complexity:** `O(2^n)` for the `dp` list, which holds one small integer
   per mask and is the only allocation that scales with the input
 
-## Time and Space Complexity
+## Time and space complexity
 
 `n` is the number of items encoded in the mask throughout
 
@@ -734,7 +734,7 @@ by `n = 25`
   being usable somewhere around `n = 20`, which is exactly why the constraint
   announces the technique
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

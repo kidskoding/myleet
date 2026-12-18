@@ -51,7 +51,7 @@ node the caller is told to treat as the head
 > positions, reversing in fixed-size groups, and using a reversal as a subroutine
 > so that a backwards walk becomes a forwards one
 
-## When A Problem Wants The List Backwards
+## When a problem wants the list backwards
 
 A problem with the word "reverse" in its title needs no recognition work at all.
 The versions worth studying are the ones that never say it, since an interviewer
@@ -80,7 +80,7 @@ simpler and far easier to get right under pressure. Reversal is what you reach
 for when the interviewer has pinned you to `O(1)` space, or when the problem
 forbids touching the values
 
-## Why Copying The Values Out Is Not Enough
+## Why copying the values out is not enough
 
 The first idea most people have is to leave the pointers completely alone. Walk
 the list once collecting the values into a Python list, then walk it a second
@@ -148,7 +148,7 @@ change is `next`, so the algorithm has to be a sequence of `next` assignments an
 nothing else. That is the entire derivation, and every technique below is
 bookkeeping wrapped around it
 
-## Three Pointers, One Flip Per Node
+## Three pointers, one flip per node
 
 The goal is for each node to end up pointing at the node that used to come before
 it. Standing on some node, though, you have no idea what its predecessor is,
@@ -221,7 +221,7 @@ Both edge cases fall out for free. An empty list never enters the loop and
 returns `prev`, which is still `None`, and a single node is flipped to point at
 `None` and returned
 
-## Dry Run: Flipping A Three-Node List
+## Dry run: flipping a three-node list
 
 `1 -> 2 -> 3`, with the state shown at the end of each iteration
 
@@ -243,7 +243,7 @@ Iteration 3 is the other one worth reading. `nxt` came out as `None`, and that
 `None` is what ends up in `curr`, so the loop is self-terminating with no length
 check and no special case for the last node
 
-## The Recursive Version, And What It Costs
+## The recursive version, and what it costs
 
 Interviewers regularly ask for the recursive form as a follow-up, or hand you one
 of the two and ask how the other compares
@@ -278,7 +278,7 @@ frame per node before any of them unwind, and on a list of a hundred thousand
 nodes CPython raises `RecursionError` long before the algorithm itself is the
 problem. The iterative flip is `O(1)` space and is the one to write by default
 
-## Reversing Only The Slice Between Two Positions
+## Reversing only the slice between two positions
 
 *Reverse Linked List II* hands you `left` and `right` and asks for positions
 `left` through `right` reversed, counted from 1, with everything outside that
@@ -340,7 +340,7 @@ assert to_list(reverse_between(build([5]), 1, 1)) == [5]
 - `return dummy.next` rather than `head`, since a slice starting at position 1
   replaces the head and the local `head` name goes stale
 
-## Dry Run: Positions Two Through Four
+## Dry run: positions two through four
 
 `1 -> 2 -> 3 -> 4 -> 5` with `left = 2` and `right = 4`
 
@@ -369,7 +369,7 @@ The walk at the top is the discarded work worth noticing. The loop advanced
 step onto node 2 even though node 2 is where the interesting part starts. You
 stop early on purpose, because a node can only be re-attached by its predecessor
 
-## Reversing In Fixed-Size Groups
+## Reversing in fixed-size groups
 
 *Reverse Nodes in K-Group* is the slice version applied over and over down the
 length of the list, with one extra rule attached. If fewer than `k` nodes remain
@@ -434,7 +434,7 @@ from `group_prev` lands on it, so if the walk hits `None` the group is short and
 the function returns immediately with the remainder untouched, which is the
 required behaviour rather than an error case
 
-## Dry Run: Groups Of Three, With A Remainder
+## Dry run: groups of three, with a remainder
 
 `1 -> 2 -> 3 -> 4 -> 5` with `k = 3`, so one full group and a remainder of two
 
@@ -461,7 +461,7 @@ first flip, node 1 already points at node 4, so the tail of the group is
 connected to the rest of the list before the group is even finished. Nothing at
 the end of the round has to repair that seam
 
-## When It Looks Like Reversal And Is Not
+## When it looks like reversal and is not
 
 *Swapping Nodes in a Linked List* asks you to swap the `k`th node counted from
 the start with the `k`th node counted from the end. It sits in the reversal
@@ -502,7 +502,7 @@ margin the shortest code. Once a problem forbids it, or once a whole run of node
 has to change order rather than two individuals, you are back to rewiring `next`
 pointers
 
-## Worked Example: [Maximum Twin Sum Of A Linked List](https://leetcode.com/problems/maximum-twin-sum-of-a-linked-list/)
+## Worked example: [maximum twin sum of a linked list](https://leetcode.com/problems/maximum-twin-sum-of-a-linked-list/)
 
 The list has an even number of nodes. Node `i` and node `n - 1 - i` are called
 twins, so the first pairs with the last, the second with the second-to-last, and
@@ -604,7 +604,7 @@ second half reverses to `1 -> 2`, and the two pairs come out as `5 + 1` and
 in lockstep would have given `5 + 2` and `4 + 1`, which are the wrong pairs and
 would answer 7
 
-## Time and Space Complexity
+## Time and space complexity
 
 `n` is the number of nodes and `k` is the group size
 
@@ -701,7 +701,7 @@ would answer 7
     `curr` is always `None` by the time the loop exits, and `head` is by then
     pointing at what has become the last node
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

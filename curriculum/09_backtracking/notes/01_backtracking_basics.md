@@ -50,7 +50,7 @@ breaks when the un-choose is missing, **pruning** as the thing that makes an
 exponential search finish, and the three shapes a backtracking problem asks for:
 collect the complete answers, count them, or take the best one
 
-## Why Building Every Candidate And Filtering At The End Dies
+## Why building every candidate and filtering at the end dies
 
 [Generate Parentheses](https://leetcode.com/problems/generate-parentheses/) asks
 for every string of `n` opening and `n` closing brackets that is properly
@@ -107,7 +107,7 @@ visible long before the candidate is finished, so the test belongs on the
 **partial** answer rather than the complete one. Kill `)` at the first character
 and 32,768 candidates disappear in a single decision
 
-## Testing The Prefix, Not The Answer
+## Testing the prefix, not the answer
 
 Build the string left to right, and at each position ask what may legally come
 next given what is already written. Two rules cover it, and both are about the
@@ -166,7 +166,7 @@ For `n = 8` this visits 6,917 nodes, against 131,071 nodes in the full tree of
 every bracket string, both counted by instrumenting the two functions above. The
 prune removed 95% of the search and did it with two integer comparisons
 
-## Choose, Explore, Un-choose
+## Choose, explore, un-choose
 
 The prefix version is clean and it has one real cost. `prefix + "("` copies the
 whole prefix, so a node at depth `d` allocates a fresh string of `d` characters,
@@ -249,7 +249,7 @@ list answer is `path[:]`, which you already met when
 > match. That way every string I complete is already valid, so there is no filter
 > at the end"
 
-## What A Missing Un-choose Actually Does
+## What a missing un-choose actually does
 
 Delete the two `path.pop()` lines and the function still compiles, still
 terminates, and still returns a list of correct-looking strings. It just returns
@@ -297,7 +297,7 @@ The undo has to be paired one-for-one with the choice, and it has to run on ever
 exit from the call, including the failing ones. An undo tucked inside an `if` or
 placed after an early `return` is the same bug wearing a disguise
 
-## Dry Run: Both Rejections On `n = 2`
+## Dry run: both rejections on `n = 2`
 
 Building all balanced strings of four brackets. Indentation is recursion depth,
 and the lines that matter most are the two refusals
@@ -340,7 +340,7 @@ stating in an interview, because it is what the `pop` lines buy: **every call
 leaves the shared state exactly as it found it**, so after the top-level call
 returns, `path` is empty again
 
-## When The Choices Come From A Table Instead Of A Rule
+## When the choices come from a table instead of a rule
 
 In Generate Parentheses the choices were computed from the state. More often they
 are simply listed for you, and then the loop over choices is a loop over that
@@ -429,7 +429,7 @@ The digit branch still appends and still pops. It would be tempting to skip both
 and recurse straight to `i + 1`, but then the digit never reaches the answer, so
 the choose / un-choose pair stays even when there is only one choice to make
 
-## Counting The Leaves Instead Of Listing Them
+## Counting the leaves instead of listing them
 
 Some problems want how many complete answers exist rather than what they are.
 [Beautiful Arrangement](https://leetcode.com/problems/beautiful-arrangement/)
@@ -499,7 +499,7 @@ At `n = 10` the prune is the difference between nine million nodes and nine
 thousand. The constraint is checked before the recursive call rather than at the
 leaf, so a bad value cuts away every arrangement that would have started with it
 
-## Worked Example: [Split A String Into The Max Number Of Unique Substrings](https://leetcode.com/problems/split-a-string-into-the-max-number-of-unique-substrings/)
+## Worked example: [split a string into the max number of unique substrings](https://leetcode.com/problems/split-a-string-into-the-max-number-of-unique-substrings/)
 
 Cut a string into consecutive non-empty pieces so that no two pieces are equal,
 and return the largest number of pieces any such cut achieves. Every character
@@ -614,7 +614,7 @@ happen before any recursive call, which is what keeps them cheap
   them, and the recursion is at most `n` frames deep since every call consumes at
   least one character
 
-## Time and Space Complexity
+## Time and space complexity
 
 Backtracking costs are dominated by the number of nodes in the pruned tree, which
 is bounded by the branching factor `b` raised to the depth `d`. Auxiliary space
@@ -692,7 +692,7 @@ root-to-node path of it
   count, `O(b^d)` for branching factor `b` and depth `d`, while auxiliary space is
   `O(d)`, because only one root-to-node path is ever held
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

@@ -26,7 +26,7 @@ that people miss the second one:
   heap holds items that are not usable yet, ordered by when they become usable,
   and hands each one to a second heap that ranks the items that are usable now
 
-## Why A Heap Alone Cannot Show You The Middle
+## Why a heap alone cannot show you the middle
 
 Numbers arrive one at a time and after each arrival you have to report the
 median of everything seen so far. The direct idea is to keep one sorted list and
@@ -66,7 +66,7 @@ This is the same trick the front-middle-back queue uses when it
 so the middle becomes an end. Here the split is by value rather than by
 position, and heaps rather than deques do the holding.
 
-## Facing Heaps: The Low Half And The High Half
+## Facing heaps: the low half and the high half
 
 Two invariants define the structure, and every line of code exists to restore
 one of them:
@@ -146,7 +146,7 @@ returns `low`'s top because the size invariant deliberately parks the extra
 element there, which means you never have to ask which half is longer, only
 whether they differ.
 
-## Dry Run: Four Numbers Into The Median Finder
+## Dry run: four numbers into the median finder
 
 The stream is 5, 15, 1, 3. `low` is printed as true values rather than the
 negated integers actually stored, since the negation is a Python detail and not
@@ -183,7 +183,7 @@ The final state also shows why neither half is sorted. `low` holds 1 and 3 with
 `(3 + 5) / 2 = 4`. The full sorted stream is `[1, 3, 5, 15]`, whose median is
 also 4, and nothing ever sorted anything.
 
-## Removing A Value That Is Not On Top
+## Removing a value that is not on top
 
 Sliding a window over the stream adds a new requirement. Every step admits one
 new value and evicts the value that fell out the left side, and that evicted
@@ -298,7 +298,7 @@ at most once per push, so the total heap traffic over the whole run is `O(n)`
 operations of `O(log n)` each, and the inner `while` in `prune_low` cannot run
 more times in total than there were pushes.
 
-## Pipeline Heaps: One Heap Gates, One Heap Ranks
+## Pipeline heaps: one heap gates, one heap ranks
 
 The second arrangement splits on a condition rather than on rank. In
 [IPO](https://leetcode.com/problems/ipo/) you have `n` projects, each with a
@@ -376,7 +376,7 @@ the same diagram holds with a busy-servers heap keyed by free time feeding a
 free-servers heap keyed by weight and index, and the clock is what opens the
 gate. The next section works the CPU version end to end.
 
-## Worked Example: [Single-Threaded CPU](https://leetcode.com/problems/single-threaded-cpu/)
+## Worked example: [Single-Threaded CPU](https://leetcode.com/problems/single-threaded-cpu/)
 
 Tasks arrive at known times, and a single-threaded CPU runs them one at a time
 until each finishes. Whenever the CPU is free it starts the shortest task that
@@ -492,7 +492,7 @@ timestamps are.
   and `ready` at any moment, so the two heaps together hold at most `n` entries,
   plus the `n`-length output list
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the number of values inserted over the whole run and `k` is
 the window width in the sliding-window problem.
@@ -565,7 +565,7 @@ the window width in the sliding-window problem.
     worst case, since a single `remove` can trigger a run of pruning pops, and its
     space is `O(n)` rather than `O(k)` because parked entries outlive the window
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

@@ -53,7 +53,7 @@ group without scanning every item, it cannot tell you how `3` and `0` are relate
 beyond "same group", and it can never **split** a group back apart. That
 narrowness is the price, and near-constant time per operation is what it buys
 
-## When The Groups Keep Changing
+## When the groups keep changing
 
 The signal is a relation that **arrives piece by piece** while you are being asked
 about the groups it creates. Some ways that shows up
@@ -85,7 +85,7 @@ The one structural rule is that **merges are permanent**. If a problem needs a
 group taken apart again, either process the input in an order where that never
 happens, or use something else
 
-## Why Relabelling Every Member Dies
+## Why relabelling every member dies
 
 The obvious way to store a partition is to give every item a group label, so
 `label[i]` is the name of `i`'s group. Then "same group?" is one array read, and
@@ -132,7 +132,7 @@ The cost does not vanish, it moves. Nothing knows its group by direct lookup any
 more, so `find` now has to follow those pointers until it reaches an item that
 defers to nobody
 
-## Parent Pointers, And The Root As The Group's Name
+## Parent pointers, and the root as the group's name
 
 Keep one array, `parent`, where `parent[x]` is the item that `x` defers to. An
 item that is its own parent is a root, and therefore the name of its group.
@@ -194,7 +194,7 @@ Two independent repairs fix it, and they attack different halves of the problem.
 One stops paying for the same walk twice, and the other stops the tall tree from
 forming at all
 
-## Path Compression: Never Walk The Same Path Twice
+## Path compression: never walk the same path twice
 
 By the time `find` returns, it knows the root. Every item it passed on the way up
 also belongs to that root, so pointing each of them straight at the root costs
@@ -251,7 +251,7 @@ any compression happened it can hit
 [Python's 1000-frame limit](../../10_graphs/notes/01_graph_basics.md). The
 iterative version above never can
 
-## Union By Size: Do Not Build The Chain In The First Place
+## Union by size: do not build the chain in the first place
 
 Compression repairs a tall tree after somebody walks it. The second repair stops
 the tree from getting tall, by making the merge choose a direction instead of
@@ -270,7 +270,7 @@ when two equal-height trees merge. The bound it gives is the same, so pick one a
 be able to say which you used. Size is easier to defend, because the number it
 stores is meaningful on its own and doubles as "how big is this group"
 
-## The Whole Structure
+## The whole structure
 
 Both repairs together, in the form worth memorizing, since this is the class you
 will type out from scratch in an interview
@@ -344,7 +344,7 @@ do not say `O(1)`, because a single early `find` really can walk a long path
 before compression has flattened it. With only one of the two optimizations the
 bound is `O(log n)` amortized, which is still fine for interview inputs
 
-## Dry Run
+## Dry run
 
 Six items, and five merges offered in this order, with the state printed after
 each one. `parent` and `size` are the two arrays, and a `.` marks an item whose
@@ -387,7 +387,7 @@ find(3)   walk up: 3 -> 2 -> 0, so root = 0
 Nothing about the grouping changed. `{0, 1, 2, 3}` and `{4, 5}` are the same two
 groups before and after, which is why a query is allowed to rewrite the array
 
-## What You Hang Off The Structure
+## What you hang off the structure
 
 The class above is almost never the whole answer. These are the adaptations that
 cover the problems in this module's ladder
@@ -423,7 +423,7 @@ knowing the name, though the DFS-with-a-running-product solution from
 [weighted graphs](../../10_graphs/notes/07_weighted_shortest_paths.md) is easier
 to get right under time pressure
 
-## Worked Example: [Smallest String With Swaps](https://leetcode.com/problems/smallest-string-with-swaps/)
+## Worked example: [Smallest String With Swaps](https://leetcode.com/problems/smallest-string-with-swaps/)
 
 You are given a string and a list of index pairs. Each pair says those two
 positions may be swapped, as many times as you like and in any order. Return the
@@ -533,7 +533,7 @@ holds one index and the string comes back untouched
   list holds `n` characters. Nothing scales with `p`, because a pair is consumed
   the moment it is unioned and never stored
 
-## Time and Space Complexity
+## Time and space complexity
 
 `n` is the number of items the structure covers and `m` is the number of `find`
 and `union` calls made against it. `α` is the inverse Ackermann function, which
@@ -626,7 +626,7 @@ stays below 5 for every input size that fits in a real machine
   **weighted union find** carries a ratio alongside each parent pointer for
   problems that need a relationship rather than just membership
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

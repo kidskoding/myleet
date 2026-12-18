@@ -30,7 +30,7 @@ where every pipe is the same length, so the wet region is a set of clean rings.
 With unequal lengths the wet region deforms, but one thing survives: **nodes get
 wet in nondecreasing order of distance**. That single fact is the whole algorithm
 
-## Why The First Arrival Is Not The Cheapest Arrival
+## Why the first arrival is not the cheapest arrival
 
 BFS works by trusting its first look. The first time it reaches a node, it writes
 down the distance and never revisits, and on an unweighted graph that is provably
@@ -46,7 +46,7 @@ The failure is specific and worth naming, because it is what the rest of the
 topic is built to avoid. **A node's first discovery is not its cheapest
 discovery.** Marking on first sight is exactly the move that has to go
 
-## Chopping Every Edge Into Unit Steps
+## Chopping every edge into unit steps
 
 There is a repair that needs no new algorithm at all. If BFS is only correct when
 every edge costs 1, then make every edge cost 1. Replace the weight-10 edge from
@@ -76,7 +76,7 @@ nondecreasing order of distance". You do not need the chains to get that order.
 You need a structure that hands back the smallest tentative distance seen so far,
 and that is a [min-heap](../../08_heaps/notes/01_heap_basics.md)
 
-## Dijkstra: Settling The Cheapest Unsettled Node
+## Dijkstra: settling the cheapest unsettled node
 
 **Dijkstra's algorithm** keeps a table `dist` of the best cost known so far to
 each node, and a heap of candidate arrivals ordered by cost. Repeatedly pop the
@@ -166,7 +166,7 @@ Negative weights need
 > I skip it. The first time I pop a node with its current best cost, that cost is
 > final."
 
-## Tracing Five Nodes, One Stale Pop, And One Rejected Relaxation
+## Tracing five nodes, one stale pop, and one rejected relaxation
 
 The `demo` graph above, drawn out, with all edges directed:
 
@@ -223,7 +223,7 @@ Node `3` shows the update BFS could not make. It was first written as 9 through
 node `2`, then rewritten as 8 through node `1`, which was discovered later but
 turned out cheaper. A first-arrival-wins rule would have frozen 9
 
-## Reading An Answer Off The Distance Array
+## Reading an answer off the distance array
 
 Most weighted problems do not ask for one number in `dist`, they ask a question
 about the whole array. In
@@ -254,7 +254,7 @@ off-by-one is the only real trap in the problem. `math.inf` doing double duty as
 rather than a separate visited set, and it is why `dist` is initialized to
 infinity rather than to `-1` or `0`
 
-## When Cost Is A Maximum Instead Of A Sum
+## When cost is a maximum instead of a sum
 
 Some problems define the cost of a path as the **worst single edge on it** rather
 than the total. In
@@ -310,7 +310,7 @@ same function with the cost of a step redefined as the height of the cell being
 entered rather than the difference, so `worst = max(e, grid[nr][nc])`, and the
 answer is the bottleneck value at the bottom-right corner
 
-## When Cost Is A Product You Want To Maximize
+## When cost is a product you want to maximize
 
 In
 [Path With Maximum Probability](https://leetcode.com/problems/path-with-maximum-probability/)
@@ -371,7 +371,7 @@ whole algorithm works: a popped node is settled, so nothing later can improve it
 That shortcut is available in every version above, and it matters most on large
 graphs where the target is found early
 
-## When Any Path Will Do
+## When any path will do
 
 Not every weighted graph problem is an optimization.
 [Evaluate Division](https://leetcode.com/problems/evaluate-division/) gives you
@@ -432,7 +432,7 @@ test rather than before it. Nodes here are strings, so `adj` is a dict and `seen
 is a set instead of arrays indexed by node number, which is the usual adjustment
 when nodes are not integers
 
-## Weights Of Only Zero And One: A Deque Instead Of A Heap
+## Weights of only zero and one: a deque instead of a heap
 
 When every weight is either 0 or 1, the heap is more machinery than the problem
 needs. **0-1 BFS** replaces it with a `deque`: relaxing across a weight-0 edge
@@ -490,7 +490,7 @@ is the same shape with the 0 and 1 assigned differently. Each cell already point
 in some direction, so moving the way the arrow points costs 0 and any of the other
 three directions costs 1, because the sign has to be rewritten
 
-## The One-Line Edit That Answers A Different Question
+## The one-line edit that answers a different question
 
 Four versions of the same loop have now appeared, and they differ only in how a
 path is combined with the next edge:
@@ -512,7 +512,7 @@ one, and it is covered in 17_advanced.
 is that problem wearing a shortest-path costume, and running Dijkstra on it
 returns a real number that answers the wrong question
 
-## When The Node Alone Is Not The State
+## When the node alone is not the state
 
 Dijkstra assumes one number per node is enough to summarize everything you need to
 know about how you got there. Some problems break that assumption directly by
@@ -553,7 +553,7 @@ The cost of augmenting is that the state space multiplies. A graph of `V` nodes
 with a budget of `k` becomes a graph of `V * k` states, so the same `k` that makes
 the problem interesting is also what decides whether the approach fits in time
 
-## Worked Example: [Cheapest Flights Within K Stops](https://leetcode.com/problems/cheapest-flights-within-k-stops/)
+## Worked example: [Cheapest Flights Within K Stops](https://leetcode.com/problems/cheapest-flights-within-k-stops/)
 
 You are given one-way flights between cities, each with a price, and you want the
 cheapest way to get from `src` to `dst` using at most `k` intermediate stops. "At
@@ -657,7 +657,7 @@ the answer jumps to the direct flight at 500. A solution that ignores `used` giv
   the `best` table has one cell per `(city, flight count)` pair and the heap holds
   at most one entry per relaxation, on top of the adjacency list
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `V` is the number of nodes, `E` is the number of edges, and `W` is the
 sum of all the edge weights. On an `R` by `C` grid, `V` is `R * C` and `E` is at
@@ -742,7 +742,7 @@ most `4 * R * C`, so a grid version of any row below is that row with
   consistent ratios, so every path between two variables gives the same product
   and a plain DFS carrying a running product answers it with no heap at all
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

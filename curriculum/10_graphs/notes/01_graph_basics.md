@@ -34,7 +34,7 @@ edge, and `0, 1, 2, 0` is one. Nodes `4` and `5` can reach each other but nothin
 else, so this graph is **disconnected**: it falls into two separate groups, each
 called a **connected component**
 
-## Edges Come In Three Flavours
+## Edges come in three flavours
 
 An edge carries up to three pieces of information, and the first question to ask
 about any graph problem is which of them apply
@@ -76,7 +76,7 @@ between a pair of nodes that already have one. Most interview problems promise
 neither exists, and it is a good clarifying question, because a self-loop breaks
 a "does this node have a neighbor other than its parent" check written carelessly
 
-## Reading Structure Straight Off The Edge List
+## Reading structure straight off the edge list
 
 The most common way a graph arrives is as an **edge list**: a list of pairs,
 where `edges[i] = [u, v]` means there is an edge between `u` and `v`. Node labels
@@ -112,7 +112,7 @@ smaller
 That is the exception rather than the rule. Almost every other problem needs to
 walk the graph, and the edge list is the wrong shape for walking
 
-## Why Looking Up Neighbors In The Edge List Dies
+## Why looking up neighbors in the edge list dies
 
 To walk a graph you repeatedly ask one question: given a node, what are its
 neighbors? The edge list can answer it, by scanning every edge and collecting the
@@ -200,7 +200,7 @@ The one thing a `defaultdict` loses is isolated nodes, since a node in no edge i
 never touched and so never gets a key. If the problem counts isolated nodes, seed
 every node explicitly before reading the edges
 
-## Adjacency List Versus Adjacency Matrix
+## Adjacency list versus adjacency matrix
 
 The other representation is an **adjacency matrix**: a `V x V` grid where
 `matrix[u][v]` is 1 when the edge exists and 0 when it does not, or the weight
@@ -237,7 +237,7 @@ is close to `V²`, or when the problem hands you one already, as *Number Of
 Provinces* does with its `isConnected` grid. In that case do not convert it,
 just treat row `u` as the neighbor list and skip the zeroes
 
-## Walking The Graph With A Visited Set
+## Walking the graph with a visited set
 
 Tree traversal never needed to remember where it had been, because a tree offers
 exactly one path to each node and no path leads backward. Both guarantees are
@@ -332,7 +332,7 @@ The last assert is the edge case interviewers reach for. With `source` equal to
 only checks the destination when it is *discovered as a neighbor* returns `False`
 because the source is never anybody's neighbor
 
-## Tracing DFS Across A Cycle And Into A Dead End
+## Tracing DFS across a cycle and into a dead end
 
 Take the six-node graph drawn at the top, whose adjacency list is
 `[[1, 2], [0, 2, 3], [0, 1], [1], [5], [4]]`, and start at node `0`. Indentation
@@ -374,7 +374,7 @@ component, which is why problems that ask about the whole graph loop over every
 node and start a fresh traversal from each unvisited one, covered in
 [components and cycles](04_components_cycles_bipartite.md)
 
-## The Same Walk With A Queue
+## The same walk with a queue
 
 Swap the stack for a queue and depth-first becomes
 [breadth-first](../../07_trees/notes/03_bfs.md): all nodes one edge away are
@@ -424,7 +424,7 @@ For a plain yes-or-no reachability question either traversal is fine, and DFS in
 its recursive form is three lines shorter. Choose BFS the moment the word
 "shortest", "fewest", or "minimum number of steps" appears
 
-## When The Neighbors Are Discovered As You Go
+## When the neighbors are discovered as you go
 
 Nothing requires the graph to exist before the traversal starts.
 [Keys And Rooms](https://leetcode.com/problems/keys-and-rooms/) gives you
@@ -494,7 +494,7 @@ reachable twice and no chain loops back. If an interviewer follows up with "what
 if the org chart has a cycle", the answer is to add the visited set back, because
 without it the recursion never terminates
 
-## Worked Example: [Clone Graph](https://leetcode.com/problems/clone-graph/)
+## Worked example: [Clone Graph](https://leetcode.com/problems/clone-graph/)
 
 Given a reference to one node of a connected undirected graph, build a complete
 deep copy of it: a whole new set of node objects with the same values, wired
@@ -634,7 +634,7 @@ and fail this line
   and the queue holds at most every node at once, on top of the `O(V + E)` the
   returned copy occupies by definition
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `V` is the number of nodes and `E` is the number of edges. In an
 undirected graph the sum of all degrees is `2E`, since each edge contributes one
@@ -727,7 +727,7 @@ neighbor list once does `O(E)` work in total and not `O(V * E)`
     both the visited set and the output, and wiring the neighbor edge outside the
     "is this new" branch is what makes cycles come out right
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

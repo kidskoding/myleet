@@ -41,7 +41,7 @@ makes the answer meaningless. **Floyd-Warshall** finds the distance between
 *every* pair of nodes at once, which is a different question that no single run
 of Dijkstra answers
 
-## Why A Negative Edge Is Not A Small Problem
+## Why a negative edge is not a small problem
 
 Three nodes are enough to break it. The source is `0`, the target is `1`, and
 the only negative edge is `2 -> 1`
@@ -101,7 +101,7 @@ becomes `9 + 0 = 9` against a direct route of `6`, so the shift has quietly
 reversed the answer. Nothing that reweights edges uniformly can survive this, and
 that is the point at which you stop trying to save Dijkstra
 
-## One Sweep Over The Edge List, And Why It Is Not Enough
+## One sweep over the edge list, and why it is not enough
 
 Give up on choosing a clever order and do the dumbest thing available. Walk the
 edge list once, and for every edge `u -> v` check whether reaching `u` and then
@@ -202,7 +202,7 @@ problem hands you, so there is no adjacency list to build either
 > shortest path can hold at most `n - 1` edges. Then I run one more sweep, and if
 > anything still improves there is a negative cycle and no answer exists."
 
-## Dry Run: Bellman-Ford
+## Dry run: Bellman-Ford
 
 Five nodes, six directed edges, source `0`. The edge list is deliberately in an
 unhelpful order, with the edge out of node 3 sitting third
@@ -262,7 +262,7 @@ The loop ran three rounds out of the four it was allowed, breaking early because
 round 3 changed nothing. The verification sweep after the loop then relaxes
 nothing either, so no negative cycle is reported and the distances are returned
 
-## Bounding The Number Of Edges
+## Bounding the number of edges
 
 Bellman-Ford has a property Dijkstra does not: **after `i` sweeps, `dist[v]` holds
 the cheapest cost to `v` using at most `i` edges**. The sweep counter is a hop
@@ -312,7 +312,7 @@ Unbounded Bellman-Ford does not need the snapshot, because chaining hops early
 only reaches the correct answer sooner and the loop runs long enough regardless.
 The copy is required precisely when the round count is load-bearing
 
-## Distances Between Every Pair
+## Distances between every pair
 
 Some problems want the distance between every pair of nodes rather than from one
 source. The honest first answer is to run Dijkstra `V` times, once per source,
@@ -405,7 +405,7 @@ since nothing in the recurrence assumes a weight is nonnegative. A negative cycl
 shows up as a **negative value on the diagonal**, because `dist[i][i]` dropping
 below zero says node `i` can leave and return at a profit
 
-## Dry Run: Floyd-Warshall
+## Dry run: Floyd-Warshall
 
 The `FW` graph above, drawn out, with all edges directed
 
@@ -460,7 +460,7 @@ The whole column for node 0 stays infinite below the diagonal because nothing
 points at node 0, and reading that column is how you spot unreachability in the
 finished matrix
 
-## Counting The Shortest Routes, Not Just Measuring One
+## Counting the shortest routes, not just measuring one
 
 [Number Of Ways To Arrive At Destination](https://leetcode.com/problems/number-of-ways-to-arrive-at-destination/)
 asks how many distinct shortest routes exist, which is a counting question
@@ -520,7 +520,7 @@ This works because the settle-once property holds. By the time `u` is popped wit
 guarantee dies and the count would be wrong, which is another way of saying the
 counting trick is a Dijkstra feature rather than a shortest-path feature
 
-## Picking The Right Algorithm
+## Picking the right algorithm
 
 `V` is the number of nodes and `E` is the number of edges
 
@@ -541,7 +541,7 @@ operations and `1000³` is a billion. When a problem caps the node count that
 aggressively and asks something about all pairs, it is telling you which algorithm
 it wants
 
-## Worked Example: [Find The City With The Smallest Number Of Neighbors At A Threshold Distance](https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/)
+## Worked example: [find the city with the smallest number of neighbors at a threshold distance](https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/)
 
 Given a weighted undirected graph of cities, find the city that can reach the
 fewest other cities within a given distance budget, breaking ties by preferring
@@ -653,7 +653,7 @@ reason the all-pairs run had to happen first
   cost and is unavoidable here because the answer genuinely is a `V` by `V` grid,
   with no additional structure since there is no heap and no adjacency list
 
-## Time and Space Complexity
+## Time and space complexity
 
 `V` is the number of nodes, `E` is the number of edges, and `k` is a cap on the
 number of edges a route may use
@@ -750,7 +750,7 @@ Dijkstra is faster despite looking more complicated
   weights, Bellman-Ford once anything is negative or the hop count is capped, and
   Floyd-Warshall when the question is about every pair on a small graph
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

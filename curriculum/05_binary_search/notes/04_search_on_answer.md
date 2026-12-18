@@ -20,7 +20,7 @@ answer the first true position in a virtual ordered range, which is the
 [boundary search](02_boundary_search.md) from the previous note with values in
 place of indices.
 
-## Recognizing the Pattern
+## Recognizing the pattern
 
 The strongest signals are:
 
@@ -46,7 +46,7 @@ An “exactly” predicate is often a warning. For example, “Koko finishes in 
 finishes in at most 8 hours” stays true as speed increases, so it has one
 searchable boundary.
 
-## Worked Example: [Koko Eating Bananas](https://leetcode.com/problems/koko-eating-bananas/)
+## Worked example: [Koko Eating Bananas](https://leetcode.com/problems/koko-eating-bananas/)
 
 Koko faces several piles and chooses one integer eating speed, measured in
 bananas per hour. During an hour she eats from only one pile. A pile of `p`
@@ -175,7 +175,7 @@ treated as an excluded sentinel.
 - **Space Complexity:** `O(1)` auxiliary space, because the predicate stores only
   a running hour count.
 
-## The Minimum-Feasible Family
+## The minimum-feasible family
 
 Many problems use Koko's exact loop. Only the candidate, bounds, and predicate
 change:
@@ -235,7 +235,7 @@ one full hour regardless of speed. If `hour <= n - 1`, no answer exists and the
 function returns `-1` before searching. The final leg is not rounded, which is
 the detail that distinguishes this predicate from Koko.
 
-## Maximum-Feasible Search
+## Maximum-feasible search
 
 [Sqrt(x)](https://leetcode.com/problems/sqrtx/),
 [Arranging Coins](https://leetcode.com/problems/arranging-coins/), and
@@ -289,7 +289,7 @@ an infeasible gap moves `right` down. The sort costs `O(p log p)` time and up to
 `O(p)` auxiliary space in Python for `p` positions; the later search costs
 `O(p log D)` for position span `D`.
 
-## Searching a Value by Counting
+## Searching a value by counting
 
 The kth-smallest problems use a candidate value `x` and the predicate:
 
@@ -359,7 +359,7 @@ For pair distance, sorting costs `O(n log n)` time and up to `O(n)` auxiliary
 space in Python. Each count is `O(n)` because both pointers move only forward,
 so the complete search is `O(n log D)` after sorting for distance range `D`.
 
-## Searching for a Partition
+## Searching for a partition
 
 [Median of Two Sorted Arrays](https://leetcode.com/problems/median-of-two-sorted-arrays/)
 searches a cut position rather than the median value. Search the shorter array
@@ -414,7 +414,7 @@ the wrong `max` or `min`. Searching the shorter array guarantees the cut in the
 longer array stays valid and gives `O(log min(m, n))` time with `O(1)`
 auxiliary space.
 
-## Time and Space Complexity
+## Time and space complexity
 
 Let `R` be the number of integer candidates in the searched answer range.
 
@@ -448,7 +448,7 @@ The reusable formula is `O(log R)` multiplied by the cost of one predicate call.
 - The total time is the cost of one predicate multiplied by `O(log R)`, where
   `R` is the width of the candidate range.
 
-## Interview Checklist
+## Interview checklist
 
 ```text
 What number am I searching for, and what are its units?

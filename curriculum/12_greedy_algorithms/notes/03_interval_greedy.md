@@ -26,7 +26,7 @@ technique. Everything difficult about interval greedy is choosing the sort key,
 because the right key is the one that makes "decide on the spot" enough
 information to be optimal
 
-## Fitting The Most Meetings Into One Room
+## Fitting the most meetings into one room
 
 Start with the cleanest version, called **activity selection**: given a list of
 meetings, keep as many as possible such that no two of the kept ones overlap.
@@ -137,7 +137,7 @@ scheduling**, and it needs
 end, then `dp[i] = max(dp[i - 1], value[i] + dp[latest compatible])`. Greedy is
 safe here only because every interval is worth exactly one
 
-## Tracing The Sweep, Rejections Included
+## Tracing the sweep, rejections included
 
 Run the six meetings from the timeline above, which sort by end into
 `[1,4], [3,5], [0,6], [5,7], [3,8], [8,9]`
@@ -167,7 +167,7 @@ That is the sorting decision paying off: had the list been ordered by start time
 made `[5, 7]` look fine but would have been meaningless bookkeeping, and on other
 inputs it silently loses intervals
 
-## One Arrow For A Whole Cluster, And Where The Boundary Sits
+## One arrow for a whole cluster, and where the boundary sits
 
 [Minimum Number of Arrows to Burst Balloons](https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/)
 looks like a different problem and is the same sweep with two characters
@@ -249,7 +249,7 @@ The boundary question shows up here too, as `arrival <= minute` rather than
 `arrival < minute`. A monster arriving exactly at minute `k` has already reached
 the city when the minute-`k` shot would be fired, so equality is a loss
 
-## Cutting A Line Where Nothing Reaches Across
+## Cutting a line where nothing reaches across
 
 Some problems hand you no intervals at all and expect you to build them, then
 sweep the same way. [Partition Labels](https://leetcode.com/problems/partition-labels/)
@@ -337,7 +337,7 @@ never promoted into `left_max`, so `6` is not a violation and the boundary stays
 at index 2. That distinction between "the biggest thing committed" and "the
 biggest thing seen" is the entire problem
 
-## Pairing The Lightest Person With The Heaviest
+## Pairing the lightest person with the heaviest
 
 [Boats to Save People](https://leetcode.com/problems/boats-to-save-people/) sorts
 by a plain weight instead of an endpoint, and it is here because the reasoning is
@@ -415,7 +415,7 @@ back into the original slot. Sorting `nums2` directly and returning the answer i
 sorted order is a correct algorithm producing a wrong-shaped answer, and it is a
 mistake that survives every hand-check on paper
 
-## Committing To The Most Constrained Item First
+## Committing to the most constrained item first
 
 The three problems in this group share one move: find the item that has the
 fewest options left, settle it completely, and let everything else be decided by
@@ -551,7 +551,7 @@ at least as tall ahead of it instead of two
 as an index into the partially built queue, because every person already sitting
 there is at least as tall
 
-## Two Passes When One Cannot See Both Neighbours
+## Two passes when one cannot see both neighbours
 
 [Candy](https://leetcode.com/problems/candy/) breaks the one-sweep habit for a
 reason worth understanding. Children stand in a line with ratings, everyone gets
@@ -601,7 +601,7 @@ The `max` in the second loop is the line people drop. Writing
 at the peak of a long rise followed by a short fall gets demoted and the left
 constraint breaks. The second pass may only ever raise a value
 
-## Worked Example: [Task Scheduler](https://leetcode.com/problems/task-scheduler/)
+## Worked example: [Task Scheduler](https://leetcode.com/problems/task-scheduler/)
 
 A CPU runs one task per unit of time. Two runs of the **same** task must be
 separated by at least `n` units, and the CPU may sit idle. Find the shortest
@@ -708,7 +708,7 @@ answer on this problem
   uppercase letter and there are at most 26 of them, so it does not grow with the
   input
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the number of intervals or elements in the input, `d` is the
 number of distinct values, and `g` is the required group size
@@ -804,7 +804,7 @@ than a greedy one
     Queue Reconstruction, which is `O(n²)` because each `list.insert` shifts the
     tail of the queue
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

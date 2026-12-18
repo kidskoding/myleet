@@ -35,7 +35,7 @@ off-by-one that only shows up on touching inputs
 > so touching counts as overlapping, and I will flip one comparison if that is
 > wrong."
 
-## The Two Ways Two Intervals Can Miss Each Other
+## The two ways two intervals can miss each other
 
 Start with the smallest possible question, which is whether intervals `a` and `b`
 share any point at all. The direct approach is to enumerate the arrangements, and
@@ -127,7 +127,7 @@ Say the zero-padding out loud, because the trick fails the moment a time arrives
 as `"9:00"` instead of `"09:00"`, since `"9"` sorts after `"1"` and a nine o'clock
 event would look later than an eleven o'clock one
 
-## Sorting Turns A Global Question Into A Local One
+## Sorting turns a global question into a local one
 
 Scale the question up from two intervals to `n` of them. "Could a person attend
 every one of these meetings", which is the same as asking whether any two of them
@@ -176,7 +176,7 @@ each interval and the state left behind by the ones before it, which is a single
 left-to-right scan. Merging overlapping intervals, inserting a new one, counting
 concurrent meetings, and sweeping events all inherit this move from here
 
-## Choosing The Sort Key: Start Versus End
+## Choosing the sort key: start versus end
 
 Two sort keys cover nearly every interval problem, and picking the wrong one is
 the most expensive mistake available, because the resulting code looks reasonable
@@ -256,7 +256,7 @@ balloon's end would push it to 8 on row two, which makes `7 > 8` false so
 `[7, 12]` gets skipped as well and pushes it on to 12 and then to 16, and the
 whole input comes back as 1 arrow instead of 2
 
-## Intervals That Nobody Handed You
+## Intervals that nobody handed you
 
 The problems above arrive as a list of pairs. The harder recognition step is a
 problem whose input is a flat array or a string, where the intervals are something
@@ -345,7 +345,7 @@ the boundary, and `b` at row 1 shows why the `max` cannot be dropped: assigning
 `end = last[ch]` there would pull the boundary back from 2 to 1 and cut after
 `"ab"`, splitting the two `a`s across two pieces
 
-## Worked Example: [Interval List Intersections](https://leetcode.com/problems/interval-list-intersections/)
+## Worked example: [Interval List Intersections](https://leetcode.com/problems/interval-list-intersections/)
 
 You get two lists of closed intervals, each list already sorted and internally
 non-overlapping, and you return every interval that appears in both, meaning the
@@ -464,7 +464,7 @@ past `[13, 23]` and lose its real intersection with `[15, 24]` on the next row
   intersections, because every iteration emits at most one and the final iteration
   ends the loop
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the number of intervals, and in the two-list problem `m` and `n`
 are the lengths of the two lists
@@ -558,7 +558,7 @@ are the lengths of the two lists
   the input arrives already sorted, as in Interval List Intersections, the whole
   problem drops to linear and failing to notice that is the missed optimisation
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

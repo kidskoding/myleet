@@ -30,7 +30,7 @@ so it stays. For a greater-or-equal answer, pop while `top <= current`. This
 **equal-value policy** must be chosen from the problem statement rather than from
 memory.
 
-## When A Later Value Answers An Earlier One
+## When a later value answers an earlier one
 
 Monotonic stacks usually appear when a problem asks for one of these:
 
@@ -48,7 +48,7 @@ The common signal is that a value arriving now can settle one or more earlier
 values. If an answer depends only on values already seen and never needs revision,
 a running variable may be enough and the stack is unnecessary.
 
-## Why Scanning Forward Repeats Work
+## Why scanning forward repeats work
 
 The direct solution for a next-greater query starts at every index and scans
 right until it finds a larger value.
@@ -80,7 +80,7 @@ if an earlier pending value were smaller than a later pending value, the later
 one would already have resolved it. Therefore, all values the newcomer can
 resolve sit together at the top of a stack.
 
-## Resolving Next-Greater Answers In One Pass
+## Resolving next-greater answers in one pass
 
 Store indices rather than bare values. An index can recover its value with one
 lookup and also gives the position needed for a distance or width.
@@ -128,7 +128,7 @@ The equal values at `i = 2` are the rejected pop. Since the question asks for a
 **strictly** greater value, index 0 must keep waiting. Using `<=` would incorrectly
 claim that the equal 2 is its answer.
 
-## Choosing Direction, Comparison, And Answer Time
+## Choosing direction, comparison, and answer time
 
 Four common relationships share the same loop:
 
@@ -149,7 +149,7 @@ A common policy is strict on one boundary and non-strict on the other, such as
 previous strictly smaller plus next smaller-or-equal. The asymmetry assigns a run
 of equal values to exactly one representative.
 
-## Turning Boundaries Into Spans
+## Turning boundaries into spans
 
 Largest Rectangle In Histogram asks for the largest rectangle that fits beneath
 a row of bar heights. If bar `j` supplies the rectangle's height, it can extend
@@ -246,7 +246,7 @@ Sum Of Subarray Ranges runs the contribution idea once for maxima and once for
 minima, then subtracts. Maximal Rectangle builds a histogram from every matrix
 row and reuses the rectangle routine.
 
-## Variants In The Problem Set
+## Variants in the problem set
 
 The stack invariant stays useful even when the story changes:
 
@@ -373,7 +373,7 @@ the left wall, so the width is `3 - 1 - 1 = 1`, the bounded height is
 These are not separate templates to memorize. For each one, say what an entry
 represents, what makes it obsolete, and what becomes known when it pops.
 
-## Worked Example: [Daily Temperatures](https://leetcode.com/problems/daily-temperatures/)
+## Worked example: [Daily Temperatures](https://leetcode.com/problems/daily-temperatures/)
 
 Given temperatures in chronological order, return how many days each day must
 wait for a **strictly warmer** temperature. Return `0` when no warmer day follows.
@@ -461,7 +461,7 @@ A fully decreasing input such as `[75, 74, 73]` performs no pops and returns
 `[0, 0, 0]`. That is both the correctness edge case and the `O(n)` auxiliary
 space case.
 
-## Time and Space Complexity
+## Time and space complexity
 
 Let `n` be the number of input values.
 
@@ -496,7 +496,7 @@ work per input value and `O(n)` total.
 - Monotonic deques add a separate expiry rule for moving windows and are taught
   with [window maximums and minimums](../../04_sliding_window/notes/04_window_max_min.md)
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

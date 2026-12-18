@@ -9,7 +9,7 @@ of elements copied, added, or removed by the operation. The costs describe
 CPython's documented operation model, which is the normal model used in Python
 interviews.
 
-## Lists Reward Work at the End
+## Lists reward work at the end
 
 A Python **list** stores references in an array. Indexing is constant time
 because an index identifies a direct position. Inserting or deleting near the
@@ -34,7 +34,7 @@ Slicing is also real work. `nums[:]` is a convenient copy, not an `O(1)` view.
 Inside a loop, a slice of growing length can quietly turn linear code into
 quadratic code.
 
-## Dictionaries and Sets Buy Fast Membership with Space
+## Dictionaries and sets buy fast membership with space
 
 Dictionaries and sets are hash tables. A **hash** turns a key into a location to
 search. With ordinary well-distributed keys, lookup, insertion, and deletion are
@@ -66,7 +66,7 @@ assert contains_duplicate([4, 1, 4]) is True
 assert contains_duplicate([4, 1, 7]) is False
 ```
 
-## A Deque Makes Both Ends Cheap
+## A deque makes both ends cheap
 
 `collections.deque` is a **double-ended queue**. It stores values in blocks so
 neither end needs the all-element shift that a list front requires.
@@ -93,7 +93,7 @@ assert queue.popleft() == "second"
 Use a list when you need arbitrary indices. Use a deque when you need to remove
 from the front or work at both ends.
 
-## Heaps Make the Smallest Item Cheap
+## Heaps make the smallest item cheap
 
 Python's `heapq` treats a list as a min-heap. The smallest element is always at
 index `0`, but the remaining elements are only partially ordered.
@@ -122,7 +122,7 @@ Tuple entries compare left to right, so the numeric priority above decides which
 job leaves first. If first fields tie, Python compares the next fields too; make
 sure those values are mutually comparable or add a numeric tie-breaker.
 
-## Strings and Sorting Also Allocate Work
+## Strings and sorting also allocate work
 
 Strings are immutable. Indexing one character is `O(1)`, but slicing `k`
 characters costs `O(k)` because it creates a new string. Building many pieces in
@@ -141,7 +141,7 @@ a new `O(n)` list, while the second changes the existing list. A key function is
 evaluated once per element and does not change the overall bound when each key is
 constant-time to compute.
 
-## Choose by the Repeated Operation
+## Choose by the repeated operation
 
 | If the algorithm repeatedly needs...       | Reach for...            | Avoid...                                           |
 | ------------------------------------------ | ----------------------- | -------------------------------------------------- |
@@ -168,7 +168,7 @@ algorithm's repeated loop.
 - Slices and copies allocate new objects, so their cost depends on how much data
   they copy even when the syntax is short.
 
-## Interview Checklist
+## Interview checklist
 
 ```text
 Which operation happens inside the main loop?

@@ -24,7 +24,7 @@ only worked because nobody was watching
 > is not one, how to spend the forty-five minutes, how to run a mock when you have
 > no partner, and what to extract from the recording afterwards
 
-## What The Scorecard Actually Records
+## What the scorecard actually records
 
 The interviewer does not fill in one box marked "solved it". Feedback is written
 from notes taken during the session, and it is broken into separate signals so
@@ -58,7 +58,7 @@ The [live-interview conversation](../../../guide/05_interview_problem_solving.md
 already covers how to narrate each step. What a mock adds is the audit: a
 recording that shows you which of those four rows you actually left evidence for
 
-## Why Narrating A Solo Solve Is Not A Mock
+## Why narrating a solo solve is not a mock
 
 The obvious way to practice this without organizing anything is to sit alone,
 pick a problem, and talk through it out loud as you solve. It is cheap, it takes
@@ -85,7 +85,7 @@ choice, a second party (or a stand-in for one) supplies the interruption, and a
 recording plus a hard stop removes the ability to skip a phase and forget you did.
 Those three, plus the debrief, are the whole apparatus
 
-## Budgeting Forty-Five Minutes
+## Budgeting forty-five minutes
 
 A standard round is a forty-five minute slot, and the coding problem does not get
 all of it. Introductions, the interviewer's setup, and your questions at the end
@@ -125,7 +125,7 @@ time, belongs to [timed solving](01_timed_solving.md). What the mock adds is tha
 two of these checkpoints are conversations rather than milestones, so missing them
 costs you a signal even when the final code is correct
 
-## Running A Mock Without A Partner
+## Running a mock without a partner
 
 A partner is better, and you should trade rounds with someone whenever you can.
 When you cannot, a solo session still works if you rebuild the three missing
@@ -160,7 +160,7 @@ work, because interviewers ask generic ones: make the input a stream that does n
 fit in memory, forbid the extra space you used, ask for every answer instead of
 one, or push `n` up by three orders of magnitude and ask what breaks first
 
-## The Debrief Is The Product
+## The debrief is the product
 
 The session is the input, and the debrief is the output. Skipping it turns a mock
 into an expensive practice problem
@@ -185,7 +185,7 @@ gets rehearsed in the next mock as an explicit goal. Those are different repairs
 and confusing them is why people run twenty mocks and keep receiving the same
 feedback
 
-## Worked Example: [House Robber III](https://leetcode.com/problems/house-robber-iii/)
+## Worked example: [House Robber III](https://leetcode.com/problems/house-robber-iii/)
 
 This one is chosen because it is the shape of problem that punishes bad clock
 management. The naive solution is short, correct, and reachable inside ten
@@ -356,7 +356,7 @@ since a tie above may be broken differently below. At node 5 the missing left
 child contributes `(0, 0)` and disappears from both sums, which is the identity
 base case doing its job with no special-casing anywhere
 
-## Time and Space Complexity
+## Time and space complexity
 
 Let `n` be the number of nodes and `h` the height of the tree, where `h` is
 `log n` on a balanced tree and `n` on a path-shaped one
@@ -415,7 +415,7 @@ making the return value carry the extra information instead
     which is the mechanical fix to reach for when the pair insight does not arrive
     before your minute-12 checkpoint
 
-## Interview Checklist
+## Interview checklist
 
 Before starting a mock, and again while reviewing the recording, make sure you
 can answer each of these

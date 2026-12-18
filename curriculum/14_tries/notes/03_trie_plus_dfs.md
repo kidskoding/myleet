@@ -23,7 +23,7 @@ Think of it as driving with a map that greys out the road the instant you turn
 onto one that leads to no town at all. You do not drive to the end and then check
 whether you arrived somewhere. You find out at the turn
 
-## Searches That Spell Out Their Own Candidates
+## Searches that spell out their own candidates
 
 The signal is a search over some large space where **what you are searching for is
 a set of strings given up front**. Three parts show up together:
@@ -45,7 +45,7 @@ This is not the pattern when there is only one target word, which is plain
 [grid backtracking](../../09_backtracking/notes/04_grid_backtracking.md) with an
 index into that word, and building a trie for a single string buys nothing
 
-## Why One Board Sweep Per Word Dies
+## Why one board sweep per word dies
 
 Take [Word Search II](https://leetcode.com/problems/word-search-ii/), where you are
 given a grid of letters and a list of words, and must return every word that can be
@@ -76,7 +76,7 @@ single board path is being tested against every word simultaneously
 > whether any word still extends that prefix. If none does, I stop that path for
 > every word at once."
 
-## One Trie, One Sweep, Two Cursors
+## One trie, one sweep, two cursors
 
 The DFS carries a trie node as an extra parameter, and that node is the invariant
 worth stating: **the node passed in always corresponds to the path already walked**.
@@ -179,7 +179,7 @@ The search never asks "is this cell part of word 17". It only ever asks whether
 the path so far is still a prefix of *something*, which is why the word count
 stops multiplying the cost
 
-## Dry Run: A Two-By-Two Board
+## Dry run: a two-by-two board
 
 Three words, `oath`, `oat`, and `ah`, produce this trie, where the boxed nodes are
 the terminal ones carrying a stored word:
@@ -243,7 +243,7 @@ the only `h` on the board is not adjacent to the `a`. Starting at `(1, 0)` and
 `(1, 1)` fails at the root, since no word begins with `h` or `t`. The answer is
 `['oat', 'oath']`
 
-## Splitting A Word Into Other Stored Words
+## Splitting a word into other stored words
 
 [Concatenated Words](https://leetcode.com/problems/concatenated-words/) asks which
 words in the list are built by gluing together **two or more** of the other words.
@@ -313,7 +313,7 @@ assert find_all_concatenated_words([]) == []
   try from this start — and a literal `continue` here would not even run, since
   `node` is already `None` and the next iteration crashes on `node.children`
 
-## Candidates That Fit The Columns
+## Candidates that fit the columns
 
 [Word Squares](https://leetcode.com/problems/word-squares/) builds a `k` by `k`
 grid of words that reads the same across and down. Once you have placed some rows,
@@ -388,7 +388,7 @@ implicit and total: `starting_with` returns only words that can legally go in th
 next row, so a partial square that no word can extend produces an empty candidate
 list and the branch dies without a single wasted placement
 
-## When The Node Already Holds The Answer
+## When the node already holds the answer
 
 Two problems in this module put the answer itself on the node, so the search
 becomes a plain walk with no branching at all. Both build the trie over **reversed**
@@ -421,7 +421,7 @@ that trie then covers both shapes a palindrome pair can take:
 
 Both cases must skip `j == i`, since a word is not allowed to pair with itself
 
-## Worked Example: [Maximum XOR of Two Numbers in an Array](https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/)
+## Worked example: [Maximum XOR of Two Numbers in an Array](https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/)
 
 Given a list of non-negative integers, return the largest value of `nums[i] ^ nums[j]`
 over all pairs of positions. The **XOR** of two numbers, written `^`, compares them
@@ -572,7 +572,7 @@ sorting the queries by that bound turns it back into this same walk, because you
 insert values into the trie in increasing order and answer each query once every
 value it is allowed to use is present, with `-1` when the trie is still empty
 
-## Time and Space Complexity
+## Time and space complexity
 
 Symbols used below: the board is `m` by `n`, `W` is the number of target words, `L`
 is the length of the longest word, `k` is the side of a word square, `B` is the bit
@@ -652,7 +652,7 @@ because most letter sequences on a board are not prefixes of anything
   before it, which marks cells, recurses, and unmarks them for a prefix that was
   already dead on arrival
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

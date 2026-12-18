@@ -61,9 +61,9 @@ bullets never taught anything.
 Not a mandate — a default to depart from when the topic wants something else.
 
 **The names below are placeholders describing what each part does, not headings to
-copy.** Name every heading for the topic in front of you. `Why Recomputing Each Window Dies` says something; `The Brute Force` does not. `Counting Events In A Time Window` tells a new reader what the section is about; `Draining A Stale Front` only makes sense once you already know the pattern.
+copy.** Name every heading for the topic in front of you. `Why recomputing each window dies` says something; `The brute force` does not. `Counting events in a time window` tells a new reader what the section is about; `Draining a stale front` only makes sense once you already know the pattern.
 
-The `# Title` line is the note's name across the app (map, palette, note page), so write it in sentence case like every other label there: `# Fast and slow pointers`, keeping names and acronyms (`Kadane's`, `Dijkstra`, `BFS`, `DP`) as they are.
+The `# Title` line is the note's name across the app (map, palette, note page), so write it and every `##` heading in sentence case like every other label there: `# Fast and slow pointers`, keeping names and acronyms (`Kadane's`, `Dijkstra`, `BFS`, `DP`) as they are.
 
 Use headings that describe the topic in front of the reader. Keep the compact
 revision layer easy to find, but let narration and pitfalls appear beside the
@@ -73,22 +73,22 @@ decision or branch where they matter.
 # Title
 
 (opening lede)              the concept itself, before the first heading
-## When You Use It          how it shows up disguised, and what it is NOT
-## The Brute Force          the naive idea and the concrete reason it dies
-## The Key Insight          the one idea that fixes it, with the justifying argument
-## <Technique Name>         prose explanation, then real Python, then line-by-line
-## Dry Run                  hand trace on small input, including a rejected step
-## Time and Space Complexity   both, always, with the reason for each
+## When you use it          how it shows up disguised, and what it is NOT
+## The brute force          the naive idea and the concrete reason it dies
+## The key insight          the one idea that fixes it, with the justifying argument
+## <Technique name>         prose explanation, then real Python, then line-by-line
+## Dry run                  hand trace on small input, including a rejected step
+## Time and space complexity   both, always, with the reason for each
 ## Summary                  the whole topic compressed into bullets
-## Interview Checklist      questions to answer before writing code
+## Interview checklist      questions to answer before writing code
 ```
 
 Add when the topic earns it:
 
-- A second `## <Technique>` + `## Dry Run` pair when there are two rival
+- A second `## <Technique>` + `## Dry run` pair when there are two rival
   algorithms (Kruskal/Prim, memo/tabulation, BFS/DFS).
-- `## Which One` — comparison table, only when there are rivals.
-- `## Variants You Will Actually See` — named twists with the problem each comes
+- `## Which one` — comparison table, only when there are rivals.
+- `## Variants you will actually see` — named twists with the problem each comes
   from.
 
 Departing is often right. Some examples:

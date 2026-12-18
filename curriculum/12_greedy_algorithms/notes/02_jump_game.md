@@ -19,7 +19,7 @@ far end of the finished bridge. It only ever moves forward, because a plank
 already laid does not disappear, and the moment your own position passes the far
 end you are stepping onto nothing
 
-## An Index Covers A Range, Not A Landing Spot
+## An index covers a range, not a landing spot
 
 The load-bearing detail in the problem statement is the word "maximum". In
 [Jump Game](https://leetcode.com/problems/jump-game/), `nums[i] = 3` means you may
@@ -48,7 +48,7 @@ Shortening a jump is exactly the swap an
 [exchange argument](01_greedy_fundamentals.md) is made of, and here it proves the
 reachable set is a solid prefix
 
-## Why A Reachability Table Recomputes What One Number Already Says
+## Why a reachability table recomputes what one number already says
 
 The direct way to answer the question is to build the reachable set literally. Let
 `reachable[i]` mean "index `i` can be landed on", seed index 0, and fill the array
@@ -88,7 +88,7 @@ carrying one bit of information per entry when it needs one number in total. The
 whole table is described by the index of its last `True`, so store that number and
 throw the array away
 
-## The Frontier: One Integer For The Whole Reachable Set
+## The frontier: one integer for the whole reachable set
 
 Keep `farthest`, meaning "the largest index reachable using only what I have
 walked past so far". Walk left to right. At each index, first check whether you
@@ -132,7 +132,7 @@ reachable, so returning `True` after the loop is the same statement
 > also covers every position short of that. So I only need the largest reachable
 > index, one integer, and I fail the moment my scan position passes it."
 
-## Tracing The Frontier Through An Array That Stalls
+## Tracing the frontier through an array that stalls
 
 Two arrays, five entries each, differing only in how much reach the early indices
 hand over
@@ -170,7 +170,7 @@ so index 4 is stranded and the guard fires. Notice that the failure is detected 
 index 4 rather than at index 3, which is why the guard has to sit at the top of
 every iteration rather than only at the end
 
-## Counting Jumps By Watching The Frontier Hand Over
+## Counting jumps by watching the frontier hand over
 
 [Jump Game II](https://leetcode.com/problems/jump-game-ii/) promises the end is
 reachable and asks for the minimum number of jumps. That is a shortest-path
@@ -248,7 +248,7 @@ index is chosen. The algorithm never decides *which* index to jump from, and it
 never needs to, since the count only depends on how many levels the prefix takes
 to swallow the array
 
-## When Blocked Landings Break The Prefix
+## When blocked landings break the prefix
 
 [Jump Game VII](https://leetcode.com/problems/jump-game-vii/) changes two things
 at once. A jump from index `i` lands somewhere in `[i + min_jump, i + max_jump]`,
@@ -314,7 +314,7 @@ physically land there, and it is still marked unreachable because `s[2] == '1'`.
 Both halves of the `and` are doing work, and dropping the character test returns
 `True` on inputs whose end sits behind a wall
 
-## When Backward Jumps Turn The Array Into A Graph
+## When backward jumps turn the array into a graph
 
 [Jump Game III](https://leetcode.com/problems/jump-game-iii/) moves you from index
 `i` to `i + arr[i]` or `i - arr[i]`, and asks whether any index holding a zero can
@@ -424,7 +424,7 @@ linear one, and it is safe precisely because BFS visits levels in order, so
 everything that group could offer has already been offered at the earliest possible
 level
 
-## Worked Example: [Minimum Jumps to Reach Home](https://leetcode.com/problems/minimum-jumps-to-reach-home/)
+## Worked example: [Minimum Jumps to Reach Home](https://leetcode.com/problems/minimum-jumps-to-reach-home/)
 
 A bug starts at position 0 on an infinite number line and wants to land exactly on
 position `x`. It can jump forward exactly `a` and backward exactly `b`, it may
@@ -556,7 +556,7 @@ with more moves available
   queue each hold at most one entry per state and the blocked set holds one entry
   per forbidden position
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the length of the input array or string, and `L` is the position
 ceiling `max(x, max(forbidden)) + a + b` used by the home-jumping search
@@ -636,7 +636,7 @@ ceiling `max(x, max(forbidden)) + a + b` used by the home-jumping search
     `max(x, max(forbidden)) + a + b` works because past every obstacle and past the
     target there is nothing left to route around
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

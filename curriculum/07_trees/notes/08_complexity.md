@@ -92,7 +92,7 @@ The two seven-node calls are the whole point. Same `n`, and the height triples
 while the width drops to one, so any bound written only in `n` has hidden the part
 that actually varies.
 
-## Why "O(n) Time And O(log n) Space" Is The Answer That Gets Corrected
+## Why "O(n) time and O(log n) space" is the answer that gets corrected
 
 The reflex answer for a recursive tree walk is `O(n)` time and `O(log n)` space.
 The time half is usually right, since most walks touch every node once. The space
@@ -150,7 +150,7 @@ The rest of this topic is the machinery for producing that sentence about any wa
 rather than recalling it for one: figure out which shape symbol each part of the
 algorithm is paying for.
 
-## The Stack Holds Ancestors, The Queue Holds A Level
+## The stack holds ancestors, the queue holds a level
 
 Both traversals reach all seven nodes of a perfect three-level tree, so their time
 is the same. Logging what each one is *holding* at every step is what separates
@@ -248,7 +248,7 @@ perfect tree of 8191 nodes gives a 13-frame stack against a 4096-node queue. Run
 the same two functions on the 20-node chain in the asserts and the numbers invert
 exactly, with a peak depth of 20 against a queue that never exceeds one.
 
-## A Tall Tree Cannot Also Be A Wide One
+## A tall tree cannot also be a wide one
 
 Reading that, `h` and `w` look like two independent risks to worry about. They are
 not independent at all, and the useful fact is that a tree which is bad for one is
@@ -310,7 +310,7 @@ described as deep and narrow does the reverse. When the shape is unknown both ar
 `O(n)` space in the worst case, so the choice falls back to what the problem needs,
 which is level membership for BFS and root-to-node paths for DFS.
 
-## Reading A Time Bound Off The Walk Instead Of Recalling It
+## Reading a time bound off the walk instead of recalling it
 
 Every tree time bound in this module is one multiplication:
 
@@ -384,7 +384,7 @@ reaches `O(log² n)` through the perfect-subtree shortcut in the
 [fundamentals worked example](01_fundamentals.md), and it is the only walk in this
 module that beats `O(n)` while still answering about the whole tree.
 
-## Auxiliary Space Versus The Answer You Have To Return
+## Auxiliary space versus the answer you have to return
 
 Two different quantities both get called "space", and a tree problem that returns a
 collection is where they come apart.
@@ -455,7 +455,7 @@ The same split covers the `path` list that
 `O(h)` auxiliary because it is undone on the way back up, while the copies appended
 to the answer are output.
 
-## Worked Example: [Lowest Common Ancestor of Deepest Leaves](https://leetcode.com/problems/lowest-common-ancestor-of-deepest-leaves/)
+## Worked example: [Lowest Common Ancestor of Deepest Leaves](https://leetcode.com/problems/lowest-common-ancestor-of-deepest-leaves/)
 
 Find the deepest level of the tree, take every leaf sitting on that level, and
 return the lowest node whose subtree contains all of them. When only one leaf is
@@ -573,7 +573,7 @@ same reason even though it was the right answer for everything beneath it. Only 
 comparison of the two depths decides, so an answer that wins locally on a shallower
 side never survives to the root
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the node count, `h` is the number of levels, `w` is the largest
 level size, `L` is the number of leaves, and `m` is the node count of a second
@@ -647,7 +647,7 @@ than the tree holds.
   `O(log n)` if the tree is balanced and `O(n)` if it is skewed, volunteered before
   the interviewer asks for the worst case
 
-## Interview Checklist
+## Interview checklist
 
 ```text
 Have I named n, h, and w before quoting a bound, instead of saying only "O(n)"?

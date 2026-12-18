@@ -26,7 +26,7 @@ This is the first important contrast in the module:
   such as "no repeated characters". The boundaries move independently, and the
   width is part of the answer.
 
-## Add One And Drop One
+## Add one and drop one
 
 Summing every slice separately is correct, but it costs `O(n * k)` because each
 of the roughly `n` windows reads `k` values. The overlap above gives the better
@@ -112,7 +112,7 @@ this particular scan because the function returns as soon as a second live copy
 is found. Windows that must continue after duplicates enter need the counts
 taught in [frequency-map windows](03_frequency_map_windows.md).
 
-## Separate What The Window Changes
+## Separate what the window changes
 
 Some fixed-window problems hide the window inside a larger answer.
 
@@ -129,7 +129,7 @@ stretch controls only the extra gain:
 answer = contribution that is always present + best change inside one window
 ```
 
-## Worked Example: [Maximum Points You Can Obtain From Cards](https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/)
+## Worked example: [maximum points you can obtain from cards](https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/)
 
 You are given card points in a row and must take exactly `k` cards. Every card
 must come from the current left or right end. Return the largest possible score.
@@ -233,7 +233,7 @@ with one from the left on each step. That takes `O(k)` time and `O(1)` space, so
 it is preferable when `k` is much smaller than `n`. The complement version above
 is the clearer derivation of the fixed contiguous window.
 
-## Fixed Window Or Prefix Sums
+## Fixed window or prefix sums
 
 Both a sliding sum and a
 [prefix sum](../../01_arrays_and_hashing/notes/03_prefix_suffix_sums.md) avoid
@@ -246,7 +246,7 @@ arrive:
 | Answer arbitrary range queries later             | Prefix sums                             | The `O(n)` prefix array makes any requested range `O(1)`.                                |
 | Need the maximum or minimum element after expiry | [Monotonic deque](04_window_max_min.md) | A sum can be subtracted, while an expired maximum cannot be recovered from one variable. |
 
-## Time and Space Complexity
+## Time and space complexity
 
 Let `n` be the input length and `k` the fixed width.
 
@@ -276,7 +276,7 @@ Let `n` be the input length and `k` the fixed width.
 - A running maximum does not support “subtract the leaving value.” Use a
   monotonic deque when an extreme must stay exact as the window moves.
 
-## Interview Checklist
+## Interview checklist
 
 ```text
 Is the width given, or does a condition decide it?

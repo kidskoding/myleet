@@ -14,7 +14,7 @@ clarify -> example -> brute force -> bottleneck -> optimize -> code -> test -> a
 You do not need to announce these as eight formal steps. The goal is a natural
 conversation in which the next decision follows from the previous one.
 
-## Clarify the Contract Before Choosing an Algorithm
+## Clarify the contract before choosing an algorithm
 
 Restate the task in your own words, then ask only questions that could change the
 solution or its code. Useful questions often concern:
@@ -34,7 +34,7 @@ interviewer says to make a reasonable assumption, state it and continue:
 Walk through one small example before coding. A concrete example often exposes
 an ambiguity faster than another abstract question.
 
-## What the Conversation Sounds Like
+## What the conversation sounds like
 
 The [previous note](04_common_operation_costs.md) already explains the container
 costs in this example. Here, the point is how a candidate moves through the
@@ -73,7 +73,7 @@ correct brute force, its bottleneck, the optimization and its tradeoff, the plan
 for code, the tests, and the final complexity. The algorithm details stay in the
 note that teaches container costs.
 
-## Narrate Decisions While You Code
+## Narrate decisions while you code
 
 Once the approach is agreed upon, write the signature and the important state.
 Narrate decisions, not every character you type. One sentence before each
@@ -85,7 +85,7 @@ in ordinary language before the loop, since that gives both you and the
 interviewer something concrete to check. Prefer direct names such as `seen`,
 `left`, `total`, or `node`. Add a helper only when it owns repeated logic.
 
-## Test the Decisions, Not Just the Sample
+## Test the decisions, not just the sample
 
 Do not say "looks good" after coding. Trace one normal case through the important
 state, then choose small inputs that challenge decisions in your code:
@@ -98,7 +98,7 @@ state, then choose small inputs that challenge decisions in your code:
 Say what each test proves. A long random input is less informative than a tiny
 case that reaches the branch most likely to be wrong.
 
-## Keep Talking When You Are Stuck
+## Keep talking when you are stuck
 
 Being stuck is recoverable; going silent removes the interviewer's ability to
 help. Return to evidence you already have:
@@ -131,7 +131,7 @@ Describe the bug before editing. "This index can reach the list length, so I
 will tighten the loop boundary" is better than changing several lines and
 hoping.
 
-## Handle Follow-Ups from the Existing Solution
+## Handle follow-ups from the existing solution
 
 An interviewer may change a constraint after the first solution. Start from the
 tradeoff you already stated:
@@ -160,7 +160,7 @@ until the new requirement actually requires another approach.
 - When stuck or debugging, expose the smallest failing state and revise the
   specific assumption that failed.
 
-## Interview Checklist
+## Interview checklist
 
 ```text
 Can I restate the exact input, output, and ambiguous behavior?

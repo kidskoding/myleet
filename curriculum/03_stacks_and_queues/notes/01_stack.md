@@ -44,7 +44,7 @@ assert stack == [4]
 Do not use `pop(0)` for a stack. It removes from the wrong end and shifts every
 remaining item, so it costs `O(n)` instead of `O(1)`.
 
-## When To Use A Stack
+## When to use a stack
 
 Stacks fit problems where the **newest unresolved item must be handled next**.
 That usually appears in one of these forms:
@@ -62,7 +62,7 @@ If the **oldest** waiting item must be handled next, use a
 [queue](02_queue_and_deque.md) instead. The quickest interview check is to ask,
 “Do I need the newest unfinished item or the oldest waiting item?”
 
-## Why Counting Open Brackets Is Not Enough
+## Why counting open brackets is not enough
 
 For one type of parenthesis, a counter almost works: add one for `(`, subtract
 one for `)`, reject if the count becomes negative, and accept if it finishes at
@@ -120,7 +120,7 @@ That rejected closer is the important branch. The stack does not merely say
 that something is open. It says that `[` is the only opener the next closer is
 allowed to match.
 
-## Saving A Job While A Nested Job Runs
+## Saving a job while a nested job runs
 
 Bracket matching stores one pending token. Parsing a nested expression often
 needs to store the entire **unfinished state** of the outer job.
@@ -275,7 +275,7 @@ For `"Mg(OH)2"`, the inner map becomes `{'O': 1, 'H': 1}`. Closing the group
 multiplies it to `{'O': 2, 'H': 2}` and merges those counts beside `Mg`. Sorting
 the final atom names produces the required `"H2MgO2"` output.
 
-## Decide What Each Stack Entry Must Remember
+## Decide what each stack entry must remember
 
 The operations hardly change between stack problems. The main design decision
 is what one stack entry stores.
@@ -436,7 +436,7 @@ characters and pops equal neighbors. Validate Stack Sequences is more literal:
 simulate each requested push, then greedily pop while the top matches the next
 required output.
 
-## Worked Example: [Minimum Remove To Make Valid Parentheses](https://leetcode.com/problems/minimum-remove-to-make-valid-parentheses/)
+## Worked example: [minimum remove to make Valid Parentheses](https://leetcode.com/problems/minimum-remove-to-make-valid-parentheses/)
 
 You are given a string of lowercase letters and parentheses. Remove the fewest
 parentheses needed to make it valid, keeping all letters and the order of every
@@ -535,7 +535,7 @@ Deleting from the list during the scan would shift later indices and make the
 stored positions wrong. Blanking first preserves every index until matching is
 finished.
 
-## Time and Space Complexity
+## Time and space complexity
 
 Let `n` be the number of input items.
 
@@ -569,7 +569,7 @@ for stack problems.
 - A stack scan is `O(n)` time when each item is pushed once and popped at most
   once, and it uses `O(n)` space when every item can remain pending
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

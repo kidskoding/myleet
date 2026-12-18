@@ -25,7 +25,7 @@ instance of the identical problem. Different problems answer the two questions
 with different signals, and recognizing which signal a problem hands you is the
 whole skill
 
-## Why Preorder Alone Describes More Than One Tree
+## Why preorder alone describes more than one tree
 
 The tempting first idea is that one traversal is enough. Preorder starts with the
 root, so read the list left to right, make the first value the root, and hang the
@@ -59,7 +59,7 @@ of the left subtree**, because once you know the left subtree occupies the next
 and the ambiguity is gone. Every technique in this topic is a different way of
 recovering that one number
 
-## Inorder Says Where The Root Splits The Values
+## Inorder says where the root splits the values
 
 Inorder emits the entire left subtree, then the root, then the entire right
 subtree. So the position of the root inside inorder *is* the size of the left
@@ -91,7 +91,7 @@ preorder    tells you WHICH value is the root of the current subtree
 inorder     tells you HOW MANY values fall on each side of that root
 ```
 
-## Range Recursion, And Why Slicing Is Quadratic
+## Range recursion, and why slicing is quadratic
 
 The first version people write copies the slices. Find the root in inorder with
 `inorder.index(root)`, then recurse on `preorder[1:k+1]` and `inorder[:k]`, and so
@@ -196,7 +196,7 @@ assert construct_from_preorder_inorder([], []) is None
 > this recursion creates nodes in is exactly preorder, so the next value I need is
 > always the next one in the list. That makes it one pass, `O(n)`."
 
-## Dry Run: Rebuilding From `[3, 9, 20, 15, 7]` And `[9, 3, 15, 20, 7]`
+## Dry run: rebuilding from `[3, 9, 20, 15, 7]` and `[9, 3, 15, 20, 7]`
 
 Each line is one call to `build`. `mid` is the root's index in inorder, and the
 two ranges on the right are what it hands its children:
@@ -238,7 +238,7 @@ graph TD
     n20 --- n7((7))
 ```
 
-## Reading Roots From The Back With Postorder
+## Reading roots from the back with postorder
 
 Postorder emits left, right, root, so the root is the **last** value rather than
 the first. Inorder still supplies the split, so only the source of roots changes.
@@ -286,7 +286,7 @@ of the list. That is the friendly outcome. On the three-node input
 built from three values, in which both `3` and `20` appear twice. That is a wrong
 answer that runs cleanly to completion, which is the outcome to fear
 
-## When The Split Is A Value Range Instead Of An Index Range
+## When the split is a value range instead of an index range
 
 [Construct Binary Search Tree From Preorder Traversal](https://leetcode.com/problems/construct-binary-search-tree-from-preorder-traversal/)
 hands you preorder and nothing else, which the first section said was not enough.
@@ -361,7 +361,7 @@ parent", and the recursion unwinding is the asking. The two `None` results at th
 end come from the other guard, `cursor == len(preorder)`, since every value has
 been placed and the remaining calls have nothing to consider
 
-## When Nothing Hands You The Root At All
+## When nothing hands you the root at all
 
 [Maximum Binary Tree](https://leetcode.com/problems/maximum-binary-tree/) gives a
 single array with no traversal semantics. The rule is that the root of any
@@ -416,7 +416,7 @@ differ by at most one and therefore produces a height-balanced tree. Picking `lo
 every time is also a legal BST and is a chain of `n` nodes, which is exactly the
 answer the problem rejects
 
-## Which Signal Splits The Input
+## Which signal splits the input
 
 Every problem in this topic is the same recursion with two slots filled in
 differently. This is the table to run through when a construction problem looks
@@ -431,7 +431,7 @@ unfamiliar:
 | Maximum Binary Tree         | The maximum inside the current index range             | The position of that maximum                                    |
 | Convert Sorted Array To BST | Your choice, and the midpoint is the one that balances | The midpoint's index, splitting the range into equal halves     |
 
-## Worked Example: [Construct Binary Tree From Preorder And Postorder Traversal](https://leetcode.com/problems/construct-binary-tree-from-preorder-and-postorder-traversal/)
+## Worked example: [construct binary tree from preorder and postorder traversal](https://leetcode.com/problems/construct-binary-tree-from-preorder-and-postorder-traversal/)
 
 You are given the preorder and postorder traversals of a binary tree whose values
 are all distinct, and you must rebuild a tree that produces both. Neither list is
@@ -554,7 +554,7 @@ and the very next statement reads `preorder[4]` and raises `IndexError`
   which is itself `O(n)` on a skewed tree, and a further `O(n)` for the returned
   nodes, which is output rather than working memory
 
-## Time and Space Complexity
+## Time and space complexity
 
 `n` is the number of nodes, and `h` is the height of the finished tree, which is
 `O(log n)` when the tree is balanced and `O(n)` when it is a chain. Every entry
@@ -628,7 +628,7 @@ unavoidable for any correct solution
   left block ends, and give the right subtree the range up to `hi - 1` so the root
   does not claim its own slot twice
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

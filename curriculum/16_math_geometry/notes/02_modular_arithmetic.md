@@ -35,7 +35,7 @@ And it **keeps a running total small** while a computation that would otherwise
 explode is in flight. This topic covers the last two, plus the fast exponentiation
 that mod-heavy problems are built on
 
-## Peeling Digits Off A Number Without Turning It Into A String
+## Peeling digits off a number without turning it into a string
 
 The digits of a base-10 number are exactly its remainders. `n % 10` is the last
 digit, because writing `n` as `10 * q + r` is the same statement as saying `r` is
@@ -144,7 +144,7 @@ each next value and then needs to notice it is going round in a loop, which is t
 [fast and slow pointer](../../06_linked_lists/notes/02_fast_slow.md) cycle test
 applied to a sequence of numbers rather than a list of nodes
 
-## The Same Peel In Base 26, And The Off-By-One It Hides
+## The same peel in base 26, and the off-by-one it hides
 
 Nothing in that loop cares that the base is 10. Replace every 10 with `b` and you
 convert to base `b`, because "the last digit in base `b`" and "the remainder modulo
@@ -212,7 +212,7 @@ reversed at the end, which is the same `list` append and join used for
 [serialization](../../07_trees/notes/07_serialization.md) and for the same reason,
 since repeated string concatenation copies the whole string each time
 
-## Why You Can Take The Remainder Early
+## Why you can take the remainder early
 
 Plenty of counting problems end with "return the answer modulo `10^9 + 7`", and
 the naive reading is to compute the real answer and take its remainder at the very
@@ -272,7 +272,7 @@ a **modular inverse** instead, and when `m` is prime — which is why `10^9 + 7`
 chosen — the inverse of `b` is `pow(b, m - 2, m)`. That is a follow-up rather than
 a core skill, but knowing the phrase and that one-liner is worth more than it costs
 
-## Where Negative Remainders Bite
+## Where negative remainders bite
 
 Languages disagree about what `-7 % 3` means, and the disagreement traces back to
 how each one rounds division. Python floors, so `-7 // 3` is `-3` and the remainder
@@ -303,7 +303,7 @@ before the loop rather than after. The general habit is to normalize with
 `value % m` once, so a value that might be negative lands back in `0..m-1` before
 you use it as an index or a bucket key
 
-## Squaring Instead Of Multiplying n Times
+## Squaring instead of multiplying n times
 
 Raising `x` to the power `n` by multiplying `n` times is `O(n)`, and `n` in
 [Pow(x, n)](https://leetcode.com/problems/powx-n/) runs across the full signed
@@ -352,7 +352,7 @@ squared on every iteration and would otherwise be the value that grows out of
 control. Dropping it leaves a function that still returns the right answer in
 Python and overflows in every other language
 
-## Dry Run: pow_mod(3, 13, 1000)
+## Dry run: pow_mod(3, 13, 1000)
 
 Thirteen in binary is `1101`, so the answer should be `x^8 * x^4 * x^1` with the
 `x^2` term left out. Every number below came out of running the function
@@ -380,7 +380,7 @@ thirty-one rounds for an exponent near two billion
 The final `result` is `323`. Checking it directly, `3^13` is `1594323`, whose last
 three digits are `323`
 
-## When The Remainder Is The Entire Answer
+## When the remainder is the entire answer
 
 Sometimes the residue is not a step in the computation, it *is* the answer, because
 the problem has a period and every position inside one period behaves the same way
@@ -450,7 +450,7 @@ assert min(draws) == 1 and max(draws) == 10
 The `- 1` and `+ 1` around the `%` are the same 1-indexing shift as the Excel
 column conversion, since `%` produces `0..9` and the problem wants `1..10`
 
-## Counting Multiples Without Visiting Them
+## Counting multiples without visiting them
 
 [Factorial Trailing Zeroes](https://leetcode.com/problems/factorial-trailing-zeroes/)
 asks how many zeroes `n!` ends with, and computing `n!` is the wrong move for the
@@ -524,7 +524,7 @@ and 5, and [Integer to Roman](https://leetcode.com/problems/integer-to-roman/) i
 [greedy](../../12_greedy_algorithms/notes/01_greedy_fundamentals.md) subtraction
 down a value table
 
-## Worked Example: [Pow(x, n)](https://leetcode.com/problems/powx-n/)
+## Worked example: [Pow(x, n)](https://leetcode.com/problems/powx-n/)
 
 Compute `x` raised to the power `n` without calling the language's own power
 operator. The exponent can be negative, which means the answer is a reciprocal
@@ -626,7 +626,7 @@ why the assert above compares within a tolerance instead of using `==`
   divide-and-conquer version of the same algorithm is `O(log n)` instead, since the
   call stack goes that deep
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the numeric value being processed, `d` is its number of digits
 which is about `log10(n)`, and `m` is the modulus
@@ -721,7 +721,7 @@ a right answer and a right answer you can defend
   crosses off multiples from `p * p` upward instead of testing each number for
   divisibility, giving `O(n log log n)` time for `O(n)` space
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

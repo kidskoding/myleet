@@ -33,7 +33,7 @@ off means they are certainly lying. All three on means either they really came
 earlier, or three unrelated guests happened to flip exactly those three switches
 between them
 
-## When "Probably Yes" Is Worth The Memory
+## When "probably yes" is worth the memory
 
 The structure earns its place when there is an **expensive exact check** sitting
 behind it and most queries would fail that check. The filter absorbs the misses
@@ -54,7 +54,7 @@ back out, or delete them. It is also wrong when a false positive is unsafe rathe
 than merely wasteful, such as a filter deciding that a password is already
 compromised. In those cases you want the exact structure and you pay for it
 
-## One Bit Per Key Is Not Enough
+## One bit per key is not enough
 
 Start with the cheapest thing that fits the description. Take an array of `m`
 bits, hash each key once to a position, and set that bit. To query, hash and
@@ -93,7 +93,7 @@ the third and fourth rows keep improving and why they improve less each time
 So the fix is not a better hash function. It is **more** hash functions, `k` of
 them, so a false positive requires `k` simultaneous collisions instead of one
 
-## Setting k Bits Per Key
+## Setting k bits per key
 
 One key maps to `k` positions in the bit array, and adding it sets all of them:
 
@@ -176,7 +176,7 @@ bit on and has no way to turn one off
 the first probe returns without computing the remaining ones. Misses are the
 common case in a prefilter, so they are also the fast case
 
-## Why A False Negative Is Impossible
+## Why a false negative is impossible
 
 The argument is one sentence and interviewers ask for it directly. Bits are only
 ever written with `|=`, so the array is **monotone**: a bit that is `1` stays `1`
@@ -246,7 +246,7 @@ filter over everything. Intersection does not work that way, since ANDing two
 arrays can leave a key's bits set by two different keys and invent members that
 neither side ever saw
 
-## Picking m And k
+## Picking m and k
 
 Two numbers are yours to choose, and an interviewer will ask you to justify them.
 Write `n` for the number of keys you expect, `m` for the bits you are willing to
@@ -281,7 +281,7 @@ rate. A 1% filter costs about 9.6 bits per key whether you are storing a thousan
 keys or a billion, and each extra factor of ten on the error rate costs about 4.8
 more bits per key
 
-## Dry Run: Sixteen Bits, Three Animals
+## Dry run: sixteen bits, three animals
 
 Take `num_bits = 16` and `num_hashes = 2`, small enough to print, and insert
 `cat`, `dog`, and `emu`. The positions come from running `_positions`, and the
@@ -324,7 +324,7 @@ cannot tell the difference. Six set bits out of sixteen with two hashes is a
 predicted rate of about `(6/16)^2`, which is roughly 14%, so a lie this early is
 expected rather than unlucky. Real filters are not run this full
 
-## Worked Example: Design A Bloom Filter For Username Signup
+## Worked example: design a Bloom filter for username signup
 
 This one comes up as a design-round coding question rather than as a LeetCode
 problem, and it is the form most interviewers use
@@ -440,7 +440,7 @@ of 1.009%, against the 1% that was asked for
   which is 119.8 MB here and does not grow as usernames are added. The usernames
   themselves contribute nothing, since the filter never stores them
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout: `n` is the number of keys inserted, `m` is the size of the bit array,
 `k` is the number of hash functions, `p` is the false positive rate, and `L` is
@@ -504,7 +504,7 @@ the average key length
   neither of which depends on the key length, which is the concrete reason it
   beats a `set` on memory
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer:
 

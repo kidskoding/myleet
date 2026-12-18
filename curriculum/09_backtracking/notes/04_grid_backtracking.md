@@ -29,7 +29,7 @@ first solution versus searches that count every one, undoing a move that is a
 physical action rather than an assignment, and assigning a pile of values into
 buckets
 
-## Why A Cell Burned By A Failed Branch Stays Burned
+## Why a cell burned by a failed branch stays burned
 
 Take [Word Search](https://leetcode.com/problems/word-search/): given a board of
 letters and a word, decide whether the word can be spelled by stepping between
@@ -82,7 +82,7 @@ where a cell being unusable is a fact about one path, not a fact about the cell
 That failure names the fix exactly. A mark has to be scoped to the branch that
 made it, which means the mark comes off as the recursion returns
 
-## Marking The Cell, Then Putting It Back
+## Marking the cell, then putting it back
 
 The undo has to run on every way out of the call, including the failing ones, so
 the cleanest arrangement is to collect the four child results into one value
@@ -158,7 +158,7 @@ true because the previous one restored everything it touched
 > cannot reuse it, and put the letter back before returning so a different path
 > can. The visited state belongs to the path, not to the board"
 
-## Dry Run: Spelling "AAB" On A Two-Row Board
+## Dry run: spelling "AAB" on a two-row board
 
 The board is the one that broke the permanent set, and the direction order is up,
 down, left, right
@@ -215,7 +215,7 @@ would have rejected the cell — and that test could not even run, because `word
 is past the end of the word. `i == len(word)` runs first, which is why the call
 reports success without ever looking at where it landed
 
-## Stopping At The First Solution Versus Counting Every One
+## Stopping at the first solution versus counting every one
 
 Word Search returns a `bool`, and that shapes the code beyond the return type.
 The `any` unwinds the entire stack the instant something succeeds, so the branches
@@ -273,7 +273,7 @@ stepped on, and the end square only scores when `left == 0`, which is how "cover
 every square" gets checked in `O(1)` at the leaf rather than by re-scanning the
 grid
 
-## Filling A Board Under Row, Column, And Box Rules
+## Filling a board under row, column, and box rules
 
 [Sudoku Solver](https://leetcode.com/problems/sudoku-solver/) is the boolean shape
 again, but the thing being marked is no longer the cell you are standing on. A
@@ -374,7 +374,7 @@ leaves its digit in place. Sudoku Solver is specified to mutate `board` rather
 than return anything, so this is not laziness; the half-unwound state is the
 deliverable. That is only ever safe in a search that stops at the first solution
 
-## Conflicts That Are Not Adjacency
+## Conflicts that are not adjacency
 
 [N-Queens](https://leetcode.com/problems/n-queens/) places `n` queens on an
 `n × n` board so that no two share a row, a column, or a diagonal. Nothing about
@@ -486,7 +486,7 @@ assert total_n_queens(1) == 1
 > `r - c`, and `r + c`. Adding to the three sets is the choice and removing from
 > them is the undo"
 
-## When The Undo Is A Move, Not An Assignment
+## When the undo is a move, not an assignment
 
 [Robot Room Cleaner](https://leetcode.com/problems/robot-room-cleaner/) removes
 the board entirely. You control a robot through four methods and never learn
@@ -590,7 +590,7 @@ everything above. This problem is "reach every cell", which is the reachability
 question the permanent set was built for, so a cell handled once is handled
 forever. What backtracks here is the robot, not the marking
 
-## What Else Counts As A Board
+## What else counts as a board
 
 The remaining problems in this section keep the mark-and-restore loop and change
 what is being marked, so the shape transfers directly
@@ -613,7 +613,7 @@ what is being marked, so the shape transfers directly
   dictionary lookup. That is the one addition here that changes the complexity
   rather than the state
 
-## Worked Example: [Partition to K Equal Sum Subsets](https://leetcode.com/problems/partition-to-k-equal-sum-subsets/)
+## Worked example: [Partition to K Equal Sum Subsets](https://leetcode.com/problems/partition-to-k-equal-sum-subsets/)
 
 Given a list of positive integers and a number `k`, decide whether the values can
 be split into exactly `k` groups whose sums are all the same. There is no grid,
@@ -799,7 +799,7 @@ rejected on its own
   for `O(n)` stack depth, `buckets` holds `k` integers, and the sorted copy of
   `nums` is another `O(n)`
 
-## Time and Space Complexity
+## Time and space complexity
 
 `R` and `C` are the number of rows and columns of a grid, `L` is `len(word)`, and
 `n` is the side of the N-Queens board. Recursion-stack space is counted and output
@@ -868,7 +868,7 @@ space is not
   are interchangeable
   - Matchsticks to Square is the same function with `k` fixed at four
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

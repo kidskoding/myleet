@@ -33,7 +33,7 @@ Merging those five meetings gives `[0, 40)`, one block, which says nothing
 useful. The `active` row is the real shape: it climbs to 3 during `[15, 20)`
 where A, C and D are all running, and never goes higher. Three rooms.
 
-## Booking Rooms Versus Merging A Calendar
+## Booking rooms versus merging a calendar
 
 The signal is a question about **how many things are happening at once**, or
 about whether a new thing can be squeezed in beside what is already there. It
@@ -84,7 +84,7 @@ the shape of the union, since those are merge problems, and any question that on
 asks whether a specific pair overlaps, which the
 [overlap test](01_interval_basics.md) already settles in one line.
 
-## Why Counting Overlaps One Meeting At A Time Dies
+## Why counting overlaps one meeting at a time dies
 
 The obvious way to find the peak is to compute the concurrency at each meeting's
 start, since the count only ever rises at a start and so the peak must be
@@ -119,7 +119,7 @@ So stop recomputing and start carrying. Keep a running count, walk the boundarie
 in time order, add one at every start and subtract one at every end. The peak of
 that running count is the answer, and every boundary is visited once.
 
-## Racing Sorted Starts Against Sorted Ends
+## Racing sorted starts against sorted ends
 
 To walk boundaries in time order you need the starts in order and the ends in
 order, and here is the move that surprises people the first time: **sort them
@@ -203,7 +203,7 @@ assert min_groups([[1, 1]]) == 1
 problems, which is why the endpoint question is worth asking before you write a
 line.
 
-## Dry Run: Five Meetings, Three Rooms
+## Dry run: five meetings, three rooms
 
 The meetings from the figure at the top, `[0, 30)`, `[5, 10)`, `[15, 20)`,
 `[12, 25)`, and `[30, 40)`. Their starts and ends sorted independently:
@@ -240,7 +240,7 @@ difference above.
 Notice also that `rooms` ends the run at 1, not 3. The peak happened three steps
 earlier and is only preserved because `best` was updated inside the loop.
 
-## The Same Count From A Heap Of End Times
+## The same count from a heap of end times
 
 There is a second way to write this that most people find easier to recall under
 pressure, and it keeps the meetings intact rather than splitting them into loose
@@ -289,7 +289,7 @@ of 3 on the five meetings above.
   becomes "which room" or "which meeting is still running", which is the next
   section
 
-## When The Answer Names A Room
+## When the answer names a room
 
 *Meeting Rooms III* asks which of `n` numbered rooms hosts the most meetings, with
 a delay rule: a meeting whose start finds every room busy waits for the earliest
@@ -347,7 +347,7 @@ silently shortens delayed meetings and is the bug this problem is built around.
 `count.index(max(count))` returns the first index holding the maximum, which is
 the lowest-numbered room among ties, matching the tie rule one more time.
 
-## Accepting Or Rejecting A Booking
+## Accepting or rejecting a booking
 
 The *My Calendar* problems flip the direction. Instead of being handed all the
 intervals at once, they arrive one at a time and each one must be answered
@@ -475,7 +475,7 @@ starting at 10 cancel at that key and never register as concurrent, which is the
 half-open convention expressed as arithmetic. This delta encoding generalises well
 past calendars, and the [sweep line](04_sweep_line.md) topic takes it further.
 
-## Answering Questions About One Moment In Time
+## Answering questions about one moment in time
 
 The last shape hands you a pile of intervals and a pile of separate query points,
 and asks something about the intervals covering each point.
@@ -554,7 +554,7 @@ queries are processed in increasing order an interval discarded as too-far-left 
 never be needed again. Anything popped is gone for good, so each interval is pushed
 once and popped at most once.
 
-## Worked Example: [Maximum Number of Events That Can Be Attended](https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended/)
+## Worked example: [Maximum Number of Events That Can Be Attended](https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended/)
 
 You are given events, each available over a range of days, and you may attend at
 most one event per day and each event at most once. Attending an event takes any
@@ -673,7 +673,7 @@ available, which is the greedy choice earning its keep one line at a time.
 - **Space Complexity**: `O(n)`, because the sorted copy and the heap each hold at
   most one entry per event, and in the worst case every event is open at once
 
-## Time and Space Complexity
+## Time and space complexity
 
 `n` is the number of intervals throughout. Sorting dominates almost everything
 here, so the interesting comparisons are between the `O(n log n)` methods and the
@@ -763,7 +763,7 @@ each call into `O(log q)`.
   - Sort the query **indices**, not the query values, or the answers cannot be
     written back into the caller's ordering
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

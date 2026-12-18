@@ -25,7 +25,7 @@ This note also covers the in-place mutation techniques that use the same idea:
 swapping instead of overwriting, filling free space from the back, and dividing
 an array into three regions
 
-## When To Use
+## When to use
 
 Look for this pattern when the problem says:
 
@@ -39,7 +39,7 @@ This differs from [opposite-end pointers](01_opposite_end_pointers.md). There,
 the endpoints form a candidate together and a comparison eliminates one end.
 Here, the pointers usually have separate roles or separate speeds
 
-## Compact Values Without Changing The List Length
+## Compact values without changing the list length
 
 Building `[x for x in nums if keep(x)]` is simple, but it uses `O(n)` additional
 space and creates a different list. An in-place problem asks you to keep the
@@ -95,7 +95,7 @@ condition. If order does not matter, it may instead replace a rejected value
 with the final unexamined value and shorten the unchecked region. That version
 can avoid writes, but it does not preserve order
 
-## Swap When Rejected Values Must Remain
+## Swap when rejected values must remain
 
 Move Zeroes cannot simply overwrite zeroes because those zeroes still belong at
 the end. Swap each accepted non-zero value into the next `write` slot instead
@@ -125,7 +125,7 @@ value behind the scan. After an accepted value, `write` may become `read + 1`,
 and then the loop advances `read` as well. Use assignment when rejected values
 are dead, and use a swap when they still need a place in the final array
 
-## Fill From The Back To Protect Unread Values
+## Fill from the back to protect unread values
 
 Merge Sorted Array gives `nums1` enough empty slots to hold `nums2`. A forward
 merge would overwrite real values at the front of `nums1` before reading them.
@@ -168,7 +168,7 @@ write the larger one into the answer from right to left. [Rotate Array](../../01
 also uses opposite-end swaps, but its three-reversal derivation was established
 in the previous module
 
-## When Same Direction Means Different Speeds
+## When same direction means different speeds
 
 Find the Duplicate Number uses indices differently. For an array of `n + 1`
 values where every value is from `1` through `n`, read `nums[index]` as the next
@@ -210,7 +210,7 @@ The first meeting is not automatically the answer, so returning there is a
 rejected shortcut. The distance alignment is why the restart phase finds the
 entry rather than merely producing another arbitrary meeting inside the loop
 
-## Boundaries That Only Move Forward
+## Boundaries that only move forward
 
 Some workbook problems use two forward-moving boundaries without modifying the
 array. They still belong to the same family because processed positions never
@@ -316,7 +316,7 @@ running `at_most` twice changes neither asymptotic bound
 Module 04 develops this moving-region idea under its usual name, **sliding
 window**, but these equations are enough to implement the workbook problems here
 
-## Worked Example: [Sort Colors](https://leetcode.com/problems/sort-colors/)
+## Worked example: [Sort Colors](https://leetcode.com/problems/sort-colors/)
 
 The array contains only `0`, `1`, and `2`. Sort it in place in one pass without
 calling a sorting function. A normal sort is correct but costs `O(n log n)`,
@@ -451,7 +451,7 @@ pass with constant state. The simpler starting solution sorts a copy and
 interleaves reversed halves; that costs `O(n log n)` time and `O(n)` auxiliary
 space, but it makes the placement rule easier to explain before the follow-up
 
-## Time and Space Complexity
+## Time and space complexity
 
 `n` is the input length, while `m` is the number of live values initially stored
 in the first array of a merge
@@ -485,7 +485,7 @@ in the first array of a merge
   and constant auxiliary space because they reuse the input rather than allocate
   another full array
 
-## Interview Checklist
+## Interview checklist
 
 Before coding, make sure you can answer each of these
 

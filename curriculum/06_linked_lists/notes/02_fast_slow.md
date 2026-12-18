@@ -41,7 +41,7 @@ called the **tortoise and hare** after the fable
 > cannot skip past the one it is chasing, the fixed-gap variant, and the
 > arithmetic that turns a meeting point into the exact node where a cycle begins
 
-## The Questions That Are Defined From The End
+## The questions that are defined from the end
 
 Almost everything a problem asks about a linked list is defined from the **end**.
 The middle is halfway to the end, the nth-from-last is `n` back from the end, and
@@ -67,7 +67,7 @@ is looking at. Merging, partitioning, and adding lists digit by digit are all
 [merge and split](04_merge_split.md) problems, where the two pointers walk two
 different lists in step
 
-## Why A Set Of Visited Nodes Is The Wrong Kind Of Memory
+## Why a set of visited nodes is the wrong kind of memory
 
 Cycle detection has an obvious solution, and it is the one most people give
 first. Walk the list, put every node into a
@@ -132,7 +132,7 @@ and that distance changes by a known amount on every step, which turns it into a
 quantity you can reason about and, in a loop, drive to zero. That single change
 is the whole technique, and both arrangements below are versions of it
 
-## Finding The Middle Without Counting The Length
+## Finding the middle without counting the length
 
 Start both pointers at the head and move `slow` one node per turn while `fast`
 moves two. `fast` covers exactly twice the ground, so at the moment `fast` runs
@@ -222,7 +222,7 @@ The `head.next is None` guard is not decoration. A one-node list has itself as
 its middle, deleting it leaves nothing, and without the guard `prev` is still
 `None` when the loop ends and `prev.next` raises
 
-## Dry Run: Landing On The Middle
+## Dry run: landing on the middle
 
 Take `[1, 2, 3, 4, 5]`, and watch where the loop refuses to take another step
 
@@ -253,7 +253,7 @@ the same input: its test asks about `fast.next.next`, which is `None` when `fast
 is on node 3, so it stops one step earlier and leaves `slow` on node 2. One
 character of difference in the loop test, and a different node comes back
 
-## Why Fast Cannot Jump Over Slow
+## Why fast cannot jump over slow
 
 Point the last node of a list back at an earlier node and the list becomes a
 loop with a tail hanging off it
@@ -327,7 +327,7 @@ from the head does not land on the entry. Closing the distance by exactly one
 each turn is what guarantees a landing, and the 2-to-1 ratio is what makes the
 meeting point usable afterwards
 
-## Dry Run: Closing The Gap Inside A Cycle
+## Dry run: closing the gap inside a cycle
 
 Take the list drawn above, `3 -> 2 -> 0 -> -4`, with `-4` pointing back at the
 node holding 2. The cycle is three nodes long, and the tail before it is one node
@@ -353,7 +353,7 @@ Notice where they met. It is the node holding -4, not the node where the cycle
 begins, and no problem ever asks for the meeting point itself. Turning it into
 the entry node is the worked example below
 
-## A Fixed Gap Instead Of A Speed Difference
+## A fixed gap instead of a speed difference
 
 *Remove Nth Node From End Of List* is the same idea with the speeds equal and the
 **starting positions** unequal. Send a `lead` pointer `n` nodes ahead, then walk
@@ -412,7 +412,7 @@ rather than on `lead` leaves `lag` one node short of the target instead of on it
 and that one-node offset is the difference between a working solution and an
 `AttributeError` on the last unlink
 
-## Comparing A List Against Its Own Second Half
+## Comparing a list against its own second half
 
 *Palindrome Linked List* wants to compare the front of the list against the back,
 which a singly linked list cannot do, because nothing points backwards. Copying
@@ -470,7 +470,7 @@ The same split-and-reverse shape solves *Maximum Twin Sum* and *Reorder List*.
 Finding the middle is step one in all of them, which is why the two-speed walk is
 worth having in your fingers rather than in your notes
 
-## Worked Example: [Linked List Cycle II](https://leetcode.com/problems/linked-list-cycle-ii/)
+## Worked example: [Linked List Cycle II](https://leetcode.com/problems/linked-list-cycle-ii/)
 
 Return the node where the cycle begins, or `None` if the list has no cycle. The
 tail is not necessarily the whole loop, so the answer is generally somewhere in
@@ -588,7 +588,7 @@ around to the node holding 2, and the loop exits immediately with the right answ
   handles `a = 0` correctly. A cycle starting at the head means the pointers met
   at a place already `L` steps from the entry, and zero moves is the right answer
 
-## Time and Space Complexity
+## Time and space complexity
 
 `n` is the number of nodes reachable from the head, `L` is the length of the
 cycle when there is one, and `a` is the distance from the head to the node where
@@ -689,7 +689,7 @@ these problems actually test
   - A close second is comparing with `==` instead of `is`, which conflates two
     distinct nodes that happen to hold equal values
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

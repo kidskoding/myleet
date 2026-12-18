@@ -25,7 +25,7 @@ the cell to its left at the same time, and the loop order now has to satisfy bot
 dependencies at once. That constraint is the whole extra difficulty of two
 dimensions
 
-## Why Counting Paths One At A Time Dies
+## Why counting paths one at a time dies
 
 [Unique Paths](https://leetcode.com/problems/unique-paths/) puts a robot in the
 top-left cell of an `m` by `n` grid. It may only move one cell right or one cell
@@ -63,7 +63,7 @@ That is the concrete failure, and it hands you the fix. Give each cell one entry
 compute it once, and read it forever after. There are `m * n` states, which is
 where the `O(m * n)` in every problem in this topic comes from
 
-## What A Cell Is Allowed To Read
+## What a cell is allowed to read
 
 Flip the direction so the table is filled forwards, which is the more common
 convention for grids and makes the base cases sit at the start
@@ -139,7 +139,7 @@ suit the combine: zeros are the identity for a sum, but for a minimum you must p
 with `float("inf")`, or the pad wins every comparison and the answer collapses to
 the last cell's own value
 
-## Blocked Cells Are Zero, Not Missing
+## Blocked cells are zero, not missing
 
 [Unique Paths II](https://leetcode.com/problems/unique-paths-ii/) adds obstacles,
 marked `1` in the input grid, that the robot cannot stand on. The recurrence does
@@ -182,7 +182,7 @@ open and none when the start itself is blocked, which is the degenerate input
 harmless, because `(0, 0)` has neither a cell above nor a cell to its left, so
 neither guard fires
 
-### Tracing The Obstacle Grid
+### Tracing the obstacle grid
 
 Take a 3 by 3 grid with a single obstacle at `(0, 1)`, immediately right of the
 start. Cells are visited in row-major order, and each line names what the cell read
@@ -206,7 +206,7 @@ final answer would have come out as 4 instead of 3. The table correctly gives it
 0, because its only feeder is the obstacle beside it. A cell being open is not the
 same statement as a cell being reachable, and only the table knows the difference
 
-## The Same Table With A Different Combine
+## The same table with a different combine
 
 Swap the `+` for a `min` and the identical machinery solves
 [Minimum Path Sum](https://leetcode.com/problems/minimum-path-sum/), where each
@@ -292,7 +292,7 @@ The final `min(prev)` is 13. Reading the corner instead would have answered 14,
 and forgetting that the ending column is free is the standard wrong answer on this
 problem
 
-## Where The Base Case Sits Decides Which Way You Fill
+## Where the base case sits decides which way you fill
 
 [Triangle](https://leetcode.com/problems/triangle/) gives a triangular array where
 row `r` holds `r + 1` numbers, and from position `(r, c)` you may step to
@@ -343,7 +343,7 @@ by where the base case is**, not by habit, and if a recurrence is producing edge
 cases everywhere, try defining the state from the other end before writing more
 code
 
-## Keeping One Row Instead Of The Whole Table
+## Keeping one row instead of the whole table
 
 Every recurrence so far reads only row `r - 1` and cells to the left on row `r`, so
 the rows above `r - 1` are dead weight. Two rows always suffice, and sometimes one
@@ -402,7 +402,7 @@ or diagonal neighbour from the previous row, either keep two lists, as the falli
 path code above does by rebuilding `prev` each pass, or save the value into a
 temporary variable before it is clobbered, which the worked example does next
 
-## Worked Example: [Maximal Square](https://leetcode.com/problems/maximal-square/)
+## Worked example: [Maximal Square](https://leetcode.com/problems/maximal-square/)
 
 Given a matrix of `"0"` and `"1"` characters, find the largest square whose cells
 are all `"1"`, and return its area
@@ -510,7 +510,7 @@ assert maximal_square([["0"]]) == 0
   with the rolling row below, since a cell only ever reads the row above and the
   cell beside it
 
-### Tracing The Squares
+### Tracing the squares
 
 The `dp` table for the first example, printed by running the code above:
 
@@ -536,7 +536,7 @@ entry drops back to 1. A single zero anywhere in the block is enough to stop the
 square, and routing that fact through the `min` of three is exactly how the
 recurrence enforces it
 
-### Counting Squares Instead Of Measuring The Biggest
+### Counting squares instead of measuring the biggest
 
 [Count Square Submatrices with All Ones](https://leetcode.com/problems/count-square-submatrices-with-all-ones/)
 asks how many all-ones squares the matrix contains, of any size, and needs the same
@@ -571,7 +571,7 @@ assert count_squares([[0]]) == 0
 The entries here are integers rather than the character strings Maximal Square
 uses, which is a difference in the two problem statements and not in the technique
 
-### Rolling One Row Through The Diagonal
+### Rolling one row through the diagonal
 
 Maximal Square is the case the earlier warning was about. It reads `dp[r][c - 1]`
 from the current row, which an in-place list holds correctly, but it also reads
@@ -619,7 +619,7 @@ each row because column 0 has no diagonal neighbour, and the `else: row[c] = 0`
 branch is required rather than optional, since a stale value left over from the
 previous row would otherwise be read as this row's answer
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `m` is the number of rows and `n` is the number of columns
 
@@ -710,7 +710,7 @@ Submatrices**
   - Triangle is `O(n²)` in the number of rows rather than `O(m * n)`, because its
     rows have lengths `1, 2, ..., n` and those sum to `n(n + 1) / 2`
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

@@ -24,7 +24,7 @@ matters
 > to the value that survives, cancelling one collection against another, undoing a
 > chained encoding, and the two problems where a plain fold is not enough
 
-## Counting Occurrences, And The Constraint That Rules It Out
+## Counting occurrences, and the constraint that rules it out
 
 [Single Number](https://leetcode.com/problems/single-number/) hands you a list
 where every value appears twice except one, and wants that one value. The obvious
@@ -59,7 +59,7 @@ back is whether the count was even or odd. You do not need the counts, you need
 the parity of the counts, and parity is the one thing an accumulator can track
 without growing
 
-## The Four Identities That Make Values Disappear
+## The four identities that make values disappear
 
 Everything in this topic rests on four facts, each of which follows from XOR
 marking disagreement
@@ -101,7 +101,7 @@ whole collection together gives a result whose bit at each position is set exact
 when an **odd number** of the inputs had a 1 there. Any value appearing an even
 number of times contributes nothing at all
 
-## Folding An Array Down To Its Odd One Out
+## Folding an array down to its odd one out
 
 Since order and grouping are free, you may pretend the list arrives sorted with
 every pair adjacent, even though it does not. `4 ^ 1 ^ 2 ^ 1 ^ 2` rearranges to
@@ -131,7 +131,7 @@ to zero and no special case is needed for a one-element list. There is also no
 early exit and no test inside the loop, since the accumulator is meaningless until
 the final value has been folded in, which the next trace makes concrete
 
-## Cancelling One Collection Against Another
+## Cancelling one collection against another
 
 The fold does not care whether the values it cancels came from the same place. If
 two collections are identical except for one extra item, XOR-ing everything from
@@ -188,7 +188,7 @@ is the one that catches a solution built on sets instead, since the answer there
 is a character that also appears in `s`, and a set-difference approach reports
 nothing
 
-## Dry Run: Cancelling Indices Against Values
+## Dry run: cancelling indices against values
 
 Take `nums = [3, 0, 1]`, so `n` is `3` and the missing value is `2`
 
@@ -213,7 +213,7 @@ and value `3`, and the `3` from the seed annihilated the `3` from the array even
 though one came from the seed and the other from the input, because XOR has no
 notion of where a value came from
 
-## Undoing One Link At A Time
+## Undoing one link at a time
 
 [Decode XORed Array](https://leetcode.com/problems/decode-xored-array/) gives you
 `encoded`, where `encoded[i] = arr[i] ^ arr[i + 1]`, plus the value of `arr[0]`,
@@ -255,7 +255,7 @@ with XOR in place of addition and no need for a separate inverse operation, sinc
 XOR is its own. That is why a running XOR is often called a prefix XOR, and why
 the trick generalises to any problem that hands you differences and one anchor
 
-## When The Copies Come In Threes
+## When the copies come in threes
 
 [Single Number II](https://leetcode.com/problems/single-number-ii/) changes one
 word. Every value now appears **three** times except one, which appears once, and
@@ -324,7 +324,7 @@ integer as though its sign bit repeats forever to the left, so an unbounded loop
 over bit positions would never terminate. Capping the loop at 32 columns and then
 reinterpreting bit 31 as the sign is what imposes the width the problem assumes
 
-## Worked Example: [Single Number III](https://leetcode.com/problems/single-number-iii/)
+## Worked example: [Single Number III](https://leetcode.com/problems/single-number-iii/)
 
 Every value in the list appears exactly twice except for **two** values, which
 each appear once. Return those two values
@@ -452,7 +452,7 @@ cancelled, and the two singletons ended up on opposite sides, leaving `A = 3` an
   input size, and the returned pair is fixed at two elements rather than growing
   with `n`
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the number of input values, `d` is the number of **distinct**
 values, which is roughly `n / 2` for the paired problems, and `w` is the bit width
@@ -542,7 +542,7 @@ of a value, which is 32 for every problem in this module
     singletons land in one group and cancel each other, and neither returned value
     is an answer
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

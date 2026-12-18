@@ -92,7 +92,7 @@ rather than something you can compute
 > head-is-special case, the pointer-order rule that stops you losing half the
 > list, and two lists that share a tail
 
-## When A Problem Hands You A Head
+## When a problem hands you a head
 
 The signal is blunt compared to other patterns, because the input type gives it
 away. If the signature says `head: ListNode | None`, you are in this module. What
@@ -122,7 +122,7 @@ into a list and lose the `O(1)` space, you can use
 or you can reverse part of the list so that backwards becomes forwards, which is
 [reversal](03_reversal.md)
 
-## Walking With One Pointer
+## Walking with one pointer
 
 Every linked list solution is built on the same three lines. Take a local
 pointer, do something with the node it names, then step it forward
@@ -175,7 +175,7 @@ This works despite the most significant bit arriving first, because multiplying
 the running total by 2 pushes everything already accumulated one place left
 before the new bit is added
 
-## Why You Need The Node Before The One You Want
+## Why you need the node before the one you want
 
 Deleting a node means making it unreachable, and the only thing pointing at it is
 the `next` of the node before it. So a deletion is not an operation on the target
@@ -229,7 +229,7 @@ so from the outside one element is gone and the order is intact. This only works
 because the problem guarantees the target is never the last node, since a last
 node has no successor to absorb
 
-## Why The Head Keeps Breaking Your Code
+## Why the head keeps breaking your code
 
 Every node in the list has a predecessor to edit, except one. The head is pointed
 at by your local variable rather than by another node, so the two-pointer walk
@@ -267,7 +267,7 @@ handle a run of matching heads. It also duplicates the removal logic in two
 places, and every later problem in the module that touches the front needs the
 same duplicate. The better move is to remove the exception instead of patching it
 
-## The Dummy Head
+## The dummy head
 
 Give the head a predecessor. Allocate one throwaway node, point it at the real
 head, and start the walk from there
@@ -329,7 +329,7 @@ return dummy.next
 the end. Every problem that weaves two lists together is this loop with a choice
 inside it, which is where [merge and split](04_merge_split.md) picks up
 
-## Dry Run: Removing Every 6
+## Dry run: removing every 6
 
 Take `[6, 6, 1, 6]` with `val = 6`, which is the input that broke the version
 above
@@ -356,7 +356,7 @@ The last line shows why the return is `dummy.next`. The head of the list changed
 twice during the run, and the only name that stayed correct throughout is the
 sentinel's pointer
 
-## Saving The Next Pointer Before You Overwrite It
+## Saving the next pointer before you overwrite it
 
 Once you start changing `next` pointers rather than just reading them, one rule
 governs everything. **The link you are about to overwrite may be your only route
@@ -380,7 +380,7 @@ cutting away before you cut, or it is unreachable and gone. The four lines above
 are the complete reversal loop, and every sublist and k-group variant of it is
 [reversal](03_reversal.md)
 
-## Two Lists That Share A Tail
+## Two lists that share a tail
 
 Two linked lists can **intersect**, meaning that from some node onward they are
 literally the same nodes rather than merely equal values. The picture is a Y
@@ -441,7 +441,7 @@ assert get_intersection_node(None, build([1, 5])) is None
 - The test is `a is not b`, comparing **object identity**, since two distinct
   nodes are allowed to hold the same value and only the shared node is the answer
 
-## Dry Run: Where The Lists Meet
+## Dry run: where the lists meet
 
 `A = [4, 1, 8, 4, 5]` and `B = [5, 6, 1, 8, 4, 5]`, sharing the tail that starts
 at the node holding 8
@@ -469,7 +469,7 @@ algorithm did nothing about it, because arriving there is not the event being
 detected. The event is both pointers standing there **at the same time**, which
 is what the length equalization buys
 
-## Worked Example: [Design Linked List](https://leetcode.com/problems/design-linked-list/)
+## Worked example: [Design Linked List](https://leetcode.com/problems/design-linked-list/)
 
 Build a linked list class from nothing, supporting `get(index)`, `add_at_head`,
 `add_at_tail`, `add_at_index`, and `delete_at_index`. Indices are 0-based,
@@ -611,7 +611,7 @@ mutating methods needs its own head branch
   `size` is the legal append, while `delete_at_index` uses `>=` since deleting at
   `size` has no node to remove
 
-## Time and Space Complexity
+## Time and space complexity
 
 `n` is the number of nodes in the list, `i` is an index being addressed, and `m`
 is the number of nodes in the second list wherever two lists are involved
@@ -726,7 +726,7 @@ out loud, and it is exactly the design a doubly linked list commits to
   exactly what leaves a leading `6` behind in `[6, 6, 1, 6]`, and it is the same
   family of bug as reading `curr.next` after already overwriting it
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

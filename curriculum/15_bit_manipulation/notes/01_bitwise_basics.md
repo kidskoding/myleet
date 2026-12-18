@@ -30,7 +30,7 @@ why interviewers like them
 Python prints the binary form with `bin`, which is the fastest way to check your
 reasoning while debugging
 
-## The Four Operators That Work Position By Position
+## The four operators that work position by position
 
 There are four operators to know, and each one is defined by what it does to a
 single pair of bits. Everything else in this module is built out of them
@@ -100,7 +100,7 @@ Counting characters in `bin` is fine for non-negative inputs and is what most
 people write. It is not fine for negative ones, since `bin(-5)` is `'-0b101'` and
 the minus sign makes the string a bad proxy for the bit pattern
 
-## Sliding The Whole Number Sideways
+## Sliding the whole number sideways
 
 The two shift operators move every bit the same number of positions
 
@@ -155,7 +155,7 @@ empty slot at the bottom of `result`, then `| (n & 1)` writes the bit just read
 from `n` into that slot. Reading `n` before shifting `result` would drop that bit
 into a slot that is about to move, and the answer would come out shifted by one
 
-## What Python Does Below Zero
+## What Python does below zero
 
 Negative numbers are stored in **two's complement**, which means the value `-x`
 is represented by taking the bit pattern of `x`, flipping every bit, and adding
@@ -223,7 +223,7 @@ Zero is the degenerate case that needs its own line, because `bit_length()` is
 `0` there, the mask comes out as `0`, and the answer would be `0` rather than the
 `1` the problem specifies
 
-## Counting Set Bits Without Visiting Every Position
+## Counting set bits without visiting every position
 
 [Number of 1 Bits](https://leetcode.com/problems/number-of-1-bits/) asks for the
 **popcount**, the number of set bits in a value. The obvious approach is to test
@@ -345,7 +345,7 @@ assert is_power_of_four(5) is False
 assert is_power_of_four(0) is False
 ```
 
-## Reusing A Smaller Answer: [Counting Bits](https://leetcode.com/problems/counting-bits/)
+## Reusing a smaller answer: [Counting Bits](https://leetcode.com/problems/counting-bits/)
 
 The same question asked `n + 1` times at once changes the answer. Counting Bits
 wants the popcount of every value from `0` through `n` inclusive, returned as one
@@ -406,7 +406,7 @@ makes every `ans[i >> 1]` a cell that has already been written. Walking downward
 would read cells that are still zero and quietly return an all-wrong table rather
 than crash
 
-## Worked Example: [Divide Two Integers](https://leetcode.com/problems/divide-two-integers/)
+## Worked example: [Divide Two Integers](https://leetcode.com/problems/divide-two-integers/)
 
 Divide one integer by another and return the quotient truncated toward zero,
 without using multiplication, division, or the modulo operator. Subtraction,
@@ -528,7 +528,7 @@ answer's bits from the top down, exactly the way long division writes digits
   integers, `a`, `b`, `chunk`, `multiple`, and `quotient` among them, and the
   quotient is accumulated in place rather than into any list
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `w` is the number of bits in the value, which is 32 or 64 for a
 problem that names a fixed width, and `k` is the number of set bits in the value
@@ -614,7 +614,7 @@ problem that names a fixed width, and `k` is the number of set bits in the value
   negative value, and dropping the `n > 0` guard on the power-of-two test lets
   `0` through, because `0 & -1` is also `0`
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

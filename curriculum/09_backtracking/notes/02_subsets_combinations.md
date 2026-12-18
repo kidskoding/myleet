@@ -22,7 +22,7 @@ territory, which the [next topic](03_permutations.md) covers
 That single requirement — each group exactly once — is what this whole topic is
 about, and it turns out to cost one integer parameter
 
-## Why Letting Every Position Pick Any Element Dies
+## Why letting every position pick any element dies
 
 The [choose / explore / un-choose skeleton](01_backtracking_basics.md) says: at
 each node, loop over the available choices, take one, recurse, put it back. Apply
@@ -75,7 +75,7 @@ full output in extra memory as well
 The fix is not to detect duplicates. It is to **never generate them**, by fixing
 one canonical order in which a subset is allowed to be built
 
-## Include Or Exclude, One Element At A Time
+## Include or exclude, one element at a time
 
 Go back to the `2^n` counting argument, since it already contains an algorithm.
 Each element gets one independent yes-or-no decision, so walk the elements left
@@ -126,7 +126,7 @@ position rather than to how many things you have picked. And when the input has
 repeated values, the skip branch and the take branch of two equal elements
 interleave in a way that is fiddly to dedup
 
-## The Start Index Is The Same Tree, Reshaped
+## The start index is the Same Tree, reshaped
 
 Rewrite the rule as a loop instead of a pair of branches. Instead of asking each
 element yes or no, ask each node "which element do I take next?" and answer it
@@ -196,7 +196,7 @@ There is no explicit base case, because the loop is its own base case. When
 returns after saving. That is a normal shape for a start-index search and worth
 saying out loud, since an interviewer scanning for a missing base case will ask
 
-## Dry Run: Every Subset Of [1, 2, 3]
+## Dry run: every subset of [1, 2, 3]
 
 Indentation is recursion depth, `SAVE` is a subset landing in the result, and
 `undo` is the `path.pop()` on the way back up
@@ -235,7 +235,7 @@ collapses `9,864,101` nodes down to `1,024` at `n = 10`
 The `[1, 2, 3]` node also shows the base case doing nothing visible. It saves,
 finds `range(3, 3)` empty, and returns immediately
 
-## Saving Only When The Path Reaches Size k
+## Saving only when the path reaches size k
 
 [Combinations](https://leetcode.com/problems/combinations/) asks for every subset
 of size exactly `k` drawn from `1..n`. The tree is unchanged and only the save
@@ -289,7 +289,7 @@ The two numbers come from counting recursive calls with the bound set to
 `n - (k - len(path)) + 2` and to `n + 1`. With the bound, every node reaches at
 least one complete combination, so no work is wasted at all
 
-## Letting A Value Repeat: Pass i, Not i + 1
+## Letting a value repeat: pass i, not i + 1
 
 [Combination Sum](https://leetcode.com/problems/combination-sum/) allows the same
 candidate to be picked as many times as you like, and asks for the groups summing
@@ -360,7 +360,7 @@ Returning `1` at the base case and summing the children counts the leaves of the
 tree without ever materializing a path, which drops the `O(n)` copy per answer
 and the whole result list
 
-## When Both The Size And The Sum Are Bounded
+## When both the size and the sum are bounded
 
 [Combination Sum III](https://leetcode.com/problems/combination-sum-iii/) wants
 `k` distinct digits from `1..9` summing to `n`. Both bounds from the previous two
@@ -399,7 +399,7 @@ sibling `if` statements is the common bug, since a path of the right length and
 the wrong sum would then keep recursing past `k` digits. `i + 1` is back, because
 digits may not repeat here
 
-## Duplicate Values And The i > start Guard
+## Duplicate values and the i > start guard
 
 The start index guarantees each *set of positions* is used once. It says nothing
 about equal *values* sitting at different positions.
@@ -460,7 +460,7 @@ Sorting is load-bearing rather than tidy. On unsorted `[2, 1, 2]` the equal valu
 are not adjacent, `nums[i] == nums[i - 1]` never fires, and the duplicates come
 straight back
 
-## Worked Example: [Combination Sum II](https://leetcode.com/problems/combination-sum-ii/)
+## Worked example: [Combination Sum II](https://leetcode.com/problems/combination-sum-ii/)
 
 Given a list of candidate numbers and a target, find every group of candidates
 that sums to the target, where each candidate may be used **at most once** and no
@@ -589,7 +589,7 @@ long sorted candidate list the break discards the entire tail
   returned lists are `O(n · 2^n)` in the worst case, but that is output rather
   than working memory, and interviewers accept the distinction when you name it
 
-## Time and Space Complexity
+## Time and space complexity
 
 Symbols: `n` is the number of candidates (or the range size for `combine` and
 `combination_sum3`), `k` is the required group size, `T` is the target sum, and
@@ -669,7 +669,7 @@ know the search is the expensive way
     bounded by the longest path, which is `n` for subsets, `k` for combinations,
     and `T / m` for Combination Sum where `m` is the smallest candidate
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

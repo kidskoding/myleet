@@ -48,7 +48,7 @@ piece of state. That state is the entire difference between the three problems. 
 bare visited flag counts components, visited plus the node you arrived from finds
 cycles, and a color in place of the flag tests bipartiteness
 
-## Counting The Pieces A Graph Breaks Into
+## Counting the pieces a graph breaks into
 
 The definition of a component suggests an algorithm directly. Run a full
 traversal from node 0 and collect everything it reaches, then run one from node 1
@@ -154,7 +154,7 @@ algorithm, sets the bound
 > increment the counter only when the loop finds a node it has not seen. That
 > makes it `O(V + E)` rather than one traversal per node."
 
-## Adding Bricks Back Instead Of Knocking Them Down
+## Adding bricks back instead of knocking them down
 
 *Bricks Falling When Hit* is a components problem with the arrow of time
 reversed, and it is worth seeing because the trick generalizes. Bricks are stable
@@ -177,7 +177,7 @@ most once and the traversal work across every hit totals `O(rows * cols)`. The
 same reverse-time reasoning reappears with [union-find](../../17_advanced/notes/01_union_find.md),
 which is the structure normally used to implement it
 
-## Why "I Have Seen This Node Before" Is Not Yet A Cycle
+## Why "I have seen this node before" is not yet a cycle
 
 For cycles the tempting rule is that if a traversal reaches a node it has already
 visited, the graph has a cycle. On a directed graph that rule is wrong for one
@@ -237,7 +237,7 @@ Recursion is the natural shape here rather than an explicit stack, because the
 parent has to travel with the node and the recursive call carries it as an
 argument for free
 
-### Tracing The Parent Skip On Six Nodes
+### Tracing the parent skip on six nodes
 
 ```mermaid
 graph LR
@@ -280,7 +280,7 @@ Notice also that the outer loop never got to nodes 4 and 5. The function returne
 would have resumed at node 4 and started a fresh traversal, which is the same
 disconnected-component guard as before
 
-### Trees And The One Extra Edge
+### Trees and the one extra edge
 
 Two problems in the ladder are this test wearing a costume
 
@@ -356,7 +356,7 @@ the bound you should volunteer, along with the fact that
 [union-find](../../17_advanced/notes/01_union_find.md) answers the same question
 in near-constant time per edge
 
-## The Parent Trick Is Wrong The Moment Edges Have Arrows
+## The parent trick is wrong the moment edges have arrows
 
 Carry the parent skip into a directed graph and it breaks in both directions,
 which is why directed cycle detection is a separate piece of code rather than a
@@ -417,7 +417,7 @@ Kahn's algorithm reaches the same conclusion by counting in-degrees instead, and
 that is the subject of
 [topological sort](05_topological_sort.md)
 
-## Two Colors, And The Edge That Refuses Both
+## Two colors, and the edge that refuses both
 
 Bipartite is a yes-or-no question about the whole graph, and the brute force is to
 try every assignment of two colors to `V` nodes, which is `2^V` assignments. That
@@ -472,7 +472,7 @@ Swapping every color in a component gives an equally valid bipartition, so the
 first node of each component can be painted either color and the answer is the
 same
 
-### Tracing A Five Node Cycle
+### Tracing a five node cycle
 
 ```mermaid
 graph LR
@@ -551,7 +551,7 @@ since the odd triangle sits in the second component
 > once the first node of a component is colored every other color in it is
 > forced."
 
-## Reading The Arrow Direction Off An Undirected Walk
+## Reading the arrow direction off an undirected walk
 
 Three problems in the ladder are traversals where the **direction** of an edge is
 data rather than a constraint on movement
@@ -661,7 +661,7 @@ walkers have to arrive, so the meeting time at a node is the later of the two
 arrivals, and `sorted` on the shared nodes settles the tie in favor of the
 smallest index, which is what the problem asks for
 
-## The Edges Whose Removal Disconnects The Graph
+## The edges whose removal disconnects the graph
 
 A **bridge**, also called a critical connection, is an edge whose removal
 increases the number of components. The obvious algorithm is to delete each edge
@@ -782,7 +782,7 @@ line for node 1 is worth reading twice, because `low[1]` had already dropped to 
 through the triangle even though it just found a bridge below it, and those two
 facts are about different subtrees
 
-## Worked Example: [Accounts Merge](https://leetcode.com/problems/accounts-merge/)
+## Worked example: [Accounts Merge](https://leetcode.com/problems/accounts-merge/)
 
 Each account is a person's name followed by a list of their email addresses. Two
 accounts belong to the same person when they share at least one email, and the
@@ -913,7 +913,7 @@ since `johnnybravo` is a third John who shares no email and must stay separate
   of entries per email, and the owner map, the visited set, and the explicit stack
   are each one entry per email at most
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `V` is the number of nodes and `E` is the number of edges. Every
 bound below excludes the adjacency list itself, which is `O(V + E)` to store for
@@ -1013,7 +1013,7 @@ any of these algorithms because an undirected graph records each edge twice
     explicit stack is the safe choice wherever the recursion is not carrying
     state such as the parent or the `low` value
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

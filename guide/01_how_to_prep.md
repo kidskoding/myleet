@@ -16,7 +16,7 @@ A **pattern** is a reusable way to organize a solution, such as keeping a set of
 values already seen or moving two indices through an array. You will learn each
 pattern in the notes before the problem set asks you to recognize it.
 
-## Use the Book in Order
+## Use the book in order
 
 Each numbered module has one job. Its notes teach the idea, and its problem set
 turns that idea into recall. Work through a module like this:
@@ -36,7 +36,7 @@ Do not start with company lists. A company list changes which patterns you
 practice more often; it does not replace learning those patterns. Build core
 coverage first, then use mixed and company-specific sets to aim your review.
 
-## A Miss Is Useful Only When It Is Specific
+## A miss is useful only when it is specific
 
 "I got confused" gives your future self nothing to fix. A useful review names
 the decision that went wrong:
@@ -64,7 +64,7 @@ When you review, cover the solution and start from an empty editor. If you only
 read your old code, you are practicing recognition, while the interview asks for
 recall.
 
-## Spend Time Where the Failure Is
+## Spend time where the failure is
 
 Use the failure to choose the next kind of practice:
 
@@ -79,7 +79,7 @@ Use the failure to choose the next kind of practice:
 This is more useful than a fixed daily quota. Two carefully reviewed problems
 can repair a weakness that ten unchecked submissions leave untouched.
 
-## Add Time Pressure Gradually
+## Add time pressure gradually
 
 An **online assessment (OA)** is usually a timed set that rewards correct code
 and quick pattern recognition. A live interview also evaluates how you clarify,
@@ -100,7 +100,7 @@ is weaker evidence than a clear approach, a stated tradeoff, and steady progress
 The next four notes teach the Python, complexity language, operation costs, and
 conversation that every later module assumes.
 
-## A Sustainable Review Rhythm
+## A sustainable review rhythm
 
 You do not need an elaborate calendar. Every study block should contain at least
 one of these:
@@ -128,7 +128,7 @@ coverage stops growing.
 - Time pressure belongs after the common ideas and implementations are stable;
   otherwise the timer only rehearses getting stuck.
 
-## Preparation Checklist
+## Preparation checklist
 
 ```text
 Can I explain the current pattern without looking at the note?

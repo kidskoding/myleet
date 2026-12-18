@@ -19,7 +19,7 @@ walks out; someone weaker is turned away and nothing changes. That single
 comparison, repeated `n` times, is the entire technique, and a heap is the
 structure that hands you the weakest kept item in `O(1)`
 
-## Spotting A Top-K Question
+## Spotting a top-K question
 
 The wording that signals it:
 
@@ -40,7 +40,7 @@ rather than an end of it, that is the [two heaps](03_two_heaps.md) split. If the
 `k` items have to be drawn in order from several already-sorted sources, that is
 [k-way merge](04_k_way_merge.md)
 
-## Why Sorting All n Values Answers A Bigger Question Than You Asked
+## Why sorting all n values answers a bigger question than you asked
 
 The first idea for "give me the 3 largest of these numbers" is to sort the list
 and slice the last three. It is short, it is correct, and it costs `O(n log n)`
@@ -59,7 +59,7 @@ So the sort is doing two things you did not ask for. It ranks the losers, and it
 cannot absorb a new item incrementally. Fix both by never keeping more than `k`
 items and deciding each new item's fate on arrival
 
-## The Size-K Min-Heap, Whose Root Is The Admission Cutoff
+## The size-K min-heap, whose root is the admission cutoff
 
 To keep the `k` largest values seen so far, the only question a new value has to
 answer is whether it beats the **smallest** value you are currently keeping. If it
@@ -131,7 +131,7 @@ the largest kept value, and a new value gets in by being smaller. Python's `heap
 has no max-heap, so negate the key as
 [heap basics](01_heap_basics.md) established
 
-## Dry Run: Keeping The 3 Largest Of `[4, 1, 7, 3, 9, 2, 5]`
+## Dry run: keeping the 3 largest of `[4, 1, 7, 3, 9, 2, 5]`
 
 The `heap` column is the underlying list in heap order, so position 0 is the root
 and the rest is not sorted:
@@ -160,7 +160,7 @@ Notice also that the final `heap=[5, 9, 7]` is not in any useful order. Reading 
 left to right and calling it "the top 3 in descending order" is wrong, and the
 only ordering guarantee is that position 0 holds the minimum
 
-## Flipping The Direction: The K Closest Points
+## Flipping the direction: the K closest points
 
 *K Closest Points To Origin* asks for the `k` points nearest `(0, 0)`, which is
 `k` **smallest** by distance, so the heap flips to a max-heap and the root becomes
@@ -192,7 +192,7 @@ makes the root the *farthest* point being kept, so the trim discards the point
 that is currently worst, the heap never holds more than `k` entries, and the space
 drops from `O(n)` to `O(k)` because the `n - k` losers are never stored at all
 
-## Holding The Answer Between Calls
+## Holding the answer between calls
 
 *Kth Largest Element In A Stream* removes the array. Values arrive through repeated
 `add` calls and each call must return the current kth largest, so the heap becomes
@@ -234,7 +234,7 @@ is cheaper than `n` individual pushes. The initial list may be shorter than `k`,
 which is why the trim is a `while` on the size rather than an assumption, and the
 first few `add` calls then simply grow the heap
 
-## When The Tie-Break Runs The Other Way
+## When the tie-break runs the other way
 
 *Top K Frequent Words* wants the `k` most frequent words, and ties are broken by
 **lexicographically smaller first**. That combination breaks the naive tuple entry,
@@ -297,7 +297,7 @@ use `heapq.nsmallest(k, counts, key=lambda w: (-counts[w], w))`, which applies t
 same size-`k` heap internally and takes an ordinary sort key, so the negation
 handles the count and the plain string handles the tie
 
-## Counts That Change After Every Pick
+## Counts that change after every pick
 
 *Task Scheduler*, *Reorganize String*, and *Sort Characters By Frequency* look like
 top-k problems and use the same counting first step, but `k` is gone. The heap
@@ -361,7 +361,7 @@ After K Removals* runs the mirror image on a **min**-heap, deleting the rarest
 value first, because removing a small count wipes out a whole distinct value for
 the least budget
 
-## Worked Example: [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/)
+## Worked example: [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/)
 
 Given an integer array, return the `k` values that appear most often. Two separate
 steps hide in that sentence: scoring every distinct value by how often it occurs,
@@ -459,7 +459,7 @@ placed in buckets indexed by frequency, since a count is an integer between 1 an
 `n`, and sweeping those buckets from the top gives `O(n)` time at the cost of an
 `O(n)` array of buckets
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the number of items scanned, `k` is the number kept, and `d` is
 the number of **distinct** values, so `d <= n`.
@@ -538,7 +538,7 @@ array in memory, so it is unavailable on a stream
   the minimum, so a problem that wants the `k` values ranked needs an explicit
   `sorted` on the `k` survivors
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

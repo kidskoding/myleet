@@ -29,7 +29,7 @@ tolerance constant in it
 > replaces a slope, the cross product and the turn it measures, the convex hull
 > built from it, and axis-aligned rectangles as pairs of intervals
 
-## Why A Float Slope Is The Wrong Way To Describe A Line
+## Why a float slope is the wrong way to describe a line
 
 Take *Max Points On A Line*: given a list of points, find the largest number of
 them that lie on one straight line. Two points always define a line, so the natural
@@ -68,7 +68,7 @@ integers
 > sign normalized, which is exact integer equality and needs no special case for
 > verticals"
 
-## The Reduced Direction Pair
+## The reduced direction pair
 
 Reducing by [gcd](03_gcd_lcm.md) is what makes `(2, 4)` and `(1, 2)` the same key,
 because dividing both components by `2` leaves the ratio untouched while shrinking
@@ -149,7 +149,7 @@ both ends counts the same line twice and costs double for nothing. The `1 +` add
 the anchor itself back, since the group counts only the *other* points. The
 `default=0` handles the final anchor, which has nothing after it
 
-## Distance Without The Square Root
+## Distance without the square root
 
 The distance between two points comes from the Pythagorean theorem: the horizontal
 gap and the vertical gap are the two legs of a right triangle, and the straight-line
@@ -238,7 +238,7 @@ the [capped heap from top-k](../../08_heaps/notes/02_top_k.md). Sort or heap on
 `x² + y²` and never call `sqrt`, because the ranking is identical and the keys stay
 integers
 
-## Which Way The Corner Turns
+## Which way the corner turns
 
 Distance says how far apart two points are but says nothing about arrangement.
 Three points can be the same three distances apart and still be laid out as a left
@@ -313,7 +313,7 @@ every comparison inside the loop is between integers and only the returned value
 float. Three collinear points give area `0.0` rather than an error, which is the
 right answer and the degenerate case to state out loud
 
-## Wrapping A Rubber Band Around The Points
+## Wrapping a rubber band around the points
 
 The **convex hull** of a set of points is the smallest convex shape containing all of
 them, and the physical picture is exact: hammer a nail into every point, stretch a
@@ -381,7 +381,7 @@ assert convex_hull([(0, 0), (0, 0)]) == [(0, 0)]
   ones lying flat along an edge, so it uses `< 0` instead and then deduplicates,
   because with the weaker condition a point can be appended by both passes
 
-### Dry Run: Six Points, Two Rejections
+### Dry run: six points, two rejections
 
 Six points where `(1, 1)` sits in the middle of the square and `(1, 0)` sits exactly
 on the bottom edge between `(0, 0)` and `(2, 0)`. After `sorted(set(...))` the order
@@ -421,7 +421,7 @@ answer = lower[:-1] + upper[:-1] = [(0,0),(2,0)] + [(2,2),(0,2)]
 The four corners of the square come out counterclockwise, and both the interior point
 and the edge point are gone
 
-## Rectangles Are Two Intervals Wearing A Costume
+## Rectangles are two intervals wearing a costume
 
 An **axis-aligned rectangle** is given as `[x1, y1, x2, y2]`, the bottom-left and
 top-right corners, and its sides run parallel to the axes. That shape is completely
@@ -509,7 +509,7 @@ the same way every time is a spiral, which either keeps shrinking and never touc
 itself, or stops shrinking, and when it stops the crossing must involve one of the
 previous three to five segments, so those are the only comparisons to write
 
-## Worked Example: [Minimum Area Rectangle](https://leetcode.com/problems/minimum-area-rectangle/)
+## Worked example: [Minimum Area Rectangle](https://leetcode.com/problems/minimum-area-rectangle/)
 
 Given a set of points in the plane, find the smallest possible area of a rectangle
 whose four corners are all in the set and whose sides are parallel to the axes. If no
@@ -612,7 +612,7 @@ rather than by any extra bookkeeping
 - **Space Complexity:** `O(n)`, because the point set and the sorted list each hold one
   entry per distinct input point and nothing per pair is stored
 
-## Time and Space Complexity
+## Time and space complexity
 
 **Primitives**, where `a` and `b` are single points
 
@@ -698,7 +698,7 @@ ask
   degenerate guard where four identical points satisfy every equality test in a square
   check
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

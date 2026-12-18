@@ -31,7 +31,7 @@ first `j` characters of the other, what is the answer to that smaller problem?*
 Walking from the top-left corner to the bottom-right one is walking through both
 strings at once, and the rectangle is the whole technique
 
-## Why There Is No Rule For Which Character To Skip
+## Why there is no rule for which character to skip
 
 [Longest Common Subsequence](https://leetcode.com/problems/longest-common-subsequence/)
 is the problem the rest of this builds on. Given two strings, find the length of
@@ -90,7 +90,7 @@ lcs(4, 3)                      lcs(3, 4)
 [memo-or-table machinery](01_dp_fundamentals.md) you already have, applied to a
 two-dimensional index instead of a one-dimensional one
 
-## Filling The Prefix Rectangle
+## Filling the prefix rectangle
 
 Make the state explicit: `dp[i][j]` is the length of the longest common
 subsequence of the first `i` characters of `text1` and the first `j` characters of
@@ -164,7 +164,7 @@ fill row by row from the top and left to right within each row
 > either side. Row 0 and column 0 are all zeroes, since an empty prefix shares
 > nothing."
 
-## Recovering The Subsequence Instead Of Its Length
+## Recovering the subsequence instead of its length
 
 "Now return the actual string" is the standard follow-up, and it needs no extra
 table. Start at `dp[m][n]` and walk backwards, reversing the decision each cell
@@ -211,7 +211,7 @@ This is also the concrete reason to keep the full table rather than rolling it
 down to two rows. The rolling version computes the same number and throws away
 every decision that produced it, so it cannot answer this follow-up
 
-## The Same Rectangle Counting And Testing
+## The same rectangle counting and testing
 
 The prefix rectangle is not tied to `max`. Swap the combine step and the same
 table answers a different kind of question, which is why these problems feel
@@ -286,7 +286,7 @@ across one grid simultaneously and indexes the state by both positions, using th
 fact that after `t` steps both walkers sit on the same diagonal, so one shared
 step counter plus two row numbers is enough
 
-## Patterns That Can Consume Any Number Of Characters
+## Patterns that can consume any number of characters
 
 [Wildcard Matching](https://leetcode.com/problems/wildcard-matching/) and
 [Regular Expression Matching](https://leetcode.com/problems/regular-expression-matching/)
@@ -365,7 +365,7 @@ the first non-star, since `dp[0][j]` copies `dp[0][j-1]` only for a star and is
 left `False` otherwise. In regex the loop steps over `x*` units
 and reads `dp[0][j-2]`, which is why it starts at `j = 2`
 
-## One Sequence, Looking Back At Every Earlier Position
+## One sequence, looking back at every earlier position
 
 Not every sequence DP has two sequences. When there is only one, the state is a
 single index and the transition scans backwards over earlier indices, which makes
@@ -504,7 +504,7 @@ blocks then never get joined into one. Without the `dp[i-2]` term `"()()"` repor
 2 instead of 4, and without the `dp[start-1]` term `"()(())"` reports 4 instead
 of 6
 
-## Spans Instead Of Prefixes
+## Spans instead of prefixes
 
 Palindrome problems break the prefix model, because whether `s[i..j]` is a
 palindrome depends on both of its ends at once and cannot be decided from a
@@ -623,7 +623,7 @@ each column, built with a one-line DP, but the row is then solved with the
 [monotonic stack](../../03_stacks_and_queues/notes/03_monotonic_stack.md) rather
 than another table
 
-## Choosing The Last Move Inside A Span
+## Choosing the last move inside a span
 
 [Burst Balloons](https://leetcode.com/problems/burst-balloons/) is the problem
 that teaches why interval DP splits on the *last* decision. You pop balloons one
@@ -691,7 +691,7 @@ would reliably find it
 is the same span DP with an extra dimension for how many piles a span has been
 reduced to, since a merge there takes exactly `k` piles rather than any two
 
-## An Index Plus A Mode
+## An index plus a mode
 
 The last shape in this module keeps a single index over time but adds a small
 dimension for *which situation you are in*, and each situation is one running
@@ -760,7 +760,7 @@ scales this up by adding a third axis for transactions still allowed, giving a
 state of day, transactions remaining, and whether a share is held, which is
 `O(n * k)` states and the same two transitions at each
 
-## Worked Example: [Edit Distance](https://leetcode.com/problems/edit-distance/)
+## Worked example: [Edit Distance](https://leetcode.com/problems/edit-distance/)
 
 Given two strings, return the minimum number of single-character edits that turn
 the first into the second. The allowed edits are inserting a character, deleting a
@@ -884,7 +884,7 @@ diagonal
   "show me the actual edits" follow-up needs, so reduce it only after the plain
   version is correct
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `m` and `n` are the lengths of the two sequences involved, and `n`
 alone is the length when there is only one
@@ -998,7 +998,7 @@ alone is the length when there is only one
     nothing reads further back than one row, at the cost of losing the ability to
     reconstruct the answer
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

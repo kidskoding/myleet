@@ -14,7 +14,7 @@ bucket_index = hash(key) % number_of_buckets
 The table still stores the original key. Different keys can choose the same
 bucket, so the hash only narrows the search; equality confirms the exact key.
 
-## Collisions Are Normal, Not an Error
+## Collisions are normal, not an error
 
 A **collision** happens when two different keys map to the same bucket. With
 four buckets, integer keys `1` and `5` collide because both leave remainder `1`
@@ -39,7 +39,7 @@ This note implements separate chaining because lookup, update, and deletion are
 easy to see. Open addressing needs a special deleted marker, often called a
 **tombstone**, because clearing a probed slot can make a later key unreachable.
 
-## A Put Must Search Before It Appends
+## A put must search before it appends
 
 A hash map stores one value per unique key. `put(1, 10)` followed by
 `put(1, 99)` updates the value for key `1`; it must not append a second entry
@@ -61,7 +61,7 @@ put(9, 90)   reject keys 1 and 5, append a new entry
 Appending without the search creates duplicate keys. A later `get` might return
 an old value, and one `remove` might leave another copy behind.
 
-## Load Factor Controls the Expected Chain Length
+## Load factor controls the expected chain length
 
 The **load factor** is:
 
@@ -88,7 +88,7 @@ One resize costs `O(n)`, but growing the capacity by a constant factor makes
 insertion `O(1)` amortized for the same geometric-growth reason as a
 [dynamic array](01_dynamic_arrays.md).
 
-## Worked Example: [Design HashMap](https://leetcode.com/problems/design-hashmap/)
+## Worked example: [Design HashMap](https://leetcode.com/problems/design-hashmap/)
 
 Implement `put(key, value)`, `get(key)`, and `remove(key)` without using a
 built-in hash-table container. `put` inserts or updates, `get` returns the stored
@@ -238,7 +238,7 @@ prevents an update from increasing `_size` or triggering a resize unnecessarily.
 During `_resize`, every entry is inserted into the new array without recursively
 checking the load threshold.
 
-## Why Average O(1) Can Become Worst-Case O(n)
+## Why average O(1) can become worst-case O(n)
 
 The average bound assumes keys spread across the bucket array. If all `n` keys
 collide, separate chaining puts them in one chain and every operation may scan
@@ -260,7 +260,7 @@ Python's `dict` and `set` are optimized production hash tables, so use them in
 normal algorithm problems. Build one yourself only when the problem explicitly
 tests the design.
 
-## Separate Chaining Versus Open Addressing
+## Separate chaining versus open addressing
 
 | Collision strategy | Collision behavior                                                 | Deletion consequence                                                                             |
 | ------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
@@ -272,7 +272,7 @@ good hash function. Separate chaining makes the collision path explicit, while
 open addressing keeps entries in one array and makes probing and deletion more
 subtle.
 
-## Time and Space Complexity
+## Time and space complexity
 
 Let `n` be the number of stored entries and let `b` be the number of buckets.
 
@@ -300,7 +300,7 @@ Let `n` be the number of stored entries and let `b` be the number of buckets.
 - Open-addressing deletion needs a tombstone so a search does not mistake a hole
   inside a probe path for proof that the key is absent.
 
-## Interview Checklist
+## Interview checklist
 
 ```text
 What does the hash function compute, and why must equality still be checked?

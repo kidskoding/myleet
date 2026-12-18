@@ -50,7 +50,7 @@ different facts that the structure has to record separately
 > made to carry, and the reversal trick that turns a suffix question into a
 > prefix question
 
-## Why a Hash Set Cannot Answer Prefix Questions
+## Why a hash set cannot answer prefix questions
 
 Say you are storing a dictionary of words and the queries are "is `card` one of
 them" and "does any stored word start with `car`". A `set` handles the first
@@ -93,7 +93,7 @@ and does not depend on `n` at all
 > over the dictionary. The words share their opening characters, so I will store
 > those characters once in a trie and walk the prefix a single time"
 
-## The Node, and What the Path Spells
+## The node, and what the path spells
 
 A trie node holds two things, and neither of them is a character
 
@@ -186,7 +186,7 @@ assert Trie().starts_with("") is True
   every word begins with the empty prefix. `search("")` returns the root's flag,
   which is `False` until somebody actually inserts `""`
 
-## Dry Run: Three Words In, Four Questions Out
+## Dry run: three words in, four questions out
 
 Inserting `car`, then `card`, then `cat`, into an empty trie
 
@@ -223,7 +223,7 @@ proves no stored word continues that way
 The middle line is the pair to the first. `starts_with("ca")` and `search("ca")`
 run the identical walk, reach the identical node, and return opposite answers
 
-## Three Ways to Store the Children
+## Three ways to store the children
 
 The `dict[str, TrieNode]` above is the default worth writing, because it works
 for any alphabet, costs
@@ -274,7 +274,7 @@ occupies the same namespace as the characters, so this form breaks the moment th
 alphabet can contain `$`, and it gives you nowhere clean to hang extra fields.
 Reach for the class as soon as a node needs to carry anything more than a flag
 
-## Every Prefix Also Has to Be a Word
+## Every prefix also has to be a word
 
 [Longest Word In Dictionary](https://leetcode.com/problems/longest-word-in-dictionary/)
 turns the node-versus-word distinction into an entire problem. It asks for the
@@ -322,7 +322,7 @@ explicitly means the iteration order over `node.children` never matters. The
 `["ab"]` case returns the empty string because `a` was never inserted, so the
 search refuses to take even the first step
 
-## What a Node Can Carry Besides a Flag
+## What a node can carry besides a flag
 
 Every word beginning with `app` passes through the node at `app`. That single
 sentence is the reason tries are worth more than membership testing, because it
@@ -448,7 +448,7 @@ Trace the third insert against the asserts. Before it, `ap` totals 5 from
 the total becomes 7, which is `5 + 2` and correct. Propagating the raw 5 would
 give 10, counting the old 3 that the overwrite was supposed to erase
 
-## Reversing the Word to Ask About Suffixes
+## Reversing the word to ask about suffixes
 
 A trie only ever knows about prefixes, since a prefix is what a path from the
 root spells. When the question is about **suffixes** instead, the fix is not a
@@ -520,7 +520,7 @@ The same reversal shows up again in
 [trie-plus-search problems](03_trie_plus_dfs.md), so it is worth storing as a
 reflex: the words are asked about from the back means insert them from the back
 
-## Worked Example: [Replace Words](https://leetcode.com/problems/replace-words/)
+## Worked example: [Replace Words](https://leetcode.com/problems/replace-words/)
 
 You are given a list of root words and a sentence. Whenever a word in the
 sentence begins with one of the roots, replace it by that root, and when several
@@ -624,7 +624,7 @@ continuing to `cat`
   per dictionary character, plus `O(S)` for the output list and the joined
   string, which is unavoidable because the answer is that size
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the number of stored words, `L` is the length of a single word
 being inserted or searched, `p` is the length of a queried prefix, `N` is the
@@ -711,7 +711,7 @@ holding ten million words answer `startsWith("car")` in the same three steps
   - None of the query bounds mention `n`, the number of stored words, which is
     the property that makes the structure worth building
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

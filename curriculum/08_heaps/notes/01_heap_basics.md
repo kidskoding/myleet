@@ -52,7 +52,7 @@ Index 1 holds 3, so its children live at 3 and 4, holding 5 and 9, which is
 exactly the picture above. When the rest of this topic says "the heap", it means
 a plain Python list arranged this way
 
-## Why A Sorted List Cannot Keep Up
+## Why a sorted list cannot keep up
 
 The obvious way to always know the smallest value is to keep the collection
 sorted. The minimum is then at index 0, reading it costs `O(1)`, and removing it
@@ -86,7 +86,7 @@ path**. A complete tree over `n` nodes has height `floor(log2(n))`, because each
 level holds twice the nodes of the one above it, so repairing a path is
 `O(log n)` work
 
-## Sifting Up And Sifting Down
+## Sifting up and sifting down
 
 Two repair routines carry the whole structure
 
@@ -181,7 +181,7 @@ else:
 - The heap is never sorted at any point, so `self.data` after several pushes is
   not the sorted input and should never be read as if it were
 
-## Dry Run: Four Pushes And Two Pops
+## Dry run: four pushes and two pops
 
 Pushing 5, then 3, then 8, then 1 into an empty min-heap
 
@@ -233,7 +233,7 @@ is. Swapping 5 with the 8 would have produced `[8, 3, 5]`, where the new root 8
 is larger than its own child 3, so the heap property would be no better than
 before the swap
 
-## heapq Is A Heap On A Plain List
+## heapq is a heap on a plain list
 
 Python ships this as `heapq`, which you met by name in
 [common operation costs](../../../guide/04_common_operation_costs.md).
@@ -290,7 +290,7 @@ nodes are leaves and sift down zero levels, a quarter sift down at most one, an
 eighth at most two, and the series `n/4 * 1 + n/8 * 2 + n/16 * 3 + ...` sums to
 less than `n`. When you already hold the values, always `heapify`
 
-## Max-Heaps By Negating Everything
+## Max-heaps by negating everything
 
 `heapq` has no max-heap. The standard move is to push `-x` instead of `x`, since
 the smallest negated value is the largest original value, and negate again on the
@@ -362,7 +362,7 @@ is the mirror image with a min-heap, where each of the `k` steps pops the
 smallest value, adds one, and pushes it back, because raising the smallest factor
 grows a product more than raising an already-large one
 
-## What Goes In Each Entry
+## What goes in each entry
 
 A heap entry is often not a bare number, because you need to know which *thing*
 the number belonged to. The standard entry is a tuple whose first slot is the
@@ -434,7 +434,7 @@ can be solved by capping the heap at size `k` instead of holding everything. Tha
 bounded variant and the argument for why it beats sorting are the subject of
 [top-k](02_top_k.md)
 
-## Worked Example: [Meeting Rooms II](https://leetcode.com/problems/meeting-rooms-ii/)
+## Worked example: [Meeting Rooms II](https://leetcode.com/problems/meeting-rooms-ii/)
 
 You are given the start and end times of a set of meetings, and you need the
 smallest number of rooms that can host all of them. Two meetings can share a room
@@ -538,7 +538,7 @@ which is why the comparison is `<=` and not `<`
   every other and the heap ends up holding one end time per meeting, plus
   whatever the sort itself uses
 
-## Time and Space Complexity
+## Time and space complexity
 
 `n` is the number of elements currently in the heap, and `k` is a requested count
 of items
@@ -622,7 +622,7 @@ of items
   heap expecting sorted order, produces a plausible wrong answer rather than a
   crash, and the fix is to pop repeatedly or call `heapq.nsmallest`
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 
