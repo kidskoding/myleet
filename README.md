@@ -13,7 +13,6 @@ You solve real problems in the browser against real tests. myleet finds your sta
 around your interview date and free hours, and brings every problem back until you can solve it cold
 
 [![CI](https://img.shields.io/github/actions/workflow/status/kidskoding/myleet/ci.yml?branch=master&style=flat-square&label=CI&logo=githubactions&logoColor=white&labelColor=1e1e2e)](https://github.com/kidskoding/myleet/actions/workflows/ci.yml)
-[![Deploy](https://img.shields.io/github/actions/workflow/status/kidskoding/myleet/deploy.yml?branch=master&style=flat-square&label=deploy&logo=cloudflare&logoColor=white&labelColor=1e1e2e)](https://github.com/kidskoding/myleet/actions/workflows/deploy.yml)
 [![Live site](https://img.shields.io/badge/live%20site-myleet-cba6f7?style=flat-square&labelColor=1e1e2e)](https://myleet.dev)
 [![720 problems](https://img.shields.io/badge/problems-720-cba6f7?style=flat-square&labelColor=1e1e2e)](curriculum)
 [![285 company sets](https://img.shields.io/badge/company%20sets-285-cba6f7?style=flat-square&labelColor=1e1e2e)](playlists)
@@ -254,7 +253,7 @@ cd web && bun install && bun run dev
 
 ### Checks
 
-Every push to master runs CI, and Deploy ships the site only when CI passes. Run the matching recipe before you
+Every push to master runs CI, and Cloudflare Workers Builds deploys it with `tools/deploy.sh`. The deploy doesn't wait for CI, so check before you push. Run the matching recipe before you
 commit, or `just ci` for everything
 
 | You changed                             | Run                                                  |

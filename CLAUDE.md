@@ -151,15 +151,15 @@ ______________________________________________________________________
 
 ## CI and deploy
 
-Every push to master runs CI (`.github/workflows/ci.yml`), and Deploy ships the site only when CI passes, so a red check blocks the release. Keep CI green while working, not just at the end:
+Every push to master runs CI (`.github/workflows/ci.yml`), and Cloudflare Workers Builds deploys the same push with `tools/deploy.sh` (build, D1 migrations, `wrangler deploy`). The deploy does not wait for CI, so a red check does not block the release: run the checks below before pushing, not after:
 
-| You changed                                                         | Run before committing                                          |
-| ------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Rust in `src/`, `crates/` or `worker/`                              | `just ci-rust`                                                 |
-| Anything in `web/`                                                  | `just ci-web` (export, wasm, build with type check, tests)     |
-| Problems, notes, playlists, `bank/`                                 | `just ci-content`, then `just export` so the site sees it      |
-| Python or Markdown anywhere (including `tools/`, notes and READMEs) | `just ci-python` (ruff check and format, ty, pytest, mdformat) |
-| The worker, migrations or deploy config                             | `just cd-check` (the Deploy build without deploying)           |
+| You changed                                                         | Run before committing                                              |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Rust in `src/`, `crates/` or `worker/`                              | `just ci-rust`                                                     |
+| Anything in `web/`                                                  | `just ci-web` (export, wasm, build with type check, tests)         |
+| Problems, notes, playlists, `bank/`                                 | `just ci-content`, then `just export` so the site sees it          |
+| Python or Markdown anywhere (including `tools/`, notes and READMEs) | `just ci-python` (ruff check and format, ty, pytest, mdformat)     |
+| The worker, migrations or deploy config                             | `just cd-check` (what `tools/deploy.sh` builds, without deploying) |
 
 Run `just ci` (everything) before a push that touches more than one area. Run the formatters inside the repo so they pick up `pyproject.toml` settings: `uv run ruff format .` and `uv run mdformat <file>`, never a global install. When other sessions have uncommitted work in the tree, check the commit on its own before pushing: extract it with `git archive HEAD` into a temp folder and run the checks there. A local pass on files that aren't in the commit proves nothing.
 

@@ -56,7 +56,7 @@ ci-python:
     uv run pytest
     find . -path './.git' -prune -o -path './.venv' -prune -o -path './.pytest_cache' -prune -o -path './target' -prune -o -path '*/node_modules' -prune -o -path './worker/target' -prune -o -path './web/dist' -prune -o -path './web/src/wasm' -prune -o -path './web/public/data' -prune -o -path './.planning' -prune -o -path './.handoff' -prune -o -name '*.md' -type f -print | xargs -r uv run mdformat --check
 
-# what the Deploy workflow builds, without deploying (needs worker-build)
+# what tools/deploy.sh builds, without deploying (needs worker-build)
 cd-check: web-build
     cd worker && bun install --frozen-lockfile && bunx wrangler deploy --dry-run
 
