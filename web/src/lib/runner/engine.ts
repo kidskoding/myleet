@@ -2,9 +2,10 @@
 import type { PyodideAPI } from "pyodide";
 import BRIDGE from "./bridge.py?raw";
 import SPEED from "./speed.py?raw";
+import TRACE from "./trace.py?raw";
 import type { SpeedRaw } from "./speed";
 import type { Target } from "./targets/target";
-import type { Completion, Position, RunResult, Signature, TestResult } from "./types";
+import type { Completion, Position, RunResult, Signature, TestResult, Trace } from "./types";
 
 export const LIB_DIR = "/lib";
 const RUN_DIR = "/run";
@@ -102,6 +103,20 @@ def _myleet_speed_run(test_src, code_src):
             res = {"spec": None, "points": [], "error": repr(e)[:200]}
     return json.dumps(res)
 
+def _myleet_trace_test(test_src, code_src, name):
+    import _myleet_trace
+    d = _myleet_stage(test_src, code_src)
+    if d not in sys.path:
+        sys.path.insert(0, d)
+
+    def run():
+        test = getattr(importlib.import_module("test_problem"), name, None)
+        if test is None:
+            raise LookupError(f"no test named {name}")
+        test()
+
+    return _myleet_trace.trace_call(os.path.join(d, "solution.py"), code_src, run)
+
 def _myleet_script(code, line, col):
     import jedi
     return jedi.Script(code, path=${JSON.stringify(RUN_DIR + "/solution.py")}), line, col
@@ -133,6 +148,7 @@ export async function bootPython(py: PyodideAPI, lib: Record<string, string>): P
   py.FS.mkdirTree(LIB_DIR);
   py.FS.writeFile(`${LIB_DIR}/_myleet_bridge.py`, BRIDGE);
   py.FS.writeFile(`${LIB_DIR}/_myleet_speed.py`, SPEED);
+  py.FS.writeFile(`${LIB_DIR}/_myleet_trace.py`, TRACE);
   for (const [name, src] of Object.entries(lib)) {
     if (!/^[\w.-]+\.py$/.test(name)) throw new Error(`bad lib file name: ${name}`);
     py.FS.writeFile(`${LIB_DIR}/${name}`, src);
@@ -246,6 +262,40 @@ export function speedCheck(py: PyodideAPI, test: string, code: string, foreign?:
     bridge.destroy();
   }
   return JSON.parse(call(py, "_myleet_speed_run", test, foreign ? SHIM : code)) as SpeedRaw;
+}
+
+type RawTrace = Omit<Trace, "steps"> & { steps: (Omit<Trace["steps"][number], "f"> & { f: number[] })[] };
+
+/** trace.py interns each frame in the object table; steps name them by index. */
+export function expandFrames(t: RawTrace): Trace {
+  return { ...t, steps: t.steps.map((s) => ({ ...s, f: s.f.map((i) => t.objects[i] as Trace["steps"][number]["f"][number]) })) };
+}
+
+/**
+ * Records `code` one line at a time (`trace.py`). The blocks in `before` run first, untraced,
+ * the way a note's later examples build on its earlier ones. The caller owns the clock.
+ */
+export function traceBlock(py: PyodideAPI, code: string, before: string[] = []): Trace {
+  const mod = py.pyimport("_myleet_trace") as unknown as { trace_block(code: string, before: string): string; destroy(): void };
+  try {
+    return expandFrames(JSON.parse(mod.trace_block(code, JSON.stringify(before))) as RawTrace);
+  } finally {
+    mod.destroy();
+  }
+}
+
+/**
+ * Records the learner's `solution.py` while the test `name` from `test` runs. The test is a plain
+ * function, called directly rather than through pytest. Python solutions only.
+ */
+export function traceTest(py: PyodideAPI, test: string, code: string, name: string): Trace {
+  const bridge = py.pyimport("_myleet_bridge") as unknown as { configure(...a: unknown[]): void; destroy(): void };
+  try {
+    bridge.configure("", "null", null, null);
+  } finally {
+    bridge.destroy();
+  }
+  return expandFrames(JSON.parse(call(py, "_myleet_trace_test", test, code, name)) as RawTrace);
 }
 
 const jediLoaded = new WeakMap<PyodideAPI, Promise<unknown>>();

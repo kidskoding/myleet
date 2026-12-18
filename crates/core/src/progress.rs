@@ -37,6 +37,10 @@ pub mod kind {
     /// An interviewer follow-up answered after a clean pass (see `followup`): `id` and
     /// `result` (`right`, `missed` or `skipped`), on the passing attempt.
     pub const FOLLOW_UP: &str = "follow_up";
+    /// A "which pattern fits?" question answered in Learn: `problem` is the problem whose
+    /// prompt was shown, `result` is `right` or `missed`, and `picked` is the technique
+    /// title the learner chose. Not an attempt; it feeds recognition on the skill model.
+    pub const PATTERN_CHECK: &str = "pattern_check";
 }
 
 pub mod mode {

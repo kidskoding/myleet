@@ -54,9 +54,9 @@ impl App {
 
 #[event(fetch)]
 async fn fetch(mut req: Request, env: Env, _ctx: Context) -> Result<Response> {
-    let site = env.var("SITE_ORIGIN")?.to_string();
-    let app = App { env, site };
     let origin = req.headers().get("Origin")?;
+    let site = site_origin(&req, &env)?;
+    let app = App { env, site };
     let res = if req.method() == Method::Options {
         Response::empty().map(|r| r.with_status(204))
     } else {
@@ -73,6 +73,22 @@ async fn fetch(mut req: Request, env: Env, _ctx: Context) -> Result<Response> {
         cors(res.headers_mut(), &app.site)?;
     }
     Ok(res)
+}
+
+/// `SITE_ORIGIN`, except on a Preview, which serves at its own address.
+fn site_origin(req: &Request, env: &Env) -> Result<String> {
+    let site = env.var("SITE_ORIGIN")?.to_string();
+    if env.var("PREVIEW_DEMO").is_ok_and(|v| v.to_string() == "on") {
+        let here = req.url()?.origin().ascii_serialization();
+        let workers_dev = env
+            .var("LEGACY_ORIGIN")
+            .map(|v| v.to_string())
+            .unwrap_or_default();
+        if magic::is_preview(&here, &workers_dev) {
+            return Ok(here);
+        }
+    }
+    Ok(site)
 }
 
 async fn route(req: &mut Request, app: &App, origin: Option<&str>) -> Result<Response> {
@@ -620,11 +636,12 @@ fn find_interviews_on(app: &App) -> bool {
 
 fn demo_allowed(app: &App) -> bool {
     let preview = app.var("PREVIEW_DEMO").is_ok_and(|v| v == "on");
-    magic::demo_allowed(&app.site, email_configured(app), preview)
+    let workers_dev = app.var("LEGACY_ORIGIN").unwrap_or_default();
+    magic::demo_allowed(&app.site, email_configured(app), preview, &workers_dev)
 }
 
 /// `GET /api/auth/demo`: signs in as the seeded demo learner, or with `?as=new` as a brand-new
-/// learner with no history. Local dev and PR previews only (`magic::demo_allowed`).
+/// learner with no history. Local dev and Previews only (`magic::demo_allowed`).
 async fn auth_demo(req: &Request, app: &App) -> Result<Response> {
     if !demo_allowed(app) {
         return json_error("not found", 404);

@@ -493,6 +493,10 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 .result .nextwhy { flex-basis: 100%; color: var(--ink-3); font-size: var(--text-xs); margin: 0; }
 .result .guest-link { text-decoration: underline; text-underline-offset: 2px; }
 .result .acts .btn { min-width: 0; max-width: 100%; }
+/* After a miss, the reading that fits it: a quiet link under the buttons, not a third button. */
+.result .acts .reread { flex: 0 1 auto; height: auto; min-height: 0; padding: var(--space-1) 0; gap: 6px; color: var(--accent); font-size: var(--text-sm); font-weight: 600; white-space: normal; text-align: left; }
+.result .acts .reread:hover { background: none; text-decoration: underline; text-underline-offset: 3px; }
+.result .acts .reread .icon { flex: none; }
 .result .nx-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .result .txt > p, .result .txt > .followup, .result .acts > * { animation: wsx-fade-up var(--dur-base) var(--ease-out) both; animation-delay: calc(420ms + var(--n, 0) * 70ms); }
@@ -632,6 +636,7 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
   .result h2 { font-size: var(--text-lg); }
   .result { grid-template-columns: minmax(0, 1fr); grid-template-areas: "l" "t" "a"; gap: var(--space-3); left: var(--space-2); right: var(--space-2); bottom: var(--space-2); padding: var(--space-5); }
   .result .acts .btn { flex: 1; }
+  .result .acts .reread { flex: 0 1 auto; justify-content: flex-start; }
   .popover.confirm, .popover.settings-pop, .popover.drafts-pop { left: var(--space-2) !important; right: var(--space-2) !important; width: auto; }
   .statement { padding: var(--space-4) var(--space-4) var(--space-8); }
   .diff2 { grid-template-columns: 1fr; }
@@ -659,3 +664,30 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 /* The workspace skips components.css, so its LeetCode link lays out its own logo */
 .lc-link { display: inline-flex; align-items: center; gap: 0.4em; white-space: nowrap; }
 .lc-link .brand-ico { width: 16px; height: 16px; flex: none; }
+
+/* Step through a test (step-sheet.ts): the notes' viewer in a large dialog. */
+dialog.dlg.step-dlg { --dlg-w: 1180px; max-height: min(92dvh, 940px); margin-top: 4vh; overflow: hidden; }
+dialog.dlg.step-dlg[open] { display: flex; flex-direction: column; }
+.step-dlg-head { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5); border-bottom: 1px solid var(--line); }
+.step-dlg-title { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.step-dlg-head h2 { font-size: var(--text-md); }
+.step-dlg-call { margin: 0; font-size: var(--text-sm); color: var(--ink-2); overflow-wrap: anywhere; }
+.step-dlg-call code { font-family: var(--font-code); font-size: 0.875em; padding: 1px 5px; border-radius: var(--radius-xs); background: var(--surface-sunk); color: var(--ink); }
+.step-pick { min-width: 0; max-width: 22rem; height: 32px; padding: 0 var(--space-2); border: 1px solid var(--control-edge); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-family: var(--font-code); font-size: var(--text-sm); text-overflow: ellipsis; }
+.step-pick:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.step-dlg .step-slot { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.step-dlg .step-slot .stp:focus { outline: none; }
+/* The bar sticks to the dialog's bottom, never above a tab bar it covers. */
+body .step-dlg .stp .stp-bar { bottom: 0; }
+@media (max-width: 760px) {
+  /* A fixed height, so the header doesn't jump as steps add content. */
+  dialog.dlg.step-dlg { margin-top: auto; height: 92dvh; max-height: 92dvh; }
+  .step-dlg-head { flex-wrap: wrap; padding: var(--space-2) var(--space-2) var(--space-3) var(--space-4); }
+  .step-dlg-title { flex-basis: calc(100% - 52px); }
+  .tsum .grow { margin-left: 0; }
+  /* The controls sit at the bottom of the sheet, with the drawing taking the space between. */
+  .step-dlg .step-slot .stp:not(.wide) { min-height: 100%; grid-template-rows: auto 1fr auto; }
+  .step-pick { order: 3; flex: 1 0 100%; max-width: none; height: 40px; margin-right: var(--space-2); }
+}
+@media (pointer: coarse) { .step-pick { height: 44px; font-size: 16px; } }
+.tdetail .step-one { justify-self: start; margin: var(--space-1) 0 0 calc(-1 * var(--space-3)); }

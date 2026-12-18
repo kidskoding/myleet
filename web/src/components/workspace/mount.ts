@@ -674,6 +674,13 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
         allPass: green,
         onJump: (line) => editor.jumpTo(line),
         onNext: () => cycleProblem(1),
+        onStep:
+          lang === "python" && files
+            ? (name) => {
+                const test = files!.test;
+                void import("./step-sheet").then((m) => m.openStepSheet({ test, code, tests: r.tests, fails: lastFails, start: name, trace: (i) => runner.trace(i) }));
+              }
+            : undefined,
       }),
     );
     $(root, "[data-console]").textContent = r.output.trim() || "Nothing printed";
@@ -1016,6 +1023,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
         next,
         end?.extra ? h("a", { class: "btn btn-secondary", href: end.extra.href }, `One more: ${end.extra.title}`) : null,
         nx ? h("p", { class: "nextwhy", html: markCompanies(nx.reason, extras?.marks ?? {}).value }) : null,
+        !green && extras?.learn ? h("a", { class: "btn btn-ghost reread", href: extras.learn.href }, h("span", { html: icon("book-open", 16) }), extras.learn.text) : null,
         extras?.guest ? h("a", { class: "nextwhy guest-link", href: signupHref() }, "Create a free account to get a plan built around this") : null,
         files?.solution ? h("button", { class: "btn btn-secondary", onclick: () => (closeResult(), showSolution("diff")) }, "Compare with reference") : null,
         green && mode !== "drill" && leetcodeSlug(meta.url) ? h("button", { class: "btn btn-ghost", type: "button", "data-submit-lc": "", onclick: submitOnLeetcode }, h("span", { html: brandIcon("leetcode", 16) }), "Submit on LeetCode too") : null,
@@ -1981,7 +1989,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       const active = document.activeElement as HTMLElement | null;
       const inEditor = !!active?.closest(".cm-editor");
       const inField = !inEditor && !!active && (active.isContentEditable || (/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) && (active as HTMLInputElement).type !== "checkbox"));
-      if (root.querySelector(".scrim")) return;
+      if (root.querySelector(".scrim") || document.querySelector("dialog.step-dlg[open]")) return;
       const ctx = { mac, inEditor, inField, inCustomField: !!active?.hasAttribute("data-custom-field") };
       const a = actionFor(e, ctx) ?? chord(e, ctx, performance.now());
       if (!a) return;

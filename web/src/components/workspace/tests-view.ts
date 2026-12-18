@@ -116,7 +116,7 @@ export function agoText(ranAt: number, now = Date.now()): string {
   return `ran ${m} min ago`;
 }
 
-function failureDetail(f: Failure): HTMLElement {
+function failureDetail(f: Failure, step: HTMLElement | null = null): HTMLElement {
   return h(
     "div",
     { class: "tdetail" },
@@ -125,6 +125,7 @@ function failureDetail(f: Failure): HTMLElement {
     f.got !== null ? [h("span", { class: "k" }, "Got"), h("pre", { class: "got" }, f.got)] : null,
     f.error ? [h("span", { class: "k" }, "Error"), h("pre", { class: "got" }, f.error)] : null,
     f.printed ? [h("span", { class: "k" }, "Printed"), h("pre", {}, f.printed)] : null,
+    step,
   );
 }
 
@@ -147,7 +148,16 @@ export function speedRow(v: SpeedVerdict | "checking"): HTMLElement {
 export function renderResults(
   r: RunResult,
   fails: Failure[],
-  o: { ranAt: number; submit: boolean; cases: CaseRow[]; onJump(line: number): void; onNext(): void; allPass: boolean },
+  o: {
+    ranAt: number;
+    submit: boolean;
+    cases: CaseRow[];
+    onJump(line: number): void;
+    onNext(): void;
+    allPass: boolean;
+    /** Opens the step-through viewer on a test (Python only); the first failing one without a name. */
+    onStep?: ((test?: string) => void) | undefined;
+  },
 ): HTMLElement {
   if (r.timedOut) {
     const slow = stoppedOnLargeInput(r);
@@ -204,14 +214,24 @@ export function renderResults(
   const failing = r.tests.filter((t) => t.outcome !== "passed");
   const passing = r.tests.filter((t) => t.outcome === "passed");
   const ms = `${Math.round(r.durationMs)} ms`;
+  const stepBtn = (test?: string) =>
+    o.onStep
+      ? h(
+          "button",
+          { class: `btn btn-ghost btn-sm${test ? " step-one" : " grow"}`, type: "button", onclick: (e: Event) => (e.preventDefault(), o.onStep?.(test)) },
+          h("span", { html: icon("play", 14, "icon-sm") }),
+          test ? "Step through this test" : "Step through",
+        )
+      : null;
   const head = green
-    ? h("div", { class: "tsum ok", role: "status" }, h("span", { class: "big" }, `All ${r.total} passed`), h("span", { class: "muted", "data-ago": o.ranAt }, ms))
+    ? h("div", { class: "tsum ok", role: "status" }, h("span", { class: "big" }, `All ${r.total} passed`), h("span", { class: "muted", "data-ago": o.ranAt }, ms), stepBtn())
     : h(
         "div",
         { class: "tsum bad", role: "status" },
         h("span", { class: "big" }, r.notStarted ? "Not started yet" : `${r.passed} of ${r.total} passed`),
         h("span", { class: "muted", "data-ago": o.ranAt }, r.notStarted ? "Every test hit NotImplementedError. Replace the raise with your code" : `${agoText(o.ranAt)}, ${ms}`),
-        r.notStarted ? null : h("button", { class: "btn btn-ghost btn-sm grow", onclick: o.onNext }, "Next failure ", h("kbd", {}, "F8")),
+        r.notStarted ? null : stepBtn(),
+        r.notStarted ? null : h("button", { class: `btn btn-ghost btn-sm${o.onStep ? "" : " grow"}`, onclick: o.onNext }, "Next failure ", h("kbd", {}, "F8")),
       );
 
   const rows: HTMLElement[] = [];
@@ -227,7 +247,7 @@ export function renderResults(
         h("span", { class: "tname", title: t.name }, t.name),
         h("span", { class: "tms" }, f?.line ? h("button", { onclick: (e: Event) => (e.preventDefault(), o.onJump(f.line!)), "aria-label": `Jump to line ${f.line}` }, `Line ${f.line}`) : ""),
       ),
-      f ? failureDetail(f) : h("div", { class: "tdetail" }, h("pre", {}, t.message || t.detail)),
+      f ? failureDetail(f, r.notStarted ? null : stepBtn(t.name)) : h("div", { class: "tdetail" }, h("pre", {}, t.message || t.detail), r.notStarted ? null : stepBtn(t.name)),
     );
     rows.push(h("li", {}, det));
   });

@@ -229,7 +229,8 @@ export type EventKind =
   | "leetcode_disconnected"
   | "mock_done"
   | "pattern_drill"
-  | "follow_up";
+  | "follow_up"
+  | "pattern_check";
 export type Mode = "practice" | "drill" | "interview" | "placement" | "checkpoint" | "leetcode";
 
 // Planner and skills shapes: crates/wasm README, "Planner and skills".
@@ -541,6 +542,8 @@ export interface Skill {
   /** A first read (1-3 attempts) with a cause: "Early sign". */
   watch: boolean;
   diagnosis: string;
+  /** "Which pattern fits?" answers; `open_miss` stays until a right answer or a clean pass. */
+  checks: { right: number; missed: number; open_miss: { problem: string; title: string; picked: string } | null };
   history: SkillAttempt[];
   clean_per_week: number[];
   technique_number: number;

@@ -7,11 +7,15 @@ import { loadCatalog, type LoadedCatalog } from "../lib/catalog";
 import { sentenceCase } from "../lib/display";
 import { keep, pstatus, statusTag, tally, textHit, touched, type FilterMode, type Tally } from "../lib/learn";
 import { planSettings, readPrefs } from "../lib/prefs";
-import { readEvents } from "../lib/progress";
+import { currentStep, lessonPath, pathLine, type CheckRecord, type Step } from "../lib/lesson-path";
+import { hasCheck, checkEvent, checkQuestions, type CheckQuestion } from "../lib/pattern-check";
+import { appendEvent, readEvents } from "../lib/progress";
 import { moduleHref, noteHref, problemHref } from "../lib/routes";
+import { midSentence } from "../lib/schedule";
 import { recordStats } from "../lib/streak";
-import { loadTrainer } from "../lib/trainer";
-import type { Module, State, Technique } from "../lib/types";
+import { loadTrainer, type TrainerApi } from "../lib/trainer";
+import type { Module, Plan, State, Technique } from "../lib/types";
+import { upNext } from "../lib/up-next";
 import { bar, diff, queueRow, tag } from "../lib/ui/bits";
 import { html, raw, render, type SafeHtml } from "../lib/ui/html";
 import { icon } from "../lib/ui/icons";
@@ -28,6 +32,8 @@ interface Ctx {
   now: number;
   reads: Record<string, ReadState>;
   minutes: Record<string, number>;
+  /** Pattern-check answers per technique, by "module/technique"; signed in only. */
+  checks: Map<string, CheckRecord>;
 }
 
 let ctx: Ctx | null = null;
@@ -55,6 +61,34 @@ function writeJson(key: string, v: unknown): void {
 const idsOf = (c: Ctx, t: Technique): string[] => t.problems.map((i) => c.cat.catalog.problems[i]?.id ?? "").filter(Boolean);
 const moduleIds = (c: Ctx, m: Module): string[] => m.techniques.flatMap((t) => idsOf(c, t));
 const weakKey = (m: Module, t: Technique) => `${m.id}/${t.id}`;
+
+/** Techniques the module's pattern check can ask about: some are all giveaways by title. */
+const checkable = new Map<string, boolean>();
+function canCheck(c: Ctx, m: Module, t: Technique): boolean {
+  const k = weakKey(m, t);
+  let v = checkable.get(k);
+  if (v === undefined) {
+    v = hasCheck(m) && checkQuestions(c.cat.catalog, m.id, { seed: 0, focus: t.id, count: 1 })[0]?.technique === t.id;
+    checkable.set(k, v);
+  }
+  return v;
+}
+
+const pathOf = (c: Ctx, m: Module, t: Technique): Step[] =>
+  lessonPath({ catalog: c.cat.catalog, module: m, technique: t, states: c.states, reads: c.reads, minutes: c.minutes, check: c.checks.get(weakKey(m, t)) ?? null, checkable: canCheck(c, m, t), now: c.now, guest: !signedIn() });
+
+const STEP_STATE: Record<Step["state"], string> = { done: "Done", current: "Next", todo: "To do" };
+
+/** The technique as a lesson: note, pattern check, warm-up, core problems. */
+function lessonSteps(c: Ctx, m: Module, t: Technique): SafeHtml {
+  const steps = pathOf(c, m, t);
+  if (!steps.length) return html``;
+  return html`<ol class="lpath" aria-label="Lesson path for ${sentenceCase(t.title)}">${steps.map(
+    (s) => html`<li class="lp-step is-${s.state}${s.missed ? " is-missed" : ""}" data-step="${s.kind}"><a href="${s.href}"${s.state === "current" ? raw(' aria-current="step"') : ""}>
+      <span class="lp-node" aria-hidden="true">${s.state === "done" ? icon("check") : s.missed ? icon("rotate-ccw") : ""}</span>
+      <span class="lp-txt"><span class="lp-label">${s.label}<span class="visually-hidden">, ${STEP_STATE[s.state].toLowerCase()}</span></span><span class="lp-detail">${s.detail}</span></span></a></li>`,
+  )}</ol>${signedIn() ? "" : html`<p class="lp-guest">Sign in to keep your place on this path</p>`}`;
+}
 
 function matching(c: Ctx, m: Module, t: Technique): string[] {
   const weak = c.weak.has(weakKey(m, t));
@@ -114,24 +148,26 @@ function noteLine(c: Ctx, t: Technique): SafeHtml {
   return html`<div class="note">${icon("book-open")}<a href="${noteHref(t.note)}" data-tech-note>${title}</a>${c.minutes[t.note] ? `${c.minutes[t.note]} min` : ""}${read ? `, ${read}` : ""}</div>`;
 }
 
-function techBlock(c: Ctx, m: Module, t: Technique, open: boolean): SafeHtml {
+function techBlock(c: Ctx, m: Module, t: Technique, open: boolean, path: boolean): SafeHtml {
   const all = idsOf(c, t);
   const ids = filtering() ? matching(c, m, t) : all;
   const tl = tally(all, c.states, c.now);
   const title = sentenceCase(t.title);
   if (!open) {
     const noteTitle = t.note ? c.cat.catalog.modules.flatMap((x) => x.notes).find((n) => n.path === t.note)?.title : null;
+    const sub = path && signedIn() ? pathLine(pathOf(c, m, t)) : `${all.length} problems${noteTitle ? `, note: ${noteTitle}` : ""}`;
     return html`<button class="tech-collapsed" type="button" aria-expanded="false" data-tech="${t.id}" data-tech-mod="${m.id}">
-      <span><strong>${title}</strong><span class="t">${all.length} problems${noteTitle ? `, note: ${noteTitle}` : ""}</span></span>
+      <span><strong>${title}</strong><span class="t">${sub}</span></span>
       <span class="tbar">${railBar(tl, railLabel(tl))}</span><span class="k">${tl.mastered} mastered, ${tl.climbing} leveling up</span></button>`;
   }
   const hid = `t-${m.id}-${t.id}`;
   return html`<section class="tech" aria-labelledby="${hid}" data-tech-open="${t.id}">
     <div class="tech-head">
-      <div><h3 id="${hid}">${title}</h3>${noteLine(c, t)}</div>
+      <div><h3 id="${hid}">${title}</h3>${path ? "" : noteLine(c, t)}</div>
       <div class="tbar">${railBar(tl, railLabel(tl))}<div class="mini">${tl.mastered} mastered, ${tl.climbing} leveling up of ${tl.total}</div></div>
       <button class="btn btn-ghost btn-sm" type="button" data-tech="${t.id}" data-tech-mod="${m.id}" aria-expanded="true">Collapse</button>
     </div>
+    ${path && !filtering() ? lessonSteps(c, m, t) : ""}
     ${ids.length ? html`<ol class="queue">${ids.map((id) => problemRow(c, id))}</ol>` : html`<p class="tech-empty">No problems here match the filter</p>`}
   </section>`;
 }
@@ -151,11 +187,11 @@ function openTechs(c: Ctx, m: Module): Set<string> {
   return new Set(t ? [t.id] : []);
 }
 
-function techList(c: Ctx, m: Module): SafeHtml {
+function techList(c: Ctx, m: Module, path = false): SafeHtml {
   const open = openTechs(c, m);
   const techs = filtering() ? m.techniques.filter((t) => matching(c, m, t).length > 0) : m.techniques;
   // A text filter opens every technique with a match.
-  return html`${techs.map((t) => techBlock(c, m, t, open.has(t.id) || query.trim() !== ""))}`;
+  return html`${techs.map((t) => techBlock(c, m, t, open.has(t.id) || query.trim() !== "", path))}`;
 }
 
 function toggleTech(modId: string, techId: string): void {
@@ -288,7 +324,7 @@ function renderModulePage(c: Ctx): void {
   const techs = $("[data-techs]");
   if (techs) {
     techs.removeAttribute("aria-busy");
-    render(techs, techList(c, m));
+    render(techs, techList(c, m, true));
   }
   for (const a of $$<HTMLAnchorElement>(".notes-list a[data-note]")) {
     const r = c.reads[a.dataset["note"] ?? ""];
@@ -302,26 +338,130 @@ function renderModulePage(c: Ctx): void {
   render($("[data-next]"), nextPanel(c, m));
 }
 
-function nextPanel(c: Ctx, m: Module): SafeHtml {
-  const unread = m.notes.find((n) => !c.reads[n.path]?.read);
-  const tech = (unread && m.techniques.find((t) => t.note === unread.path)) ?? m.techniques.find((t) => idsOf(c, t).some((id) => pstatus(c.states[id]) === "unseen"));
-  const due = moduleIds(c, m).find((id) => statusTag(c.states[id], c.now)?.[0] === "due");
-  const fresh = (tech ? idsOf(c, tech) : moduleIds(c, m)).filter((id) => pstatus(c.states[id]) === "unseen");
-  const practice = due ?? fresh[0] ?? null;
-  const pTitle = practice ? c.cat.byId.get(practice)?.title : null;
-  const head = html`<h2 id="nx">Next in this module</h2>`;
-  if (unread) {
-    const r = c.reads[unread.path];
-    const started = !!r && r.pct > 0.02;
-    const line = `${started ? "Finish" : "Read"} “${unread.title}”${fresh.length ? `, then the ${fresh.length === 1 ? "problem" : `${Math.min(fresh.length, 3)} ${tech ? sentenceCase(tech.title).toLowerCase() : ""} problems`} you haven't started` : "."}`;
-    return html`${head}<p class="text-small text-secondary" style="margin-top:var(--space-2)">${line}</p>
-      <a class="btn btn-primary btn-block" style="margin-top:var(--space-4)" href="${noteHref(unread.path)}">${started ? "Continue reading" : "Start reading"}</a>
-      ${practice ? html`<a class="btn btn-ghost btn-block" style="margin-top:var(--space-2)" href="${problemHref(practice)}">Practice ${pTitle ?? practice}</a>` : ""}`;
+/** What the panel says for a technique's current step, and the label of its button. */
+function stepCopy(c: Ctx, t: Technique, s: Step, steps: Step[]): { line: string; button: string } {
+  const tech = midSentence(t.title);
+  const noteTitle = c.cat.catalog.modules.flatMap((x) => x.notes).find((n) => n.path === t.note)?.title ?? "the note";
+  const titleOf = (href: string) => c.cat.byId.get(href.replace(/^\/p\//, "").split(/[?#]/)[0] ?? "")?.title ?? "it";
+  switch (s.kind) {
+    case "note":
+      if (s.missed || steps.some((x) => x.kind === "check" && x.missed)) return { line: `You missed a ${tech} problem in a pattern check, so read “${noteTitle}”${s.missed ? " again" : ""} before the next one`, button: s.missed ? "Read it again" : "Start reading" };
+      if (s.detail.endsWith("% read")) return { line: `Finish “${noteTitle}”, the note for ${tech}`, button: "Continue reading" };
+      return { line: `${sentenceCase(t.title)} begins with its note, “${noteTitle}”`, button: "Start reading" };
+    case "check":
+      return { line: `Check that you can tell ${tech} problems apart from this module's other patterns`, button: "Spot the pattern" };
+    case "warmup":
+      if (s.detail === "Due for review") return { line: `Your ${tech} warm-up, ${titleOf(s.href)}, is due for review`, button: `Review ${titleOf(s.href)}` };
+      return { line: `Warm up on ${titleOf(s.href)}, the first ${tech} problem`, button: `Practice ${titleOf(s.href)}` };
+    case "core":
+      if (s.count?.due) return { line: `${s.count.due === 1 ? "A review" : `${s.count.due} reviews`} in ${tech} ${s.count.due === 1 ? "is" : "are"} due`, button: `Review ${titleOf(s.href)}` };
+      if (s.count?.passed) return { line: `Keep going with ${tech}. You've passed ${s.count.passed} of ${s.count.total} core problems`, button: `Practice ${titleOf(s.href)}` };
+      return { line: `Move on to the core ${tech} problems`, button: `Practice ${titleOf(s.href)}` };
   }
-  if (practice)
-    return html`${head}<p class="text-small text-secondary" style="margin-top:var(--space-2)">${due ? "A review here is due" : "Every note in this module is read. Keep going with the problems"}</p>
-      <a class="btn btn-primary btn-block" style="margin-top:var(--space-4)" href="${problemHref(practice)}">Practice ${pTitle ?? practice}</a>`;
-  return html`${head}<p class="text-small text-secondary" style="margin-top:var(--space-2)">You have read every note and started every problem. Upcoming reviews will appear on Today</p>`;
+}
+
+function nextPanel(c: Ctx, m: Module): SafeHtml {
+  const head = html`<h2 id="nx">Next in this module</h2>`;
+  const due = moduleIds(c, m).find((id) => statusTag(c.states[id], c.now)?.[0] === "due");
+  const dueTitle = due ? (c.cat.byId.get(due)?.title ?? due) : null;
+  // The technique the page opened first, then the rest in module order. Signed out, nothing is
+  // done, so the panel starts at the top.
+  const open = openTechs(c, m);
+  const order = [...m.techniques.filter((t) => open.has(t.id)), ...m.techniques.filter((t) => !open.has(t.id))];
+  for (const t of signedIn() ? order : m.techniques.slice(0, 1)) {
+    const steps = pathOf(c, m, t);
+    const s = signedIn() ? currentStep(steps) : (steps[0] ?? null);
+    if (!s) continue;
+    const { line, button } = stepCopy(c, t, s, steps);
+    return html`${head}<p class="text-small text-secondary" style="margin-top:var(--space-2)">${line}</p>
+      <a class="btn btn-primary btn-block" style="margin-top:var(--space-4)" href="${s.href}">${button}</a>
+      ${due && problemHref(due) !== s.href ? html`<a class="btn btn-ghost btn-block" style="margin-top:var(--space-2)" href="${problemHref(due)}">Review ${dueTitle}</a>` : ""}`;
+  }
+  if (due)
+    return html`${head}<p class="text-small text-secondary" style="margin-top:var(--space-2)">Every lesson here is done, and a review is due</p>
+      <a class="btn btn-primary btn-block" style="margin-top:var(--space-4)" href="${problemHref(due)}">Review ${dueTitle}</a>`;
+  return html`${head}<p class="text-small text-secondary" style="margin-top:var(--space-2)">You have finished every lesson in this module. Upcoming reviews will appear on Today</p>`;
+}
+
+let unmountUpNext: (() => void) | null = null;
+let unmountCheck: (() => void) | null = null;
+
+/** "Spot the pattern" under the module's techniques, mounted once per page so a progress reload can't reset a round. */
+async function showCheck(c: Ctx, t: TrainerApi): Promise<void> {
+  const el = $("[data-check]");
+  const m = c.cat.catalog.modules.find((x) => x.id === $("[data-learn='module']")?.dataset["module"]);
+  if (!el || !m || el.dataset["mounted"]) return;
+  if (!hasCheck(m)) {
+    el.hidden = true;
+    return;
+  }
+  el.dataset["mounted"] = "1";
+  const { mountPatternCheck } = await import("../components/learn/PatternCheck");
+  const focus = new URLSearchParams(location.search).get("check");
+  const signed = signedIn();
+  unmountCheck?.();
+  unmountCheck = mountPatternCheck(el, {
+    catalog: c.cat.catalog,
+    module: m,
+    problems: c.cat.byId,
+    started: (id) => pstatus(c.states[id]) !== "unseen",
+    focus,
+    signedIn: signed,
+    record: async (q: CheckQuestion, picked: string) => {
+      // Signed out, Learn keeps no progress, so the answer only shows on screen.
+      if (!signed) return;
+      await appendEvent(checkEvent(t, q, picked));
+      // The lesson path above follows the answer without a reload.
+      const cur = ctx ?? c;
+      const k = `${m.id}/${q.technique}`;
+      const was = cur.checks.get(k) ?? { right: 0, missed: 0, open: false };
+      const right = picked === q.answer;
+      cur.checks.set(k, right ? { ...was, right: was.right + 1, open: false } : { ...was, missed: was.missed + 1, open: true });
+      renderModulePage(cur);
+    },
+  });
+  // The section mounts after the page arrives, so a #check link has nothing to land on until now.
+  if (location.hash === "#check") {
+    requestAnimationFrame(() => {
+      const sec = el.querySelector<HTMLElement>("#check:not([hidden])");
+      if (!sec) return;
+      sec.scrollIntoView({ block: "start" });
+      sec.querySelector<HTMLElement>("h3")?.focus({ preventScroll: true });
+    });
+  }
+}
+
+document.addEventListener("astro:before-swap", () => {
+  unmountCheck?.();
+  unmountCheck = null;
+});
+
+/** The lesson the plan needs next, at the top of the map. */
+async function showUpNext(c: Ctx, plan: Plan | null): Promise<void> {
+  const el = $("[data-upnext]");
+  if (!el) return;
+  const up = upNext({ catalog: c.cat.catalog, plan, next: signedIn() ? c.next : null, reads: c.reads, signedIn: signedIn(), fresh: !Object.keys(c.states).length, started: (id) => pstatus(c.states[id]) !== "unseen" });
+  if (!up) {
+    el.hidden = true;
+    $("[data-start]")?.removeAttribute("hidden");
+    return;
+  }
+  const { mountUpNext } = await import("../components/learn/UpNext");
+  unmountUpNext?.();
+  const d = new Date(c.now);
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  unmountUpNext = mountUpNext(el, {
+    up,
+    minutes: c.minutes[up.note.path] ?? 10,
+    today,
+    problems: c.cat.byId,
+    modIndex: up.module ? c.cat.catalog.modules.indexOf(up.module) : null,
+    noteMinutes: c.minutes,
+  });
+  el.hidden = false;
+  // A start-here note on the card lists the ones after it, so the row below would repeat them.
+  const start = $("[data-start]");
+  if (start) start.hidden = !up.module;
 }
 
 async function load(): Promise<void> {
@@ -334,10 +474,14 @@ async function load(): Promise<void> {
     const now = Date.now();
     const states = events.trim() ? t.states(events) : {};
     let weak = new Set<string>();
+    const checks = new Map<string, CheckRecord>();
     let next: string | null = null;
     if (events.trim()) {
       try {
-        weak = new Set(t.skills(events, planSettings()).techniques.filter((s) => s.weak).map((s) => `${s.module}/${s.technique}`));
+        const skills = t.skills(events, planSettings()).techniques;
+        weak = new Set(skills.filter((s) => s.weak).map((s) => `${s.module}/${s.technique}`));
+        if (signedIn())
+          for (const s of skills) if (s.checks) checks.set(`${s.module}/${s.technique}`, { right: s.checks.right, missed: s.checks.missed, open: !!s.checks.open_miss });
       } catch {
         // Weak spots need the skill model; without it the Weak filter is just empty.
       }
@@ -348,12 +492,24 @@ async function load(): Promise<void> {
     } catch {
       next = null;
     }
-    ctx = { cat, states, weak, next, now, reads: signedIn() ? allReads() : {}, minutes };
+    let plan: Plan | null = null;
+    if (events.trim())
+      try {
+        plan = t.plan(events, planSettings(), { now });
+      } catch {
+        plan = null;
+      }
+    ctx = { cat, states, weak, next, now, reads: signedIn() ? allReads() : {}, minutes, checks };
+    if (root.dataset["learn"] === "map") void showUpNext(ctx, plan);
     $("[data-error]")?.setAttribute("hidden", "");
     if (root.dataset["learn"] === "map") renderMap(ctx);
-    else renderModulePage(ctx);
+    else {
+      renderModulePage(ctx);
+      void showCheck(ctx, t);
+    }
   } catch {
     $("[data-error]")?.removeAttribute("hidden");
+    $("[data-upnext]")?.setAttribute("hidden", "");
   }
 }
 
@@ -423,6 +579,8 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && a.matches("[data-filter]")) a.blur();
     return;
   }
+  // The pattern check and the Up next viewer own their keys (1 to 4, k, arrows).
+  if ((e.target as Element | null)?.closest?.("[data-check], [data-upnext]")) return;
   const el = focused();
   const modId = el?.closest<HTMLElement>("[data-module]")?.dataset["module"];
   const map = !!$("[data-learn='map']");

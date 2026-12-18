@@ -236,6 +236,26 @@ pub struct Evidence {
     pub forgot: u32,
 }
 
+/// "Which pattern fits?" answers for a technique: recognition, kept apart from mastery,
+/// which only coding attempts move.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Recognition {
+    pub right: u32,
+    pub missed: u32,
+    /// The latest miss, while nothing since shows the pattern is fixed: neither a right
+    /// answer on this technique nor a clean pass of one of its problems.
+    pub open_miss: Option<Miss>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Miss {
+    /// Index into `Catalog::problems`: the problem whose prompt was shown.
+    pub problem: usize,
+    /// The technique title the learner picked instead.
+    pub picked: String,
+    pub at: Timestamp,
+}
+
 #[derive(Debug, Clone)]
 pub struct Skill {
     pub module: usize,
@@ -258,6 +278,7 @@ pub struct Skill {
     pub history: Vec<AttemptMark>,
     /// Clean passes per week, oldest first, the last entry being the current 7 days.
     pub clean_per_week: [u32; WEEKS],
+    pub checks: Recognition,
     /// Plain-words reading of the evidence (copy rules in the skills design).
     pub diagnosis: String,
 }
@@ -505,6 +526,25 @@ pub fn assess(
             });
     }
 
+    let mut checks: HashMap<(usize, usize), Recognition> = HashMap::new();
+    for e in events.iter().filter(|e| e.kind == kind::PATTERN_CHECK) {
+        let Some(p) = c.problem(&e.problem) else {
+            continue;
+        };
+        let r = checks.entry((p.module, p.technique)).or_default();
+        if e.data.get("result").map(String::as_str) == Some("right") {
+            r.right += 1;
+            r.open_miss = None;
+        } else {
+            r.missed += 1;
+            r.open_miss = Some(Miss {
+                problem: p.order,
+                picked: e.data.get("picked").cloned().unwrap_or_default(),
+                at: e.time,
+            });
+        }
+    }
+
     let today = local_day(now, tz);
     let mut report = Report {
         steer: mistakes::profile(events, now).steer().cloned(),
@@ -514,7 +554,16 @@ pub fn assess(
         let (mut w_sum, mut m_sum) = (0.0, 0.0);
         for (ti, t) in m.techniques.iter().enumerate() {
             let scored = by_tech.remove(&(mi, ti)).unwrap_or_default();
-            let mut skill = build(c, (mi, ti), &t.problems, &scored, states, today);
+            let mut r = checks.remove(&(mi, ti)).unwrap_or_default();
+            // Solving one of its problems after the miss shows the pattern landed, even with a hint.
+            if let Some(m) = &r.open_miss
+                && scored
+                    .iter()
+                    .any(|x| x.a.outcome == Outcome::Pass && x.a.end > Some(m.at))
+            {
+                r.open_miss = None;
+            }
+            let mut skill = build(c, (mi, ti), &t.problems, &scored, states, today, r);
             let steer = report.steer.as_ref();
             if let Some(h) = steer {
                 lean_toward(&mut skill.unseen, |&i| &c.problems()[i], h);
@@ -572,6 +621,7 @@ fn build(
     scored: &[Scored],
     states: &HashMap<String, State>,
     today: Date,
+    checks: Recognition,
 ) -> Skill {
     let mut e = Evidence::default();
     let mut tally: HashMap<Cause, f64> = HashMap::new();
@@ -700,6 +750,7 @@ fn build(
         recent,
         history,
         clean_per_week,
+        checks,
         diagnosis: String::new(),
     };
     skill.diagnosis = diagnosis(c, &skill);
@@ -768,7 +819,12 @@ pub fn mid_sentence(title: &str) -> String {
     };
     title
         .split(' ')
-        .map(|w| w.split('-').map(word).collect::<Vec<_>>().join("-"))
+        .map(|w| {
+            w.split('-')
+                .map(|x| x.split('/').map(word).collect::<Vec<_>>().join("/"))
+                .collect::<Vec<_>>()
+                .join("-")
+        })
         .collect::<Vec<_>>()
         .join(" ")
 }
@@ -785,9 +841,13 @@ fn mid_sentence_keeps_acronyms_and_names() {
         ("GCD And LCM", "GCD and LCM"),
         ("Kadane", "Kadane"),
         ("Root-To-Leaf Paths", "root-to-leaf paths"),
+        ("Window Max/Min", "window max/min"),
     ] {
         assert_eq!(mid_sentence(a), b);
     }
+    assert_eq!(with_article("in-place mutation"), "an in-place mutation");
+    assert_eq!(with_article("union find"), "a union find");
+    assert_eq!(with_article("1D DP"), "a 1D DP");
 }
 
 /// "2 of your 3 tries so far were clean", worded right for one attempt or all of them.
@@ -803,8 +863,9 @@ fn clean_share(clean: u32, attempts: u32) -> String {
 /// The plain-words reading of a technique: counts first, then the cause, then what was right.
 pub fn diagnosis(c: &Catalog, s: &Skill) -> String {
     let e = &s.evidence;
+    let spotted = recognition_line(s);
     if e.attempts == 0 {
-        return String::new();
+        return spotted.trim().trim_end_matches('.').to_string();
     }
     // The technique's name heads the card this sits under, so the sentences say "this".
     let n = e.attempts;
@@ -862,9 +923,31 @@ pub fn diagnosis(c: &Catalog, s: &Skill) -> String {
             s.recent
         );
     }
+    out += &spotted;
     // UI copy never ends a block with a period.
     out.truncate(out.trim_end_matches('.').len());
     out
+}
+
+/// "a sliding window", "an in-place mutation". Titles starting with "u" read "you"
+/// ("union find"), so only a, e, i and o take "an".
+pub fn with_article(noun: &str) -> String {
+    let an = noun.chars().next().is_some_and(|c| "aeioAEIO".contains(c));
+    format!("{} {noun}", if an { "an" } else { "a" })
+}
+
+/// " In pattern checks, you spotted this 3 of 4 times.", or "" with no checks.
+fn recognition_line(s: &Skill) -> String {
+    let r = &s.checks;
+    let n = r.right + r.missed;
+    match (n, r.right) {
+        (0, _) => String::new(),
+        (1, 1) => " You spotted this pattern in your only pattern check so far.".into(),
+        (1, _) => " You missed this pattern in your only pattern check so far.".into(),
+        (n, k) if k == n => format!(" You spotted this pattern in all {n} of your pattern checks."),
+        (n, 0) => format!(" You didn't spot this pattern in any of your {n} pattern checks."),
+        (n, k) => format!(" You spotted this pattern in {k} of your {n} pattern checks."),
+    }
 }
 
 const NOTE_MINUTES: u32 = 10;
@@ -887,6 +970,28 @@ fn actions(
         minutes: mins(target_of(p)).max(5) as u32,
     };
     let mut out = Vec::new();
+    let reread = |reason: String| Action {
+        kind: ActionKind::ReadNote,
+        problem: None,
+        note: note.map(|p| p.to_string_lossy().replace('\\', "/")),
+        reason,
+        title: format!("Re-read the {} note", mid_sentence(tech)),
+        minutes: NOTE_MINUTES,
+    };
+    let coding_cause = matches!(s.cause, Some(Cause::CantStart | Cause::WrongApproach));
+    if let (Some(m), Some(_), false) = (&s.checks.open_miss, note, coding_cause) {
+        let p = &c.problems()[m.problem];
+        let picked = if m.picked.is_empty() {
+            "another pattern".to_string()
+        } else {
+            mid_sentence(&m.picked)
+        };
+        out.push(reread(format!(
+            "In a pattern check you picked {picked} for {}, but it's {} problem, so the note is worth a read before the next one",
+            p.title,
+            with_article(&mid_sentence(tech))
+        )));
+    }
     match s.cause {
         Some(cause @ (Cause::CantStart | Cause::WrongApproach)) => {
             if let Some(path) = note {
@@ -1200,6 +1305,97 @@ mod tests {
         );
         assert_eq!(s.actions[0].kind, ActionKind::Next);
         assert!(!s.weak());
+    }
+
+    fn check(t: Timestamp, p: &str, result: &str) -> Event {
+        let mut e = ev(t, kind::PATTERN_CHECK, p, "", &[("result", result)]);
+        if result == "missed" {
+            e.data.insert("picked".into(), "Sliding Window".into());
+        }
+        e
+    }
+
+    #[test]
+    fn a_missed_pattern_check_puts_the_note_first_until_it_lands() {
+        let (c, r) = report(&[check(at(1, 10), "p-one", "missed")], at(2, 12));
+        let s = one(&r);
+        assert_eq!((s.checks.right, s.checks.missed), (0, 1));
+        assert_eq!(s.actions[0].kind, ActionKind::ReadNote);
+        assert!(s.actions[0].note.is_some());
+        let title = &c.problem("p-one").unwrap().title;
+        assert!(
+            s.actions[0].reason.starts_with(&format!(
+                "In a pattern check you picked sliding window for {title}, but it's a"
+            )),
+            "{}",
+            s.actions[0].reason
+        );
+        assert!(!s.actions[0].reason.ends_with('.'));
+        // Recognition is not mastery: a check alone moves neither.
+        assert_eq!((s.mastery, s.evidence.attempts), (0.0, 0));
+        assert_eq!(
+            s.diagnosis,
+            "You missed this pattern in your only pattern check so far"
+        );
+
+        // A right answer later closes the miss.
+        let events = [
+            check(at(1, 10), "p-one", "missed"),
+            check(at(1, 11), "p-two", "right"),
+        ];
+        let (_, r) = report(&events, at(2, 12));
+        let s = one(&r);
+        assert_eq!(s.checks.open_miss, None);
+        assert_eq!(s.actions[0].kind, ActionKind::Next);
+        assert_eq!(
+            s.diagnosis,
+            "You spotted this pattern in 1 of your 2 pattern checks"
+        );
+
+        // So does a pass of one of its problems, even one that took a hint.
+        let events = [
+            vec![check(at(1, 10), "p-one", "missed")],
+            att(
+                "p-one",
+                "a1",
+                at(1, 11),
+                &[(5, kind::TEST_RUN, RUN8), (6, kind::PASSED, &[])],
+            ),
+        ]
+        .concat();
+        let (_, r) = report(&events, at(2, 12));
+        let s = one(&r);
+        assert_eq!(s.checks.open_miss, None);
+        assert_ne!(s.actions[0].kind, ActionKind::ReadNote);
+        assert!(
+            s.diagnosis
+                .ends_with("You missed this pattern in your only pattern check so far"),
+            "{}",
+            s.diagnosis
+        );
+        let events = [
+            vec![check(at(1, 10), "p-one", "missed")],
+            att(
+                "p-one",
+                "a1",
+                at(1, 11),
+                &[
+                    (2, kind::HINT_REVEALED, &[]),
+                    (5, kind::TEST_RUN, RUN8),
+                    (6, kind::PASSED, &[]),
+                ],
+            ),
+        ]
+        .concat();
+        let (_, r) = report(&events, at(2, 12));
+        assert_eq!(one(&r).checks.open_miss, None);
+    }
+
+    #[test]
+    fn pattern_checks_are_not_attempts() {
+        let events = [check(at(1, 10), "p-one", "right")];
+        let target = |_: &str| SignedDuration::from_mins(20);
+        assert!(schedule::attempts(&events, target).is_empty());
     }
 
     #[test]

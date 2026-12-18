@@ -86,3 +86,71 @@ export interface Position {
 export function green(r: RunResult): boolean {
   return r.total > 0 && r.passed === r.total;
 }
+
+/** A block of Python to record for the step-through viewer. */
+export interface TraceInput {
+  code: string;
+  /** Code that runs first, untraced: a note's earlier blocks. */
+  before?: string[];
+  /**
+   * Record the learner's solution (`code`) while one test from `src` runs, instead of running
+   * `code` as a block. Only the solution's own lines are recorded.
+   */
+  test?: { src: string; name: string };
+}
+
+/**
+ * A value in a trace: a number, bool or null as itself; `["s", text, kind?]` for a string or
+ * something shown as text (`kind` is "int", "float" or "fn"); `["r", id]` for an object.
+ */
+export type TraceValue = number | boolean | null | ["s", string, string?] | ["r", number];
+
+/** An object's contents at one step. `n` is its full length where `v` may be cut short. */
+export type TraceObject =
+  | { t: "seq"; c: "list" | "tuple" | "deque"; n: number; v: TraceValue[] }
+  | { t: "set"; c: string; n: number; v: TraceValue[] }
+  | { t: "map"; c: string; n: number; v: [TraceValue, TraceValue][] }
+  | { t: "obj"; c: string; v: [string, TraceValue][] }
+  | { t: "repr"; c: string; v: string };
+
+export interface TraceFrame {
+  /** Unique per call, so a recursive call is a new frame. */
+  id: number;
+  /** Function name, or "<module>". */
+  n: string;
+  l: number;
+  /** Index into `Trace.objects` of this frame's `[name, value]` pairs. */
+  v: number;
+  /** Index into `Trace.objects` of the function's parameter names; absent at the top level. */
+  p?: number;
+}
+
+export interface TraceStep {
+  l: number;
+  /**
+   * "call" enters a function, "return" leaves it with `r`, "yield" is a generator handing back
+   * `r`, "exception" raised `x`, and "unwind" leaves a function because the exception named in
+   * `x[0]` passes through it.
+   */
+  e: "line" | "call" | "return" | "yield" | "exception" | "unwind";
+  /** The call stack, outermost first. */
+  f: TraceFrame[];
+  /** Each object reached this step: `[id, index into Trace.objects]`. */
+  h: [number, number][];
+  /** Characters of `Trace.output` printed by this step. */
+  o: number;
+  r?: TraceValue;
+  x?: [string, string];
+  more?: boolean;
+}
+
+export interface Trace {
+  steps: TraceStep[];
+  /** Interned contents: objects and frame variable lists. */
+  objects: unknown[];
+  output: string;
+  /** An exception that ended the run, with the line it came from. */
+  error: { type: string; message: string; line: number } | null;
+  /** The run went past the step limit and stopped. */
+  truncated: boolean;
+}
