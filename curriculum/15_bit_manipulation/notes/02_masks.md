@@ -35,7 +35,7 @@ the value `2**i`, so bit 0 is the ones column and bit 3 is the eights column
 > field of bits, how to fake a fixed integer width in a language that has none,
 > and the mask problems in this module's ladder
 
-## Four Things You Do To One Bit
+## Four things you do to one bit
 
 There are only four questions you can ask about a single position, and each one
 has exactly one operator behind it
@@ -109,7 +109,7 @@ The one that genuinely bites is `~`. Unary `~` binds tighter than `<<`, so
 `0b1010`, the first gives `0` and quietly destroys the whole number, and the
 second gives `0b0010`, which is the clear you wanted
 
-## Masks Wider Than One Bit
+## Masks wider than one bit
 
 A mask does not have to have one hole. The workhorse is `(1 << k) - 1`, which is
 `k` ones in a row. It works because `1 << k` is a single 1 followed by `k` zeros,
@@ -173,7 +173,7 @@ byte, a count of 1 is a continuation byte that is only legal when you are still
 expecting one, and a count of 2, 3, or 4 starts a character that demands exactly
 that many minus one continuations after it
 
-## Faking A Fixed Width That Python Does Not Have
+## Faking a fixed width that Python does not have
 
 Every mask trick above assumed the number has some width. Python integers do not.
 They grow as large as they need to and behave as though the sign extends
@@ -212,7 +212,7 @@ Say that out loud before you write the loop. An interviewer who has watched
 candidates fight an infinite loop on this problem will recognise immediately that
 you know where the trap is
 
-## Why ANDing Every Number In The Range Dies
+## Why ANDing every number in the range dies
 
 *Bitwise AND of Numbers Range* asks for `left & (left + 1) & ... & right`. The
 direct reading of the problem is also the direct implementation
@@ -232,7 +232,7 @@ The failure points straight at the fix. Two billion iterations produce one
 32-bit answer, so almost every iteration is doing nothing new, and the question
 worth asking is which bit could possibly survive that many ANDs
 
-## The Shared Prefix Survives
+## The shared prefix survives
 
 A bit is 1 in the final answer only if it is 1 in **every** number of the range,
 because a single 0 anywhere kills that column forever
@@ -267,7 +267,7 @@ more naturally given that the bounds only ever converge downward, and it makes
 the equal-bounds call `range_bitwise_and(0, 0)` return immediately with zero
 shifts
 
-## Dry Run: Collapsing The Range 5 To 7
+## Dry run: collapsing the range 5 to 7
 
 ```text
 bit index      3   2   1   0
@@ -294,7 +294,7 @@ Two shifts, two discarded columns, and the surviving prefix `1` slides back to
 bit 2. Compare that against the two billion iterations the direct loop would
 have run on a wide range, and the improvement is the thing to state out loud
 
-## Reconciling Bits Across Three Operands
+## Reconciling bits across three operands
 
 *Minimum Flips to Make a OR b Equal to c* gives you three numbers and asks how
 many single-bit flips in `a` and `b` are needed before `a | b` equals `c`. The
@@ -349,7 +349,7 @@ has one, bit 1 costs two flips since `c` wants a 0 and both operands are set, an
 bit 2 is free since `c` wants a 1 and `b` already supplies it, for a total of
 three
 
-## Codes That Differ By Exactly One Bit
+## Codes that differ by exactly one bit
 
 A **Gray code** sequence lists all `2**n` values of `n` bits in an order where
 each value differs from the one before it in exactly one bit position, and the
@@ -395,7 +395,7 @@ the wrap because index `-1` reaches the final element on the first iteration.
 `gray_code(0)` returning `[0]` is the degenerate case, since `1 << 0` is 1 and a
 zero-bit code has exactly one value
 
-## Worked Example: [Sum of Two Integers](https://leetcode.com/problems/sum-of-two-integers/)
+## Worked example: [Sum of Two Integers](https://leetcode.com/problems/sum-of-two-integers/)
 
 Add two integers and return the sum, without using `+` or `-` anywhere in the
 solution. The whole problem is rebuilding what an adder circuit does, out of the
@@ -501,7 +501,7 @@ Drop the mask and that carry has nowhere to fall off, so the loop never ends
 - **Space Complexity:** `O(1)`, because the loop rewrites `a`, `b`, and one carry
   variable in place and allocates nothing that grows with the input
 
-## Time and Space Complexity
+## Time and space complexity
 
 Let `w` be the width in bits of the values involved, which is 32 for every
 problem in this module, and let `n` be the number of input items where the input
@@ -574,7 +574,7 @@ is a list
   is `O(2**n)` because its output has that many values, and *UTF-8 Validation*,
   which is `O(n)` in the number of bytes
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

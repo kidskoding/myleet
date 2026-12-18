@@ -1,4 +1,4 @@
-# Grid BFS And Multi-Source BFS
+# Grid BFS and multi-source BFS
 
 A grid is an implicit graph whose cells are nodes and whose neighbors are edges,
 which [grid DFS](02_grid_dfs.md) already established. Every move between two
@@ -23,7 +23,7 @@ every gate in a floor plan, and **multi-source BFS** starts the wave from all of
 them simultaneously so that each cell learns its distance to whichever source is
 nearest.
 
-## Why Depth-First Search Reaches The Target By The Wrong Route
+## Why depth-first search reaches the target by the wrong route
 
 The obvious first attempt is to reuse the flood fill from the previous topic and
 have it count. Walk the grid depth first, carry a step counter down the recursion,
@@ -94,7 +94,7 @@ effort but order. It explores by depth, and the question is asked in terms of
 distance, so the traversal has to be reorganized to visit cells in distance order
 instead.
 
-## The Wavefront, And Why The First Arrival Is Final
+## The wavefront, and why the first arrival is final
 
 Visit cells strictly in order of their distance from the start. All the cells at
 distance 1 are settled before any cell at distance 2 is touched, and the picture
@@ -174,7 +174,7 @@ duplicate is harmless as long as the pop side also re-tests whether the cell was
 already handled, but it doubles the memory and adds a second guard you now have to
 remember. Marking at enqueue removes the second guard entirely.
 
-## Where The Step Count Lives
+## Where the step count lives
 
 The counter can ride in three places, and the choice follows from what the problem
 asks for rather than from taste.
@@ -198,7 +198,7 @@ asks for rather than from taste.
 Do not carry two of them at once. Storing a distance in the grid and also pushing
 it in the tuple gives two copies of one fact that can disagree after an edit.
 
-## Starting The Wave From Every Source At Once
+## Starting the wave from every source at once
 
 01 Matrix hands you a grid of zeroes and ones and wants, for every cell, the
 number of steps to the nearest zero. The obvious reading is one shortest-path
@@ -303,7 +303,7 @@ as a source and what the caller does with the filled grid.
 - Rotting Oranges seeds every rotten orange and counts rounds instead of writing
   cells, which the worked example below builds in full
 
-## Dry Run: Filling A Three-By-Three Grid From Five Sources
+## Dry run: filling a three-by-three grid from five sources
 
 The input is the second assert above, a grid with a single `1` in the middle of
 the second row and the whole bottom row set to `1`.
@@ -347,7 +347,7 @@ the correctness argument depends on. The five sources are also popped before any
 of their neighbors, which is what makes them behave as one merged source rather
 than five competing ones.
 
-## Eight Directions, And Counting Cells Instead Of Moves
+## Eight directions, and counting cells instead of moves
 
 [Shortest Path In Binary Matrix](https://leetcode.com/problems/shortest-path-in-binary-matrix/)
 changes two things at once, and both are places people lose a submission.
@@ -404,7 +404,7 @@ cell into a wall the moment it is claimed. That is the standard grid trick from
 caller's data, since some interviewers care and will ask you to keep a separate
 set instead.
 
-## Stopping At The First Cell That Answers The Question
+## Stopping at the first cell that answers the question
 
 [Nearest Exit From Entrance In Maze](https://leetcode.com/problems/nearest-exit-from-entrance-in-maze/)
 asks for the fewest steps from an entrance to any empty cell on the border,
@@ -449,7 +449,7 @@ enqueued, which is why the answer is `steps + 1`. Testing the popped cell instea
 also works, and then the entrance needs a separate skip, so the version above
 trades one branch for one addition.
 
-## Painting One Island Before The Wave Leaves It
+## Painting one island before the wave leaves it
 
 [Shortest Bridge](https://leetcode.com/problems/shortest-bridge/) has exactly two
 islands and asks for the fewest water cells to flip so they join. The distance
@@ -512,7 +512,7 @@ from the one it is looking for. This is the pairing worth remembering from this
 problem: **DFS to identify a region, BFS to measure a distance**, since each tool
 is doing what the other cannot.
 
-## Telling A Real Cycle From The Cell You Came From
+## Telling a real cycle from the cell you came from
 
 [Detect Cycles In 2D Grid](https://leetcode.com/problems/detect-cycles-in-2d-grid/)
 asks whether any closed loop of four or more cells sharing one letter exists. The
@@ -578,7 +578,7 @@ four-cell square in the last assert. In a graph that allowed two parallel edges
 between two nodes, comparing against the parent cell would wrongly hide a genuine
 two-node cycle.
 
-## Worked Example: [Rotting Oranges](https://leetcode.com/problems/rotting-oranges/)
+## Worked example: [Rotting Oranges](https://leetcode.com/problems/rotting-oranges/)
 
 A grid holds empty cells, fresh oranges, and rotten oranges. Every minute, each
 rotten orange rots the fresh oranges directly beside it. Report the number of
@@ -699,7 +699,7 @@ equal to 1.
   only extra structure is the queue, which in the worst case starts with every
   cell already rotten and so holds all `R * C` of them
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `R` is the number of rows and `C` the number of columns, so the grid
 has `R * C` cells, and each cell has at most four neighbors, or eight when
@@ -806,7 +806,7 @@ every cell at once.
     only `O(R + C)` for a single source, since cells at one distance lie on an
     anti-diagonal, but a multi-source seed can hold every cell at once
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

@@ -1,4 +1,4 @@
-# Opposite-End Pointers
+# Opposite-end pointers
 
 **Opposite-end pointers** keep one index at the left end of a sequence and one
 at the right, then move them toward each other. The indices are usually called
@@ -22,7 +22,7 @@ The important idea is therefore not "put pointers at both ends." It is **prove
 which candidates become impossible before moving a pointer**. Without that
 proof, the same-looking loop can silently skip the answer
 
-## When To Use
+## When to use
 
 This pattern is a good candidate when:
 
@@ -40,7 +40,7 @@ If an unsorted pair problem asks for original indices, use the
 [hash-map complement pattern](../../01_arrays_and_hashing/notes/02_hashing.md).
 Sorting would cost `O(n log n)` and would destroy those original positions
 
-## Let The Comparison Choose The Pointer
+## Let the comparison choose the pointer
 
 For Two Sum II - Input Array Is Sorted, the numbers already arrive sorted. The
 scan is short because each failed sum removes one endpoint from every future
@@ -84,7 +84,7 @@ The returned positions are one-based because Two Sum II explicitly numbers the
 first element as position 1. When a problem asks for every unique group,
 duplicates need deliberate skipping
 
-## Fix One Value To Turn A Triple Into A Pair
+## Fix one value to turn a triple into a pair
 
 Problems such as 3Sum and 3Sum Closest add one outer choice to the same scan.
 Sort the array, fix `nums[i]`, and search the suffix for the remaining two
@@ -168,7 +168,7 @@ left=0 (3), right=2 (6) -> 9 fits
     {}, {5}, {6}, {5, 6} -> 2 ** (2 - 0) = 4 subsequences
 ```
 
-## Worked Example: [Container With Most Water](https://leetcode.com/problems/container-with-most-water/)
+## Worked example: [Container With Most Water](https://leetcode.com/problems/container-with-most-water/)
 
 You are given non-negative bar heights. Two bars form a container whose width is
 the distance between their indices and whose usable height is the shorter bar.
@@ -262,7 +262,7 @@ already checked
 - **Space Complexity:** `O(1)`, because the scan stores two indices and the best
   area rather than another array
 
-## Other Shapes In This Family
+## Other shapes in this family
 
 The workbook stretches the same idea in several useful directions. Valid
 Palindrome first advances each side past non-alphanumeric characters, since
@@ -330,7 +330,7 @@ finalized once, which is why the scan remains linear
 Each variant still needs its own rejection sentence. "Move the pointer that the
 template says to move" is not a correctness argument
 
-## Time and Space Complexity
+## Time and space complexity
 
 `n` is the number of input values
 
@@ -358,7 +358,7 @@ template says to move" is not a correctness argument
   first changes the time to `O(n log n)`, and fixing an outer value for 3Sum
   changes it to `O(n²)`
 
-## Interview Checklist
+## Interview checklist
 
 Before coding, make sure you can answer each of these
 

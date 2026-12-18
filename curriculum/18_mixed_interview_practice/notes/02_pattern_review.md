@@ -1,4 +1,4 @@
-# Pattern Review
+# Pattern review
 
 **Pattern recognition** is the skill of reading a problem you have never seen and
 naming the technique it wants, before writing anything. Every module before this
@@ -19,7 +19,7 @@ Two skills sit underneath that, and they fail differently
   more quietly, because the wrong one often produces correct output on the small
   examples and dies on the real constraints
 
-## Reading The Constraints First
+## Reading the constraints first
 
 The problem statement tells you the goal. The **constraints** tell you the
 technique, and reading them first is the single highest-value habit in a live
@@ -42,7 +42,7 @@ that is [binary search on the answer](../../05_binary_search/notes/04_search_on_
 > "The array is only 10^4 long but the answers go to 10^9, so I am not searching
 > the array. I am binary searching the answer and writing a feasibility check."
 
-## Phrases That Name The Technique
+## Phrases that name the technique
 
 Interview problems reuse a small vocabulary. These phrases are close to
 deterministic
@@ -67,7 +67,7 @@ deterministic
 The table is a starting point rather than a lookup. The phrase narrows the field,
 and the constraints confirm it
 
-## The Pairs That Get Confused
+## The pairs that get confused
 
 Most recognition failures are not wild misses. They are one of a handful of
 lookalike pairs, and knowing the distinguishing question is worth more than
@@ -98,7 +98,7 @@ Sum uses a map while Two Sum II uses pointers
 or travelling between two nodes. "All" and "every" point at MST; "from A to B"
 points at Dijkstra
 
-## Classifying Three Blind Problems
+## Classifying three blind problems
 
 The exercise is to read a statement stripped of its title and name the technique
 before reading on
@@ -129,7 +129,7 @@ with a [frequency map](../../04_sliding_window/notes/03_frequency_map_windows.md
 as its state. The phrase "at most" is the strongest single signal in the sentence,
 because it makes the condition monotonic, which is exactly what a window needs
 
-## Logging A Miss So It Does Not Repeat
+## Logging a miss so it does not repeat
 
 Recognition improves by reviewing the misses, not by adding volume. A miss is
 worth recording only if the entry is specific enough to act on later
@@ -149,7 +149,7 @@ different problem next week
 Re-solve the miss cold on the retry date. Reading the fix creates recognition of
 the solution, not the problem, and those are different skills
 
-## Worked Example: [LRU Cache](https://leetcode.com/problems/lru-cache/)
+## Worked example: [LRU Cache](https://leetcode.com/problems/lru-cache/)
 
 Design a cache with a fixed capacity that supports lookup and insertion. When it
 is full and a new key arrives, evict whichever key was used least recently
@@ -295,7 +295,7 @@ traversal anywhere
 **Space**: `O(capacity)`, since the map holds one entry per stored key and the list
 holds one node per stored key, plus two sentinels that do not grow
 
-## Time and Space Complexity
+## Time and space complexity
 
 Recognition itself has no runtime. What follows is the cost of the structures this
 topic points at, as a reference for choosing between them under a constraint
@@ -340,7 +340,7 @@ topic points at, as a reference for choosing between them under a constraint
   - Re-solve a miss cold on a scheduled date, since reading the fix builds
     recognition of the solution rather than of the problem
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

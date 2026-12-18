@@ -1,4 +1,4 @@
-# Tree Fundamentals
+# Tree fundamentals
 
 A **tree** is a collection of **nodes** where each node holds a value and points
 to some number of other nodes, called its **children**. A
@@ -45,7 +45,7 @@ indistinguishable from the root of a whole tree, so a function that answers a
 question about a tree can be handed a child and answer the same question about
 that child's subtree.
 
-## The Node Type You Are Handed
+## The node type you are handed
 
 Interview problems hand you a class like this one, already defined, and hand your
 function the root. This is the shared node type for the whole module, and later
@@ -90,7 +90,7 @@ Sites like LeetCode print trees as level-order arrays such as `[1,2,3,4,5]`, wit
 `null` for a missing child. That is a display format for the problem statement.
 The object your function receives is always the root `TreeNode`.
 
-## Depth, Height, And Why Two Seven-Node Trees Are Not Alike
+## Depth, height, and why two seven-node trees are not alike
 
 The number of nodes tells you almost nothing about how a tree behaves. These two
 both hold seven nodes:
@@ -157,7 +157,7 @@ alone on its own level. That spread is why tree bounds are quoted in `h`: a clai
 of `O(log n)` only holds for the balanced case, and the interviewer will ask
 about the skewed one.
 
-## Why A Loop Down The Tree Only Ever Sees One Branch
+## Why a loop down the tree only ever sees one branch
 
 The obvious way to attack a tree is the way you attack a linked list, by walking
 a pointer in a loop until it falls off the end. To find the longest root-to-leaf
@@ -198,7 +198,7 @@ An explicit stack of your own is also possible, and
 [iterative traversal](02_dfs.md) covers it, but it is the same algorithm with the
 bookkeeping written out by hand.
 
-## Deciding What One Node Returns
+## Deciding what one node returns
 
 Recursion on a tree is not "think about the whole tree at once". It is the
 opposite: write a function that answers the question for **one subtree**, assume
@@ -255,7 +255,7 @@ assert max_depth(None) == 0
   call whose result is not read is the classic non-working tree function, because
   the work happened and then vanished
 
-## Matching The Base Case To What You Return
+## Matching the base case to what you return
 
 There is no universal tree base case. The right one falls out of the contract,
 which is why the contract gets written first:
@@ -304,7 +304,7 @@ Some problems genuinely need a leaf test on top of the `None` test, and
 `None` case comes first, and the leaf test is an extra branch rather than a
 replacement.
 
-## Dry Run: Maximum Depth On A Five-Node Tree
+## Dry run: maximum depth on a five-node tree
 
 Running `max_depth` on the five-node tree from the first diagram, in the order
 each call finishes. A call cannot finish until both of its children have
@@ -328,7 +328,7 @@ shallower branch. There is no way to skip it, which is why this function is `O(n
 and not `O(h)`, and it is the concrete version of the point that no local
 information at the root tells you which side runs deeper.
 
-## Recursing Over Two Trees At Once
+## Recursing over two trees at once
 
 Several problems in the ladder compare two trees rather than measure one, and the
 contract idea extends to them unchanged. The function just takes two nodes that
@@ -362,7 +362,7 @@ which is what "same tree" means. Pair them crosswise instead, calling on
 `p.left, q.right` and then `p.right, q.left`, and the same six lines answer
 *Symmetric Tree* by comparing a tree against its own mirror.
 
-## Worked Example: [Count Complete Tree Nodes](https://leetcode.com/problems/count-complete-tree-nodes/)
+## Worked example: [Count Complete Tree Nodes](https://leetcode.com/problems/count-complete-tree-nodes/)
 
 Count how many nodes a **complete** binary tree contains. Counting every node one
 by one is four lines and obviously correct, so the problem is really asking you to
@@ -468,7 +468,7 @@ position.
   descends one level per call and a complete tree with `n` nodes has about
   `log2 n` levels. The spine walks allocate nothing, since they move one pointer
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the number of nodes and `h` is the height counted in nodes as
 defined above, which is exactly how deep the recursion goes: about `log2 n` for a
@@ -547,7 +547,7 @@ offer the explicit-stack version as the fix.
     `O(log² n)` by returning `2**levels - 1` for any subtree whose left and right
     spines are equally long, which skips that subtree entirely
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

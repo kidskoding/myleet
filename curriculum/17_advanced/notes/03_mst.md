@@ -1,4 +1,4 @@
-# Minimum Spanning Tree
+# Minimum spanning tree
 
 A **spanning tree** of a connected undirected graph is a set of edges that keeps
 every node reachable from every other node while containing **no cycles**. You
@@ -63,7 +63,7 @@ cheapest (i.e. has the cheapest total). This graph has a cheaper one costing 12
 
 > The rest of this topic will cover how to find the MST without checking every possibility
 
-## When to Use
+## When to use
 
 Interview problems regarding MSTs are typically written in the form of:
 
@@ -90,7 +90,7 @@ being. It can even place two nodes quite far from each other, as long as doing s
 keeps the total bill low. This means that problems that mention travelling from one
 specific node to another won't need an MST
 
-## Why Sorting Alone Fails
+## Why sorting alone fails
 
 You are minimizing a sum of weights, so the natural first idea is to sort the
 edges by weight and take the `n - 1` cheapest. It runs fast and it is wrong, and
@@ -120,7 +120,7 @@ endpoints are already connected**, because such an edge can only close a loop an
 a loop is exactly what a tree is not allowed to contain. Sorting plus that one
 rule is known as **Kruskal's algorithm**
 
-## The Cut Property
+## The cut property
 
 Kruskal is a **greedy algorithm**, meaning it takes the cheapest edge available
 right now and never revisits the decision.
@@ -184,7 +184,7 @@ difference is which cut they look at
 - **Prim** fixes one cut and never changes it, separating the nodes it has
   reached from the nodes it has not
 
-## Kruskal's Algorithm
+## Kruskal's algorithm
 
 Kruskal starts with `n` separate single-node islands and merges them until one
 island is left. Each step it looks at the cheapest edge it has not seen yet, and
@@ -252,7 +252,7 @@ assert kruskal(1, []) == 0
     answer
   - That is exactly the input interviewers plant
 
-## Dry Run: Kruskal
+## Dry run: Kruskal
 
 Take a five-node graph with seven edges
 
@@ -291,7 +291,7 @@ The final edge weighing 7 never got examined at all, because `used` reached four
 first. That early exit is free correctness rather than an optimization, since any
 edge reached after `n - 1` acceptances would have been rejected as a cycle anyway
 
-## Prim's Algorithm
+## Prim's algorithm
 
 Prim never has separate islands. It picks one starting node and grows a single
 blob outward, each step absorbing the cheapest edge that leads somewhere new
@@ -366,7 +366,7 @@ graph, because the input is undirected and every edge needs an entry in both
 `-1` on a graph that was genuinely connected, or a total that is too high because
 the cheap edge back the other way was never visible
 
-### The Dijkstra Trap
+### The Dijkstra trap
 
 Prim looks almost exactly like
 [Dijkstra](../../10_graphs/notes/07_weighted_shortest_paths.md). The whole
@@ -387,7 +387,7 @@ They are answering different questions
 Accumulate by accident inside Prim and you get a connected, plausible-looking,
 wrong answer
 
-## Dry Run: Prim
+## Dry run: Prim
 
 Same five-node graph, starting from node 0
 
@@ -414,7 +414,7 @@ The total is **13**, the same as Kruskal, reached in a completely different orde
   - The total is always identical
   - Problems almost always ask for the cost, so either algorithm is fine
 
-## Kruskal Or Prim
+## Kruskal or Prim
 
 |                      | Kruskal                           | Prim                               |
 | -------------------- | --------------------------------- | ---------------------------------- |
@@ -436,7 +436,7 @@ The total is **13**, the same as Kruskal, reached in a completely different orde
 If you only master one, master Kruskal. It shows up more, and union-find pays for
 itself across a dozen unrelated problems
 
-## Variants You Will Actually See
+## Variants you will actually see
 
 An MST rarely shows up undisguised. These four costumes cover most of it
 
@@ -471,7 +471,7 @@ limit. This is Kruskal's machinery without ever building a tree, and getting it
 right is a good sign you actually absorbed union-find rather than memorizing one
 algorithm that uses it
 
-## Worked Example: [Min Cost To Connect All Points](https://leetcode.com/problems/min-cost-to-connect-all-points/)
+## Worked example: [min cost to connect all points](https://leetcode.com/problems/min-cost-to-connect-all-points/)
 
 Given points on a plane, connect them all at minimum total cost, where the cost
 between two points is their Manhattan distance
@@ -563,7 +563,7 @@ next point and once to relax. Space is `O(V)` for the `visited` and `best` array
 and nothing else, since distances are recomputed on the fly rather than stored.
 Stating why you dropped the heap is the part that gets credit
 
-## Time and Space Complexity
+## Time and space complexity
 
 `V` is the number of nodes and `E` is the number of edges
 
@@ -659,7 +659,7 @@ Stating why you dropped the heap is the part that gets credit
     cheaper edge you have not discovered yet, and building the adjacency list in
     one direction only hides half of an undirected graph
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

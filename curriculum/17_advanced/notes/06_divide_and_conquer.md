@@ -1,4 +1,4 @@
-# Divide And Conquer
+# Divide and conquer
 
 **Divide and conquer** is a way of building an algorithm out of three moves, and
 the name lists two of them while hiding the one that matters
@@ -29,7 +29,7 @@ step handed you for free. Merging two halves that are *already sorted* costs
 between "combine on structured input" and "solve from scratch" is the entire
 payoff, and when a problem has no such gap, divide and conquer buys you nothing
 
-## Reading The Cost Off The Split
+## Reading the cost off the split
 
 Before any specific problem, you need to be able to look at a split and say what
 it costs, because that is the sentence an interviewer expects the moment you say
@@ -70,7 +70,7 @@ superlinear, such as sorting inside the combine step. Then each of the `log n`
 levels costs `O(n log n)` and the total is `O(n log² n)`, which is exactly what
 happens in Closest Pair Of Points below
 
-## Why The Better Half Is Not The Answer
+## Why the better half is not the answer
 
 [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) asks for the
 largest sum obtainable from a contiguous run of an integer array. You already
@@ -168,7 +168,7 @@ assert max_sub_array([-3]) == -3
 - The two walks are added, never `max`ed, because a crossing run is one suffix
   followed by one prefix and it pays for both
 
-## Dry Run: Maximum Subarray On Six Numbers
+## Dry run: Maximum Subarray on six numbers
 
 Take `nums = [-2, 3, -1, 4, -5, 2]`, and follow the calls in the order they
 return. `left` and `right` are the two recursive answers, `cross` is the sum of
@@ -207,7 +207,7 @@ Notice also that `solve(3,5)` computed `cross = 1` and rejected it in favour of
 its left child's answer of 4. Crossing does not win at every level, and a combine
 that only ever won would mean the recursion was doing nothing
 
-## Cutting Where The Structure Says To
+## Cutting where the structure says to
 
 Splitting an array at its midpoint is the version everyone learns, and it is the
 version that shows up least often in interview problems. The real skill is
@@ -236,7 +236,7 @@ cuts on `x`. Beautiful Array needs to know that a sum from opposite sides is odd
 so it cuts on parity. Choose the cut for what it gives the combine, not for what
 looks tidy
 
-## Merging Two Skylines
+## Merging two skylines
 
 [The Skyline Problem](https://leetcode.com/problems/the-skyline-problem/) gives
 you rectangular buildings as `[left, right, height]` and asks for the outline
@@ -330,7 +330,7 @@ because it is entirely swallowed. Only when the second building is *taller*, say
 `[[2, 10], [3, 15], [7, 10], [9, 0]]` where `[7, 10]` is a point neither input
 skyline contained
 
-## The Strip That Makes Closest Pair Fast
+## The strip that makes closest pair fast
 
 **Closest Pair Of Points** asks for the smallest Euclidean distance between any
 two of `n` points on a plane. Checking every pair is `O(n²)`, and the reason this
@@ -421,7 +421,7 @@ level and gives `O(n log² n)` overall. The textbook `O(n log n)` version thread
 sorted for free. Saying that out loud is usually enough, and writing it is rarely
 worth the interview minutes
 
-## Building The Answer Instead Of Searching For It
+## Building the answer instead of searching for it
 
 [Beautiful Array](https://leetcode.com/problems/beautiful-array/) asks for any
 permutation of `1..n` with no index triple `i < k < j` where
@@ -491,7 +491,7 @@ naming out loud so nobody thinks the DP boundary moved. The pieces here are stil
 independent, and the memo is only removing repeated calls at identical sizes, not
 storing a table of states that get read back in different combinations
 
-## When One Side Can Be Thrown Away
+## When one side can be thrown away
 
 There is a degenerate branch of this paradigm where the divide step is followed by
 solving only **one** of the pieces, which people call **decrease and conquer**. You
@@ -509,7 +509,7 @@ in this module's ladder is that idea applied to a partition point, and it is wor
 in full under
 [search on the answer](../../05_binary_search/notes/04_search_on_answer.md)
 
-## Worked Example: [Different Ways To Add Parentheses](https://leetcode.com/problems/different-ways-to-add-parentheses/)
+## Worked example: [different ways to add parentheses](https://leetcode.com/problems/different-ways-to-add-parentheses/)
 
 Given a string holding numbers and the operators `+`, `-` and `*`, return every
 value the expression can evaluate to under some way of parenthesizing it. Order
@@ -626,7 +626,7 @@ answer still takes exponential time because the output itself is exponentially
 long. That is a good line to volunteer, since it shows you know the difference
 between the recursion being wasteful and the answer simply being big
 
-## Time and Space Complexity
+## Time and space complexity
 
 **Maximum Subarray**, where `n` is the length of the array
 
@@ -724,7 +724,7 @@ between the recursion being wasteful and the answer simply being big
   distinction between a wasteful recursion and a genuinely large answer is worth
   saying out loud
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

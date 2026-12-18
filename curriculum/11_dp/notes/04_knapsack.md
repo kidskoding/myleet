@@ -1,4 +1,4 @@
-# Knapsack: Dynamic Programming Under A Budget
+# Knapsack: dynamic programming under a budget
 
 A **knapsack problem** hands you a collection of items, each with a **weight** and
 a **value**, plus a bag that can carry only so much total weight. That limit is
@@ -38,7 +38,7 @@ Two versions of the problem come up, and they differ by one word:
 They share a table and differ by the **direction of one loop**, which is the
 single most valuable thing in this topic to get right
 
-## Why Filling The Bag By Value Per Kilogram Picks The Wrong Items
+## Why filling the bag by value per kilogram picks the wrong items
 
 The tempting cheap idea is to rank items by how much value they carry per unit of
 weight and grab them in that order until nothing else fits. It is fast, it feels
@@ -65,7 +65,7 @@ depends on what the *remaining* capacity can then be filled with, and no ranking
 fixed in advance can know that. So both possibilities have to be explored for every
 item, and the exploration has to remember the capacity it is exploring under
 
-## Take It Or Leave It, And How Much Room Is Left
+## Take it or leave it, and how much room is left
 
 Look at one item at a time and ask the only two questions available. Either the
 item stays out, and you face the remaining items with the same room you had, or
@@ -147,7 +147,7 @@ all of that information. Noticing that a fat piece of history collapses into one
 small number is what turns an exponential search into a polynomial one, and it is
 worth saying in exactly those words
 
-## Filling The Grid Of Items Against Capacities
+## Filling the grid of items against capacities
 
 Turning that into a table is mechanical. One row per item processed, one column
 per capacity, filled top to bottom so that every entry a row reads has already
@@ -202,7 +202,7 @@ The last row is identical to the one above it, which is the weight-4 item losing
 everywhere. It is worth 30 on its own, and at capacity 4 the two cheaper items
 together are already worth 35
 
-## One Row Instead Of The Whole Grid
+## One row instead of the whole grid
 
 Look at which cells row `i` actually reads. It reads `dp[i - 1][cap]` and
 `dp[i - 1][cap - weight]`, both from the row directly above, and it never looks at
@@ -259,7 +259,7 @@ end of the list and silently produces nonsense instead of an error. The `- 1` is
 there because the stop value of `range` is exclusive, so `weight - 1` is what makes
 `weight` itself the last capacity visited
 
-## Tracing The Backward Sweep
+## Tracing the backward sweep
 
 Weights `[1, 3, 4]`, values `[15, 20, 30]`, capacity 4, one line per capacity the
 sweep touches:
@@ -302,7 +302,7 @@ weight-1 item and one weight-3 item". The same read in the single-item case
 a `dp[3]` the sweep has already filled with this very item and reports 8 for an
 item you only own one of
 
-## Sweeping Forward When Every Item Is Unlimited
+## Sweeping forward when every item is unlimited
 
 The ascending sweep is not only a bug. It is exactly the algorithm you want when
 copies are unlimited, because "the smaller answer I am reading may already contain
@@ -337,7 +337,7 @@ the two loops written in the opposite nesting order, which is legal for
 maximization and minimization and is emphatically not legal for counting, as the
 next two sections show
 
-## Counting Ways Instead Of Keeping The Best
+## Counting ways instead of keeping the best
 
 Swap `max` for `+` and the same table counts instead of optimizes. The optimizing
 version asked which of skip and take is better. The counting version observes that
@@ -386,7 +386,7 @@ coin available, which is right. Once the 2 is folded in, `dp[4]` is 3, counting
 where it adds the single-coin solution, and that last increment is where the answer
 of 4 comes from
 
-## Combinations Or Ordered Sequences: The Loop Order Decides
+## Combinations or ordered sequences: the loop order decides
 
 [Combination Sum IV](https://leetcode.com/problems/combination-sum-iv/) looks
 identical to Coin Change II and is not, because it counts `1 + 2` and `2 + 1` as
@@ -448,7 +448,7 @@ the question as combinations when it means sequences produces a plausible smalle
 number rather than an error, and there is nothing in the code to point at
 afterwards
 
-## Reaching An Exact Sum: A Table Of Yes And No
+## Reaching an exact sum: a table of yes and no
 
 [Partition Equal Subset Sum](https://leetcode.com/problems/partition-equal-subset-sum/)
 asks whether an array can be split into two groups with equal sums. It has no
@@ -522,7 +522,7 @@ marked. The final number changes nothing, since 5 was already reachable by 2 + 3
 which is a reminder that this table answers whether a sum is achievable and not
 which items achieved it
 
-## Two Budgets At Once
+## Two budgets at once
 
 [Ones and Zeroes](https://leetcode.com/problems/ones-and-zeroes/) gives binary
 strings and two separate allowances, at most `m` zeros and at most `n` ones across
@@ -558,7 +558,7 @@ to stay outermost, because the two inner loops together are what "process one it
 across the whole table" means, and moving a capacity loop outside would interleave
 items and reuse them
 
-## Worked Example: [Target Sum](https://leetcode.com/problems/target-sum/)
+## Worked example: [Target Sum](https://leetcode.com/problems/target-sum/)
 
 You are given an array of non-negative integers, and you must write either a `+` or
 a `-` in front of every one of them, using all of them, then add the signed values
@@ -668,7 +668,7 @@ very next line `dp[0] = 1` would raise an `IndexError` on a perfectly legal inpu
   transition only reads the previous item's row and that row is overwritten in
   place, which is safe here precisely because the sweep runs backward
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the number of items and `C` is the capacity, meaning the target
 sum, the amount, or the weight limit depending on the problem
@@ -764,7 +764,7 @@ knapsack is intended
   so everything stays zero, and using the combinations loop order on a problem that
   counts ordered sequences, which returns a smaller number that looks reasonable
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

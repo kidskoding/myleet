@@ -1,4 +1,4 @@
-# Dynamic Programming Fundamentals
+# Dynamic programming fundamentals
 
 **Dynamic programming** is a way of solving a problem by solving smaller versions
 of the same problem, writing each smaller answer down the first time it is
@@ -32,7 +32,7 @@ Get those four right and the code writes itself. Get the state wrong and no
 amount of clever coding rescues it, which is why most of this topic is about
 choosing the state
 
-## Two Things A Problem Needs Before Dynamic Programming Helps
+## Two things a problem needs before dynamic programming helps
 
 **Overlapping subproblems** means the same smaller question comes up more than
 once while solving the big one. This is the condition that makes the notebook pay
@@ -53,7 +53,7 @@ state until the pieces do combine
 Both conditions are things to check out loud before writing code, since a problem
 that fails the first one wants a different technique entirely
 
-## Counting Stair Climbs, And Why The Recursion Explodes
+## Counting stair climbs, and why the recursion explodes
 
 [Climbing Stairs](https://leetcode.com/problems/climbing-stairs/) is the smallest
 honest example. You are at the bottom of a staircase with `n` steps, and each move
@@ -111,7 +111,7 @@ step multiplies it by roughly 1.6, and the answer itself grows at that same rate
 That is the specific failure that hands you the fix: the work is proportional to
 the *answer* rather than to the *input*, and the only reason is repetition
 
-## Storing Each Answer The First Time: Memoization
+## Storing each answer the first time: memoization
 
 **Memoization** is the direct repair. Keep a dictionary from state to answer, look
 in it before doing any work, and write to it before returning. Nothing else about
@@ -211,7 +211,7 @@ of 1000 in the same way a
 [deep tree](../../07_trees/notes/02_dfs.md) does. That limit is the main practical
 reason to rewrite a memoized solution as a loop
 
-## Choosing What A Table Entry Means
+## Choosing what a table entry means
 
 Everything above assumed the state was obvious. It usually is not, and this is the
 step that decides whether the rest of the problem is easy or impossible
@@ -312,7 +312,7 @@ dp[i][j]           a span i..j    Longest Palindromic Substring, Burst Balloons
 dp[i][flag]        index + mode   stock problems with holding or cooldown
 ```
 
-## Filling The Table Forward Instead Of Recursing Backward
+## Filling the table forward instead of recursing backward
 
 Memoization is **top-down**: it starts at the answer you want and recurses toward
 the base cases, filling entries in whatever order the recursion happens to reach
@@ -378,7 +378,7 @@ when the arrows are followed. Column by column would work equally well. What doe
 not work is filling the bottom row first, since every one of its cells would read
 an empty cell above it
 
-## Top-Down Or Bottom-Up
+## Top-down or bottom-up
 
 Both give the same answers, so the choice is about the problem and about you
 
@@ -396,7 +396,7 @@ recurrence is the thing the interviewer wants to hear. Convert to a table
 afterwards if the state count is large enough that recursion depth is a real risk,
 or if you are asked to reduce the space
 
-## Keeping Only The Rows You Still Need
+## Keeping only the rows you still need
 
 The table for climbing stairs is `n` entries long, and the transition never looks
 back further than two. Everything before `step - 2` is dead the moment it is read
@@ -432,7 +432,7 @@ to reconstruct *which* choices produced the answer needs the full table back. Ge
 the plain version correct and stated, then offer the space reduction as an
 improvement
 
-## Counting States To Get The Cost
+## Counting states to get the cost
 
 Dynamic programming complexity is a multiplication rather than an analysis:
 
@@ -452,7 +452,7 @@ set of items used, the DP is exponential and the state is wrong for a large inpu
 which is the argument that pushes you toward remembering only the *sum* of the
 items instead of the set
 
-## Worked Example: [Coin Change](https://leetcode.com/problems/coin-change/)
+## Worked example: [Coin Change](https://leetcode.com/problems/coin-change/)
 
 Given a list of coin denominations and a target amount, return the fewest coins
 that add up to exactly that amount. You have an unlimited supply of every
@@ -553,7 +553,7 @@ because `dp[2]` and `dp[3]` were both already settled before `t = 6` was touched
   amount and nothing else is allocated. It cannot be rolled down to a few
   variables, since a transition can read as far back as the largest coin
 
-## Time and Space Complexity
+## Time and space complexity
 
 **Counting the ways to climb `n` stairs**
 
@@ -636,7 +636,7 @@ states stored, plus the recursion depth when the solution is top-down
   `max(dp)`, filling a table in an order whose dependencies are not ready, and
   optimizing the space before the ordinary version is known to be correct
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

@@ -34,7 +34,7 @@ touches it and shares its old colour, stopping wherever the colour changes. That
 spread is a depth-first search over an implicit graph, and it is the operation
 this whole topic is built on
 
-## Why A Local Test For "New Island" Undercounts
+## Why a local test for "new island" undercounts
 
 The problem that names this pattern is
 [Number of Islands](https://leetcode.com/problems/number-of-islands/): given a
@@ -88,7 +88,7 @@ around a corner and back through an arbitrarily long chain of cells. The only wa
 to know which cells belong together is to **start at one of them and walk the
 entire region**, following the connection as far as it goes
 
-## Reaching A Whole Region From One Cell
+## Reaching a whole region from one cell
 
 That walk is a depth-first search, exactly the shape from
 [tree DFS](../../07_trees/notes/02_dfs.md): commit to one neighbour, follow it as
@@ -165,7 +165,7 @@ which changes nothing, so the cell still equals `start` when its neighbour recur
 back into it and the walk bounces between two cells until the interpreter raises
 `RecursionError`. The mark has to actually change the cell, or it is not a mark
 
-## The Mark That Never Comes Off
+## The mark that never comes off
 
 Now count islands. Scan every cell, and each time you land on unvisited land,
 add one to the count and then flood the entire island so that none of its other
@@ -236,7 +236,7 @@ interviewer may care:
 > `visited` set of `(row, column)` tuples instead, at the cost of `O(R * C)`
 > space"
 
-## Tracing Two Islands On A Three-By-Four Grid
+## Tracing two islands on a three-by-four grid
 
 ```text
         col 0   col 1   col 2   col 3
@@ -288,7 +288,7 @@ The other rejections are the boundary. Notice that `(3, 3)` and `(2, 4)` are ask
 about at all, so a version that indexed the grid before checking bounds would
 crash on this input rather than on some rare edge case
 
-## What The Walk Brings Back
+## What the walk brings back
 
 Counting islands throws away everything the walk saw. Most problems in this
 section want the helper to return something instead, and the return value is
@@ -413,7 +413,7 @@ The rule that covers all three is that a grid DFS must always finish sinking the
 region, whatever it has already concluded about it. Compute the answer on the way
 through, never by leaving early
 
-## Starting From The Border And Working Inward
+## Starting from the border and working inward
 
 A family of problems asks about regions that do **not** touch the edge of the
 grid: flip the enclosed `"O"` regions, count the land that cannot walk off the
@@ -561,7 +561,7 @@ what a closed island is supposed to be surrounded by. The same
 an island that touches the border still has to be fully sunk before the scan moves
 on
 
-## Giving Each Island A Number Instead Of Erasing It
+## Giving each island a number instead of erasing it
 
 [Making a Large Island](https://leetcode.com/problems/making-a-large-island/) asks
 for the biggest island you could have after flipping at most one `0` to `1`. The
@@ -629,7 +629,7 @@ island**, which is what covers a grid that has no water at all. In that case the
 second loop never runs, and without the seed the function would return `0` for a
 solid grid of land. The `[[1, 1], [1, 1]]` assert is exactly that case
 
-## When The Grid Is Too Big For The Call Stack
+## When the grid is too Big for the call stack
 
 The 1000-frame recursion limit from [graph basics](01_graph_basics.md) is
 easier to hit on a grid than on any other input, and it has nothing to do with
@@ -687,7 +687,7 @@ write and easier to talk through. Saying "this recurses once per cell, so on a
 300 by 300 grid I would switch to an explicit stack to stay under Python's
 recursion limit" is usually enough, and it is the kind of remark that gets noticed
 
-## Worked Example: [Pacific Atlantic Water Flow](https://leetcode.com/problems/pacific-atlantic-water-flow/)
+## Worked example: [Pacific Atlantic Water Flow](https://leetcode.com/problems/pacific-atlantic-water-flow/)
 
 A rectangular island is described by a grid of cell heights. The Pacific ocean
 touches its top edge and its left edge; the Atlantic touches its bottom edge and
@@ -806,7 +806,7 @@ the border already"
   cell each, and the recursion can also reach `m * n` frames deep on a grid where
   every cell is climbable in one long chain
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `R` is the number of rows, `C` the number of columns, and `R * C` the
 number of cells, which is the node count of the implicit graph. Every cell has at
@@ -917,7 +917,7 @@ most four neighbours, so the edge count is `O(R * C)` as well and the familiar
   - Quoting `O(R * C)` space and adding "the worst case is one snaking island, not
     a typical one" is the version that survives a follow-up question
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

@@ -1,4 +1,4 @@
-# Merge And Split
+# Merge and split
 
 **Merging** two linked lists means ending up with a single list that holds the
 nodes of both. **Splitting** one list means ending up with two lists that
@@ -32,7 +32,7 @@ is built out of them
 > it, splitting by a rule rather than by position, digit arithmetic across two
 > lists, and merging `k` lists at once
 
-## When The Answer Is Built Out Of Two Chains
+## When the answer is built out of two chains
 
 Everything in [linked list basics](01_linked_list_basics.md) edits one list in
 place. The signal here is that the problem is holding **two** chains at some
@@ -57,7 +57,7 @@ position measured from the end, that is
 nodes backwards, you need [reversal](03_reversal.md) first, because a merge only
 ever moves forward
 
-## Why Inserting One List Into The Other Dies
+## Why inserting one list into the other dies
 
 The obvious way to merge sorted `A` and `B` is to keep `A` as the answer and drop
 each node of `B` into its sorted place. It reads like the array version, and it
@@ -83,7 +83,7 @@ what the [dummy head](01_linked_list_basics.md) is for, and here it does its
 second job: it anchors a list you are *building*, so "is this the first output
 node?" never becomes a case
 
-## Weaving Two Sorted Lists
+## Weaving two sorted lists
 
 The output chain grows from a dummy, and `tail` always names its last node. At
 every step exactly two nodes are candidates, and the smaller one wins
@@ -172,7 +172,7 @@ assert merge_two_lists(None, None) is None
 
 Nothing is allocated except the single dummy, so this runs in `O(1)` extra space
 
-## Dry Run: Merging 1->5->9 With 1->4
+## Dry run: merging 1->5->9 with 1->4
 
 ```text
   a=1  b=1    take a=1   leave b=1    output so far [1]
@@ -196,7 +196,7 @@ The last line is the remainder. Two nodes were still waiting in `a`, and they
 joined the output in one assignment. That step does no comparisons at all,
 because the merge already knows everything left is larger than everything placed
 
-## Cutting A List In Half Without Counting It
+## Cutting a list in half without counting it
 
 To split a list you need two things: the node where the second half begins, and
 the node just before it, since only that node can be cut
@@ -269,7 +269,7 @@ second node, so `slow.next` is already `None` and the split is `[1, 2]` and
 `[]`. The recursion hands back the same list it was given, and the sort loops
 forever
 
-## Splitting By A Rule Instead Of By Position
+## Splitting by a rule instead of by position
 
 Some problems split on a predicate rather than a midpoint. Partitioning around a
 value `x` means every node below `x` has to come before every node at or above
@@ -334,7 +334,7 @@ Removing that one line on `[1, 4, 3, 2, 5, 2]` with `x = 3` produces
 are correct, which is exactly why the bug survives a quick eyeball and hangs the
 grader
 
-## Dry Run: Partitioning Around 3
+## Dry run: partitioning around 3
 
 `[1, 4, 3, 2, 5, 2]` with `x = 3`
 
@@ -357,7 +357,7 @@ The `greater` chain ends as `4, 3, 5`, which is not sorted and is not supposed t
 be. Partitioning only promises the split, and nodes keep the order they had, so
 4 stays ahead of 3 because it did in the input
 
-## Adding Two Numbers Digit By Digit
+## Adding two numbers digit by digit
 
 When two lists represent numbers with the least significant digit first, addition
 is one walk down both lists carrying a digit. This is the one place in the topic
@@ -451,7 +451,7 @@ so each new node goes on the **front**. The head moves on every iteration, there
 is no tail to track, and the reversal happens for free as a side effect of how
 the list is built
 
-## Merging k Lists At Once
+## Merging k lists at once
 
 With `k` sorted lists instead of two, the first instinct is to merge them into an
 accumulator one at a time. That is correct and quietly quadratic in `k`. If each
@@ -537,7 +537,7 @@ Given the choice, the pairwise version needs no extra structure and no tiebreake
 trick, which makes it the easier one to get right on a whiteboard. Say both, then
 pick
 
-## Splicing A Range Out By Index
+## Splicing a range out by index
 
 Replacing nodes `a` through `b` of one list with another list is two assignments
 once you hold the right two nodes. You need `before`, the node at index `a - 1`,
@@ -573,7 +573,7 @@ nothing in the list points at node `a` any more, so the whole run from `a` to `b
 is unreachable and gone, exactly as an unlink works in basics. There is no
 deletion step to write
 
-## Worked Example: [Sort List](https://leetcode.com/problems/sort-list/)
+## Worked example: [Sort List](https://leetcode.com/problems/sort-list/)
 
 Sort a linked list into ascending order, in `O(n log n)` time, and the follow-up
 asks for constant extra space
@@ -673,7 +673,7 @@ move is **bottom-up** merge sort: merge runs of width 1, then width 2, then 4,
 doubling until the width covers the list. Same comparisons, same `O(n log n)`, no
 recursion, at the cost of bookkeeping to cut and rejoin the runs by hand
 
-## Time and Space Complexity
+## Time and space complexity
 
 `n` and `m` are the lengths of two lists being merged, `k` is the number of lists
 in the k-way problem, and `N` is the total node count across all `k` of them
@@ -793,7 +793,7 @@ in the k-way problem, and `N` is the total node count across all `k` of them
   - Neither one is visible in the first few outputs, which is exactly why
     eyeballing the start of the answer passes them both
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

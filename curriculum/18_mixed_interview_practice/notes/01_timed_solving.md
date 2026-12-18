@@ -1,4 +1,4 @@
-# Timed Solving
+# Timed solving
 
 A **time box** is a fixed amount of clock time assigned to one phase of work,
 decided before the phase starts, together with a rule for what happens when that
@@ -21,7 +21,7 @@ gets to exist as running code
 > the end gives you no usable feedback, the checkpoint schedule that replaces it,
 > and the commit rule that fires when a checkpoint slips
 
-## What The Clock Is Grading
+## What the clock is grading
 
 The usual live-coding slot is 45 minutes, of which roughly 35 are yours: the rest
 goes to introductions, the interviewer reading the problem out, and questions at
@@ -46,7 +46,7 @@ Two things this is not:
   easiest points across the whole set. Here there is one problem and a person
   watching, so the currency is visible progress rather than throughput
 
-## Why One Deadline At The End Tells You Nothing
+## Why one deadline at the end tells you nothing
 
 The natural way to run a timed problem is with a single deadline. You know you
 have 35 minutes, you start, you go as fast as you can, and you find out how it
@@ -76,7 +76,7 @@ The repair follows immediately. If one reading at the end is useless, take
 several readings during the run, at moments early enough that you can still act
 on them. Split the box
 
-## Splitting The Box Into Checkpoints
+## Splitting the box into checkpoints
 
 A **checkpoint** is a fixed minute paired with an artifact that must exist by
 then, and an action to take if it does not. The minute alone is not a checkpoint,
@@ -99,7 +99,7 @@ Scale the numbers, do not relearn them. A 60-minute loop with two problems runs
 two boxes of about 25 minutes, so every checkpoint moves earlier by roughly a
 third, and the commit checkpoint lands near minute 10
 
-### The Commit Rule
+### The commit rule
 
 Minute 14 is the only checkpoint that carries a hard rule, and it is the whole
 reason the schedule exists:
@@ -127,7 +127,7 @@ That last sentence is doing real work. It tells the interviewer the slow version
 is deliberately a **scaffold** rather than a retreat, and it commits you to an
 upgrade that touches one expression rather than a rewrite
 
-## Banking A Solution That Runs
+## Banking a solution that runs
 
 The scaffold is only useful if the fast version is a local edit of it, so choose
 the slow version that shares a shape with the fast one. For Jump Game VI that
@@ -174,7 +174,7 @@ Writing the asserts is part of the scaffold, not a luxury for later. Four
 concrete cases take under a minute and convert "I think this is right" into "this
 is right", which is the difference the minute-32 checkpoint is asking about
 
-## Dry Run: A Clock That Slips
+## Dry run: a clock that slips
 
 Here is what the schedule looks like on a run where the optimization does not
 arrive in time. The interesting line is the rejected one
@@ -212,7 +212,7 @@ you would still have delivered a complete performance on a correct solution, whi
 is a good outcome. Save the analysis for after the optimization and a slipped
 clock takes both
 
-## Worked Example: [Jump Game VI](https://leetcode.com/problems/jump-game-vi/)
+## Worked example: [Jump Game VI](https://leetcode.com/problems/jump-game-vi/)
 
 You start at index 0 of an integer array and want to reach the last index. From
 index `i` you may jump to any index from `i + 1` through `i + k`, and your score
@@ -334,7 +334,7 @@ merit rather than on age
   full `k + 1` entries on a strictly decreasing run of `dp` values, where nothing
   is ever dominated
 
-## Time and Space Complexity
+## Time and space complexity
 
 The row that matters here is the first one, because the point of a commit
 checkpoint is that shipping it is a good outcome rather than a failure
@@ -384,7 +384,7 @@ rare and easy tradeoff to defend
   and it is also the thing whose repeated work names the bottleneck you are about
   to remove
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

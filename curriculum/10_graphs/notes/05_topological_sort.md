@@ -1,4 +1,4 @@
-# Topological Sort
+# Topological sort
 
 A **topological sort** of a directed graph is an ordering of all its nodes in
 which every edge points forward. If there is an edge from `u` to `v`, then `u`
@@ -38,7 +38,7 @@ nodes 0 and 1 have no path between them in either direction and so are free to
 appear in either order. What is fixed is that 2 comes after both of them, since
 both point at it
 
-## Where The Answer Is An Order, Not A Path
+## Where the answer is an order, not a path
 
 The direct signal is a problem that hands you pairs meaning "this must happen
 before that" and asks whether a schedule exists or what one looks like. Course
@@ -76,7 +76,7 @@ states that two nodes are related without saying which comes first. The one
 undirected problem here, *Minimum Height Trees*, borrows the machinery rather than
 the meaning, and that is its own section below
 
-## Why Rescanning For A Ready Node Dies
+## Why rescanning for a ready node dies
 
 Start from the definition and do the obvious thing. A node can be output as soon
 as every node pointing into it has already been output, so scan all `V` nodes,
@@ -99,7 +99,7 @@ many of its prerequisites are still outstanding, and when a node is output, walk
 only its outgoing edges and decrement the counters at the far end. A node becomes
 ready exactly when its counter reaches zero
 
-## Kahn's Algorithm: Counting Unmet Prerequisites
+## Kahn's algorithm: counting unmet prerequisites
 
 The counter has a name. The **in-degree** of a node is the number of edges
 pointing into it, so a node whose in-degree is zero has no prerequisites and can
@@ -194,7 +194,7 @@ adjacency list still runs, still terminates, and still returns something that
 looks like an answer, so it is the failure most likely to survive until the
 interviewer points at a test case
 
-## Dry Run: Five Courses And One That Is Never Ready
+## Dry run: five courses and one that is never ready
 
 Take the graph from the top, with edges `0->2`, `1->2`, `2->3`, `3->4`, and
 `1->4`. Building the adjacency list gives in-degrees of `[0, 0, 2, 1, 2]`, so
@@ -248,7 +248,7 @@ which needs node 2. The algorithm does not find the cycle or report which nodes
 are on it, it just runs out of ready work, and the length check is what turns that
 into an answer
 
-## Why A Short Order Is Exactly A Cycle
+## Why a short order is exactly a cycle
 
 The length check deserves the argument, because "compare the lengths" is easy to
 memorize and hard to defend when asked why it is sufficient
@@ -277,7 +277,7 @@ nodes that come out are precisely the safe ones, since a node is released only
 after all of its original successors have been released, and the answer is that
 set sorted
 
-## Reverse Postorder: The DFS Version
+## Reverse postorder: the DFS version
 
 Kahn's algorithm builds the order front to back, taking whatever is ready. Depth-first
 search builds it back to front, which is often less code when the graph is already
@@ -357,7 +357,7 @@ Eulerian path, and it works even though the ticket graph normally does contain
 cycles, which is why the finish-order trick is worth recognizing on its own rather
 than only as "the DFS topological sort"
 
-## Peeling Leaves Instead Of Sources
+## Peeling leaves instead of sources
 
 *Minimum Height Trees* asks, given an undirected tree, which nodes make the height
 smallest when the tree is rooted there. There is no direction and therefore no
@@ -425,7 +425,7 @@ The `n <= 2` guard is not decoration. A single node has degree 0, so it is never
 collected as a leaf and the loop would never run, and two nodes joined by an edge
 are both leaves and are both answers
 
-## Computing Along The Order
+## Computing along the order
 
 The reason topological sort appears in so many disguised problems is that it turns
 a graph into a sequence in which every node's inputs are already final. A value
@@ -504,7 +504,7 @@ counts per node, taking the elementwise maximum over predecessors and then addin
 one to the slot for the node's own colour, and it returns `-1` when the order comes
 up short, which is the cycle check doing double duty
 
-## When The DAG Is Never Built
+## When the DAG is never built
 
 *Longest Increasing Path In A Matrix* is a DAG problem where no edges are given
 and none should be materialized. Draw an edge from each cell to any orthogonally
@@ -550,7 +550,7 @@ what prevents the walk from revisiting a cell, and that is exactly the acyclicit
 argument restated in code. The comparison must stay strict, since equal neighbours
 would create two-way edges and the recursion would not terminate
 
-## Worked Example: [Course Schedule IV](https://leetcode.com/problems/course-schedule-iv/)
+## Worked example: [Course Schedule IV](https://leetcode.com/problems/course-schedule-iv/)
 
 You are given a set of courses and their direct prerequisite pairs, and then a
 list of yes-or-no questions of the form "is course `u` a prerequisite of course
@@ -665,7 +665,7 @@ earlier
   ancestor set holding up to `V - 1` entries, on top of the adjacency list holding
   `E` edges and the queue holding at most `V` courses
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `V` is the number of nodes and `E` is the number of edges
 
@@ -750,7 +750,7 @@ Throughout, `V` is the number of nodes and `E` is the number of edges
     space because each edge copies a set, so quoting `O(V + E)` for *Course
     Schedule IV* is wrong
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

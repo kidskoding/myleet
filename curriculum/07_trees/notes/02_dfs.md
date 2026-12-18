@@ -25,7 +25,7 @@ once on the way out for good. Nothing about that walk changes between problems.
 What changes is **which of the three passes is the one where you do the work**,
 and that single choice is what the three traversal orders are
 
-## Three Orders From One Walk
+## Three orders from one walk
 
 Take this tree, which is the one every example in this section uses:
 
@@ -111,7 +111,7 @@ is what real solutions do
 Postorder is the workhorse. Most of the recursive-shape problems in this module
 are postorder in disguise
 
-## Why Asking Every Node For Its Height Separately Dies
+## Why asking every node for its height separately dies
 
 The **diameter** of a binary tree is the number of edges on the longest path
 between any two nodes, and that path does not have to pass through the root
@@ -160,7 +160,7 @@ calls `height` on node 4's children all over again. The information flows the
 wrong way: it is being pulled downward on demand instead of being carried upward
 once
 
-## Returning Height And Recording The Answer In One Pass
+## Returning height and recording the answer in one pass
 
 Turn the flow around. Let one postorder helper return the height, and while it
 holds the two child heights, have it also record the path that turns at this node.
@@ -215,7 +215,7 @@ instead of over lengths
 > height and recording the diameter are two different values, and only the height
 > goes back to the parent."
 
-## Tracing The One-Pass Helper On A Six-Node Tree
+## Tracing the one-pass helper on a six-node tree
 
 ```mermaid
 graph TD
@@ -253,7 +253,7 @@ The tie at node 5 matters for the same reason. A candidate that merely equals th
 best changes nothing, so `max` is correct and there is no need for a separate
 comparison
 
-## Passing State Down Versus Returning It Up
+## Passing state down versus returning it up
 
 Every DFS helper you write is one of two shapes, and choosing the wrong one is
 what makes a problem feel impossible
@@ -310,7 +310,7 @@ something", it is top-down. When both sentences are true, as in
 *Lowest Common Ancestor Of Deepest Leaves*, you need a bottom-up helper returning a
 pair, or a bottom-up helper plus a captured variable as in the diameter above
 
-## Building A Path And Undoing It
+## Building a path and undoing it
 
 Some problems need the actual list of nodes from the root to the current node, not
 a summary of it. The obvious move is to pass `path + [node.val]` to each child,
@@ -362,7 +362,7 @@ assert root_to_leaf_values(None) == []
   path that stops mid-tree, which is exactly the trap in *Minimum Depth Of Binary
   Tree*
 
-## DFS Without Recursion
+## DFS without recursion
 
 Recursion is the right default, but an explicit stack is worth having for two
 reasons. A tree skewed into a chain of 100,000 nodes overflows Python's default
@@ -483,7 +483,7 @@ and saying "amortized" out loud is what the interviewer is listening for. The
 stack never holds more than one root-to-node path, so the space is `O(h)` rather
 than `O(n)`
 
-## When A Node Has More Than Two Children
+## When a node has more than two children
 
 An **N-ary tree** replaces `left` and `right` with a single `children` list of any
 length. Nothing about DFS changes, because the walk never depended on there being
@@ -542,7 +542,7 @@ the `reversed` and reverses the finished output instead, which is the same two-l
 trick as before. In `max_depth_nary` the `default=0` is what handles a leaf, whose
 `children` list is empty and would otherwise make `max` raise on an empty sequence
 
-## Worked Example: [Lowest Common Ancestor of a Binary Tree](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/)
+## Worked example: [Lowest Common Ancestor of a Binary Tree](https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/)
 
 Given a binary tree and two of its nodes, find the deepest node that has both of
 them somewhere beneath it. A node counts as a descendant of itself, so if one of
@@ -672,7 +672,7 @@ common ancestor but not the lowest one
   is the call stack, which holds one frame per node on the current root-to-node
   path. That is `O(log n)` when the tree is balanced and `O(n)` when it is a chain
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the number of nodes and `h` is the height of the tree, which is
 `O(log n)` for a balanced tree and `O(n)` for one skewed into a chain
@@ -764,7 +764,7 @@ Throughout, `n` is the number of nodes and `h` is the height of the tree, which 
     `O(log n)` space without saying "if balanced" is a claim the interviewer will
     push back on
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

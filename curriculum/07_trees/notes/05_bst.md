@@ -1,4 +1,4 @@
-# Binary Search Trees
+# Binary search trees
 
 A **binary search tree (BST)** is a binary tree carrying one extra promise about
 where values live. For every node in the tree:
@@ -40,7 +40,7 @@ index ranges, so inserting is a matter of attaching one node rather than moving
 > inherited bounds, the sorted sequence that inorder traversal hands you for
 > free, and the insert and delete operations that keep the invariant true
 
-## Halving The Tree With One Comparison
+## Halving the tree with one comparison
 
 Finding a value in a plain binary tree means visiting nodes until you hit it,
 which is `O(n)`, because a value with no ordering rule behind it can sit in any
@@ -111,7 +111,7 @@ Three nodes were read and four were never touched. A lookup for 5 walks the same
 first two steps, then finds `6.left` is `None` and returns `None`, because
 reaching a missing child means the value cannot be anywhere else in the tree
 
-## Pruning A Whole Subtree By Its Range
+## Pruning a whole subtree by its range
 
 The same comparison that picks a direction can also delete a direction. If a node's
 value is already below the range you care about, its entire left subtree is below
@@ -174,7 +174,7 @@ the worst case:
 > inside the range then nothing is skipped, so this is `O(n)` worst case and only
 > faster in practice."
 
-## Why Comparing A Node To Its Two Children Is Not Enough
+## Why comparing a node to its two children is not enough
 
 The obvious way to check whether a tree is a valid BST is to walk it and confirm
 at each node that the left child is smaller and the right child is bigger. It is
@@ -253,7 +253,7 @@ assert validate_bst(TreeNode(1)) is True
   raise the floor, since nothing about moving to smaller values tells you anything
   new about how small is allowed
 
-## Dry Run: Bounds Catching A Distant Violation
+## Dry run: bounds catching a distant violation
 
 Running `validate_bst` on the invalid tree above, with the bound pair shown at
 each call:
@@ -282,7 +282,7 @@ is strictly increasing. That is correct and easy to explain, and it costs `O(n)`
 extra space for the list where the bounds version costs only the `O(h)` call
 stack. Mention it, then say why you are not using it
 
-## Inorder Traversal Is The Sorted Order
+## Inorder traversal is the sorted order
 
 Take the [inorder traversal](02_dfs.md) of a BST, meaning left subtree, then
 node, then right subtree, and the values come out sorted ascending. That follows
@@ -417,7 +417,7 @@ is the larger value from the first descent paired with the smaller value from th
 last one. Keeping the first `first` and the last `second` covers both cases with
 no special casing, which is why the two assignments are guarded differently
 
-## Splitting Point: Lowest Common Ancestor In A BST
+## Splitting point: lowest common ancestor in a BST
 
 For a general binary tree, finding the lowest common ancestor means searching both
 subtrees and combining what comes back. A BST makes it a descent, because the
@@ -460,7 +460,7 @@ larger" tests, since 2 is not less than itself, so it is returned. A node is
 allowed to be its own ancestor in this problem, and writing the conditions as two
 positive tests with a catch-all `else` gets that for free
 
-## Inorder Successor Without A Parent Pointer
+## Inorder successor without a parent pointer
 
 The **inorder successor** of a node is the next value in sorted order, which is
 the smallest value in the tree that is still larger than it. When the node has a
@@ -500,7 +500,7 @@ case interviewers ask for, where the target is the maximum of the tree, the
 descent only ever moves right, nothing is ever recorded, and `None` is correctly
 returned
 
-## Insert Descends To A Missing Child
+## Insert descends to a missing child
 
 Inserting is search that keeps going until it falls off the tree. Wherever the
 descent finds a `None` child is exactly where the new value belongs, because that
@@ -568,7 +568,7 @@ The indices are inclusive on both ends, so `lo > hi` is the empty range and the
 two recursive calls exclude `mid` by stepping over it. Because each call halves
 its range, the depth is `O(log n)` and the result is balanced by construction
 
-## Worked Example: [Delete Node in a BST](https://leetcode.com/problems/delete-node-in-a-bst/)
+## Worked example: [Delete Node in a BST](https://leetcode.com/problems/delete-node-in-a-bst/)
 
 Remove the node holding a given key from a BST and return the root of the
 resulting tree, which must still be a valid BST. If no node holds that key, the
@@ -696,7 +696,7 @@ immediately, which is guaranteed rather than lucky
   that tracks the parent pointer manually brings this to `O(1)`, and it is worth
   naming as the follow-up
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the number of nodes and `h` is the height of the tree, so
 `h = O(log n)` when the tree is balanced and `h = O(n)` when it is a chain. Nothing
@@ -774,7 +774,7 @@ assumption is a correctness error rather than a rounding one
   `h = n` and every operation degrades to `O(n)`, which is why building from a
   sorted array takes the middle element as the root instead
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

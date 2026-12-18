@@ -1,4 +1,4 @@
-# Merging And Inserting Intervals
+# Merging and inserting intervals
 
 A **disjoint interval set** is a list of intervals in which no two of them
 overlap, kept sorted by their start. It is the interval world's version of a
@@ -32,7 +32,7 @@ covers how to build that set, how to add one more interval to a set that is
 already disjoint, and the two counting problems that are the same scan with the
 output thrown away
 
-## Why Comparing Every Pair Of Intervals Fails
+## Why comparing every pair of intervals fails
 
 The obvious idea uses the overlap test from
 [interval basics](01_interval_basics.md) directly. Walk over every pair, and when
@@ -87,7 +87,7 @@ may retire only one interval
 The real fix is to process the intervals in an order where **an endpoint can only
 ever move to the right, and everything to the right is still ahead of you**
 
-## Sorting By Start Makes Overlap A Local Question
+## Sorting by start makes overlap a local question
 
 Sort the intervals by their start. Now suppose you are partway through, holding
 one **active block** that you are still growing, and you look at the next interval
@@ -111,7 +111,7 @@ reached yet, and you are about to reach them anyway
 The block therefore only ever needs to be compared against one thing at a time,
 which makes the whole job one linear pass after the sort
 
-## The Merge Loop
+## The merge loop
 
 ```python
 def merge(intervals: list[list[int]]) -> list[list[int]]:
@@ -146,7 +146,7 @@ assert merge([]) == []
 - `merged and ...` guards the very first interval, since `merged[-1]` on an empty
   list raises `IndexError`. The empty-input assert is what catches this
 
-## Tracing The Merge Over Five Intervals
+## Tracing the merge over five intervals
 
 Run `merge` on `[[8, 10], [1, 3], [2, 6], [3, 4], [15, 18]]`, which arrives
 unsorted and contains one interval nested inside another. Sorting turns it into
@@ -173,7 +173,7 @@ The fourth line is the other half of the argument. `[8, 10]` closes the block at
 `[1, 6]` permanently, and the code expresses that permanence by simply appending a
 new list and never touching `merged[-2]` again
 
-## Whether Touching Intervals Merge Is A Question, Not A Fact
+## Whether touching intervals merge is a question, not a fact
 
 `[1, 4]` and `[4, 5]` share the single point 4. Merging them into `[1, 5]` is what
 `start <= merged[-1][1]` does, and it is what
@@ -196,7 +196,7 @@ Ask it once, in one sentence, and then write the operator you agreed on. Silentl
 picking one is how a solution that is entirely correct fails a third of the test
 cases
 
-## Dropping Intervals That Are Already Inside Another
+## Dropping intervals that are already inside another
 
 [Remove Covered Intervals](https://leetcode.com/problems/remove-covered-intervals/)
 asks how many intervals survive after deleting every interval that is contained
@@ -243,7 +243,7 @@ the answer is 1, since `[1, 4]` sits entirely inside `[1, 10]`. Sorting the ends
 descending within a shared start puts the widest interval first, so everything it
 covers arrives afterwards and fails the test
 
-## Counting Removals Instead Of Building A Set
+## Counting removals instead of building a set
 
 [Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/)
 asks for the smallest number of intervals to delete so that the rest are pairwise
@@ -288,7 +288,7 @@ from the `<=` in `merge`. That is not an inconsistency, it is the same question
 from the previous section answered differently by two different problems, which is
 why it is worth asking
 
-## Keeping The Set Disjoint As Numbers Arrive One At A Time
+## Keeping the set disjoint as numbers arrive one at a time
 
 [Data Stream As Disjoint Intervals](https://leetcode.com/problems/data-stream-as-disjoint-intervals/)
 turns merging into a **design problem**. Integers arrive one at a time through
@@ -382,7 +382,7 @@ and `[1, 1]` grows to `[1, 2]`. Then the right check sees `2 + 1 == 3`, so
 `[1, 2]` swallows `[3, 3]` into `[1, 3]` and the now-duplicate entry is popped.
 Three stored intervals become two from a single insertion
 
-## Worked Example: [Insert Interval](https://leetcode.com/problems/insert-interval/)
+## Worked example: [Insert Interval](https://leetcode.com/problems/insert-interval/)
 
 You are given a list of intervals that is **already sorted by start and already
 disjoint**, plus one new interval. Return the list you would get by adding the new
@@ -506,7 +506,7 @@ original 8 would have stopped and emitted `[3, 10]` beside `[10, 16]`
   allocated, since the working interval is two integers and the tail is copied by
   reference into the same list
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the number of intervals. `sorted` allocates a new list of `n`
 references and so contributes `O(n)` space in every row that uses it
@@ -598,7 +598,7 @@ currently stored, which is at most the number of `add_num` calls so far
   - `add_num` is `O(n)` and not `O(log n)`, because `list.insert` shifts the tail
     even though the binary search that found the position was logarithmic
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

@@ -38,7 +38,7 @@ queue hands back the oldest waiting item, and a node's children are always
 enqueued after every node at the parent's own depth, so arrival order and
 distance order are the same order
 
-## A Plain Drain Loses The Level Boundaries
+## A plain drain loses the level boundaries
 
 Start with the smallest thing that works. Put the root in a queue, and until the
 queue is empty, pop a node, record it, and enqueue whichever children exist
@@ -95,7 +95,7 @@ You cannot recover it afterwards either, because a flat list of five values is
 consistent with many different trees. The fix has to happen while the queue still
 knows
 
-## Freezing The Level Size Before The Drain
+## Freezing the level size before the drain
 
 Look at the queue at the moment the `while` condition is tested. It contains
 exactly the nodes of one level, and nothing else, because every node that was
@@ -193,7 +193,7 @@ assert level_order(None) == []
   of `None` and means nothing inside the loop has to guard against it. Every
   variant below relies on the queue holding real nodes
 
-## Dry Run: Level Order On Five Nodes
+## Dry run: level order on five nodes
 
 The tree is `3` on top, `9` and `20` beneath it, and `15` and `7` beneath `20`
 
@@ -223,7 +223,7 @@ holds one element, and after popping `20` it holds two. Neither number is 2, the
 count the level actually needed. Only the value frozen before the first pop was
 correct, which is exactly what `level_order_broken` gets wrong
 
-## One Loop, Four Different Answers
+## One loop, four different answers
 
 Most level-order problems change one thing inside that loop and leave the rest
 alone. The template stays the same and the payload changes
@@ -358,7 +358,7 @@ assert zigzag_level_order(TreeNode(1)) == [[1]]
 assert zigzag_level_order(None) == []
 ```
 
-## Linking Nodes Across A Level
+## Linking nodes across a level
 
 [Populating Next Right Pointers In Each Node](https://leetcode.com/problems/populating-next-right-pointers-in-each-node/)
 gives each node a third pointer, `next`, and asks you to make it point at the
@@ -431,7 +431,7 @@ produces a single chain through the whole tree. The assert on
 mistake, because it checks a link between two nodes with different parents, which
 is the only place this can go wrong
 
-## Why The First Leaf BFS Reaches Is The Shallowest
+## Why the first leaf BFS reaches is the shallowest
 
 [Minimum Depth Of Binary Tree](https://leetcode.com/problems/minimum-depth-of-binary-tree/)
 asks for the number of nodes on the shortest root-to-leaf path. BFS can stop the
@@ -495,7 +495,7 @@ child is a leaf and whose right subtree holds a million nodes, BFS returns after
 two pops, the root and then that leaf, while any complete traversal visits
 everything
 
-## When A Queue Entry Carries More Than A Node
+## When a queue entry carries more than a node
 
 Nothing requires the queue to hold bare nodes. Push a tuple and every entry
 carries its own context, which is how BFS answers questions that a node alone
@@ -556,7 +556,7 @@ value. The output is grouped by `col` ascending and, within a column, sorted by
 `(row, val)`, so a final sort is unavoidable and the traversal only supplies the
 coordinates
 
-## Radiating Outward From A Node That Is Not The Root
+## Radiating outward from a node that is not the root
 
 [All Nodes Distance K In Binary Tree](https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/)
 wants every value exactly `k` steps from a given target node, counting steps in
@@ -643,7 +643,7 @@ Nodes are used directly as dictionary keys and set members, which works because
 Python objects are hashable by identity by default, so two distinct nodes holding
 equal values are still distinct keys
 
-## Worked Example: [Maximum Width Of Binary Tree](https://leetcode.com/problems/maximum-width-of-binary-tree/)
+## Worked example: [maximum width of binary tree](https://leetcode.com/problems/maximum-width-of-binary-tree/)
 
 Return the width of the widest level, where a level's width is measured from its
 leftmost non-null node to its rightmost non-null node, counting the missing
@@ -784,7 +784,7 @@ between the level's two outermost nodes
   complete tree the bottom level holds about `n / 2` nodes, so this is `O(n)` in
   the worst case
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the number of nodes, `w` is the largest number of nodes on any
 single level, and `h` is the height of the tree
@@ -865,7 +865,7 @@ has no moment where one level exists as a unit
   loop, where `w` is the widest level and reaches about `n / 2` on a complete
   tree, and `O(n)` for `distance_k`, which stores a parent entry per node
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

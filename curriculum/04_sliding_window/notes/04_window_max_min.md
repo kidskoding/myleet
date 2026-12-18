@@ -1,4 +1,4 @@
-# Window Maximums And Minimums
+# Window maximums and minimums
 
 A running sum survives a slide because the leaving value can be subtracted. A
 running maximum does not. If the maximum leaves, one number cannot tell you
@@ -19,7 +19,7 @@ This is related to the
 window adds a second exit. Candidates leave from the back when dominated and
 from the front when no longer eligible.
 
-## Why A Later Value Dominates An Earlier One
+## Why a later value dominates an earlier one
 
 Suppose `i < j` and `nums[i] <= nums[j]`. For a future maximum window, index
 `i` is **dominated** by `j`:
@@ -35,7 +35,7 @@ that deletion leaves decreasing values from front to back.
 For a minimum, reverse the comparison. A later value no larger than an earlier
 one dominates it, leaving increasing values.
 
-## Store Positions When Eligibility Depends On Position
+## Store positions when eligibility depends on position
 
 The deque often stores **indices**, not bare values. An index answers both
 questions the algorithm asks:
@@ -49,7 +49,7 @@ or a coordinate gap. Indices are therefore the safer interview default. If the
 ordering key is derived, store an index or a tuple containing both the key and
 the position.
 
-## Fixed-Width Maximum And Minimum
+## Fixed-width maximum and minimum
 
 Sliding Window Maximum asks for the maximum of every width-`k` window. Rescanning
 each window costs `O(n * k)`. A decreasing deque reuses the candidates that
@@ -115,7 +115,7 @@ When `k = 1`, the previous index expires on every step and each new value become
 the only candidate, so the output equals the input. Sliding Window Minimum uses
 the same code with the back comparison reversed to `>=`.
 
-## Three Ways A Front Becomes Too Old
+## Three ways a front becomes too old
 
 The domination rule at the back stays the same. What changes across problems is
 how the front loses eligibility:
@@ -130,7 +130,7 @@ Do not copy a fixed-width expiry expression into a variable or coordinate
 window. The back still means “dominated,” but the front must be tied to the
 actual definition of “outside.”
 
-## Worked Example: [Longest Continuous Subarray With Absolute Difference At Most Limit](https://leetcode.com/problems/longest-continuous-subarray-with-absolute-difference-less-than-or-equal-to-limit/)
+## Worked example: [longest continuous subarray with absolute difference at most limit](https://leetcode.com/problems/longest-continuous-subarray-with-absolute-difference-less-than-or-equal-to-limit/)
 
 Given an integer array and `limit`, return the length of the longest contiguous
 subarray whose maximum minus minimum is at most `limit`.
@@ -254,7 +254,7 @@ Continuous Subarrays uses the same two deques with `limit = 2`, but counts all
 valid windows. After repair, add `right - left + 1` because every suffix ending
 at `right` also has spread at most 2.
 
-## Negative Values Need Prefix-Sum Boundaries
+## Negative values need prefix-sum boundaries
 
 Shortest Subarray With Sum At Least K allows negative values. The ordinary
 positive-number shrink fails because removing a negative value can increase the
@@ -323,7 +323,7 @@ The negative `-1` makes the prefix fall from 2 to 1, creating the domination
 step a positive-only window cannot represent. Each prefix is still appended once
 and removed at most once, so both inner loops total `O(n)` work.
 
-## Coordinate Windows And Mixed State
+## Coordinate windows and mixed state
 
 Max Value of Equation gives points sorted by `x`. For `i < j`, rewrite
 `yi + yj + |xi - xj|` as `(yi - xi) + (yj + xj)`. For each right point, the
@@ -402,7 +402,7 @@ assert maximum_robots([11, 12, 19], [10, 8, 7], 19) == 0
 assert maximum_robots([1], [1], 2) == 1
 ```
 
-## Counting Fixed Bounds Without A Deque
+## Counting fixed bounds without a deque
 
 Count Subarrays With Fixed Bounds appears in this workbook section because it
 tracks a window's allowed minimum and maximum, but a deque is unnecessary. The
@@ -441,7 +441,7 @@ The formula counts start indices from `last_bad + 1` through the earlier of
 `last_min` and `last_max`. If either bound has not appeared since the last bad
 value, the contribution is zero.
 
-## Time and Space Complexity
+## Time and space complexity
 
 Let `n` be the input length and `k` a fixed width or coordinate budget where
 the problem defines one.
@@ -474,7 +474,7 @@ the problem defines one.
 - Every deque version is linear because each index is appended once and removed
   at most once, even when one arrival pops many candidates.
 
-## Interview Checklist
+## Interview checklist
 
 ```text
 Do I need a window sum/count, or an extreme that cannot be undone?

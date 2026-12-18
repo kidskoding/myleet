@@ -1,4 +1,4 @@
-# Sweep Line
+# Sweep line
 
 A **sweep line** is an imaginary vertical line that slides left to right across the
 coordinate axis while you keep track of what it is currently touching. The
@@ -40,7 +40,7 @@ the delta is an arbitrary number rather than one, when the coordinates are dense
 enough to index directly, and when the thing you read off the running value is not a
 peak but a whole profile
 
-## Range Updates Instead Of Questions About A Pair
+## Range updates instead of questions about a pair
 
 The signal is that every interval carries an **additive contribution over its whole
 range**, and the question is about the accumulated total somewhere. It arrives
@@ -62,7 +62,7 @@ one specific pair of intervals, which the
 [overlap test](01_interval_basics.md) settles in a line. It is also the wrong tool
 when the contribution is not additive, which is the last section of this topic
 
-## Why Writing Into Every Position Of A Range Dies
+## Why writing into every position of a range dies
 
 *Corporate Flight Bookings* gives `n` flights numbered `1` through `n` and a list of
 bookings, each `[first, last, seats]`, meaning `seats` seats were reserved on every
@@ -101,7 +101,7 @@ So stop storing the value and start storing the **change** in the value. A booki
 becomes two writes rather than a whole range of them, and the values are recovered
 at the end by adding the changes up
 
-## Two Writes Per Range And One Prefix Sum
+## Two writes per range and one prefix sum
 
 A **difference array** is an array `diff` where `diff[i]` holds how much the answer
 changes between position `i - 1` and position `i`, rather than the answer itself.
@@ -147,7 +147,7 @@ assert corp_flight_bookings([], 3) == [0, 0, 0]
   sum. Every booking is now `O(1)` work and the single recovery pass is `O(n)`,
   giving `O(b + n)` in place of `O(b * n)`
 
-### Dry Run: Three Bookings Over Five Flights
+### Dry run: three bookings over five flights
 
 Bookings `[[1, 2, 10], [2, 3, 20], [2, 5, 25]]` with `n = 5`, so `diff` has six
 slots for five flights
@@ -182,7 +182,7 @@ moment the same array was reused, and because leaving the closing delta out is w
 turns a difference array into a silently wrong one when a later range starts where
 an earlier one ended
 
-### The Same Two Writes, Three More Problems
+### The same two writes, three more problems
 
 *Car Pooling* asks whether a car of a given capacity can serve every trip, where
 each trip is `[passengers, from, to]` and passengers occupy the car over `[from, to)`.
@@ -277,7 +277,7 @@ position once
 Three problems, one array, and the only things that varied were where the closing
 delta lands and what gets read off the running total. That is the shape to keep
 
-## When The Coordinates Are Too Spread Out To Index
+## When the coordinates are too spread out to index
 
 The difference array needs one slot per possible coordinate, so it works only when
 the coordinate range is small enough to allocate. Flights, road markers, years, and
@@ -356,7 +356,7 @@ disagree, which is the whole point
 > starting at 5. If these endpoints are inclusive instead, I flip the tie-break to
 > `(position, -delta)` and nothing else changes."
 
-### Dry Run: Three Intervals Sharing One Coordinate
+### Dry run: three intervals sharing one coordinate
 
 `[[1, 5], [5, 9], [2, 6]]` under the half-open convention, so the six events sort to
 
@@ -383,7 +383,7 @@ same code; only one of them answers the question the problem asked
 The last row is worth a glance too. `active` finishes at 0, not at the peak, which is
 why `best` is updated inside the loop and never read off the final value
 
-## Reading The Gaps Where The Count Falls To Zero
+## Reading the gaps where the count falls to zero
 
 Everything so far reads a peak or a profile. The third thing to read is the
 **absence** of coverage, and it needs no new machinery, because a gap is a maximal
@@ -454,7 +454,7 @@ event ever closes that gap. Free time after everybody's last meeting stretches t
 infinity and is not an interval, so the loop structure drops it for free rather than
 needing a guard
 
-## When The Running Value Cannot Be Undone
+## When the running value cannot be undone
 
 Every sweep above kept a running **sum**, and sums are what make the two-write trick
 work: `+v` at the start and `-v` at the end cancel exactly, so a delta can undo
@@ -566,7 +566,7 @@ which tool the deviation needs is the recognition step:
   [interval greedy](../../12_greedy_algorithms/notes/03_interval_greedy.md) rather
   than a sweep at all
 
-## Worked Example: [Describe the Painting](https://leetcode.com/problems/describe-the-painting/)
+## Worked example: [Describe the Painting](https://leetcode.com/problems/describe-the-painting/)
 
 A long wall is painted by a sequence of segments, each covering a stretch of the wall
 in one color. Colors mix by adding their numeric labels together, so a stretch
@@ -690,7 +690,7 @@ segments, and any post-processing step that merged adjacent equal sums would fai
   distinct endpoint, and the output holds at most `2n - 1` pieces, one per consecutive
   pair of positions
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the number of intervals, `C` is the size of the coordinate range
 when it is bounded, and `b` is the number of range updates when those are counted
@@ -781,7 +781,7 @@ and popped at most once, which is the same amortized counting argument as
     below the root is left alone until it surfaces, which keeps every building to one
     push and at most one pop
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

@@ -1,4 +1,4 @@
-# Hashing Techniques
+# Hashing techniques
 
 Many array problems are slow for one reason: they repeatedly scan to answer a
 question they have already asked. "Have I seen 12?", "How many times did `a`
@@ -15,7 +15,7 @@ The previous Python notes introduced their syntax and the requirement that keys
 be [hashable](../../../guide/02_python_basics.md). This note is about
 choosing what the key and stored value should mean.
 
-## Replace Repeated Scans With Stored Answers
+## Replace repeated scans with stored answers
 
 Consider [finding whether an array contains a duplicate](https://leetcode.com/problems/contains-duplicate/).
 For every value, you could scan everything before it. In the worst case that
@@ -55,7 +55,7 @@ This is the **seen-set pattern**. The same state scales to several sets, as in
 absent from its row set, column set, and 3-by-3 box set before being added to all
 three.
 
-## Store the Information the Lookup Must Return
+## Store the information the lookup must return
 
 A set cannot answer "where did I see it?" For [Two Sum](https://leetcode.com/problems/two-sum/),
 store each earlier value's index in a dictionary. When the current value is
@@ -98,7 +98,7 @@ value into the removed slot, updates that moved value's index, and pops the end.
 A missing value is rejected before either structure changes, and inserting a
 duplicate key is rejected for the same reason.
 
-## Frequency Maps Keep Multiplicity
+## Frequency maps keep multiplicity
 
 A **frequency map** records how many times each key appears. A set loses that
 information, so it cannot distinguish `[1, 1, 2]` from `[1, 2]`.
@@ -132,7 +132,7 @@ The rejected case is important for intersection. Once a stored count reaches
 zero, another matching value is rejected; otherwise the output would use an
 occurrence that the first array did not contain.
 
-## Build a Key That Captures "Equivalent"
+## Build a key that captures "equivalent"
 
 Some problems do not look up an input value directly. They first turn the value
 into a **signature**, a hashable key shared by exactly the items that belong
@@ -150,7 +150,7 @@ The signature is not the answer. It is a stable name for a group. A tuple of 26
 letter counts is another valid signature when the input contains only lowercase
 English letters.
 
-## Worked Example: [Group Anagrams](https://leetcode.com/problems/group-anagrams/)
+## Worked example: [Group Anagrams](https://leetcode.com/problems/group-anagrams/)
 
 Given a list of strings, return groups where every word in one group contains
 the same characters with the same frequencies. Group order and word order do
@@ -239,7 +239,7 @@ word="nat"  key="ant"  lookup accepted   append to second group
 word="bat"  key="abt"  lookup rejected   start third group
 ```
 
-## Patterns That Change the Stored State
+## Patterns that change the stored state
 
 Once the lookup idea is clear, several harder problems differ mainly in what
 they store or when they accept a candidate.
@@ -341,7 +341,7 @@ reject any candidate that does not actually appear more than `n // 3` times.
 This **Boyer-Moore voting** family is a specialized `O(1)`-space alternative to
 a frequency map.
 
-## Time and Space Complexity
+## Time and space complexity
 
 | Approach                              | Time                                                                                   | Space                                                |
 | ------------------------------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------- |
@@ -370,7 +370,7 @@ and the `O(n)` worst case.
   repeated runs, length prefixes preserve string boundaries, and Boyer-Moore
   keeps the limited number of possible majority candidates.
 
-## Interview Checklist
+## Interview checklist
 
 ```text
 What repeated scan can a stored lookup replace?

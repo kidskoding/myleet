@@ -1,4 +1,4 @@
-# Variable-Size Sliding Window
+# Variable-size sliding window
 
 In a [fixed-size window](01_fixed_size_window.md), the problem gives you the
 width and both edges move together. A **variable-size window** is different:
@@ -21,7 +21,7 @@ length = right - left + 1
 index enters once and leaves at most once. That is why a `for` loop containing a
 `while` loop can still take `O(n)` total time.
 
-## The Condition Must Move In One Direction
+## The condition must move in one direction
 
 A sliding window is safe only when moving a boundary has a predictable effect.
 There are two common shapes:
@@ -46,7 +46,7 @@ shrink loop. Use prefix sums with the
 [monotonic-deque method](04_window_max_min.md#negative-values-need-prefix-sum-boundaries),
 which does not assume the sum moves in one direction.
 
-## Longest And Shortest Use Opposite Shrink Loops
+## Longest and shortest use opposite shrink loops
 
 For a **longest** answer, expand first, shrink **while invalid**, and record only
 after the repair:
@@ -95,7 +95,7 @@ with length 4. Removing 3 leaves `[1, 2, 4]`, which is still valid and improves
 the answer to 3. The loop must continue after the first valid window or it misses
 the shorter one. At `right = 5`, it eventually finds `[4, 3]` and returns 2.
 
-## Budgets Become Counts Or Costs
+## Budgets become counts or costs
 
 Wording such as “change at most `k` values” usually means the window may contain
 at most `k` units of something bad. The budget is not the window width.
@@ -131,7 +131,7 @@ price replaces the left candidate; otherwise `price - minimum_so_far` is a
 profit candidate. There is no shrink loop because only the cheapest earlier
 price matters.
 
-## Counting Every Valid Window
+## Counting every valid window
 
 After an at-most window is repaired, every suffix ending at `right` and starting
 between `left` and `right` is also valid. There are `right - left + 1` such
@@ -174,7 +174,7 @@ Counting an **exact** amount is less direct. The
 [`at_most(k) - at_most(k - 1)`](03_frequency_map_windows.md#turn-exactly-k-into-two-at-most-questions)
 transformation is developed in the next note.
 
-## Worked Example: [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/)
+## Worked example: [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/)
 
 Given a string, return the length of its longest contiguous substring with no
 repeated character. The empty string is allowed and should return 0.
@@ -272,7 +272,7 @@ The answer remains 1, and both pointers still cross the string only once.
 - **Space Complexity:** `O(d)`, where `d` is the number of distinct characters
   seen, because the map keeps one latest index per character.
 
-## Time and Space Complexity
+## Time and space complexity
 
 Let `n` be the input length and `d` the number of distinct values held in hash
 state.
@@ -303,7 +303,7 @@ state.
 - A nested shrink loop remains `O(n)` total because `left` has only `n` forward
   moves across the entire scan.
 
-## Interview Checklist
+## Interview checklist
 
 ```text
 Is the width given, or does a condition decide it?

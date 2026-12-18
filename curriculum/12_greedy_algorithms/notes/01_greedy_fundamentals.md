@@ -1,4 +1,4 @@
-# Greedy Fundamentals
+# Greedy fundamentals
 
 A **greedy algorithm** builds an answer one commitment at a time. At every step
 it looks at the options in front of it, picks the one that scores best under a
@@ -28,7 +28,7 @@ coin set and the same rule starts losing, which is the first thing to see
 > the only way out, and the four shapes greedy takes in the fundamentals section
 > of this module
 
-## Where Taking The Biggest Coin Gives The Wrong Answer
+## Where taking the biggest coin gives the wrong answer
 
 Take coins of value 1, 3, and 4, and try to pay 6 with as few as possible. The
 greedy rule takes the 4 first, because it is the biggest coin that fits. That
@@ -97,7 +97,7 @@ turns a table-sized DP into a single scan, which is often the difference between
 the intended solution and the one that times out. The skill this module is
 teaching is telling the two cases apart
 
-## Proving A Rule Safe With An Exchange Argument
+## Proving a rule safe with an exchange argument
 
 An **exchange argument** proves that committing to the greedy choice costs
 nothing. It never claims the greedy answer is *the* optimal answer, only that
@@ -182,7 +182,7 @@ That is the sentence an interviewer is listening for. Saying "I'll sort both
 and use two pointers" describes the code, and saying the swap describes why the
 code is right
 
-## The One Property That Separates Greedy From DP
+## The one property that separates greedy from DP
 
 Both greedy and DP need **optimal substructure**, which the
 [DP fundamentals](../../11_dp/notes/01_dp_fundamentals.md) topic established as
@@ -218,7 +218,7 @@ one. Two signals push away from it. If a choice's cost depends on choices made
 much earlier, or if the problem asks for the number of ways to do something,
 that is DP
 
-## Choosing The Sort Key
+## Choosing the sort key
 
 Most greedy problems are decided before the loop starts, in the sort key. Get
 the key right and the loop is three lines, so spend the thinking there
@@ -293,7 +293,7 @@ you already know, spending power on the cheapest token to gain a score and
 trading a score back for the most expensive token when power runs out, since
 those two ends are the best exchange rate available in each direction
 
-## Committing In One Left-To-Right Pass
+## Committing in one left-to-right pass
 
 When the input already has a meaningful order, usually time or position, there
 is nothing to sort and the greedy rule fires once per element
@@ -386,7 +386,7 @@ Subsequence** counts direction changes in the consecutive differences, because
 at a run of increases only the last, highest value is worth keeping, since it
 leaves the most room for the decrease that has to follow
 
-## Greedy That Buys Back Its Own Choices
+## Greedy that buys back its own choices
 
 The last shape looks like it breaks the no-undo rule, and it is worth being
 precise about why it does not. The algorithm still commits with one fixed rule
@@ -440,7 +440,7 @@ Durations are pushed negated, which is the standard
 than in a loop, because one course adds one course's worth of overrun, so one
 drop is always enough to restore the schedule
 
-### Tracing The Drop On Three Courses
+### Tracing the drop on three courses
 
 Courses `[[5, 5], [4, 6], [2, 6]]`, already in deadline order:
 
@@ -491,7 +491,7 @@ greedy rule is that an earlier position dominates every later one in a
 lexicographic comparison, so lowering the leftmost digit you can is always worth
 more than anything you might do later
 
-## Worked Example: [Gas Station](https://leetcode.com/problems/gas-station/)
+## Worked example: [Gas Station](https://leetcode.com/problems/gas-station/)
 
 Stations are arranged in a circle. Station `i` gives you `gas[i]` units of fuel,
 and driving from station `i` to the next one burns `cost[i]`. Starting with an
@@ -609,7 +609,7 @@ the wrong result
 - **Space Complexity:** `O(1)`, because the entire state is the three integers
   `total`, `tank`, and `start`, regardless of how long the route is
 
-## Time and Space Complexity
+## Time and space complexity
 
 **Minimum coins for an amount `C` from `d` denominations**, which is the problem
 where greedy is wrong and the table shows what the correct version costs
@@ -700,7 +700,7 @@ the input
     most easily, because the sort is the dominant term and it is easy to forget
     once the loop after it looks linear
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

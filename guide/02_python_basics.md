@@ -10,7 +10,7 @@ Python names refer to objects. A name such as `nums` may refer to a list, while
 **immutable**, which means an operation creates a new value instead of changing
 the old one.
 
-## Functions Carry the Contract
+## Functions carry the contract
 
 A function signature tells the interviewer what comes in and what goes out.
 **Type hints** document that contract, but Python does not enforce them while the
@@ -37,7 +37,7 @@ Names created inside a function are local to that call. A helper function is
 useful when it gives a repeated piece of logic a clear contract. Do not split a
 five-line scan into helpers merely to look organized.
 
-## Move Through Values and Indices Deliberately
+## Move through values and indices deliberately
 
 Use `for value in nums` when you need values, and `enumerate(nums)` when you also
 need indices. Use `range(len(nums))` only when the index itself drives the logic.
@@ -65,7 +65,7 @@ whether unequal lengths are allowed before relying on it.
 Python ranges exclude the stop value. `range(start, stop)` includes `start` but
 not `stop`, and `range(stop - 1, -1, -1)` walks backward through index `0`.
 
-## Lists Are Arrays, Stacks, and Answer Builders
+## Lists are arrays, stacks, and answer builders
 
 A Python **list** is the default indexed sequence. It preserves order, allows
 duplicates, and can change size.
@@ -108,7 +108,7 @@ path, changes that path, and later needs the earlier version. Store `path.copy()
 when you need the current snapshot; storing `path` stores another reference to
 the object that will keep changing.
 
-## Dictionaries and Sets Make Lookup Explicit
+## Dictionaries and sets make lookup explicit
 
 A **dictionary** maps each unique key to a value. A **set** stores unique values
 without an associated value. Keys and set members must be **hashable**, which
@@ -143,7 +143,7 @@ the key and value.
 
 An empty set is `set()`, because `{}` creates an empty dictionary.
 
-## Tuples Keep Related State Together
+## Tuples keep related state together
 
 A **tuple** is an immutable ordered group. Interview code often uses one to keep
 a coordinate, a `(priority, value)` heap entry, or several pieces of queue state
@@ -161,7 +161,7 @@ assert (0, 1) in states
 Python compares tuples from left to right. That becomes important with heaps:
 `(2, "a")` comes before `(3, "z")` because the first fields decide the result.
 
-## Use the Built-ins That Match the Job
+## Use the built-ins that match the job
 
 `collections.deque` supports adding and removing at both ends, so it is the
 normal queue. `heapq` maintains a **min-heap**, a container whose smallest value
@@ -204,7 +204,7 @@ assert words == ["banana", "pear", "fig"]
 `sorted(...)` creates a new list. `list.sort()` changes the existing list and
 returns `None`, so do not write `words = words.sort()`.
 
-## Comprehensions Are Useful Until They Hide the Idea
+## Comprehensions are useful until they hide the idea
 
 A **comprehension** builds a container while looping over existing values. Use
 it when the expression remains easy to say in one sentence.
@@ -222,7 +222,7 @@ If a comprehension needs nested conditions, mutation, or a comment, write a
 normal loop. Readability matters because the interviewer must understand the
 code while you are still producing it.
 
-## Small Python Traps
+## Small Python traps
 
 - `==` compares values, while `is` compares object identity. Use `is None`, but
   use `==` for numbers, strings, lists, and other values.
@@ -251,7 +251,7 @@ The next two notes explain why choosing the right container changes the runtime.
 - `enumerate`, tuple unpacking, `.get`, and simple comprehensions remove
   bookkeeping without hiding the algorithm.
 
-## Interview Checklist
+## Interview checklist
 
 ```text
 Does the function signature make the input and return value clear?

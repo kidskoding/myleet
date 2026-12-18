@@ -1,4 +1,4 @@
-# Segment Trees and Fenwick Trees
+# Segment trees and Fenwick trees
 
 A **range query** asks for one aggregate over a slice of an array, such as the sum
 of `nums[2..7]`, the maximum of `nums[0..4]`, or how many values sit in
@@ -26,7 +26,7 @@ That is the entire idea, and everything else is index arithmetic
 > range queries, the two-dimensional version, and lazy propagation for range
 > updates
 
-## When A Problem Wants One Of These
+## When a problem wants one of these
 
 The signal is a problem where **queries and modifications are mixed together**, and
 you cannot answer all the queries against a single fixed snapshot of the data:
@@ -56,7 +56,7 @@ Three situations look similar and want something cheaper, so rule them out first
   *Checking Existence Of Edge Length Limited Paths* does with union-find in the
   [minimum spanning tree](03_mst.md) topic
 
-## Why Prefix Sums Collapse When A Value Changes
+## Why prefix sums collapse when a value changes
 
 The natural first idea is the one that already worked for static range sums. Build
 `prefix`, where `prefix[i]` is the total of everything before index `i`, and answer
@@ -88,7 +88,7 @@ One operation is cheap only because the other is expensive, and the reason is th
 **every stored total overlaps every other one**. Prefix `[0..4]` completely
 contains prefix `[0..3]`, so they can never be updated independently
 
-## Blocks Of Doubling Size
+## Blocks of doubling size
 
 The fix is to store totals for **disjoint blocks that nest**, instead of prefixes
 that all pile up at index 0. Halve the array, halve each half, and keep going until
@@ -137,7 +137,7 @@ minimum, maximum, greatest common divisor, and bitwise OR all qualify. "The aver
 of the range" does not, which is why you store the sum and the count and divide at
 the end
 
-## Building A Segment Tree
+## Building a segment tree
 
 The tree is kept in a flat array with no pointers, using the same numbering as a
 [heap](../../08_heaps/notes/01_heap_basics.md): the root is index 1, and node `v`
@@ -228,7 +228,7 @@ assert SegmentTree([]).range_sum(0, 0) == 0
   the whole change needed for range minimum or range maximum. Nothing else in the
   class knows what it is aggregating
 
-## Dry Run: One Range Query
+## Dry run: one range query
 
 Query `range_sum(1, 4)` on `[3, 1, 4, 1, 5, 9, 2, 6]`, whose true answer is
 `1 + 4 + 1 + 5 = 11`. Indentation shows the recursion depth
@@ -262,7 +262,7 @@ A point update is the reverse walk. Calling `update(2, 10)` descends to the leaf
 index 2, writes it, and then recomputes `[2,3]`, `[0,3]`, and `[0,7]` on the way
 back up, which is four writes total
 
-## The Fenwick Tree, Or Binary Indexed Tree
+## The Fenwick tree, or binary indexed tree
 
 Half of the segment tree is redundant when the only question is a **prefix** sum. If
 you know a parent's total and its left child's total, the right child's total is the
@@ -361,7 +361,7 @@ Building by calling `update` once per element is `O(n log n)`. An `O(n)` build
 exists, where you fill `tree[i] = a[i]` and then push each cell into its parent at
 `i + (i & -i)`, and it is worth mentioning as a follow-up rather than writing first
 
-## Dry Run: One Update And One Prefix Sum
+## Dry run: one update and one prefix sum
 
 Same array `[3, 1, 4, 1, 5, 9, 2, 6]`, whose built tree is the one asserted above.
 Add `2` to position 2, which is `a3` in 1-based terms, then ask for the sum through
@@ -397,7 +397,7 @@ position 5 or later and cannot contain position 3. The query skipped `tree[5]`, 
 its block `(4,5]` was still counted, because `tree[6]` covers `a5 + a6` and swallows
 it. Three reads replaced seven
 
-## Counting With A Tree Indexed By Value
+## Counting with a tree indexed by value
 
 The hardest part of this family of problems is not the structure, it is noticing
 that a range structure applies at all. *Count Of Smaller Numbers After Self* asks,
@@ -477,7 +477,7 @@ executes, so an empty tree returns `0` with no special case
   already-inserted prefixes inside that interval before inserting `prefix[j]`. It is
   the same scan with a two-sided range query instead of a one-sided prefix query
 
-## Two Dimensions
+## Two dimensions
 
 *Range Sum Query 2D - Mutable* wants the sum of a rectangle in a grid whose cells
 change. Nest the Fenwick walk: a cell `(row, col)` belongs to blocks indexed by both
@@ -551,7 +551,7 @@ assert NumMatrix([[5]]).sum_region(0, 0, 0, 0) == 5
 rather than a delta, and dropping it is the bug that makes the second and later
 updates to the same cell wrong while the first one looks fine
 
-## Range Updates And Lazy Propagation
+## Range updates and lazy propagation
 
 Everything so far updates one position. *My Calendar III* books an interval and asks
 for the largest number of overlapping bookings so far, which is a `+1` applied to a
@@ -618,7 +618,7 @@ cases in `_add` are the same no-overlap, total-overlap, partial-overlap split as
 `_query` in the segment tree, with the middle case doing the stamping instead of
 returning
 
-## Fenwick Or Segment Tree
+## Fenwick or segment tree
 
 |                          | Fenwick tree                                    | Segment tree                                                |
 | ------------------------ | ----------------------------------------------- | ----------------------------------------------------------- |
@@ -639,7 +639,7 @@ because it is short enough to get right under pressure, and say the sentence abo
 show you know when it stops working. Reach for the segment tree the moment a minimum,
 a maximum, or a range update appears
 
-## Worked Example: [Range Sum Query - Mutable](https://leetcode.com/problems/range-sum-query-mutable/)
+## Worked example: [Range Sum Query - Mutable](https://leetcode.com/problems/range-sum-query-mutable/)
 
 Design a class over an integer array that supports changing any single value and
 asking for the sum of any range, with the two kinds of call arriving mixed together
@@ -737,7 +737,7 @@ computes `2 - 3` again and subtracts another 1, and the sum drifts to 7
 - **Space Complexity**: `O(n)`, holding the `n + 1` tree slots plus the `n` copied
   values, with no recursion and therefore no call stack to account for
 
-## Time and Space Complexity
+## Time and space complexity
 
 `n` is the number of elements, `q` is the number of operations, `m` and `n` are the
 grid dimensions in the two-dimensional row, and `d` is the number of distinct values
@@ -824,7 +824,7 @@ after compression
   pressure. Maxima and minima do not invert, so a range min or max, or any range
   update, needs the segment tree
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

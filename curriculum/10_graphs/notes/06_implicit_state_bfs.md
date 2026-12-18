@@ -1,4 +1,4 @@
-# BFS Over States You Generate
+# BFS over states you generate
 
 A **state** is a complete snapshot of a situation: the four digits currently
 showing on a combination lock, the word you are currently standing on, the square
@@ -43,7 +43,7 @@ declared forbidden, so the rule that generates neighbors has to know about them.
 Nothing was built ahead of time, and only the states actually reached will ever be
 constructed
 
-## Three Ingredients Instead Of An Adjacency List
+## Three ingredients instead of an adjacency list
 
 Every implicit-state problem hands you exactly three things, and naming them out
 loud is most of the work of solving one
@@ -75,7 +75,7 @@ Three things this is not:
   coding, multiply out how many states exist and confirm the number is small
   enough to visit, since that estimate is also your complexity answer
 
-## Why Turning Each Wheel The Short Way Fails
+## Why turning each wheel the short way fails
 
 [Open The Lock](https://leetcode.com/problems/open-the-lock/) starts at `"0000"`
 and asks for the fewest single-notch turns to reach a target, except that certain
@@ -108,7 +108,7 @@ BFS answers it
 > block the direct route, so I have to search. Each turn costs one, so the edges
 > are unweighted and BFS gives the minimum number of turns rather than Dijkstra."
 
-## Open The Lock, With Neighbors Made Up On Demand
+## Open the lock, with neighbors made up on demand
 
 The transition rule is eight strings built from the current one, and the deadends
 are handled by a trick worth remembering: a deadend is a state you must never
@@ -167,7 +167,7 @@ assert open_lock(["0000"], "8888") == -1
   because a state has eight neighbors and each of them has eight, so a state
   enqueued from several directions would be expanded several times
 
-## Dry Run: Two Kinds Of Rejected Neighbor
+## Dry run: two kinds of rejected neighbor
 
 Take a smaller deadend list, `["1000", "0100", "0090"]`, with target `"0002"`, so
 that a blocked move shows up on the very first expansion. The answer is 2, since
@@ -215,7 +215,7 @@ The generation order also shows why the answer is a minimum. Everything reachabl
 in one turn is enqueued before any two-turn state, so `"0002"` cannot be found at
 turn 3 by some longer route once it has already been discovered at turn 2
 
-## What Belongs In A State, And What Does Not
+## What belongs in a state, and what does not
 
 A state has to satisfy two properties, and getting either one wrong produces a
 bug that looks like a logic error rather than a modelling error
@@ -267,7 +267,7 @@ between `0` and `2^k - 1`, which is cheap to hash and easy to compare against
 covered properly in [bit manipulation](../../15_bit_manipulation/notes/02_masks.md),
 and the two functions above are all this topic needs
 
-## Generating Word Neighbors Without Comparing Every Pair
+## Generating word neighbors without comparing every pair
 
 [Word Ladder](https://leetcode.com/problems/word-ladder/) asks for the length of
 the shortest chain from `beginWord` to `endWord` where consecutive words differ by
@@ -374,7 +374,7 @@ states while two searches of depth `d / 2` touch roughly `2 * b^(d/2)`, so it is
 real win. It also needs both endpoints known up front, which rules it out for a
 goal test that is a property rather than a specific state
 
-## Carrying The Keys You Have Collected
+## Carrying the keys you have collected
 
 [Shortest Path To Get All Keys](https://leetcode.com/problems/shortest-path-to-get-all-keys/)
 puts you in a grid with lowercase keys, uppercase doors, and walls, and asks for
@@ -487,7 +487,7 @@ alone would merge two situations from which entirely different moves are legal.
 The same question settles both problems: *does anything besides my position change
 which moves I can make next?*
 
-## Starting From Every Node At Once
+## Starting from every node at once
 
 [Shortest Path Visiting All Nodes](https://leetcode.com/problems/shortest-path-visiting-all-nodes/)
 gives a small connected undirected graph and asks for the shortest walk that
@@ -536,7 +536,7 @@ that starts at node 3 has visited node 3. The last assert is the degenerate case
 a graph with one node and no edges is complete before the first move, so the
 answer is 0, and the goal test at the top of the loop is what makes that fall out
 
-## When The Node Is A Bus Route, Not A Bus Stop
+## When the node is a bus route, not a bus stop
 
 [Bus Routes](https://leetcode.com/problems/bus-routes/) gives a list of routes,
 each a list of stops served in a loop, and asks for the fewest buses you must take
@@ -601,7 +601,7 @@ number of stop entries rather than quadratic. The `source == target` guard at th
 top is the edge case, since the answer is 0 buses and the loop below would report
 1 by finding the target on the first route it boards
 
-## Worked Example: [Snakes and Ladders](https://leetcode.com/problems/snakes-and-ladders/)
+## Worked example: [Snakes and Ladders](https://leetcode.com/problems/snakes-and-ladders/)
 
 You have an `n x n` board whose squares are numbered `1` to `n²` in boustrophedon
 order, which means the numbering starts in the bottom-left corner, runs left to
@@ -762,7 +762,7 @@ inflated distance and the first arrival at the target could be wrong
   the queue holds at most one BFS layer, which is itself bounded by the number of
   squares
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `S` is the number of **reachable states**, which is what the search
 actually touches rather than the number of states that exist, and `T` is the
@@ -859,7 +859,7 @@ formula with the symbols filled in per problem
   answer depth `d`. It needs both endpoints known up front, so it does not apply
   when the goal is a property rather than a specific state
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

@@ -1,4 +1,4 @@
-# Time and Space Complexity
+# Time and space complexity
 
 **Complexity analysis** describes how an algorithm's work and memory grow as
 the input grows. It does not predict an exact number of milliseconds. Instead,
@@ -11,7 +11,7 @@ is eventually bounded above by a constant multiple of `n`; it does not promise
 exactly proportional growth. In interviews, give the tightest useful bound, so a
 one-pass scan is called `O(n)` rather than the also-true but unhelpful `O(n²)`.
 
-## Start by Naming the Input
+## Start by naming the input
 
 The symbol inside Big-O must have a meaning. For a single list, `n` usually
 means its length. Two independent inputs may need two symbols: scanning a list
@@ -32,7 +32,7 @@ E = number of graph edges
 Define the symbols when you state the result. "Linear" is incomplete if the
 interviewer cannot tell what is being counted.
 
-## Count Work, Not Syntax
+## Count work, not syntax
 
 Consider a scan that counts positive values:
 
@@ -80,7 +80,7 @@ If `a` has `n` items and `b` has `m`, the work is `O(n + m)`. The loops are one
 after another, so their costs add. They would multiply only if one loop ran
 inside the other.
 
-## Nested Work Depends on What the Loops Actually Visit
+## Nested work depends on what the loops actually visit
 
 This function examines every unordered pair:
 
@@ -105,7 +105,7 @@ If an inner `while` advances a pointer that never moves backward, that pointer
 can move at most `n` times across the entire run. Later two-pointer and sliding
 window notes use this counting argument repeatedly.
 
-## Halving Produces a Logarithm
+## Halving produces a logarithm
 
 Suppose the remaining search range has sizes:
 
@@ -125,7 +125,7 @@ items. You may use that cost for Python's `sorted` and `list.sort()` in an
 interview unless the problem gives a special value range that supports another
 method.
 
-## Worst Case Is the Default
+## Worst case is the default
 
 Unless asked otherwise, state the worst-case complexity. A linear search might
 find its target at index `0`, but it may inspect every element when the target is
@@ -136,7 +136,7 @@ as `O(1)` average case. Their collision-heavy theoretical worst case is `O(n)`.
 Say "average" when that distinction matters; the next note records the common
 Python operation costs precisely.
 
-## Space Means Memory That Grows
+## Space means memory that grows
 
 **Space complexity** counts memory whose amount depends on the input. A few
 integer variables use `O(1)` space because their count does not grow with `n`.
@@ -166,7 +166,7 @@ A recursive call also consumes memory. If at most `h` calls are active at once,
 the call stack uses `O(h)` auxiliary space even when no explicit container
 appears in the code.
 
-## Amortized Cost Spreads Rare Work Across Many Operations
+## Amortized cost spreads rare work across many operations
 
 An **amortized** bound describes the average cost per operation over a sequence,
 without assuming random input. Python list append is the standard example.
@@ -195,7 +195,7 @@ leaves at most once, there can be at most `n` insertions and `n` removals across
 the entire algorithm. An inner removal loop may be expensive on one iteration,
 but all removals together are `O(n)`.
 
-## Common Growth Rates
+## Common growth rates
 
 | Growth       | What it usually means                              | Consequence as `n` grows                                |
 | ------------ | -------------------------------------------------- | ------------------------------------------------------- |
@@ -223,7 +223,7 @@ starting point, and constraints tell you whether it is fast enough.
 - An amortized `O(1)` operation may occasionally cost `O(n)`; the bound comes
   from spreading that rare work across the complete sequence.
 
-## Complexity Checklist
+## Complexity checklist
 
 ```text
 What does each symbol such as n, m, k, h, V, or E mean here?

@@ -1,4 +1,4 @@
-# Prefix and Suffix Sums
+# Prefix and suffix sums
 
 A **prefix** is everything from the beginning through some boundary. For
 `[3, -1, 4, 2]`, the prefix ending after the first three values is
@@ -9,7 +9,7 @@ boundary through the end. These names matter because many array questions ask
 about a range, a split, or "everything except here." If you recompute each part
 from scratch, the same values are added again and again.
 
-## One Leading Zero Removes the Boundary Case
+## One leading zero removes the boundary case
 
 Build a prefix array with one extra entry:
 
@@ -66,7 +66,7 @@ Construction spends `O(n)` time and space once, then every query is `O(1)`.
 That trade is useful only when there are repeated queries; for one total, a
 single running variable is enough.
 
-## Split Points Need Only a Running Side
+## Split points need only a running side
 
 At a split, storing both a prefix array and a suffix array often works, but it is
 more memory than necessary. Compute the total once. During a left-to-right scan,
@@ -109,7 +109,7 @@ parts must be nonempty, stop before the last index.
 asks for an answer at every index, so either full prefix/suffix arrays or one
 running left total plus a decreasing right total works.
 
-## Prefix From the Left, Suffix From the Right
+## Prefix from the left, suffix from the right
 
 [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/)
 uses multiplication rather than addition, but the boundary idea is identical.
@@ -146,7 +146,7 @@ the prefix only after `answer[index]` is written, and it joins the suffix only
 after that answer is multiplied. That ordering is the entire "except self"
 condition.
 
-## Turn a Subarray Sum Into a Prefix Lookup
+## Turn a subarray sum into a prefix lookup
 
 A **subarray** is one contiguous slice. Let `running` be the prefix sum through
 the current index. If a previous prefix had sum `running - k`, then the values
@@ -162,7 +162,7 @@ map stores `prefix_sum -> number of times seen`, because duplicate prefix sums
 represent different starting boundaries and each one creates a different
 subarray.
 
-## Worked Example: [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/)
+## Worked example: [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/)
 
 Given an integer array `nums` and integer `k`, return the number of contiguous,
 nonempty subarrays whose values sum to `k`. Values may be negative, so the
@@ -251,7 +251,7 @@ boundary, so the lookup is correctly rejected. Recording `running` after the
 lookup also prevents an empty subarray ending at the current boundary from being
 counted.
 
-## Counts, Earliest Indices, and Remainders
+## Counts, earliest indices, and remainders
 
 The map value changes with the question:
 
@@ -279,7 +279,7 @@ Python's `%` already produces a consistent nonnegative remainder for positive
 `k`. In languages where negative totals can produce negative remainders,
 normalize with `(remainder + k) % k`.
 
-## Two-Dimensional Prefix Sums
+## Two-dimensional prefix sums
 
 For repeated rectangle queries, a 2D prefix table stores the sum above and to
 the left of every boundary. To get one rectangle, take the large prefix, remove
@@ -295,7 +295,7 @@ That is the complete idea behind
 The extra zero row and zero column play the same role as the leading zero in the
 1D array: rectangle edges need no special branch.
 
-## Time and Space Complexity
+## Time and space complexity
 
 | Approach                          | Time                                                                                        | Space                                                                   |
 | --------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
@@ -325,7 +325,7 @@ The extra zero row and zero column play the same role as the leading zero in the
   table answers rectangles by subtracting two regions and adding back their
   overlap.
 
-## Interview Checklist
+## Interview checklist
 
 ```text
 Am I answering repeated ranges, one running scan, or every split point?

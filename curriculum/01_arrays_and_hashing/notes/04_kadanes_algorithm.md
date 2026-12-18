@@ -1,4 +1,4 @@
-# Kadane's Algorithm
+# Kadane's algorithm
 
 A **subarray** is a contiguous slice of an array. You may choose where it starts
 and ends, but you may not skip a value in between. That makes "find the maximum
@@ -15,7 +15,7 @@ current = best sum of a nonempty subarray ending at this index
 best    = best sum of a nonempty subarray ending anywhere seen so far
 ```
 
-## Extend the Previous Answer or Restart Here
+## Extend the previous answer or restart here
 
 At value `x`, there are only two candidates for `current`:
 
@@ -47,7 +47,7 @@ final local answer is `-6`, but the global answer remains `5`. The worked
 example below puts these states into runnable code and checks both singleton and
 all-negative input.
 
-## Worked Example: [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/)
+## Worked example: [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/)
 
 Given a nonempty integer array, return the largest possible sum of a nonempty
 contiguous subarray. Negative values are allowed, and the problem asks for the
@@ -138,7 +138,7 @@ The answer `6` comes from `[4, -1, 2, 1]`. The last row explains why both
 variables are necessary: `current` becomes `5`, but that local candidate is
 rejected as the global answer because an earlier subarray was better.
 
-## Recovering the Winning Boundaries
+## Recovering the winning boundaries
 
 If the interviewer asks for the subarray itself, remember where the current
 candidate began. Restarting at index `i` resets `candidate_start` to `i`.
@@ -177,13 +177,13 @@ On a tie, this version keeps the earlier answer because both comparisons use
 `>` rather than `>=`. That is a deliberate tie rule; clarify it if the problem
 requires the shortest, longest, earliest, or latest winning subarray.
 
-## The Same Local-and-Global Shape
+## The same local-and-global shape
 
 Kadane is one example of a broader scan: maintain the best state that must end
 here, then update the best state seen anywhere. The workbook variations change
 what the local state must remember.
 
-### Running Minimum for One Stock Transaction
+### Running minimum for one stock transaction
 
 [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/)
 asks for one buy before one later sell. At each price, the only earlier fact that
@@ -215,7 +215,7 @@ A price is rejected as a sell when its profit is below `best`, but it can still
 become the new buying minimum for later prices. Updating the minimum first also
 allows same-day profit zero, which cannot incorrectly beat a positive result.
 
-### Track Both Extremes When Signs Can Flip
+### Track both extremes when signs can flip
 
 For [Maximum Product Subarray](https://leetcode.com/problems/maximum-product-subarray/),
 a negative value reverses the ordering: the most negative product can become the
@@ -249,7 +249,7 @@ Do not update `current_max` and then use that new value to compute
 `current_min`; both new states must come from the same old pair. Saving
 `from_max` and `from_min` prevents that accidental reuse.
 
-### Max and Min Reveal Circular and Absolute Answers
+### Max and min reveal circular and absolute answers
 
 For [Maximum Sum Circular Subarray](https://leetcode.com/problems/maximum-sum-circular-subarray/),
 the winning values either do not wrap, which ordinary Kadane finds, or they wrap
@@ -264,7 +264,7 @@ return the ordinary maximum, which is the least negative value.
 also runs the scan in both directions: find the maximum subarray sum and the
 minimum subarray sum, then compare `maximum` with `-minimum`.
 
-### Change the Meaning of "Extend"
+### Change the meaning of "extend"
 
 In [Longest Turbulent Subarray](https://leetcode.com/problems/longest-turbulent-subarray/),
 the local state is a run length rather than a sum. Keep `up` and `down`: an
@@ -307,7 +307,7 @@ in favor of the allowed empty subarray. Returning the final value modulo
 `1_000_000_007` is an output-format rule from the problem, not part of the
 local-state reasoning.
 
-## Time and Space Complexity
+## Time and space complexity
 
 | Approach                        | Time                                                                  | Space                                                                       |
 | ------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -336,7 +336,7 @@ local-state reasoning.
 - Recovering indices requires one candidate start and one saved winning range;
   tie behavior follows from choosing `>` or `>=` in the update branches.
 
-## Interview Checklist
+## Interview checklist
 
 ```text
 Is the answer a contiguous subarray, and must it be nonempty?

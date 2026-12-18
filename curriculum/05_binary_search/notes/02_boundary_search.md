@@ -1,4 +1,4 @@
-# Boundary Search
+# Boundary search
 
 An exact binary search stops at any matching value. A **boundary search** keeps
 going until it finds the edge of a whole region, such as the first 7, the first
@@ -19,7 +19,7 @@ That first `True` is the **boundary**. Testing `P(mid)` tells you whether the
 boundary is at or before `mid`, or strictly after it, which is enough to discard
 half of the possible positions.
 
-## Recognizing a Boundary
+## Recognizing a boundary
 
 Look for words such as **first**, **last**, **leftmost**, **rightmost**,
 “smallest index such that,” “at or before,” and “at or after.” The edge of a run
@@ -46,7 +46,7 @@ Finding one copy and walking left is correct, but a list of `n` identical values
 makes that walk `O(n)`. The boundary search preserves the required
 `O(log n)` time.
 
-## The First-True Template
+## The first-True template
 
 ```python
 from collections.abc import Callable
@@ -179,7 +179,7 @@ assert bisect_right(values, 7) == 5  # first value > 7
 Therefore, `bisect_right(a, x) - bisect_left(a, x)` counts copies of `x`, and
 `bisect_right(a, x) - 1` finds the last value at or before `x`.
 
-## Worked Example: [Find First and Last Position of Element in Sorted Array](https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/)
+## Worked example: [Find First and Last Position of Element in Sorted Array](https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/)
 
 Given a non-decreasing array, return the first and last index holding `target`,
 or `[-1, -1]` if it is absent. Duplicates are the reason an exact search is
@@ -288,7 +288,7 @@ guard returns safely without indexing.
 - **Space Complexity:** `O(1)` auxiliary space, because both passes keep a fixed
   number of indices and the two-element result has fixed size.
 
-## Boundary Problems in Different Clothes
+## Boundary problems in different clothes
 
 The predicate does not need to be a direct comparison. It only needs one
 permanent change.
@@ -388,7 +388,7 @@ qualifying potion, and `m - boundary` gives the count. Sorting costs
 `O(m log m)`, the `q` spells cost `O(q log m)`, the answer uses `O(q)` output
 space, and Python's sort may use `O(m)` auxiliary space.
 
-## Searching for a Peak
+## Searching for a peak
 
 [Find Peak Element](https://leetcode.com/problems/find-peak-element/) is a
 related halving search, but `nums[i] > nums[i + 1]` does not need to be
@@ -424,7 +424,7 @@ directions reversed. Search the ascending side first because the problem asks
 for the smallest matching index. The limited API changes array reads into
 `mountain_arr.get(i)` calls but does not change the bounds.
 
-## Time and Space Complexity
+## Time and space complexity
 
 | Approach                                 | Time                                                                                   | Space                                                                           |
 | ---------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
@@ -453,7 +453,7 @@ for the smallest matching index. The limited API changes array reads into
 - Derived counts, window edges, timestamps, and local slopes can all supply the
   one-direction decision even when the problem does not ask for a plain value.
 
-## Interview Checklist
+## Interview checklist
 
 ```text
 What yes-or-no predicate am I searching?

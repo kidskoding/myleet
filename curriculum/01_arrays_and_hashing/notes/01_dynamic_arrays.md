@@ -1,4 +1,4 @@
-# Dynamic Arrays
+# Dynamic arrays
 
 An **array** stores values in numbered positions called **indices**. Python's
 `list` is a **dynamic array**, which means it keeps those positions while also
@@ -20,7 +20,7 @@ Dynamic does not mean every position is equally cheap to change. The end can
 grow without disturbing the current values, but inserting or deleting in the
 middle changes which value belongs at every later index.
 
-## Size, Capacity, and Why Append Is Amortized
+## Size, capacity, and why append is amortized
 
 A dynamic array tracks two different quantities:
 
@@ -51,7 +51,7 @@ same amortized analysis introduced in
 > occasional resize copies the current elements. Geometric growth keeps all of
 > those copies linear across the full sequence."
 
-## Mutation Keeps the Same Array
+## Mutation keeps the same array
 
 An **in-place** algorithm changes the input array instead of building another
 array of the same size. Assignment and swapping are the two basic moves:
@@ -100,7 +100,7 @@ and write position in
 For now, keep the consequence in mind: changing the length during a scan can
 skip a value. When order does not matter, there is a cheaper deletion.
 
-## Delete Without Shifting When Order Does Not Matter
+## Delete without shifting when order does not matter
 
 Suppose you need to remove index `i`, but the remaining values may appear in any
 order. Move the last value into slot `i`, then pop the last slot. This is called
@@ -133,7 +133,7 @@ The other half is a mapping from each value to its current index, which the next
 note introduces. Whenever the last value moves, its stored index must be updated
 as well.
 
-## Reusing Indices as State
+## Reusing indices as state
 
 Array constraints sometimes make the array itself usable as bookkeeping. If an
 input of length `n` contains only values from `1` through `n`, value `x` can map
@@ -177,7 +177,7 @@ derived fully in [cycle detection](../../06_linked_lists/notes/02_fast_slow.md).
 This is a recognition preview rather than a technique to use yet; the later note
 derives the constant-space search from the repeated chain.
 
-## Worked Example: [Rotate Array](https://leetcode.com/problems/rotate-array/)
+## Worked example: [Rotate Array](https://leetcode.com/problems/rotate-array/)
 
 Given an integer array `nums`, rotate it to the right by `k` positions in place.
 For example, rotating `[1, 2, 3, 4, 5, 6, 7]` right by three produces
@@ -270,7 +270,7 @@ assert empty == []
 - **Space Complexity:** `O(1)` auxiliary space, because the algorithm keeps only
   indices and swaps values inside `nums`.
 
-## Time and Space Complexity
+## Time and space complexity
 
 | Operation or approach          | Time                                                                                                     | Space                                                                        |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -297,7 +297,7 @@ assert empty == []
 - Constraints can let values map to array positions for marking or placement,
   but values outside the promised range must not be treated as indices.
 
-## Interview Checklist
+## Interview checklist
 
 ```text
 Does the problem require the original order to remain unchanged?

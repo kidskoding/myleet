@@ -1,4 +1,4 @@
-# Binary Search Basics
+# Binary search basics
 
 **Binary search** finds a value by repeatedly cutting an ordered search space in
 half. A left-to-right scan settles one value per comparison. Binary search uses
@@ -22,7 +22,7 @@ The same idea works whenever one probe can rule out a whole side. The probe may
 be an array read, a call to an API that says “higher” or “lower,” or a check on a
 number that might be the answer.
 
-## When to Use
+## When to use
 
 Binary search is a good fit when:
 
@@ -44,7 +44,7 @@ Two pointers usually move one position at a time for an `O(n)` scan. Binary
 search jumps beyond `mid` and gets `O(log n)` because it removes about half of
 the remaining candidates.
 
-## The Inclusive Exact-Match Search
+## The inclusive exact-match search
 
 [Binary Search](https://leetcode.com/problems/binary-search/) returns any index
 holding `target`, or `-1` when the target is absent.
@@ -106,7 +106,7 @@ such as Java or C++. The expression
 `left + (right - left) // 2` avoids that addition while choosing the same lower
 midpoint.
 
-## Where the Left Bound Lands
+## Where the left bound lands
 
 [Search Insert Position](https://leetcode.com/problems/search-insert-position/)
 asks where `target` belongs if it is missing. The exact loop already computes
@@ -143,7 +143,7 @@ a target larger than every value returns `len(nums)`. The next note generalizes
 this “first position where a condition holds” idea into
 [boundary search](02_boundary_search.md).
 
-## Searching Through a Comparison API
+## Searching through a comparison API
 
 [Guess Number Higher or Lower](https://leetcode.com/problems/guess-number-higher-or-lower/)
 shows that an array is optional. The function `guess(value)` returns 0 for a
@@ -183,7 +183,7 @@ The candidates are the values 1 through `n` rather than array indices. The
 invariant is unchanged: the hidden number, if it exists under the API contract,
 remains inside the inclusive range `[left, right]`.
 
-## Worked Example: [Search a 2D Matrix](https://leetcode.com/problems/search-a-2d-matrix/)
+## Worked example: [Search a 2D Matrix](https://leetcode.com/problems/search-a-2d-matrix/)
 
 The matrix has two ordering guarantees. Every row is sorted, and the first value
 of each row is greater than the last value of the previous row. Therefore,
@@ -296,7 +296,7 @@ make that boundary part of one sorted order.
 - **Space Complexity:** `O(1)` auxiliary space, because the coordinate is
   computed on demand and no flattened copy is built.
 
-## When Rows Do Not Chain Together
+## When rows do not chain together
 
 [Search a 2D Matrix II](https://leetcode.com/problems/search-a-2d-matrix-ii/)
 only promises that each row and each column is sorted. Flattening is invalid
@@ -342,7 +342,7 @@ target, the answer could be either right or down, so no side can be discarded.
 Top-right works because its two legal moves change the value in opposite
 directions.
 
-## Time and Space Complexity
+## Time and space complexity
 
 | Approach                 | Time                                                                                   | Space                                                            |
 | ------------------------ | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
@@ -371,7 +371,7 @@ directions.
   with `divmod(mid, cols)`. A matrix whose rows and columns are only
   independently sorted needs the `O(m + n)` staircase instead.
 
-## Interview Checklist
+## Interview checklist
 
 ```text
 Why can one probe discard an entire side?

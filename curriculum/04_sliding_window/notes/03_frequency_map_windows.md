@@ -1,4 +1,4 @@
-# Frequency-Map Windows
+# Frequency-map windows
 
 A **frequency map** stores `value -> number of live copies`. It is the right
 window state when validity depends not only on whether a value is present, but
@@ -26,7 +26,7 @@ Deleting at zero makes `len(counts)` equal the number of **distinct** values in
 the current window. Leaving dead keys behind makes that test permanently too
 large.
 
-## When Counts Belong In The Window
+## When counts belong in the window
 
 Use a frequency map when the problem asks about one of these:
 
@@ -43,7 +43,7 @@ same counts but different order. Also do not pay for counts when membership or a
 single running total answers the condition; the previous note's last-seen map is
 smaller state for “no duplicates.”
 
-## Fixed Width Means The Multisets Must Match
+## Fixed width means the multisets must match
 
 Permutation in String and Find All Anagrams in a String use a window whose width
 is the target length. Since the totals are equal, the window is a permutation
@@ -88,7 +88,7 @@ Comparing the whole maps costs `O(a)` per position for an alphabet of `a`
 possible characters. When `a = 26`, that is a small fixed factor. A matched-key
 counter, introduced below, removes the factor when the alphabet is not fixed.
 
-## Distinct Values Need Counts, Not A Set
+## Distinct values need counts, not a set
 
 Longest Substring with At Most K Distinct Characters is the normal
 [longest-valid window](02_variable_size_window.md). Grow the map, shrink while
@@ -128,7 +128,7 @@ two `a`s changes `a: 3` to `a: 1` but does not repair the window. Dropping the
 single `b` deletes its key, finally returning the map to two distinct values.
 This duplicate-heavy shrink is exactly where a set would lie.
 
-## Turn Exactly K Into Two At-Most Questions
+## Turn exactly K into two at-most questions
 
 An **at-most** condition is easy to count. Once the window ending at `right` has
 at most `k` distinct values, all `right - left + 1` suffixes inside it are valid.
@@ -192,7 +192,7 @@ The transform is about monotonic counting, not about maps:
 Negative general integers would break those at-most sum windows, just as they
 break the positive-sum window in the previous note.
 
-## Containment Uses Have, Need, And Formed
+## Containment uses have, need, and formed
 
 Minimum Window Substring asks for the shortest window containing every character
 of `t`, including duplicates. Extra characters are allowed, so map equality is
@@ -291,7 +291,7 @@ assert number_of_substrings("abc") == 1
 assert number_of_substrings("ab") == 0
 ```
 
-## When The Map Describes Something Else
+## When the map describes something else
 
 Several workbook problems reuse the same updates with a different meaning.
 
@@ -442,7 +442,7 @@ The forward and backward passes use `O(1)` auxiliary space. They can revisit
 source positions for different candidate ends, so the worst-case time is
 `O(n * m)`, where `n` and `m` are the source and target lengths.
 
-## Worked Example: [Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/)
+## Worked example: [Longest Repeating Character Replacement](https://leetcode.com/problems/longest-repeating-character-replacement/)
 
 You are given an uppercase string and may replace at most `k` characters. Return
 the longest substring that can become one repeated character.
@@ -552,7 +552,7 @@ is easier to prove but pays the alphabet scan.
 - **Space Complexity:** `O(a)`, where `a` is the alphabet size. For uppercase
   English letters, the map has at most 26 keys.
 
-## Time and Space Complexity
+## Time and space complexity
 
 Let `n` be the source length, `m` a target length, `d` the number of distinct
 live values, and `a` the alphabet size.
@@ -584,7 +584,7 @@ live values, and `a` the alphabet size.
 - Counts lose order. Minimum Window Subsequence needs a forward match and a
   backward tightening pass rather than a frequency map.
 
-## Interview Checklist
+## Interview checklist
 
 ```text
 Does the condition need membership, multiplicity, or a last position?

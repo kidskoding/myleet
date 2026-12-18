@@ -1,4 +1,4 @@
-# Subset Masks
+# Subset masks
 
 A **subset mask** is one integer standing in for a subset of a fixed list of
 items. Bit `i` is 1 when item `i` is in the subset and 0 when it is out, so the
@@ -32,7 +32,7 @@ the whole enumeration technique in one sentence
 > the walk that visits only the subsets of a given set, and how a mask becomes a
 > key you remember answers under
 
-## What Breaks When A Subset Is A Real Container
+## What breaks when a subset is a real container
 
 You already know how to produce every subset, since
 [include-or-exclude backtracking](../../09_backtracking/notes/02_subsets_combinations.md)
@@ -67,7 +67,7 @@ numbers, "is `a` a subset of `b`" is `a & b == a`, and `dp[mask]` indexes an
 ordinary list with no hashing at all. That is the trade the rest of this topic
 spends: you give up readable set syntax and you get constant-time set algebra
 
-## Counting To 2^n Walks Every Subset Once
+## Counting to 2^n walks every subset once
 
 Every subset answers `n` independent yes-or-no questions, one per item. Nested
 loops would express that, one loop per item, but you cannot write `n` nested
@@ -135,7 +135,7 @@ is fine, and `2^25` is about 33 million, which is not. When you see a problem
 capping its input at 15 or 16 or 20 items, that cap is the interviewer telling
 you an exponential in `n` is the intended answer
 
-## Reading The Array Sideways, One Bit Column At A Time
+## Reading the array sideways, one bit column at a time
 
 *Total Hamming Distance* asks for the sum of the
 [Hamming distance](01_bitwise_basics.md) over **every pair** of numbers in a
@@ -197,7 +197,7 @@ The fixed `range(32)` is a width chosen because the problem promises values belo
 does not make. `total_hamming_distance([])` returning `0` is the degenerate case
 worth keeping, because `ones * (n - ones)` is `0 * 0` there rather than an error
 
-## Building The Answer From The Top Bit Down
+## Building the answer from the top bit down
 
 *Maximum XOR of Two Numbers in an Array* wants the largest `a ^ b` over pairs
 drawn from the list. Trying every pair is `O(n²)` again, and this problem allows
@@ -260,7 +260,7 @@ for answers beginning `1110`, which is why the final answer is `11100`, or 28,
 from `5 ^ 25`. A rejected bit is never reconsidered, because a lower bit can
 never repay the loss of a higher one
 
-## Walking Only The Subsets Of A Mask
+## Walking only the subsets of a mask
 
 Enumerating every mask in `range(1 << n)` answers "try all subsets of
 everything". A different question comes up constantly: given a set that is
@@ -326,7 +326,7 @@ Summed over every mask this walk costs `3^n` rather than `4^n`, because each bit
 independently ends up in `sub`, in `mask` but not `sub`, or in neither, which is
 three choices per bit. At `n = 16` that is 43 million against 4.3 billion
 
-## When The Mask Becomes A Key You Remember
+## When the mask becomes a key you remember
 
 Everything above treats masks as things to iterate. The other use is as an
 **index**: `dp[mask]` or `seen[mask]` stores the answer for the situation "these
@@ -352,7 +352,7 @@ where you are. [Bitmask DP](../../17_advanced/notes/07_bitmask_dp.md) develops
 that into a full technique with fill orders and sentinels; what this topic owes
 you is the representation and the walks
 
-## Worked Example: [Fair Distribution of Cookies](https://leetcode.com/problems/fair-distribution-of-cookies/)
+## Worked example: [Fair Distribution of Cookies](https://leetcode.com/problems/fair-distribution-of-cookies/)
 
 You have bags of cookies and `k` children. Every bag goes to exactly one child
 and a bag can never be split. A child's total is the sum of the bags they
@@ -490,7 +490,7 @@ one line
   hold one number per subset and are the only allocations that scale, with the
   rounds reusing them rather than keeping one table per child
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the number of items packed into the mask, `w` is the bit width
 of a value which is 32 for the problems here, and `k` is the number of children
@@ -578,7 +578,7 @@ impossible
   submask walk to roughly `n = 16`, which is why problems that intend this
   technique announce it with a tiny cap on `n`
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

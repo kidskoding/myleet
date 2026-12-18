@@ -1,4 +1,4 @@
-# Merging k Sorted Sources
+# Merging k sorted sources
 
 A **k-way merge** takes `k` sequences that are each already sorted and produces
 one sorted sequence containing everything in them. The `k` is the number of
@@ -34,7 +34,7 @@ Picture three queues at a ticket counter, each already in ticket order. To
 announce the next number globally you only read the three people standing at the
 front, since everyone behind them holds a higher number in their own line
 
-## Finding The Minimum Of k Candidates, N Times
+## Finding the minimum of k candidates, N times
 
 Write `N` for the total number of values across all sources and `k` for the number
 of sources. The skeleton above is forced on you, so the only open question is what
@@ -64,7 +64,7 @@ per source, which pins its size at `k` and every operation at `log k` instead of
 > current heads. I will keep exactly those `k` heads in a min-heap, pop the
 > smallest, and push the successor from whichever source it came from."
 
-## What One Heap Entry Has To Carry
+## What one heap entry has to carry
 
 Popping the smallest candidate is only half a step, because you then have to
 **advance the source that candidate came from**. A bare value cannot tell you
@@ -93,7 +93,7 @@ the third field is an object with no ordering defined on it, such as a linked-li
 node, because comparing two of those raises
 `TypeError: '<' not supported between instances of 'ListNode' and 'ListNode'`
 
-## The Merge Over Arrays
+## The merge over arrays
 
 ```python
 import heapq
@@ -132,7 +132,7 @@ assert merge_sorted_arrays([[], []]) == []
   rest of the run, and that is how the loop terminates without any separate
   exhausted-source bookkeeping
 
-## Dry Run: Three Sorted Lists
+## Dry run: three sorted lists
 
 The sources are `[1, 4, 5]`, `[1, 3, 4]`, and `[2, 6]`, so `k = 3` and `N = 8`.
 Entries print as `(value, source, position)`
@@ -164,7 +164,7 @@ emptiness is what ends the loop. Compare that with pushing everything up front,
 where the heap would have started at eight entries and every one of the sixteen
 operations would have paid `log 8` rather than `log 3`
 
-## Merging k Linked Lists
+## Merging k linked lists
 
 [Merge K Sorted Lists](https://leetcode.com/problems/merge-k-sorted-lists/) is the
 same algorithm over
@@ -249,7 +249,7 @@ No cleanup line is needed at the end. The final `tail` is the node holding the
 maximum value, and its `next` is already `None`, because if it had a successor
 that successor would have been pushed and the heap would not be empty
 
-## Rows Of A Sorted Matrix Are Already k Sorted Sources
+## Rows of a sorted matrix are already k sorted sources
 
 Nothing in the merge requires the sources to arrive as a list of lists. In
 [Kth Smallest Element In A Sorted Matrix](https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/)
@@ -292,7 +292,7 @@ counts how many matrix values are at most a candidate `v` and reaches
 large. Say that comparison out loud, since the interviewer is usually waiting for
 it
 
-## When A Source Manufactures Its Own Successors
+## When a source manufactures its own successors
 
 In [Super Ugly Number](https://leetcode.com/problems/super-ugly-number/) there are
 no lists at all. You are given a list of primes and asked for the `n`th smallest
@@ -351,7 +351,7 @@ same duplicate-state guard appears whenever the successors of two different
 sources can collide, which includes grid-shaped frontiers where a cell is
 reachable both from the left and from above
 
-## Tracking The Max While The Heap Tracks The Min
+## Tracking the max while the heap tracks the min
 
 [Smallest Range Covering Elements From K Lists](https://leetcode.com/problems/smallest-range-covering-elements-from-k-lists/)
 asks for the shortest interval `[a, b]` containing at least one number from each
@@ -417,7 +417,7 @@ minimum only ever increases, so once list 1 has nothing left, every future
 interval would need a value from list 1 at least as large as the `20` you just
 consumed, and no such value exists. No later interval can cover all `k` lists
 
-## Sweeping A Covered Point Across Merged Intervals
+## Sweeping a covered point across merged intervals
 
 The sources do not have to be numbers.
 [Employee Free Time](https://leetcode.com/problems/employee-free-time/) gives you
@@ -465,7 +465,7 @@ interval can sit entirely inside the covered region, as `[2, 3]` does inside
 back from `10` to `3` and report `[3, 12]` as free time, during which the first
 employee is in fact busy
 
-## A News Feed Is A Merge Read From The Newest End
+## A news feed is a merge read from the newest end
 
 [Design Twitter](https://leetcode.com/problems/design-twitter/) is the same merge
 wearing different clothes. Store each user's tweets as a list in posting order,
@@ -540,7 +540,7 @@ The interesting cost here is what the merge avoids. A follower with a thousand
 followees who have a million tweets between them never touches those tweets, since
 the heap only ever holds one candidate per followee and only ten pops happen
 
-## Worked Example: [Find K Pairs With Smallest Sums](https://leetcode.com/problems/find-k-pairs-with-smallest-sums/)
+## Worked example: [find K pairs with smallest sums](https://leetcode.com/problems/find-k-pairs-with-smallest-sums/)
 
 You get two sorted integer arrays. A pair takes one value from each array, and its
 weight is the sum of those two values. Return the `k` pairs with the smallest sums
@@ -652,7 +652,7 @@ never even compared against each other
 - **Space Complexity:** `O(min(k, m))` for the heap, since it holds one candidate
   per seeded row and never grows, plus `O(k)` for the returned list of pairs
 
-## Time and Space Complexity
+## Time and space complexity
 
 `N` is the total number of values across all sources and `k` is the number of
 sources, unless a row names its own symbols.
@@ -726,7 +726,7 @@ the heap always helps
   - The bound is worst case rather than amortized, because every value is pushed
     exactly once and popped exactly once
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

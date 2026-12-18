@@ -37,7 +37,7 @@ is the way you test "these two share no factor". That single line is how problem
 about reduced fractions, non-overlapping cycles, and irreducible ratios get
 phrased in code
 
-## Where Divisor Questions Hide
+## Where divisor questions hide
 
 The word "gcd" almost never appears in the problem statement. What appears
 instead is one of these:
@@ -58,7 +58,7 @@ the primes below `n`" wants a sieve, and "factor this number" wants trial
 division up to `sqrt(n)`. The gcd is fast precisely because it never finds a
 single factor of either input
 
-## Why Hunting For The Answer Is Too Slow
+## Why hunting for the answer is too slow
 
 The definition suggests its own algorithm. The gcd is at most `min(a, b)`,
 because a divisor of a number cannot exceed it, so count downward from there and
@@ -88,7 +88,7 @@ answer and checking it, and there are far too many things to guess. Nothing in
 that loop uses the relationship between `a` and `b` at all, since the two numbers
 are only ever consulted separately inside the `if`
 
-## Shrinking The Numbers Instead
+## Shrinking the numbers instead
 
 Stop looking for the answer and start making the problem smaller while keeping
 the answer identical
@@ -175,7 +175,7 @@ and 514229 take 28
 Python ships this as `math.gcd`, which accepts any number of arguments and is
 what you should call in an interview once you have shown you can write the loop
 
-## Dry Run: Scanning Versus Euclid on gcd(48, 18)
+## Dry run: scanning versus Euclid on gcd(48, 18)
 
 The downward scan tests every candidate from 18 to 6, which is 13 tests, and
 rejects the first 12 of them:
@@ -215,7 +215,7 @@ was a rejected candidate, and in Euclid it is a legitimate intermediate value of
 the pair. Euclid never claims 12 is the answer, it only claims that
 `gcd(48, 18)` and `gcd(18, 12)` are the same number
 
-## Getting LCM From GCD
+## Getting LCM from GCD
 
 There is no separate algorithm for the least common multiple, because it falls
 out of the gcd:
@@ -264,7 +264,7 @@ when `a` is 0 as well. The guard is one line and removes the crash
 Python also ships `math.lcm`, with the same multi-argument behaviour as
 `math.gcd`
 
-## Folding Over A Whole List
+## Folding over a whole list
 
 The gcd of three numbers is `gcd(gcd(a, b), c)`, because a number divides all
 three exactly when it divides the first two and the third, so grouping the
@@ -325,7 +325,7 @@ assert smallest_even_multiple(1) == 2
 assert all(smallest_even_multiple(n) == lcm(n, 2) for n in range(1, 200))
 ```
 
-## Counting Everything Two Numbers Share
+## Counting everything two numbers share
 
 *Number of Common Factors* asks how many numbers divide both `a` and `b`. The
 whole problem collapses on one fact: **the common divisors of `a` and `b` are
@@ -361,7 +361,7 @@ square root pairs with itself, so `36` finds `6 * 6` and must count 6 once rathe
 than twice. Without that branch `common_factors(36, 36)` returns 10 instead of the
 correct 9, since the divisors of 36 are 1, 2, 3, 4, 6, 9, 12, 18, and 36
 
-## Repeated Blocks, Measured In Lengths
+## Repeated blocks, measured in lengths
 
 *Greatest Common Divisor of Strings* wants the longest string `t` such that both
 inputs are `t` repeated some whole number of times. The lengths make the gcd
@@ -397,7 +397,7 @@ powers of a common block
 Once the test passes, the answer is just the first `gcd` characters of either
 input, because that prefix is the block
 
-## Reducing A Fraction Before You Print It
+## Reducing a fraction before you print it
 
 *Fraction To Recurring Decimal* is the one problem in this family where the gcd
 is the supporting act. You are given a numerator and a denominator and must
@@ -479,7 +479,7 @@ The loop is guaranteed to end, because every remainder lies in `1` through
 `d - 1`, so after at most `d - 1` new remainders one must recur or one must hit
 zero
 
-## Worked Example: [Water and Jug Problem](https://leetcode.com/problems/water-and-jug-problem/)
+## Worked example: [Water and Jug Problem](https://leetcode.com/problems/water-and-jug-problem/)
 
 You have two jugs with fixed capacities and an unlimited water supply. You may
 fill a jug to the top, empty a jug completely, or pour one jug into the other
@@ -578,7 +578,7 @@ total behind. The capacity check alone would have wrongly accepted it
 - **Space Complexity**: `O(1)`, because Euclid rebinds two integers in place and
   the function allocates nothing that grows with the inputs
 
-## Time and Space Complexity
+## Time and space complexity
 
 Below, `a` and `b` are the two input values, `n` is the number of elements in a
 list, `M` is the largest value in that list, `g` is `gcd(a, b)`, and `d` is a
@@ -654,7 +654,7 @@ reduced denominator
   question only ever needed a gcd, which turns a nine-step loop into a
   `O(sqrt(a))` factor hunt with bookkeeping attached
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

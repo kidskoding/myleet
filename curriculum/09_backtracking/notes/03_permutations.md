@@ -24,7 +24,7 @@ already spent, what to do when the input repeats a value, how to count
 arrangements without listing them, and how the same slot-by-slot frame solves
 problems where the "item" being chosen is a piece of a string rather than a number
 
-## Why A Start Index Only Ever Produces The Original Order
+## Why a start index only ever produces the original order
 
 The obvious first move is to reuse the combinations template, since a permutation
 is just a combination that happens to use all `n` items. That template walks
@@ -68,7 +68,7 @@ depth, and the thing to exclude is not "indices before `i`" but "indices already
 sitting in the path". Position in the array stops mattering, and membership in the
 current path starts mattering instead
 
-## Marking Which Items Are Already Placed
+## Marking which items are already placed
 
 Keep a parallel boolean array `used`, where `used[i]` is `True` exactly when
 `nums[i]` is currently in the path. The loop runs over all `n` indices and skips
@@ -130,7 +130,7 @@ so it would refuse to place the second one and produce nothing of full length
 > exclude the ones already in the path. The base case is a path of length `n`, and
 > I copy it before saving"
 
-## Dry Run: Every Branch For `[1, 2, 3]`
+## Dry run: every branch for `[1, 2, 3]`
 
 The recursion tree has one level per slot. The root is the empty path, its three
 children fix the first element, each of those has two children for the second, and
@@ -191,7 +191,7 @@ dashed box is a refusal rather than a node the recursion enters. In general the
 tree holds `n!/(n-k)!` nodes at depth `k`, and the total across all depths stays
 below `e * n!`, so the leaf count `n!` dominates the shape of the cost
 
-## Swapping The Front Instead Of Tracking It
+## Swapping the front instead of tracking it
 
 The second standard implementation carries no `used` array. Treat `nums` itself as
 the answer being built, and let `first` mark the boundary between the prefix that is
@@ -242,7 +242,7 @@ Reach for swapping when the interviewer asks for `O(1)` extra state beyond the
 recursion, and reach for `used` in every other case, including every problem with
 repeated values
 
-## When The Input Repeats A Value
+## When the input repeats a value
 
 For `[1, 1, 2]` the plain `used` version produces six paths, but only three
 distinct arrangements, because swapping the two copies of `1` changes nothing
@@ -325,7 +325,7 @@ Both rejections sit at the top of a run of equal values with nothing placed yet,
 and both would have rebuilt an arrangement the previous branch already covered. The
 two allowed uses of the second `1` both happen while the first `1` is in the path
 
-## Counting Arrangements Without Building Them
+## Counting arrangements without building them
 
 Some problems want the **number** of sequences rather than the sequences
 themselves, and Letter Tile Possibilities is the standard one. It gives a string of
@@ -376,7 +376,7 @@ The loop iterates the counter's keys while the values change, which is safe beca
 no key is ever added or removed. Deleting a key at zero instead of leaving it would
 mutate the dictionary mid-iteration and raise
 
-## Jumping Whole Factorial Blocks
+## Jumping whole factorial blocks
 
 Permutation Sequence asks for the `k`th permutation of `1..n` in sorted order,
 with `k` counted from one. Generating all `n!` of them and indexing is correct and
@@ -434,7 +434,7 @@ the whole point. Nothing in this code backtracks, because counting the size of a
 subtree lets you jump past it instead of walking it, and that trade is worth
 naming out loud whenever a problem asks for the `k`th item rather than all items
 
-## Choosing How Much To Consume Next
+## Choosing how much to consume next
 
 Palindrome Partitioning and Restore IP Addresses look like string problems rather
 than permutation problems, and they run on the same slot-by-slot frame. The change
@@ -501,7 +501,7 @@ Three checks prune, and each cuts a different kind of dead branch
 - `if int(segment) > 255` enforces the range, and only three-digit segments can
   ever fail it
 
-## Worked Example: [Palindrome Partitioning](https://leetcode.com/problems/palindrome-partitioning/)
+## Worked example: [Palindrome Partitioning](https://leetcode.com/problems/palindrome-partitioning/)
 
 Cut a string into consecutive pieces so that every piece reads the same forwards
 and backwards, and return every way of doing it. A single character is a palindrome
@@ -618,7 +618,7 @@ version would have built both of those to full length first
   further `O(n * 2^n)` since a string like `"aaaa"` produces a partition for every
   cut placement
 
-## Time and Space Complexity
+## Time and space complexity
 
 `n` is the number of items being arranged. Space is stated as auxiliary space,
 excluding the returned list, and the output size is given separately where it
@@ -701,7 +701,7 @@ matters
   - A length prune such as `n - start > 3 * (4 - len(parts))` abandons a branch as
     soon as the remaining characters cannot fit the remaining slots
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

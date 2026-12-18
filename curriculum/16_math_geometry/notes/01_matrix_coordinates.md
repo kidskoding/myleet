@@ -1,4 +1,4 @@
-# Matrix Coordinates and In-Place Transforms
+# Matrix coordinates and in-place transforms
 
 A **matrix** is a `list[list[...]]` addressed by two numbers instead of one, so
 `matrix[r][c]` names the cell in row `r` and column `c`. The row index always
@@ -32,7 +32,7 @@ and at most marked as seen. This topic is about the problems where the cells
 themselves have to move, or where the grid has to hold a second piece of
 information alongside its own values, without allocating a second grid
 
-## The Cell You Overwrite Is Somebody Else's Input
+## The cell you overwrite is somebody else's input
 
 The naive way to apply a transform in place is to write the formula down and
 run it. For a clockwise rotation, walk every position and copy its value to
@@ -89,7 +89,7 @@ in three shapes:
 - **Store both states in one cell.** An `int` cell has bits to spare, so the old
   value and the new value can live in the same slot until every reader is done
 
-## Rotating By Reflecting Twice
+## Rotating by reflecting twice
 
 The fix for rotation is to decompose the transform into two passes that are each
 made of swaps. The first is the **transpose**, which reflects the matrix across
@@ -179,7 +179,7 @@ no individual cell, whereas `row.reverse()` inside the loop reorders the cells o
 one row. Mixing those two up is the single most common rotation bug, and the
 symptom is an answer rotated the wrong way rather than an exception
 
-## Shrinking Four Boundaries Instead Of Tracking Visited Cells
+## Shrinking four boundaries instead of tracking visited cells
 
 Reading a matrix in spiral order means walking the outer ring clockwise, then the
 next ring in, and so on until nothing is left. The obvious approach is to walk
@@ -256,7 +256,7 @@ Without `if top <= bottom`, the single-row input `[[1, 2, 3]]` returns
 > `right` move the rectangle can already be empty, and a single-row input would
 > otherwise be read twice."
 
-### Dry Run: Spiral Order On A 3x3
+### Dry run: spiral order on a 3x3
 
 ```text
 start                     top=0 bottom=2 left=0 right=2   out=[]
@@ -336,7 +336,7 @@ Recognising that two problems are one skeleton with a different loop body is
 worth saying out loud, because it turns a second problem into a thirty-second
 answer
 
-## Storing The Marks Inside The Grid
+## Storing the marks inside the grid
 
 [Set Matrix Zeroes](https://leetcode.com/problems/set-matrix-zeroes/) asks you to
 zero out the entire row and entire column of every cell that holds a zero. The
@@ -411,7 +411,7 @@ assert nothing == []
   the boolean, because `matrix[r][0]` is that row's marker and must stay readable
   until the row is finished
 
-### Dry Run: Marking Without A Second Grid
+### Dry run: marking without a second grid
 
 ```text
 input
@@ -453,7 +453,7 @@ would have written `matrix[0][0] = 0`, and the write phase would then have read
 that as "column 0 is marked" and also as "row 0 is marked", zeroing row 0
 entirely and losing the 3 and the 4
 
-## Worked Example: [Game of Life](https://leetcode.com/problems/game-of-life/)
+## Worked example: [Game of Life](https://leetcode.com/problems/game-of-life/)
 
 Every cell of a board is either live or dead, and the whole board advances one
 generation at once. A live cell stays alive only when exactly two or three of its
@@ -567,7 +567,7 @@ game_of_life(nothing)
 assert nothing == []
 ```
 
-### Dry Run: One Generation Of The Glider
+### Dry run: one generation of the glider
 
 ```text
 input board            live neighbour counts
@@ -605,7 +605,7 @@ state rather than its live next state
   in bit 1 of the cells that already exist and the only extra variables are the
   loop counters and one neighbour tally
 
-## Time and Space Complexity
+## Time and space complexity
 
 `n` is the side length of a square matrix. `R` and `C` are the number of rows and
 columns of a rectangular one, so `R * C` is the number of cells
@@ -690,7 +690,7 @@ columns of a rectangular one, so `R * C` is the number of cells
   number of times, and all four are `O(1)` auxiliary space, because the point of
   every one of them is to avoid the second grid the naive version allocates
 
-## Interview Checklist
+## Interview checklist
 
 ```text
 Am I consistently writing matrix[row][column], with the row index first?

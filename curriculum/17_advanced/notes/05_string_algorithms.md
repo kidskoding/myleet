@@ -1,4 +1,4 @@
-# String Matching: KMP, Z, And Rolling Hashes
+# String matching: KMP, Z and rolling hashes
 
 Every algorithm in this topic answers one question: **where does one string appear
 inside another?** The string being searched for is the **pattern**, the string
@@ -38,7 +38,7 @@ tiny borders or none at all, and a few have long ones
 The rest of this topic builds a table of borders, uses it to search a text in
 linear time, and then reads several other answers straight off the same table
 
-## How These Problems Are Disguised
+## How these problems are disguised
 
 Interview problems in this family rarely say "implement KMP". They tend to say
 
@@ -62,7 +62,7 @@ problems about a set of many different patterns, where a
 you would call `haystack.find(needle)`, and the interviewer asking you to search a
 string is asking you to write what `find` does
 
-## Why Restarting At The Next Character Wastes Everything
+## Why restarting at the next character wastes everything
 
 The obvious way to search is to line the pattern up at index 0 of the text,
 compare left to right, and on any mismatch shift the pattern one position right
@@ -108,7 +108,7 @@ called **KMP**, after Knuth, Morris and Pratt. The only thing it needs is, for
 every prefix of the pattern, the length of that prefix's longest border, which is
 exactly what to fall back to when a match breaks at that point
 
-## The Failure Table Of Borders
+## The failure table of borders
 
 The table is a list of `m` integers, conventionally called `lps` for **longest
 proper prefix which is also a suffix**, and it is also called the **failure
@@ -173,7 +173,7 @@ most `m` over the whole run, and every `while` iteration strictly decreases it.
 Total decreases cannot exceed total increases, so the inner loop runs at most `m`
 times across the entire build
 
-## Dry Run: Building The Table For "aabaaab"
+## Dry run: building the table for "aabaaab"
 
 Seven characters, so seven entries, with `lps[0] = 0` free
 
@@ -207,7 +207,7 @@ The final entry, `lps[6] = 3`, says the longest border of the whole string is 3
 characters long, and those characters are `"aab"`. That single number answers two
 of the workbook problems on its own, which is the next section
 
-## Searching Without Rewinding The Text
+## Searching without rewinding the text
 
 With the table built, the search is a single pass with two pointers, `i` walking
 the text and `j` holding how much of the pattern currently matches. On a mismatch,
@@ -255,7 +255,7 @@ The bug worth naming is putting `i` back. Any version that writes
 `i = i - j + 1` on a mismatch has reinvented the naive scan with extra steps, and
 it is easy to do by accident when converting a nested-loop solution
 
-## Dry Run: Searching "ababababc" For "ababc"
+## Dry run: searching "ababababc" for "ababc"
 
 The pattern's table, from the same builder, is `[0, 0, 1, 2, 0]`
 
@@ -285,7 +285,7 @@ Notice what did **not** happen at those steps. The value of `i` was 4 both befor
 and after the fallback, so no text character was read twice. Nine text characters
 were read exactly once each, and the extra work was two table lookups
 
-## Reading Answers Straight Off The Table
+## Reading answers straight off the table
 
 Two of the workbook problems never search anything, and both are one line once the
 table exists
@@ -342,7 +342,7 @@ Checking the numbers by hand: `"abab"` has `lps[-1] = 2`, so the period is
 period is `3 - 1 = 2`, and `3 % 2 == 1`, so it does not. `"abcabcabcabc"` has
 `lps[-1] = 9`, so the period is `12 - 9 = 3`, and `12 % 3 == 0`
 
-## Gluing Two Strings With A Separator
+## Gluing two strings with a separator
 
 **Shortest Palindrome** asks you to add the fewest characters to the *front* of
 `s` so the result is a palindrome. Whatever you add gets mirrored from the tail,
@@ -388,7 +388,7 @@ a separator and taking the longest border answers "what is the longest prefix of
 `X` that is also a suffix of `Y`"**, and a surprising number of string problems
 are that question wearing a costume
 
-## The Z Array, Which Looks Forward Instead Of Backward
+## The Z array, which looks forward instead of backward
 
 The **Z array** is the other standard table over a string, and it stores the same
 kind of information pointed the other way
@@ -474,7 +474,7 @@ Z earns its place when the question is naturally "how far does the prefix reach
 from here", and its glued-string search costs `O(n + m)` extra space where KMP
 costs `O(m)`
 
-## Rabin-Karp, Which Compares Numbers Instead Of Characters
+## Rabin-Karp, which compares numbers instead of characters
 
 There is a completely different way to make matching fast: turn every window of
 the text into a number, and compare numbers instead of characters. Treat a
@@ -545,7 +545,7 @@ once, deduplicating substrings, and binary-searching on length to find the longe
 repeated substring are all shaped that way. For a single pattern KMP is simpler
 and has no collision story to defend
 
-## Worked Example: [Repeated String Match](https://leetcode.com/problems/repeated-string-match/)
+## Worked example: [Repeated String Match](https://leetcode.com/problems/repeated-string-match/)
 
 You are given two strings `a` and `b`, and you may write `a` out repeatedly, end
 to end. Return the smallest number of copies that makes `b` a substring of the
@@ -626,7 +626,7 @@ need to run to offset 10. That rejected attempt is what forces the second, over
 - **Space Complexity:** `O(len(a) + len(b))`, dominated by materializing `a * k`
   as an actual string, with the `lps` table adding only `O(len(b))` on top
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the length of the text being searched and `m` is the length of
 the pattern
@@ -726,7 +726,7 @@ the pattern
     a Rabin-Karp hash hit gives an algorithm that is usually correct, and dropping
     the separator from a glued string lets a border cross the join
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

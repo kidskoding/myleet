@@ -1,4 +1,4 @@
-# Rotated Arrays
+# Rotated arrays
 
 A **rotated sorted array** starts sorted, then moves some prefix from the front
 to the back. Nothing inside either piece changes order.
@@ -20,7 +20,7 @@ the target immediately. The useful property is narrower: because there is only
 one rotation point, it can lie in at most one half of the current interval.
 Therefore, **at least one half is always sorted**.
 
-## Searching by the Sorted Half
+## Searching by the sorted half
 
 For distinct values, `nums[left] <= nums[mid]` proves that the left half is
 sorted. If it is false, the rotation point lies in the left half, so the right
@@ -79,7 +79,7 @@ Two details prevent common failures:
   `target < nums[mid]` repeats the ordinary-search mistake because a small
   target may live in the wrapped run on the right.
 
-## Worked Example: [Search in Rotated Sorted Array](https://leetcode.com/problems/search-in-rotated-sorted-array/)
+## Worked example: [Search in Rotated Sorted Array](https://leetcode.com/problems/search-in-rotated-sorted-array/)
 
 Given a rotated sorted array of distinct integers, return the target's index or
 `-1` if it is absent. The required `O(log n)` time rules out scanning.
@@ -153,7 +153,7 @@ is simply part of the original sorted array.
 - **Space Complexity:** `O(1)` auxiliary space, because the search stores only
   three indices.
 
-## Finding the Rotation Point
+## Finding the rotation point
 
 [Find Minimum in Rotated Sorted Array](https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/)
 asks for the first value in the wrapped run. There is no target to recognize, so
@@ -204,7 +204,7 @@ left=4 right=5 mid=4  0 <=1 -> mid may be minimum, right=4
 return nums[4] = 0
 ```
 
-## What Duplicates Remove
+## What duplicates remove
 
 Distinct values made the sorted-half test decisive. With duplicates,
 `nums[left] == nums[mid] == nums[right]` reveals nothing:
@@ -286,7 +286,7 @@ target sheds only one or two positions per iteration instead of half. The
 algorithm is still correct; the input no longer provides enough information for
 a guaranteed logarithmic choice.
 
-## Mountain Arrays Use the Local Slope
+## Mountain arrays use the local slope
 
 [Peak Index in a Mountain Array](https://leetcode.com/problems/peak-index-in-a-mountain-array/)
 rises to one peak and then falls. It also has two sorted runs, but neither end
@@ -317,7 +317,7 @@ An upward slope proves the peak is strictly right of `mid`. A downward slope
 means `mid` might be the peak, so it stays with `right = mid`. The read at
 `mid + 1` is safe because `left < right` guarantees `mid < right`.
 
-## Time and Space Complexity
+## Time and space complexity
 
 | Approach                               | Time                                                                                                  | Space                                                   |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
@@ -344,7 +344,7 @@ means `mid` might be the peak, so it stays with `right = mid`. The read at
 - A mountain array is split by direction rather than rotation, so its searchable
   signal is the local slope `arr[mid] < arr[mid + 1]`.
 
-## Interview Checklist
+## Interview checklist
 
 ```text
 Am I searching for a target or for the rotation point?

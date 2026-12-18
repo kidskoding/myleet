@@ -1,4 +1,4 @@
-# Wildcard And Near-Miss Search Over A Trie
+# Wildcard and near-miss search over a trie
 
 In [trie basics](01_trie_basics.md) a search is a walk. You stand on a node, read
 the next character of the word, and that character names exactly one child to
@@ -26,7 +26,7 @@ descends exactly one level. So the entire position of the search is two things: 
 node and an index. That pair is the state you recurse on, and it is what you say
 out loud when the interviewer asks what your recursion is doing
 
-## Queries That Name A Set Of Paths, Not One
+## Queries that name a set of paths, not one
 
 The wildcard is only the most literal version of this. The same "one node plus
 one index, recursing where there is a choice" shape covers a family of queries:
@@ -49,7 +49,7 @@ plain prefix search and the loop from trie basics already answers it. If there i
 exactly one query and it is a straight membership test, a `set` answers it in
 `O(L)` with no structure to build, and a trie is the wrong tool
 
-## Why Testing The Pattern Against Every Word Dies
+## Why testing the pattern against every word dies
 
 Keep the dictionary as a plain `list[str]`. To answer `search("b..")`, walk the
 list, and for each stored word of the right length compare position by position,
@@ -70,7 +70,7 @@ the case where the current character genuinely does not tell you where to go,
 which is precisely the wildcard, and there you branch — but only into the
 children that actually exist, which is usually a handful rather than 26
 
-## Matching A Pattern With Wildcards
+## Matching a pattern with wildcards
 
 The node is the one from [trie basics](01_trie_basics.md): a `children` dict
 keyed by character, and an `is_word` flag saying a stored word ends right here.
@@ -151,7 +151,7 @@ assert WordDictionary().search(".") is False
 > dot there are as many candidates as that node has children, so I recurse into
 > each and take the first one that reports a match."
 
-## Dry Run: `..t` And `ca`
+## Dry run: `..t` and `ca`
 
 Three words, `bad`, `cab`, and `cat`, inserted in that order. Double circles are
 nodes with `is_word` set, and the bold path is the one `search("..t")` finally
@@ -211,7 +211,7 @@ word itself. A base case written as `return True` passes `search("cat")` and
 node, this one and `search("b.")`, which is why these are the asserts to write
 first
 
-## Spending A Budget Of Mismatches
+## Spending a budget of mismatches
 
 *Implement Magic Dictionary* asks whether some stored word can be reached by
 changing **exactly one** character of the query, keeping the length the same. The
@@ -289,7 +289,7 @@ assert empty.search("a") is False
   `search("ca")` above: there the `is_word` half did the rejecting, here the
   "exactly" rule does
 
-## Changing What Goes In Rather Than How You Search
+## Changing what goes in rather than how you search
 
 Three of the remaining problems in this section keep the search itself completely
 ordinary and instead transform the words on the way in. Recognising that is worth
@@ -366,7 +366,7 @@ that does change the search:
   which is what lets the ranking be by frequency first and alphabetical only as
   the tie-break
 
-## Worked Example: [Search Suggestions System](https://leetcode.com/problems/search-suggestions-system/)
+## Worked example: [Search Suggestions System](https://leetcode.com/problems/search-suggestions-system/)
 
 A shopping site shows suggestions as you type. After each character of the search
 word, report the three lexicographically smallest products that have everything
@@ -510,7 +510,7 @@ forever, so the remaining answers cost one iteration each
   recursion depth, which cannot exceed the longest product, plus `O(L * M)` for the
   answer itself, which holds up to three product names per typed character
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the number of stored words, `L` is the length of the query,
 `N` is the total number of characters stored across all words, which is also the
@@ -583,7 +583,7 @@ ceiling regardless of how many dots the pattern has
   `O(min(A^w * L, N))` for alphabet size `A`, so the exponent only bites when the
   trie is larger than the number of paths the pattern describes
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

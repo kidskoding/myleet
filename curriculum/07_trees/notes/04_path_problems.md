@@ -1,4 +1,4 @@
-# Tree Path Problems
+# Tree path problems
 
 A **path** in a binary tree is a route you walk by starting at some node and
 repeatedly stepping down into one of its children. Each step goes strictly
@@ -45,7 +45,7 @@ middle.
 > itself with backtracking, the accumulators that are not sums, and the prefix
 > map that counts downward paths starting anywhere
 
-## Which Route The Problem Means
+## Which route the problem means
 
 Read the problem statement for the two endpoints, because they decide the whole
 structure of the code:
@@ -78,7 +78,7 @@ The correct answer is `False`, since the one root-to-leaf path here is
 `1 → 2` and it sums to 3. The `None`-based version returns `True`, which is
 what the run below shows.
 
-## Why Reporting Sums Back Up The Tree Is The Wrong Direction
+## Why reporting sums back up the tree is the wrong direction
 
 The reflex after the DFS note is to make this bottom-up, since that is how every
 subtree question was answered. Have each node return every root-to-leaf sum that
@@ -136,7 +136,7 @@ call at `11` starts running, and recomputing it on the way back up is what costs
 the extra factor. Push it down as an argument instead and the recomputation
 disappears.
 
-## Path Sum: The Accumulator Rides In The Parameter
+## Path Sum: the accumulator rides in the parameter
 
 Rather than pass the sum accumulated so far, pass what is **left to find**. Each
 call subtracts its own value and hands the remainder to its children, so the
@@ -205,7 +205,7 @@ declared the nonexistent path complete.
 > path through its missing side, and the empty tree would claim a path of
 > sum zero"
 
-## Rebuilding The Path, Not Just Its Total
+## Rebuilding the path, not just its total
 
 *Path Sum II* wants the qualifying paths themselves, and *Binary Tree Paths*
 wants all of them as strings. A single integer is no longer enough state, so
@@ -285,7 +285,7 @@ brand new string out of the current contents, so the snapshot is taken for free
 by the join. The rule is really about **aliasing**: copy when you store the
 mutable container, and skip the copy when you store something derived from it.
 
-## Dry Run: The Rejected Leaves And The Pops
+## Dry run: the rejected leaves and the pops
 
 Target 22 on this tree, where `path` is shown after the append and `remaining`
 after the subtraction:
@@ -338,7 +338,7 @@ The last line matters for a different reason. `path` returns to `[]` when the
 root's own `pop` runs, which is why the shared list is safe to reuse across the
 whole traversal, and also why storing it uncopied loses everything.
 
-## Accumulators That Are Not Sums
+## Accumulators that are not sums
 
 The skeleton is fixed. Only the accumulated value changes, and picking it is the
 real work in these problems.
@@ -406,7 +406,7 @@ sibling branch is handed the parent's `higher` untouched. **Backtracking is only
 needed when the state is a shared mutable object**, which is the `path` list
 above and the map below.
 
-## Worked Example: [Path Sum III](https://leetcode.com/problems/path-sum-iii/)
+## Worked example: [Path Sum III](https://leetcode.com/problems/path-sum-iii/)
 
 Count how many downward paths in the tree add up to a target. The path does not
 have to start at the root and does not have to end at a leaf, so any node may be
@@ -548,7 +548,7 @@ lookup rather than a fresh downward walk.
   zero, and the call stack is the same depth. That is `O(log n)` on a balanced
   tree and `O(n)` on a skewed one
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the number of nodes, `h` is the height of the tree, `L` is
 the number of leaves, and `P` is the number of paths that qualify for the
@@ -628,7 +628,7 @@ though the naive version passes on small inputs.
     copying out `P` qualifying paths of length up to `h`, and that output term
     cannot be avoided because it is the answer
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

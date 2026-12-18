@@ -1,4 +1,4 @@
-# Tree Serialization
+# Tree serialization
 
 **Serialization** turns a structure in memory into a flat sequence of characters
 that can be written to a file, sent over a network, or handed to another process.
@@ -19,7 +19,7 @@ filenames, unzipping gives you a pile of files rather than the folder layout you
 started with. An archive that round-trips has to record the structure too,
 including the parts that hold nothing.
 
-## Why A List Of Values Has More Than One Reading
+## Why a list of values has more than one reading
 
 Start with the cheapest possible encoding, which is preorder joined by commas.
 Walk the tree, write each value down as you meet it, and hand back the string.
@@ -46,7 +46,7 @@ What you get instead is something construction never had: **you choose the
 format**. The decoder is your own code reading your own output, so you are free
 to write down anything that helps, including things that are not values.
 
-## Writing Down The Holes
+## Writing down the holes
 
 Every node has exactly two child slots, `left` and `right`, and each slot is
 either filled or empty. The encoding above records the filled ones and stays
@@ -74,7 +74,7 @@ encoding is `n` values plus `n + 1` markers, which is `2n + 1` tokens. The
 markers roughly double the output and that is the entire cost of making it
 readable back.
 
-## Preorder With Null Markers
+## Preorder with null markers
 
 Preorder is the order to encode in, because it writes a node before either of its
 subtrees, so the decoder always knows which node it is building before it has to
@@ -175,7 +175,7 @@ An empty tree serializes to `"#"` rather than to the empty string, which is wort
 saying out loud, because a format where an empty tree produces nothing at all
 cannot distinguish "no tree" from "no data arrived".
 
-## Dry Run: Decoding `1,2,#,#,3,#,#`
+## Dry run: decoding `1,2,#,#,3,#,#`
 
 The tree is a root of `1` with leaves `2` and `3`, so the encoding holds three
 values and four markers, which is the `2n + 1` count from earlier. Each line is
@@ -219,7 +219,7 @@ The `#,#` immediately after `2` is what says `2` is a leaf, and it is also what
 tells the decoder that the `3` which follows belongs to the root's right slot
 rather than to anything under `2`.
 
-## The Level-Order Format Behind `[1,2,3,null,null,4,5]`
+## The level-order format behind `[1,2,3,null,null,4,5]`
 
 Sites print trees as level-order arrays with `null` for missing children, which
 is a **breadth-first** encoding rather than a preorder one. It is worth being
@@ -293,7 +293,7 @@ of `[1,2,3,null,null,4,5]` describe the same tree as the eleven the encoder
 produced, and both of those asserts pass. Running out of tokens simply means
 every remaining slot is empty.
 
-## When The Encoding Is Used As A Key
+## When the encoding is used as a key
 
 A serialized tree is a string, and strings can be compared, hashed, and searched.
 That turns "is `sub` a subtree of `root`" into "is `serialize(sub)` a substring of
@@ -329,7 +329,7 @@ length-and-delimiter reasoning as
 and it is the reason a format that looks fine when you read it can still be
 ambiguous to a machine.
 
-## Worked Example: [Construct String From Binary Tree](https://leetcode.com/problems/construct-string-from-binary-tree/)
+## Worked example: [construct string from binary tree](https://leetcode.com/problems/construct-string-from-binary-tree/)
 
 Encode a binary tree as a preorder string where each node's children are wrapped
 in parentheses, and drop every empty pair of parentheses that is not needed to
@@ -451,7 +451,7 @@ copies both of its children's finished strings, so the total copying is the sum 
 every subtree's encoded length, which is `O(n · h)` and therefore `O(n²)` on a
 skewed tree. Mention it and then write the list version.
 
-## Time and Space Complexity
+## Time and space complexity
 
 Throughout, `n` is the number of nodes and `h` is the height of the tree in nodes,
 which is about `log2 n` when the tree is balanced and `n` when it is skewed.
@@ -526,7 +526,7 @@ avoid producing.
   parentheses are positional and dropping that pair promotes the right child into
   the left position
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 

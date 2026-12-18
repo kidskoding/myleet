@@ -1,4 +1,4 @@
-# Queues and Deques
+# Queues and deques
 
 A **queue** is a type of data structure where elements/items are added at the **back** and removed from the **front**. While elements/items in a [stack](01_stack.md) are added and removed from the **same end** (the top), elements/items in a queue are added and removed from **different ends**, the front and back respectively.
 
@@ -31,7 +31,7 @@ Therefore, a deque can behave like a **stack** or a **queue** (or even both!). U
 > container for one, the ring buffer that fixes it, and the two-stack construction
 > interviewers may ask you to derive
 
-## When to Use
+## When to use
 
 Typically, the signal to use the queue is a problem that involves
 a situation where **the oldest pending item is the one that must be handled
@@ -53,7 +53,7 @@ Reach for a **deque** instead when the structure itself is double-ended, as in
 
 If the most recently added item is the one you want back, you want a [stack](01_stack.md). Nested and bracket-shaped problems are almost always stacks (i.e. [Valid Parentheses](https://leetcode.com/problems/valid-parentheses/description/))
 
-## Moving The Boundary Instead Of The Data
+## Moving the boundary instead of the data
 
 A list can `append` at the back and `pop(0)` from the
 front, meaning it can behave like a queue. While it does work, it is `O(n)` per removal, since
@@ -80,7 +80,7 @@ buffer** (also called a circular buffer)
 
 Typically, Python's `collections.deque` can be used, which is built into the language. However, there may sometimes be fixed-capacity design problems that will ask you to build such ring buffers yourself.
 
-## A Ring Buffer From Scratch
+## A ring buffer from scratch
 
 The structure needs a fixed array, the index of the front, and a way to know how
 many elements are live
@@ -145,7 +145,7 @@ assert MyCircularQueue(3).front() == -1 and MyCircularQueue(3).dequeue() is Fals
 - The `return False` guards are the capacity contract, and a fixed-size structure
   that silently accepts an over-capacity push is corrupt rather than slow
 
-## Dry Run: The Ring Buffer
+## Dry run: the ring buffer
 
 Capacity 3, so the buffer has exactly three slots to recycle
 
@@ -310,7 +310,7 @@ queue, the usual move is to hold **two deques split at the midpoint** and rebala
 after every operation so the front half stays the right size. Both ends of both
 halves are `O(1)`, so the middle becomes an end
 
-## A Queue From Two Stacks
+## A queue from two stacks
 
 Interviewers may ask you to build a queue when the only structure you are given
 is a stack. Since stacks hand back the newest element and a queue needs the oldest, the
@@ -384,7 +384,7 @@ assert mq.empty() is True
   - Say "amortized" out loud, because a single expensive call is the follow-up the
     interviewer is waiting to ask about
 
-## Dry Run: Two Stacks
+## Dry run: two stacks
 
 ```text
 push(1)      no transfer   in=[1]     out=[]
@@ -412,7 +412,7 @@ The inverse interview problem, implementing a stack with one queue, rotates the
 older items behind each new item after a push. That makes the newest item sit at
 the queue's front, so `pop` is `O(1)` while each `push` costs `O(n)`
 
-## Counting Events In A Time Window
+## Counting events in a time window
 
 One queue pattern that shows up often is **counting how many events happened in
 the last N units of time**. When entries expire by age, keep them in a deque in
@@ -449,7 +449,7 @@ most once, so the total work is bounded by the number of pings. This is the same
 counting argument as the two-stack queue, and it is the standard way to justify a
 loop nested inside another loop
 
-## Worked Example: [Design Front Middle Back Queue](https://leetcode.com/problems/design-front-middle-back-queue/)
+## Worked example: [Design Front Middle Back Queue](https://leetcode.com/problems/design-front-middle-back-queue/)
 
 Design a queue that can push and pop at three positions rather than the usual two:
 the **front**, the **middle**, and the **back**. When the queue has an even length
@@ -604,7 +604,7 @@ assert fmb.pop_front() == -1
 - **Space Complexity:** `O(n)` for `n` live elements, because the two deques partition the
   values rather than duplicate them
 
-## Assessing Time and Space Complexity
+## Assessing time and space complexity
 
 **Ring buffer**
 
@@ -665,7 +665,7 @@ passes and the same solution that times out, with no visible change to the logic
     and remove from the other end, typically the front
   - Always use a **deque** when you need to insert and remove from both ends
 
-## Interview Checklist
+## Interview checklist
 
 Before writing code, make sure you can answer each of these
 
