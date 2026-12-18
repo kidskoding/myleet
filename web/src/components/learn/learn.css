@@ -38,13 +38,14 @@
 .learn .legend i { display: inline-block; width: 10px; height: 8px; border-radius: 2px; margin-right: 6px; }
 
 .learn .mod-body { padding: var(--space-2) var(--space-4) var(--space-8) calc(40px + var(--space-4) + var(--space-5)); display: grid; gap: var(--space-6); }
-.learn .tech-head { display: grid; grid-template-columns: minmax(0, 1fr) 200px auto; gap: var(--space-5); align-items: center; padding-bottom: var(--space-2); }
+.learn .tech-head { display: grid; grid-template-columns: minmax(0, 1fr) 200px 150px; gap: var(--space-5); align-items: center; padding: 0 var(--space-4) var(--space-2); }
+.learn .tech-head > .btn { justify-self: end; }
 .learn .tech-head h3 { font-size: var(--text-base); }
 .learn .tech-head .note { font-size: var(--text-sm); color: var(--ink-3); margin-top: 2px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .learn .tech-head .note .icon { width: 15px; height: 15px; }
 .learn .tech-head .note a { color: var(--accent); text-decoration: none; }
 .learn .tech-head .note a:hover { text-decoration: underline; }
-.learn .mini { font-size: var(--text-xs); color: var(--ink-3); text-align: right; margin-top: 4px; }
+.learn .mini { font-size: var(--text-xs); color: var(--ink-3); text-align: right; margin-top: 4px; white-space: nowrap; }
 .learn .tech .queue { border-top: 1px solid var(--line); }
 .learn .tech .qrow .sub > span:empty { display: none; }
 .learn .qrow .title { white-space: normal; overflow: visible; text-wrap: pretty; }
@@ -53,7 +54,8 @@
 .learn .tech-collapsed:hover, .learn .tech-collapsed.is-kbd { background: var(--surface-sunk); }
 .learn .tech-collapsed strong { font-weight: 600; }
 .learn .tech-collapsed .t { font-size: var(--text-sm); color: var(--ink-3); margin-left: var(--space-2); }
-.learn .tech-collapsed .k { font-size: var(--text-sm); color: var(--ink-3); text-align: right; }
+.learn .tech-collapsed .k { font-size: var(--text-sm); color: var(--ink-3); text-align: right; white-space: nowrap; }
+.learn .tech-collapsed > span:first-child { text-wrap: pretty; }
 .learn .tech-empty { padding: var(--space-4); color: var(--ink-3); font-size: var(--text-sm); }
 .learn mark.hit { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
@@ -114,6 +116,7 @@
 .learn .upnext .un-then .fig { color: var(--ink-3); }
 .learn .upnext .un-then li a { font-weight: 600; text-decoration: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .learn .upnext .un-then li a:hover { text-decoration: underline; }
+@media (pointer: coarse) { .learn .upnext .un-then ul { row-gap: 0; } .learn .upnext .un-then li a { display: block; padding-block: 12px; } }
 
 .learn .upnext .un-code { align-self: start; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-sunk); overflow: hidden; }
 .learn .upnext .un-code-head { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--line); font-size: var(--text-xs); font-weight: 600; color: var(--ink-3); }

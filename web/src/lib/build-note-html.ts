@@ -3,7 +3,6 @@
 import { posix } from "node:path";
 import { Marked, type Tokens } from "marked";
 import { highlightLines } from "./editor/highlight";
-import { sentenceCase } from "./display";
 import { noteWords } from "./build-notes";
 import { noteHref } from "./routes";
 
@@ -60,7 +59,7 @@ export function renderNote(md: string, notePath = ""): RenderedNote {
           return "";
         }
         const plain = tokens.every((t) => t.type === "text");
-        const inner = plain ? esc(sentenceCase(text)) : this.parser.parseInline(tokens);
+        const inner = plain ? esc(text) : this.parser.parseInline(tokens);
         let id = slug(text) || "section";
         for (let i = 2; used.has(id); i++) id = `${slug(text)}-${i}`;
         used.add(id);
@@ -73,7 +72,7 @@ export function renderNote(md: string, notePath = ""): RenderedNote {
           const runs = /^\s*assert\b/m.test(text);
           const body = highlightLines(text).join("\n");
           const step = '<button class="btn btn-ghost btn-sm" type="button" data-step aria-expanded="false">Step through</button>';
-          const tools = `<div class="code-tools"><span>${runs ? "Python, runs as written" : "Python"}</span>${runs ? `${step}<button class="btn btn-ghost btn-sm" type="button" data-try>Try it</button>` : ""}${COPY}</div>`;
+          const tools = `<div class="code-tools"><span>${runs ? `Python<span class="code-runs">, runs as written</span>` : "Python"}</span>${runs ? `${step}<button class="btn btn-ghost btn-sm" type="button" data-try>Try it</button>` : ""}${COPY}</div>`;
           return `<div class="codeblock" data-lang="python">${tools}<pre><code>${body}</code></pre></div>`;
         }
         if (l === "mermaid") {

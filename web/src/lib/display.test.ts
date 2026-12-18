@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moduleSubtitle, sentenceCase } from "./display";
+import { lowerLead, moduleSubtitle, sentenceCase } from "./display";
 
 describe("sentenceCase", () => {
   it("lowers inner words and keeps acronyms and lone capitals", () => {
@@ -12,5 +12,16 @@ describe("sentenceCase", () => {
   });
   it("joins technique titles into a subtitle", () => {
     expect(moduleSubtitle({ techniques: [{ title: "Fixed Window" }, { title: "BFS Levels" }, { title: "Kadane" }] as never })).toBe("Fixed window, BFS levels, Kadane");
+  });
+});
+
+describe("lowerLead", () => {
+  it("lowers a plain leading word and keeps acronyms and names", () => {
+    expect(lowerLead("Tree DFS")).toBe("tree DFS");
+    expect(lowerLead("BST fundamentals")).toBe("BST fundamentals");
+    expect(lowerLead("XOR patterns")).toBe("XOR patterns");
+    expect(lowerLead("Kadane's algorithm")).toBe("Kadane's algorithm");
+    expect(lowerLead("Fenwick tree")).toBe("Fenwick tree");
+    expect(lowerLead("K-way merge")).toBe("K-way merge");
   });
 });

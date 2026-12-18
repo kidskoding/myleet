@@ -62,7 +62,6 @@ const columns: { title: string; links: { href: string; label: string; external?:
     <div class="site-foot-base">
       <span>Free and open source under MIT</span>
       <span>Colors by <a href="https://catppuccin.com" rel="noopener">Catppuccin</a></span>
-      <a class="site-foot-gh" href={GITHUB} rel="noopener">GitHub</a>
     </div>
   </div>
 </footer>
@@ -86,14 +85,12 @@ const columns: { title: string; links: { href: string; label: string; external?:
     padding-top: var(--space-6); border-top: 1px solid var(--line); font-size: var(--text-xs);
   }
   .site-foot-base a { color: var(--ink-2); }
-  .site-foot-base .site-foot-gh { margin-left: auto; }
   @media (max-width: 900px) {
-    .site-foot-in { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .site-foot-in { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .site-foot-brand { grid-column: 1 / -1; }
   }
   @media (max-width: 520px) {
     .site-foot { padding-top: var(--space-12); }
     .site-foot-in { grid-template-columns: 1fr; gap: var(--space-8); }
-    .site-foot-base .site-foot-gh { margin-left: 0; }
   }
 </style>

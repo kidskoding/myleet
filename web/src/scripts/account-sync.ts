@@ -39,7 +39,7 @@ function syncFailed(retry: () => void): void {
   const b = showBanner("sync", {
     icon: "triangle-alert",
     tone: "error",
-    body: html`<strong>Couldn't sync your progress</strong> It's safe on this device and will sync when the server answers`,
+    body: html`<strong>Couldn't sync your progress.</strong> It's safe on this device and will sync when the server answers`,
     actions: html`<button class="btn btn-secondary btn-sm" type="button" data-retry>Retry</button>`,
   });
   b?.querySelector("[data-retry]")?.addEventListener("click", retry);

@@ -60,9 +60,9 @@ function todayExample(company: string | null, slug: string | null): SafeHtml {
   const row = (title: string, kind: "due" | "weak" | "new", tag: string, why: string) =>
     html`<li><div><strong>${title}</strong><span>${why}</span></div><span class="eg-tag ${kind}">${tag}</span></li>`;
   return html`<figure class="gate-eg-today" aria-label="Example of your Today after the diagnostic">
-    <div class="eg-window" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="g"></i><span>Your Today, after the diagnostic</span></div>
+    <div class="eg-window" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="g"></i><span>Example: Today after the diagnostic</span></div>
     <div class="eg-body">
-      <p class="eg-hello">Good evening, Alex</p>
+      <p class="eg-hello">Good evening</p>
       <p class="eg-note">Today we're focusing on <strong>sliding window</strong>, your weakest spot right now. Your <span class="co-inline">${logo}<strong>${co}</strong></span> interview is <strong>12 days</strong> away, so we'll start with two quick reviews and then work through three window problems</p>
       <div class="eg-ready"><div class="eg-ready-top"><span class="eg-ready-h">Ready for <span class="co-inline">${logo}${co}</span></span><strong>62%</strong></div><div class="eg-bar"><span style="width:62%"></span></div></div>
       <ul class="eg-queue">

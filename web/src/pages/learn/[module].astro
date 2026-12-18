@@ -5,7 +5,7 @@ import "../../components/learn/learn.css";
 import Base from "../../layouts/Base.astro";
 import { buildCatalog } from "../../lib/build-catalog";
 import { noteMinutes } from "../../lib/build-notes";
-import { moduleSubtitle, sentenceCase } from "../../lib/display";
+import { lowerLead, moduleSubtitle, sentenceCase } from "../../lib/display";
 import { moduleSlug, noteHref, ROUTES } from "../../lib/routes";
 import type { Module } from "../../lib/types";
 
@@ -27,7 +27,7 @@ const title = sentenceCase(m.title);
 // module.toml descriptions are "A; B; C" lists; read as one sentence.
 const parts = m.description.split(";").map((s) => s.trim()).filter(Boolean);
 const lede = parts.length
-  ? `${parts.map((s, i) => (i === 0 ? s : s.charAt(0).toLowerCase() + s.slice(1))).join(", ")}`
+  ? `${parts.map((s, i) => (i === 0 ? s : lowerLead(s))).join(", ")}`
   : `${moduleSubtitle(m)}`;
 ---
 

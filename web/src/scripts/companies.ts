@@ -228,7 +228,7 @@ function renderLeans(c: Ctx, p: Playlist): void {
   };
   render(
     $("[data-leans]"),
-    html`<h2 id="ln">Your ${p.title} focus</h2>
+    html`<h2 id="ln">Your focus for ${p.title}</h2>
       <p class="text-small text-muted">Your plan takes these in order: what you need most first, weighted by how much ${p.title} uses each one. Pick one to filter the problems</p>
       <ol>${l.slice(0, 5).map(row)}</ol>
       ${l.length > 5 ? html`<details><summary class="link">Show all ${l.length} techniques</summary><ol>${l.slice(5).map(row)}</ol></details>` : ""}`,

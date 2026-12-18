@@ -13,7 +13,7 @@
 .topbar.is-scrolled { box-shadow: 0 1px 0 var(--line); }
 
 .brand { display: inline-flex; align-items: center; gap: var(--space-2); text-decoration: none; border-radius: var(--radius-sm); }
-.brand-mark { width: 22px; height: 22px; color: var(--accent); }
+.brand-mark { flex: none; width: 22px; height: 22px; color: var(--accent); }
 .brand-word { font-weight: 720; font-variation-settings: "wdth" 88; font-size: 1.125rem; letter-spacing: -0.02em; }
 
 .nav { display: flex; align-items: center; gap: var(--space-0); }
@@ -360,7 +360,7 @@ dialog.shortcuts { --dlg-w: 880px; }
 .banner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4); font-size: var(--text-sm); background: var(--surface-sunk); color: var(--ink-2); border-radius: var(--radius-md); }
 .banner > .icon { color: var(--ink-2); }
 .banner strong { color: var(--ink); font-weight: 650; }
-.banner .banner-text { flex: 1 1 280px; }
+.banner .banner-text { flex: 1 1 280px; text-wrap: pretty; }
 .banner .banner-actions { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
 .banner.is-error > .icon, .banner.is-error strong { color: var(--fail); }
 

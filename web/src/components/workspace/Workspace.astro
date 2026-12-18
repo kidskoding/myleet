@@ -23,7 +23,7 @@ const lines = highlightLines(starter, (await serverPython())?.highlight(starter)
 const minutes = Math.round(problem.time_target_secs / 60);
 const target = `${minutes}:00`;
 const diffLabel = problem.difficulty[0]!.toUpperCase() + problem.difficulty.slice(1);
-const crumb = [moduleTitle, techniqueTitle].filter(Boolean).join(", ");
+const crumb = [moduleTitle, techniqueTitle].filter(Boolean).join(" · ");
 const hintCount = problem.hints.length + (problem.key_idea ? 1 : 0);
 const say = problem.say_aloud.map((s) => s[0]!.toUpperCase() + s.slice(1));
 const data = JSON.stringify({ meta: problem, starter, moduleTitle, techniqueTitle }).replace(/</g, "\\u003c");

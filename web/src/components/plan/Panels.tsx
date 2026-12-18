@@ -363,13 +363,13 @@ export function ChangeDialog(p: { s: PlanState; weekday?: number; focusDate?: bo
       });
     openDialog(dlg ?? null);
     preview();
-    (p.focusDate ? dlg?.querySelector<HTMLElement>("[data-iv-date]") : dlg?.querySelector<HTMLElement>("[data-cp-close]"))?.focus();
+    (p.focusDate ? dlg?.querySelector<HTMLElement>("[data-iv-date]") : dlg?.querySelector<HTMLElement>("#cp-h"))?.focus();
   });
 
   return (
     <dialog class="dlg change-dlg" aria-labelledby="cp-h" ref={dlg} on:close={onClose} on:keydown={(e) => e.stopPropagation()}>
       <div class="dlg-head">
-        <h2 id="cp-h">
+        <h2 id="cp-h" tabindex="-1">
           {raw(icon(GOALS_ICON))}Your goals
         </h2>
         <button type="button" class="icon-btn" data-cp-close aria-label="Close" onClick={() => closeDialog(dlg ?? null)}>

@@ -195,7 +195,7 @@ function Card(props: UpNextProps) {
                   <span class="fig">{ex()?.headings.length} sections</span>
                 </div>
                 <ol class="un-outline">
-                  <For each={ex()?.headings.slice(0, 8)}>{(h) => <li>{sentenceCase(h)}</li>}</For>
+                  <For each={ex()?.headings.slice(0, 8)}>{(h) => <li>{h}</li>}</For>
                 </ol>
               </Show>
             }

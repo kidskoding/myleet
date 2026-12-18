@@ -28,6 +28,11 @@
 .cos .groups { margin-top: var(--space-12); }
 .cos .groups .tabs { overflow-x: auto; scrollbar-width: none; }
 .cos .groups .tabs button { flex: none; white-space: nowrap; }
+/* When the row overflows, fade its cut edge until it is scrolled to the end, so the hidden groups read as scrollable */
+@supports (animation-timeline: scroll()) {
+  .cos .groups .tabs { animation: cos-tabs-edge linear both; animation-timeline: scroll(self inline); }
+  @keyframes cos-tabs-edge { from { mask-image: linear-gradient(to right, var(--ink) calc(100% - 48px), transparent); } to { mask-image: none; } }
+}
 /* Bleed to the screen edges so the first label lines up with the page text and the row scrolls */
 @media (max-width: 600px) { .cos .groups .tabs { margin-inline: calc(-1 * var(--gutter)); padding-inline: calc(var(--gutter) - var(--space-3)); } }
 .cos .grp-sec { margin-top: var(--space-8); }
@@ -113,7 +118,7 @@
   .cos .pin .next { display: none; }
   .cos .prep-grid { grid-template-columns: 1fr; }
   .cos .prep-grid aside { position: static; order: -1; grid-template-columns: 1fr 1fr; align-items: start; }
-  .cos .prep-grid aside .inplan { grid-column: 1 / -1; }
+  .cos .prep-grid aside .inplan, html:not([data-auth="in"]) .cos .prep-grid aside .leans { grid-column: 1 / -1; }
   .cos .prep-grid aside > .panel:not(.inplan) { padding-top: 0; border-top: 0; }
   /* Below this width the sign-up note beside the title squeezed the lead into a sliver, so the header stacks */
   .cos .prep-head { grid-template-columns: 1fr; }
