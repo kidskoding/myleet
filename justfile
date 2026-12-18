@@ -1,33 +1,6 @@
-version := `git describe --tags --always --dirty 2>/dev/null || echo dev`
-commit := `git rev-parse --short HEAD 2>/dev/null || echo none`
-date := `date -u +%Y-%m-%dT%H:%M:%SZ`
-meta := "MYLEET_VERSION=" + version + " MYLEET_COMMIT=" + commit + " MYLEET_DATE=" + date
-
 # list recipes
 default:
     @just --list
-
-# install myleet into ~/.cargo/bin with version metadata
-install:
-    {{meta}} cargo install --path . --locked
-
-# build target/release/myleet
-build:
-    {{meta}} cargo build --release --locked
-
-# fmt, clippy, and test
-test:
-    cargo fmt --check
-    cargo clippy --workspace --all-targets -- -D warnings
-    cargo test --workspace
-
-# load curriculum + playlists
-validate:
-    cargo run --release -- validate
-
-# run reference solutions against tests (slow)
-check:
-    cargo run --release -- check --solutions
 
 # every check CI runs (.github/workflows/ci.yml); run before pushing
 ci: ci-rust ci-web ci-content ci-python
@@ -56,7 +29,7 @@ ci-python:
     uv run pytest
     find . -path './.git' -prune -o -path './.venv' -prune -o -path './.pytest_cache' -prune -o -path './target' -prune -o -path '*/node_modules' -prune -o -path './worker/target' -prune -o -path './web/dist' -prune -o -path './web/src/wasm' -prune -o -path './web/public/data' -prune -o -path './.planning' -prune -o -path './.handoff' -prune -o -name '*.md' -type f -print | xargs -r uv run mdformat --check
 
-# what the Deploy workflow builds, without deploying (needs worker-build)
+# what tools/deploy.sh builds, without deploying (needs worker-build)
 cd-check: web-build
     cd worker && bun install --frozen-lockfile && bunx wrangler deploy --dry-run
 
@@ -92,10 +65,3 @@ dev: web-build
 # static site in web/dist (type check + build), after fresh catalog data and wasm bindings
 web-build: export wasm
     cd web && bun install --frozen-lockfile && bun run build
-
-# install then run doctor
-doctor: install
-    myleet doctor
-
-clean:
-    cargo clean
