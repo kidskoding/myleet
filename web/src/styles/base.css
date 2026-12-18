@@ -50,7 +50,9 @@ h2 { font-size: var(--text-lg); }
 h3 { font-size: var(--text-md); }
 h4 { font-size: var(--text-base); letter-spacing: 0; }
 
-p, li { text-wrap: pretty; }
+/* Inherited, so every block of text avoids leaving one word alone on its last line; headings balance instead */
+body { text-wrap-style: pretty; }
+.cm-editor { text-wrap-style: auto; }
 
 small, .text-small { font-size: var(--text-sm); }
 .text-muted { color: var(--ink-3); }

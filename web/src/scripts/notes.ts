@@ -13,6 +13,7 @@ import {
 } from "../lib/annotations";
 import { cachedMe, signedIn } from "../lib/account";
 import { loadCatalog } from "../lib/catalog";
+import { drawDiagrams } from "../lib/diagrams";
 import { isDue, pstatus, statusTag, tally } from "../lib/learn";
 import { readEvents } from "../lib/progress";
 import { isLinked } from "../lib/sync";
@@ -556,9 +557,12 @@ function load(): void {
   setReadButton(!!readState(path())?.read);
   progress();
   void renderPractice();
+  void drawDiagrams();
 }
 
 document.addEventListener("astro:page-load", load);
+// Diagrams take their colors from the theme, so they redraw when it changes
+new MutationObserver(() => void drawDiagrams()).observe(document.documentElement, { attributeFilter: ["data-theme", "data-flavor"] });
 // Close an open viewer before the page is swapped, so its timers and observers stop with it.
 document.addEventListener("astro:before-swap", () => closeStep?.());
 window.addEventListener("scroll", () => page() && onScroll(), { passive: true });

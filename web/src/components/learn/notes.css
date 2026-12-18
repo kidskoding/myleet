@@ -32,7 +32,12 @@
 .notes-page .prose h3 { font-size: var(--text-md); scroll-margin-top: calc(var(--topbar-h) + var(--space-6)); }
 .notes-page .prose .anchor { margin-left: var(--space-2); color: var(--ink-3); text-decoration: none; opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
 .notes-page .prose :is(h2, h3):hover .anchor, .notes-page .prose .anchor:focus-visible { opacity: 1; }
-.notes-page .prose table { width: 100%; font-family: var(--font-ui); font-size: var(--text-sm); display: block; overflow-x: auto; }
+.notes-page .prose table { width: 100%; font-family: var(--font-ui); font-size: var(--text-sm); display: block; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+/* On phones a wide table scrolls with readable columns instead of squeezing every cell to a few words */
+@media (max-width: 600px) { .notes-page .prose :is(td, th) { min-width: 12em; } }
+@supports (animation-timeline: scroll()) {
+  .notes-page .prose table { animation: table-edge linear both; animation-timeline: scroll(self inline); }
+}
 .notes-page .prose th, .notes-page .prose td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .notes-page .prose th { color: var(--ink-3); font-weight: 600; }
 .notes-page .prose blockquote { padding-left: var(--space-4); border-left: 2px solid var(--line-strong); color: var(--ink-2); }
@@ -45,6 +50,18 @@
 .notes-page .codeblock .code-tools > span { margin-right: auto; }
 @media (max-width: 480px) { .notes-page .codeblock .code-runs { display: none; } }
 .notes-page .prose .codeblock pre { border: 0; border-radius: 0; margin: 0; }
+/* Mermaid diagrams: the drawn SVG replaces the source once it renders; the source is the fallback */
+.notes-page .diagram { margin: var(--space-5) 0; }
+.notes-page .diagram[data-drawn] pre { display: none; }
+.notes-page .diagram[data-drawn] { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); overflow: hidden; }
+.notes-page .diagram-svg { display: flex; padding: var(--space-4); overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+/* A diagram too wide to fit fades at the cut edge, so it reads as scrollable */
+@supports (animation-timeline: scroll()) {
+  .notes-page .diagram-svg { animation: diagram-edge linear both; animation-timeline: scroll(self inline); }
+  @keyframes diagram-edge { from { mask-image: linear-gradient(to right, var(--ink) calc(100% - 64px), transparent); } to { mask-image: none; } }
+  @keyframes table-edge { from { mask-image: linear-gradient(to right, var(--ink) calc(100% - 32px), transparent); } to { mask-image: none; } }
+}
+.notes-page .diagram-svg svg { flex: none; height: auto; margin-inline: auto; }
 .notes-page .codeblock.is-stepping { position: relative; z-index: 2; overflow: clip; margin-right: calc(-1 * var(--bleed, 0px)); box-shadow: var(--shadow-sm); }
 .notes-page .codeblock.is-stepping .code-tools [data-step] { color: var(--ink); }
 .notes-page .step-slot .stp:focus { outline: none; } /* the group takes focus only so its keys work; its controls show focus */

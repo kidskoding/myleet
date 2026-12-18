@@ -76,7 +76,7 @@ export function renderNote(md: string, notePath = ""): RenderedNote {
           return `<div class="codeblock" data-lang="python">${tools}<pre><code>${body}</code></pre></div>`;
         }
         if (l === "mermaid") {
-          return `<div class="codeblock" data-lang="mermaid"><div class="code-tools"><span>Diagram, as Mermaid source</span>${COPY}</div><pre><code>${esc(text)}</code></pre></div>`;
+          return `<figure class="diagram" data-mermaid><pre><code>${esc(text)}</code></pre></figure>`;
         }
         return `<pre><code>${esc(text)}</code></pre>`;
       },
