@@ -502,6 +502,7 @@ async function openStep(block: HTMLElement, btn: HTMLButtonElement): Promise<voi
     { code, before, lines },
     {
       record: async (src) => (await import("../lib/runner")).getRunner().trace({ code: src.code, before: src.before ?? [] }),
+      own: {},
       onClose: () => {
         closeStep?.();
         btn.focus();

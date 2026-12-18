@@ -85,6 +85,7 @@ function Card(props: UpNextProps) {
       { code: e.code, before: e.before, lines: e.lines },
       {
         record: async (src) => (await import("../../lib/runner")).getRunner().trace({ code: src.code, before: src.before ?? [] }),
+        own: {},
         onClose: () => {
           close();
           stepBtn?.focus();

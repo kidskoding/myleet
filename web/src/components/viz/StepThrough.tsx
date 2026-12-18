@@ -2,10 +2,12 @@
 // line by line (runner/trace.py) and plays it back beside the code. lib/viz/scene decides what
 // each step shows; this draws it. Cells, pointers and nodes keep their elements from step to
 // step (keyed with reconcile), so a pointer slides to its new cell instead of being redrawn.
-import { createContext, createEffect, createMemo, createSignal, For, Index, Match, onCleanup, onMount, Show, Switch, useContext, type JSX } from "solid-js";
+import { batch, createContext, createEffect, createMemo, createSignal, createUniqueId, For, Index, Match, onCleanup, onMount, Show, Switch, useContext, type JSX } from "solid-js";
 import { createStore, reconcile } from "solid-js/store";
 import { render } from "solid-js/web";
 import type { Trace } from "../../lib/runner/types";
+import { highlightLines } from "../../lib/editor/highlight";
+import { argsProblem, MAX_ARGS, ownPlan, ownProgram, type OwnPlan } from "../../lib/viz/own-input";
 import { buildScene, codeUse, paramsOf, type Cell, type Scene, type Struct } from "../../lib/viz/scene";
 import { icon } from "../../lib/ui/icons";
 import { raw } from "../plan/raw";
@@ -30,6 +32,23 @@ export interface StepOptions {
   emptyNote?: string;
   /** Shown while recording, in place of the first-load note about downloading Python. */
   loadingNote?: string;
+  /** Offers "Try your own input": the learner runs one of the code's functions on values they type. */
+  own?: OwnOptions;
+}
+
+export interface OwnOptions {
+  /** Records the program built from the learner's input; `record` when left out. */
+  record?: (src: StepSource) => Promise<Trace | null>;
+  /** Calls to offer first, such as `two_sum([3, 3], 6)` from a failing test. */
+  seeds?: string[];
+  /** Keep all of `code` in the program, as the workspace does with the learner's solution. */
+  whole?: boolean;
+  /** Where the examples come from, for the line under the input. */
+  examplesLabel?: string;
+  /** What the learner goes back to from their own input: "Back to the <name>". */
+  name?: string;
+  /** Called with the learner's call as code when their own input starts showing, and null when the original does again. */
+  onChange?: (call: string | null) => void;
 }
 
 export interface EndNote {
@@ -38,6 +57,8 @@ export interface EndNote {
   bad?: boolean;
   /** A wrong answer: shown as the two values side by side under `text`. */
   answer?: { got: string; expected: string };
+  /** Neither a pass nor a fail, such as what the learner's own input returned. */
+  plain?: boolean;
 }
 
 const PLAY_MS = 750;
@@ -489,7 +510,34 @@ function Vars(props: { scene: Scene }) {
   );
 }
 
+/** What the outermost call returned: the value of the program's last line, `result = fn(...)`. */
+function returned(t: Trace, code: string, use: ReturnType<typeof codeUse>, params: Map<number, string[]>): string | null {
+  const k = t.steps.findLastIndex((x) => x.e === "return" && x.f.length === 2);
+  return k < 0 ? null : buildScene({ trace: t, index: k, code, use, params }).returns;
+}
+
+/** What the learner's own call returned, said on its last step. */
+export function ownEndNote(fn: string, returned: string | null): EndNote | null {
+  if (returned === null) return null;
+  // Any other value is in the last step's caption already.
+  if (returned !== "None") return null;
+  return { text: `If \`${fn}\` changes its input in place, step back to see the input just before it returns`, plain: true };
+}
+
 function Viewer(props: { src: StepSource; opts: StepOptions }) {
+  const own = props.opts.own;
+  const plan: OwnPlan | null = own ? ownPlan(props.src.code, { before: props.src.before, seeds: own.seeds, whole: own.whole }) : null;
+  // The code on show: the example, or a program built from the learner's own input.
+  const [src, setSrc] = createSignal<StepSource>(props.src);
+  const [mine, setMine] = createSignal<{ fn: string; args: string } | null>(null);
+  const [trying, setTrying] = createSignal(false);
+  const [fn, setFn] = createSignal(plan?.fns[0]?.name ?? "");
+  const [args, setArgs] = createSignal(plan?.fns[0]?.examples[0] ?? "");
+  const [problem, setProblem] = createSignal<string | null>(null);
+  const fnInfo = () => plan?.fns.find((f) => f.name === fn());
+  const tryId = createUniqueId();
+  let argsInput: HTMLInputElement | undefined;
+  let tryBtn: HTMLButtonElement | undefined;
   const [trace, setTrace] = createSignal<Trace | null>(null);
   const [status, setStatus] = createSignal<"loading" | "ready" | "slow" | "error" | "empty">("loading");
   const [index, setIndex] = createSignal(0);
@@ -500,16 +548,30 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
   const [scene, setScene] = createStore<{ s: Scene | null }>({ s: null });
   const [plain, setPlain] = createSignal<Scene | null>(null);
   const hue = hues();
-  const use = codeUse(props.src.code);
+  const use = createMemo(() => codeUse(src().code));
   let params: Map<number, string[]> = new Map();
+  // The example's recording, kept so going back to it doesn't run it again.
+  let example: Trace | null = null;
+  let loads = 0;
   let root!: HTMLDivElement;
   let codePane!: HTMLDivElement;
   let timer: ReturnType<typeof setInterval> | undefined;
 
   const load = async (): Promise<void> => {
-    setStatus("loading");
+    const ticket = ++loads;
+    const s = src();
+    const ours = mine();
+    stop();
+    batch(() => {
+      setStatus("loading");
+      setScene("s", null);
+      setTrace(null);
+      setPlain(null);
+    });
     try {
-      const t = await props.opts.record(props.src);
+      const t = ours ? await (own?.record ?? props.opts.record)(s) : (example ?? (await props.opts.record(s)));
+      if (ticket !== loads) return;
+      if (t && !ours) example = t;
       if (!t) {
         setStatus("slow");
         return;
@@ -524,14 +586,57 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
       setIndex(0);
       setStatus("ready");
     } catch {
-      setStatus("error");
+      if (ticket === loads) setStatus("error");
     }
+  };
+
+  const runMine = (a = args()) => {
+    const why = argsProblem(a);
+    setProblem(why);
+    if (why || !plan) {
+      argsInput?.focus();
+      return;
+    }
+    const code = ownProgram(plan, fn(), a);
+    setMine({ fn: fn(), args: a.trim() });
+    own?.onChange?.(`${fn()}(${a.trim()})`);
+    setSrc({ code, lines: highlightLines(code), ...(props.src.before ? { before: props.src.before } : {}) });
+    void load();
+  };
+  const openTry = () => {
+    setTrying(true);
+    const end = args().length;
+    argsInput?.focus();
+    argsInput?.setSelectionRange(end, end);
+  };
+  const closeTry = () => {
+    setTrying(false);
+    setProblem(null);
+    if (mine()) {
+      setMine(null);
+      own?.onChange?.(null);
+      setSrc(props.src);
+      void load();
+    }
+    tryBtn?.focus();
+  };
+  const pickFn = (name: string) => {
+    setFn(name);
+    setArgs(plan?.fns.find((f) => f.name === name)?.examples[0] ?? "");
+    setProblem(null);
+  };
+  const onArgsKey = (e: KeyboardEvent) => {
+    // Escape leaves the field for the viewer, where the arrow keys step again.
+    if (e.key !== "Escape") return;
+    e.preventDefault();
+    e.stopPropagation();
+    root.focus();
   };
 
   createEffect(() => {
     const t = trace();
     if (!t || !t.steps.length) return;
-    const s = buildScene({ trace: t, index: index(), code: props.src.code, use, params });
+    const s = buildScene({ trace: t, index: index(), code: src().code, use: use(), params });
     setPlain(s);
     setScene("s", reconcile(s, { key: "key" }));
   });
@@ -567,6 +672,8 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
   };
 
   const onKey = (e: KeyboardEvent) => {
+    // Typing in the own-input field: its keys are text, not steps.
+    if ((e.target instanceof HTMLInputElement && e.target.type !== "range") || e.target instanceof HTMLSelectElement) return;
     if (e.target instanceof HTMLInputElement && e.target.type === "range" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return stop();
     if (e.altKey || e.metaKey || e.ctrlKey) return;
     if (e.key === "ArrowRight") step(1);
@@ -593,6 +700,8 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
     const t = trace();
     if (!t || index() < last()) return null;
     if (t.truncated) return { text: `This run is longer than ${t.steps.length.toLocaleString()} steps, so the viewer shows only the first ${t.steps.length.toLocaleString()}` };
+    const m = mine();
+    if (m) return t.error ? null : ownEndNote(m.fn, returned(t, src().code, use(), params));
     if (props.opts.endNote) return props.opts.endNote(t);
     if (t.error) return null;
     return { text: "That was the last step, and every assert passed" };
@@ -604,7 +713,7 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
       <div class="stp-code" ref={codePane}>
         <pre>
           <code>
-            <Index each={props.src.lines}>
+            <Index each={src().lines}>
               {(html, i) => (
                 <span
                   class="stp-line"
@@ -631,12 +740,12 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
           <Match when={status() === "loading"}>
             <div class="stp-status" role="status">
               <Fragment html={icon("loader", { cls: "spin" })} />
-              <p>{props.opts.loadingNote ?? "Getting Python ready. It downloads once, about 10 MB, and stays saved for later visits"}</p>
+              <p>{mine() ? rich(`Running \`${mine()?.fn}\` on your input and recording each line`) : (props.opts.loadingNote ?? "Getting Python ready. It downloads once, about 10 MB, and stays saved for later visits")}</p>
             </div>
           </Match>
           <Match when={status() === "slow"}>
             <div class="stp-status" role="alert">
-              <p>This code was still running after 10 seconds, so the viewer stopped it</p>
+              <p>{mine() ? "Your input was still running after 10 seconds, so the viewer stopped it. A smaller input may finish" : "This code was still running after 10 seconds, so the viewer stopped it"}</p>
               <button class="btn btn-secondary btn-sm" type="button" onClick={() => void load()}>
                 Try again
               </button>
@@ -671,7 +780,7 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
                   {rich(plain()?.caption ?? "")}
                 </p>
                 <Show when={endNote()}>
-                  <p class="stp-end-note" classList={{ bad: !!endNote()?.bad }}>
+                  <p class="stp-end-note" classList={{ bad: !!endNote()?.bad, plain: !!endNote()?.plain }}>
                     {rich(endNote()?.text ?? "")}
                   </p>
                   <Show when={endNote()?.answer}>
@@ -708,6 +817,85 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
         </Switch>
       </div>
 
+      <div class="stp-foot">
+      <Show when={plan && trying()}>
+        <form
+          class="stp-try"
+          id={`${tryId}-form`}
+          aria-label="Try your own input"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            runMine();
+          }}
+        >
+          <div class="stp-try-row">
+            <div class="stp-try-call" classList={{ bad: !!problem() }} onClick={(e) => e.target === e.currentTarget && argsInput?.focus()}>
+              <Show when={(plan?.fns.length ?? 0) > 1} fallback={<code class="stp-try-fn">{fn()}</code>}>
+                <select class="stp-try-fn" aria-label="Function to run" onChange={(e) => pickFn(e.currentTarget.value)}>
+                  <For each={plan?.fns}>{(f) => <option value={f.name} selected={f.name === fn()}>{f.name}</option>}</For>
+                </select>
+              </Show>
+              <span class="stp-try-paren" aria-hidden="true">
+                (
+              </span>
+              <input
+                ref={argsInput}
+                class="stp-try-args"
+                type="text"
+                value={args()}
+                style={{ width: `${Math.max(args().length, args() ? 1 : fnInfo()?.params.join(", ").length ?? 1) + 1}ch` }}
+                placeholder={fnInfo()?.params.join(", ")}
+                maxLength={MAX_ARGS}
+                spellcheck={false}
+                autocomplete="off"
+                autocapitalize="off"
+                enterkeyhint="go"
+                aria-label={`Arguments for ${fn()}`}
+                aria-invalid={problem() ? "true" : undefined}
+                aria-describedby={`${tryId}-help`}
+                onInput={(e) => {
+                  setArgs(e.currentTarget.value);
+                  setProblem(null);
+                }}
+                onKeyDown={onArgsKey}
+              />
+              <span class="stp-try-paren" aria-hidden="true">
+                )
+              </span>
+            </div>
+            <button class="btn btn-primary btn-sm stp-try-run" type="submit" disabled={status() === "loading"}>
+              Run
+            </button>
+          </div>
+          <div class="stp-try-help" id={`${tryId}-help`}>
+            <Show
+              when={problem()}
+              fallback={
+                <Show when={fnInfo()?.examples.filter((x) => x).length} fallback={<Show when={fnInfo()?.params.length}><p class="stp-try-note">{rich(`\`${fn()}\` takes ${fnInfo()?.params.map((x) => `\`${x}\``).join(", ")}`)}</p></Show>}>
+                  <div class="stp-try-note">
+                    <span>{own?.examplesLabel ?? "From the note"}</span>
+                    <For each={fnInfo()?.examples.filter((x) => x)}>
+                      {(ex) => (
+                        <button class="stp-try-ex" type="button" title={ex} aria-pressed={mine()?.fn === fn() && mine()?.args === ex} onClick={() => {
+                          setArgs(ex);
+                          runMine(ex);
+                        }}>
+                          <code>{ex}</code>
+                        </button>
+                      )}
+                    </For>
+                  </div>
+                </Show>
+              }
+            >
+              <p class="stp-try-err" role="alert">
+                {rich(problem() ?? "")}
+              </p>
+            </Show>
+          </div>
+        </form>
+      </Show>
       <div class="stp-bar">
         <button class="icon-btn" type="button" onClick={() => step(-1)} disabled={status() !== "ready" || index() === 0} aria-label="Previous step" aria-keyshortcuts="ArrowLeft">
           <Fragment html={icon("chevron-left")} />
@@ -736,9 +924,26 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
         />
         <span class="stp-count">
           <Show when={status() === "ready" && trace()?.steps.length}>
-            Step {index() + 1} of {last() + 1}
+            <span class="stp-count-word">Step </span>
+            {index() + 1} of {last() + 1}
           </Show>
         </span>
+        <Show when={plan}>
+          <button
+            ref={tryBtn}
+            class="btn btn-ghost btn-sm stp-try-open"
+            classList={{ on: trying() }}
+            type="button"
+            aria-expanded={trying()}
+            aria-controls={trying() ? `${tryId}-form` : undefined}
+            aria-label={mine() ? `Back to the ${own?.name ?? "example"}` : "Try your input"}
+            onClick={() => (trying() ? closeTry() : openTry())}
+          >
+            <Fragment html={icon(mine() ? "x" : "pencil-line")} />
+            <span aria-hidden="true">{mine() ? `Back to the ${own?.name ?? "example"}` : "Try your input"}</span>
+          </button>
+        </Show>
+      </div>
       </div>
     </div>
     </HueCtx.Provider>
