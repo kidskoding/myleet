@@ -271,7 +271,7 @@ The last two lines are the whole point. Moving right from 10 raised the floor to
 10 and left the ceiling at infinity, then moving left from 15 lowered the ceiling
 to 15 while the floor stayed at 10. Node 6 arrives holding a range it was never
 compared against locally, fails the lower bound, and short-circuits the whole
-call chain back to `False` — node 20 is never even visited
+call chain back to `False`, so node 20 is never even visited
 
 The rejection also shows why the recursion returns a boolean rather than
 collecting anything. As soon as one node is out of bounds the answer is settled,
@@ -288,7 +288,7 @@ Take the [inorder traversal](02_dfs.md) of a BST, meaning left subtree, then
 node, then right subtree, and the values come out sorted ascending. That follows
 directly from the invariant, because at every node inorder emits everything
 smaller than it first, then it, then everything larger. Nothing is sorted at
-runtime — the sortedness is the tree's shape being read out
+runtime: the sortedness is the tree's shape being read out
 
 This turns several problems into "walk the sorted sequence and stop when you have
 what you need". For

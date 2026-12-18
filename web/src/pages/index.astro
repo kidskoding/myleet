@@ -175,8 +175,8 @@ answer: [0, 1]</code></pre>
               <circle class="pt" cx="400" cy="150" r="7"></circle><circle class="halo" cx="500" cy="100" r="16"></circle><circle class="pt m" cx="500" cy="100" r="8"></circle>
               <circle class="pt next" cx="600" cy="50" r="7"></circle>
               <g text-anchor="middle">
-                <text class="ev" x="80" y="282">Nov 2</text><text class="ev" x="160" y="282">Nov 3</text><text class="ev" x="240" y="282">Nov 6</text>
-                <text class="ev" x="320" y="282">Nov 7</text><text class="ev" x="400" y="282">Nov 10</text><text class="ev" x="500" y="282">Nov 17</text><text class="ev" x="600" y="282">Dec 1</text>
+                <text class="ev" x="80" y="282">Nov 2</text><text class="ev minor" x="160" y="282">Nov 3</text><text class="ev" x="240" y="282">Nov 6</text>
+                <text class="ev minor" x="320" y="282">Nov 7</text><text class="ev" x="400" y="282">Nov 10</text><text class="ev" x="500" y="282">Nov 17</text><text class="ev" x="600" y="282">Dec 1</text>
                 <text class="ev2" x="226" y="254" text-anchor="end">hint</text><text class="ev2" x="500" y="82">mastered</text><text class="ev2" x="600" y="32">next</text>
               </g>
             </svg>
@@ -380,6 +380,8 @@ answer: [0, 1]</code></pre>
   .landing .topo .fall.next { stroke: var(--accent); }
   .landing .topo .pt { fill: var(--wall); stroke: var(--wall-ink); stroke-width: 2.5; }
   .landing .topo .pt.hint { stroke: var(--fail-solid); }
+  /* On a phone the dates touch; the points still mark Nov 3 and Nov 7 */
+  @media (max-width: 480px) { .landing .topo .ev.minor { display: none; } }
   .landing .topo .pt.m { fill: var(--pass-solid); stroke: var(--pass-solid); }
   .landing .topo .pt.next { stroke: var(--accent); stroke-dasharray: 3 3; }
   .landing .topo .ev { font: 500 12px var(--font-label); letter-spacing: -0.02em; fill: var(--wall-ink); }

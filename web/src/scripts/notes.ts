@@ -441,7 +441,7 @@ async function renderPractice(): Promise<void> {
   );
   const tl = tally(data.ids, states, now);
   const meta = $("[data-practice-meta]");
-  if (meta) meta.textContent = `${tl.mastered} mastered, ${tl.climbing} leveling up of ${tl.total}`;
+  if (meta) meta.textContent = `${tl.mastered} of ${tl.total} mastered, ${tl.climbing} leveling up`;
 }
 
 function openTry(block: HTMLElement): void {
@@ -476,8 +476,8 @@ async function openStep(block: HTMLElement, btn: HTMLButtonElement): Promise<voi
   bleed(block);
   btn.setAttribute("aria-expanded", "true");
   btn.textContent = "Close";
-  const label = $(".code-tools span", block);
-  const was = label?.textContent ?? "";
+  const label = $(".code-tools > span", block);
+  const was = label?.innerHTML ?? "";
   if (label) label.textContent = "Stepping through";
   // Set before the viewer's code loads, so a second click or a page change can close this one.
   let unmount: (() => void) | null = null;
@@ -491,7 +491,7 @@ async function openStep(block: HTMLElement, btn: HTMLButtonElement): Promise<voi
     block.style.setProperty("--bleed", "0px");
     btn.setAttribute("aria-expanded", "false");
     btn.textContent = "Step through";
-    if (label) label.textContent = was;
+    if (label) label.innerHTML = was;
     closeStep = null;
     renderMargin();
   };

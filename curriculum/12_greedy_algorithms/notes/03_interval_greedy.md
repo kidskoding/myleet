@@ -81,7 +81,7 @@ overlaps, and the same argument runs again on what is left
 
 > "I will sort by end time rather than start time. The greedy choice is the
 > meeting that finishes earliest, and it is safe because any optimal schedule's
-> first meeting can be exchanged for it without breaking anything later — the
+> first meeting can be exchanged for it without breaking anything later, the
 > earliest finisher leaves at least as much of the timeline free."
 
 ```python
@@ -133,7 +133,7 @@ earliest-end greedy is wrong. Given `[0, 10]` worth 100, `[0, 1]` worth 1, and
 `[2, 3]` worth 1, the greedy rule takes the two cheap intervals for a total of 2
 and never looks at the one worth 100. That version is **weighted interval
 scheduling**, and it needs
-[dynamic programming](../../11_dp/notes/01_dp_fundamentals.md) instead — sort by
+[dynamic programming](../../11_dp/notes/01_dp_fundamentals.md) instead: sort by
 end, then `dp[i] = max(dp[i - 1], value[i] + dp[latest compatible])`. Greedy is
 safe here only because every interval is worth exactly one
 
@@ -638,7 +638,7 @@ rests
 
 > "The most frequent task fixes the shape of the schedule. It needs `max_count - 1`
 > gaps of `n + 1` units, plus one final block for the tasks tied at that count.
-> Everything else slots into the idle time, so the answer is that frame — unless
+> Everything else slots into the idle time, so the answer is that frame, unless
 > there are so many task types that nothing is ever idle, in which case it is just
 > the number of tasks."
 

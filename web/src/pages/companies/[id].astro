@@ -43,7 +43,9 @@ for (const e of p.entries) {
   if (label) counts.set(label, (counts.get(label) ?? 0) + 1);
 }
 const topics = [...counts].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([t]) => t);
-const list = new Intl.ListFormat("en", { type: "conjunction" }).format(topics).replace(", and ", " and ");
+// The serial comma stays only when a topic has its own "and" ("trees, arrays and strings, and heaps").
+const joined = new Intl.ListFormat("en", { type: "conjunction" }).format(topics);
+const list = topics.some((t) => t.includes(" and ")) ? joined : joined.replace(", and ", " and ");
 // The example is the most distinctive of the set's first ten problems: the one the fewest
 // other company sets share, so pages don't all say "Two Sum".
 const shared = new Map<number, number>();
@@ -75,7 +77,7 @@ const relatedNote = p.related_note && related.length > 0 ? linkCompanies(p.relat
       </div>
       <div>
         <div class="actions">
-          <a class="btn btn-secondary" href={`${ROUTES.mock}?company=${slug}`} aria-keyshortcuts="m"><Fragment set:html={icon("timer").value} />{p.title} mock</a>
+          <a class="btn btn-secondary" href={`${ROUTES.mock}?company=${slug}`} aria-keyshortcuts="m"><Fragment set:html={icon("timer").value} />Mock interview</a>
           <button class="btn btn-primary when-in" type="button" data-pin aria-pressed="false" aria-keyshortcuts="p">Add to my goals</button>
         </div>
         <p class="pinned-note" data-pinned-note hidden></p>

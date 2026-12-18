@@ -51,7 +51,8 @@ const INVITE_STEPS: [string, string][] = [
 ];
 
 /** Numbered step cards: a title and a one-line description each. */
-export const gateSteps = (steps: [string, string][]): SafeHtml => html`<ol class="gate-steps">${steps.map(([t, d]) => html`<li><strong>${t}</strong><span>${d}</span></li>`)}</ol>`;
+/** Numbered only when the items happen in order; a list of features gets plain markers. */
+export const gateSteps = (steps: [string, string][], numbered = true): SafeHtml => html`<ol class="gate-steps${numbered ? "" : " is-plain"}">${steps.map(([t, d]) => html`<li><strong>${t}</strong><span>${d}</span></li>`)}</ol>`;
 
 /** A labelled preview of the personal Today a learner gets after the diagnostic. */
 function todayExample(company: string | null, slug: string | null): SafeHtml {
@@ -60,9 +61,9 @@ function todayExample(company: string | null, slug: string | null): SafeHtml {
   const row = (title: string, kind: "due" | "weak" | "new", tag: string, why: string) =>
     html`<li><div><strong>${title}</strong><span>${why}</span></div><span class="eg-tag ${kind}">${tag}</span></li>`;
   return html`<figure class="gate-eg-today" aria-label="Example of your Today after the diagnostic">
-    <div class="eg-window" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="g"></i><span>Your Today, after the diagnostic</span></div>
+    <div class="eg-window" aria-hidden="true"><i class="r"></i><i class="y"></i><i class="g"></i><span>Example: Today after the diagnostic</span></div>
     <div class="eg-body">
-      <p class="eg-hello">Good evening, Alex</p>
+      <p class="eg-hello">Good evening</p>
       <p class="eg-note">Today we're focusing on <strong>sliding window</strong>, your weakest spot right now. Your <span class="co-inline">${logo}<strong>${co}</strong></span> interview is <strong>12 days</strong> away, so we'll start with two quick reviews and then work through three window problems</p>
       <div class="eg-ready"><div class="eg-ready-top"><span class="eg-ready-h">Ready for <span class="co-inline">${logo}${co}</span></span><strong>62%</strong></div><div class="eg-bar"><span style="width:62%"></span></div></div>
       <ul class="eg-queue">
@@ -123,7 +124,7 @@ const GIVES: Record<"plan" | "progress", { h: string; lede: SafeHtml; steps: [st
 /** Plan and Progress for a guest: what they get after signing up, laid out like the Today invitation. */
 export function featureGate(kind: "plan" | "progress", diagnosticDone: boolean): SafeHtml {
   const g = GIVES[kind];
-  return html`<section class="gate" aria-labelledby="gate-h"><h1 id="gate-h">${g.h}</h1><p class="lede">${g.lede}</p>${gateSteps(g.steps)}
+  return html`<section class="gate" aria-labelledby="gate-h"><h1 id="gate-h">${g.h}</h1><p class="lede">${g.lede}</p>${gateSteps(g.steps, false)}
     <div class="gate-actions"><a class="btn btn-primary btn-lg" href="${signupToToday()}">Create your free account</a>${
       kind === "progress"
         ? html`<a class="btn btn-ghost btn-lg" href="${ROUTES.learn}">Browse the modules</a>`

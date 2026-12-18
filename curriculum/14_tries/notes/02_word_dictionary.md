@@ -67,7 +67,7 @@ into one path is exactly what a trie is for. Once the words live in a trie, that
 whole population of `c` words hangs below a single `c` node, and one failed
 dictionary lookup at the root discards all of them at once. What is left over is
 the case where the current character genuinely does not tell you where to go,
-which is precisely the wildcard, and there you branch — but only into the
+which is precisely the wildcard, and there you branch, but only into the
 children that actually exist, which is usually a handful rather than 26
 
 ## Matching a pattern with wildcards

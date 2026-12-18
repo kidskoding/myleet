@@ -5,7 +5,7 @@ const MD = `# Variable Window
 
 See [the DFS note](../../07_trees/notes/02_dfs.md#base-case) and [next](03_x.md).
 
-## The Condition Must Move
+## The condition must move
 
 \`\`\`python
 def f(x: int) -> int:
@@ -20,7 +20,7 @@ assert f(1) == 1
 
 describe("renderNote", () => {
   const r = renderNote(MD, "curriculum/04_sliding_window/notes/02_variable_size_window.md");
-  it("takes the title, ids the h2s and sentence-cases them", () => {
+  it("takes the title, ids the h2s and keeps their casing", () => {
     expect(r.title).toBe("Variable Window");
     expect(r.headings).toEqual([{ id: "the-condition-must-move", text: "The condition must move" }]);
   });
@@ -29,7 +29,7 @@ describe("renderNote", () => {
     expect(r.html).toContain('href="/notes/curriculum/04_sliding_window/notes/03_x"');
   });
   it("gives runnable Python a Try it toolbar and escapes raw HTML", () => {
-    expect(r.html).toContain("Python, runs as written");
+    expect(r.html).toContain("runs as written");
     expect(r.html).toContain('class="sk"');
     expect(r.html).not.toContain("<script>");
   });

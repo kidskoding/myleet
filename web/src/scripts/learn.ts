@@ -155,16 +155,16 @@ function techBlock(c: Ctx, m: Module, t: Technique, open: boolean, path: boolean
   const title = sentenceCase(t.title);
   if (!open) {
     const noteTitle = t.note ? c.cat.catalog.modules.flatMap((x) => x.notes).find((n) => n.path === t.note)?.title : null;
-    const sub = path && signedIn() ? pathLine(pathOf(c, m, t)) : `${all.length} problems${noteTitle ? `, note: ${noteTitle}` : ""}`;
+    const sub = path && signedIn() ? pathLine(pathOf(c, m, t)) : `${all.length}\u00a0problems${noteTitle ? `, note: ${noteTitle}` : ""}`;
     return html`<button class="tech-collapsed" type="button" aria-expanded="false" data-tech="${t.id}" data-tech-mod="${m.id}">
       <span><strong>${title}</strong><span class="t">${sub}</span></span>
-      <span class="tbar">${railBar(tl, railLabel(tl))}</span><span class="k">${tl.mastered} mastered, ${tl.climbing} leveling up</span></button>`;
+      <span class="tbar">${railBar(tl, railLabel(tl))}</span><span class="k">${tl.mastered} of ${tl.total} mastered</span></button>`;
   }
   const hid = `t-${m.id}-${t.id}`;
   return html`<section class="tech" aria-labelledby="${hid}" data-tech-open="${t.id}">
     <div class="tech-head">
       <div><h3 id="${hid}">${title}</h3>${path ? "" : noteLine(c, t)}</div>
-      <div class="tbar">${railBar(tl, railLabel(tl))}<div class="mini">${tl.mastered} mastered, ${tl.climbing} leveling up of ${tl.total}</div></div>
+      <div class="tbar">${railBar(tl, railLabel(tl))}<div class="mini">${tl.mastered} of ${tl.total} mastered, ${tl.climbing} leveling up</div></div>
       <button class="btn btn-ghost btn-sm" type="button" data-tech="${t.id}" data-tech-mod="${m.id}" aria-expanded="true">Collapse</button>
     </div>
     ${path && !filtering() ? lessonSteps(c, m, t) : ""}
@@ -347,7 +347,7 @@ function stepCopy(c: Ctx, t: Technique, s: Step, steps: Step[]): { line: string;
     case "note":
       if (s.missed || steps.some((x) => x.kind === "check" && x.missed)) return { line: `You missed a ${tech} problem in a pattern check, so read “${noteTitle}”${s.missed ? " again" : ""} before the next one`, button: s.missed ? "Read it again" : "Start reading" };
       if (s.detail.endsWith("% read")) return { line: `Finish “${noteTitle}”, the note for ${tech}`, button: "Continue reading" };
-      return { line: `${sentenceCase(t.title)} begins with its note, “${noteTitle}”`, button: "Start reading" };
+      return { line: noteTitle.toLowerCase() === sentenceCase(t.title).toLowerCase() ? `${sentenceCase(t.title)} begins with its note` : `${sentenceCase(t.title)} begins with its note, “${noteTitle}”`, button: "Start reading" };
     case "check":
       return { line: `Check that you can tell ${tech} problems apart from this module's other patterns`, button: "Spot the pattern" };
     case "warmup":

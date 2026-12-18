@@ -211,7 +211,7 @@ rejects it without any separate membership test
 
 The last line is worth pausing on. The base case fires on the call for `(0, 2)`,
 a cell that is in bounds but currently marked `#`, so the character test below it
-would have rejected the cell — and that test could not even run, because `word[3]`
+would have rejected the cell, and that test could not even run, because `word[3]`
 is past the end of the word. `i == len(word)` runs first, which is why the call
 reports success without ever looking at where it landed
 
