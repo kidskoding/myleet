@@ -238,7 +238,7 @@ function renderMap(c: Ctx): void {
   const all = tally(allIds, c.states, c.now);
   const lede = $("[data-lede]");
   if (lede && touched(all) > 0)
-    lede.textContent = `${lede.dataset["count"]} modules by interview pattern. ${touched(all)} of ${all.total} problems started, ${all.mastered} mastered`;
+    lede.textContent = `${lede.dataset["count"]} modules, organized by interview pattern. You've started ${touched(all)} of ${all.total} problems and mastered ${all.mastered}`;
 
   const guide = c.cat.catalog.guide;
   let read = 0;
@@ -291,11 +291,11 @@ function renderMap(c: Ctx): void {
 }
 
 function emptyCopy(due: number): SafeHtml {
-  if (query.trim()) return html`<h2>No problem matches “${query.trim()}”</h2><p>Filters match problem titles. Try part of the name, or clear the filter</p><div class="actions"><button class="btn btn-secondary" type="button" data-clear>Clear filter</button></div>`;
+  if (query.trim()) return html`<h2>No problem matches “${query.trim()}”</h2><p>The filter matches problem titles, so try part of the name or clear it</p><div class="actions"><button class="btn btn-secondary" type="button" data-clear>Clear filter</button></div>`;
   if (mode === "weak")
     return html`<h2>No weak spots right now</h2><p>A technique becomes a weak spot when you've started its problems but mostly not passed them cleanly. Everything you've started is on track${due ? `. The Due filter has ${due} ${due === 1 ? "review" : "reviews"} waiting` : ""}</p>${due ? html`<div class="actions"><button class="btn btn-secondary" type="button" data-set-mode="due">Show due reviews</button></div>` : ""}`;
-  if (mode === "due") return html`<h2>Nothing due</h2><p>Every review is on schedule. Each clean pass levels a problem up, and it comes back after about 1, 3, 7, 14, then 30 days, sooner for topics that slip and later for ones you keep</p><div class="actions"><button class="btn btn-secondary" type="button" data-set-mode="all">Show all modules</button></div>`;
-  return html`<h2>You have started every problem</h2><p>Use the Due filter to find your next reviews</p>`;
+  if (mode === "due") return html`<h2>Nothing is due right now</h2><p>Every review is on schedule. Each clean pass levels a problem up, and it comes back after about 1, 3, 7, 14, then 30 days, sooner for topics that slip and later for ones you keep</p><div class="actions"><button class="btn btn-secondary" type="button" data-set-mode="all">Show all modules</button></div>`;
+  return html`<h2>You've started every problem</h2><p>Your next reviews are waiting under the Due filter</p>`;
 }
 
 function toggleModule(id: string, force?: boolean): void {
@@ -378,9 +378,9 @@ function nextPanel(c: Ctx, m: Module): SafeHtml {
       ${due && problemHref(due) !== s.href ? html`<a class="btn btn-ghost btn-block" style="margin-top:var(--space-2)" href="${problemHref(due)}">Review ${dueTitle}</a>` : ""}`;
   }
   if (due)
-    return html`${head}<p class="text-small text-secondary" style="margin-top:var(--space-2)">Every lesson here is done, and a review is due</p>
+    return html`${head}<p class="text-small text-secondary" style="margin-top:var(--space-2)">You've finished every lesson here, and a review is due</p>
       <a class="btn btn-primary btn-block" style="margin-top:var(--space-4)" href="${problemHref(due)}">Review ${dueTitle}</a>`;
-  return html`${head}<p class="text-small text-secondary" style="margin-top:var(--space-2)">You have finished every lesson in this module. Upcoming reviews will appear on Today</p>`;
+  return html`${head}<p class="text-small text-secondary" style="margin-top:var(--space-2)">You've finished every lesson in this module. Your reviews will show up on Today when they're due</p>`;
 }
 
 let unmountUpNext: (() => void) | null = null;

@@ -136,7 +136,7 @@ function summaryText({ items, skills, daysLeft, now, leetcodeWeak, sets, focus, 
   else if (near) out.push(`Your interview is ${days(near)} away${weak ? ", and it's the topic you've struggled with most" : ""}.`);
 
   const topic = focus?.[theme];
-  if (topic) out.push(`You picked ${topic} as a focus topic, so it gets extra time.`);
+  if (topic) out.push(`You asked to focus on ${topic}, so it gets extra time.`);
 
   const level = skill?.level;
   const outcome = level ? LEVEL_OUTCOME[level]?.(tech) : undefined;
@@ -176,7 +176,7 @@ export function personalCards(queue: TodayEntry[], skills: Skill[] | null, title
       kind: "resume",
       label: "Jump back in",
       title: title(started.problem),
-      body: got ? `Last time you ${got}, ${dayAgo(last.date, now)}` : `You've started it ${started.state.attempts === 1 ? "once" : `${started.state.attempts} times`} and haven't passed it yet`,
+      body: got ? `${cap(dayAgo(last.date, now))} you ${got}. Let's finish it today` : `You've started this ${started.state.attempts === 1 ? "once" : started.state.attempts === 2 ? "twice" : `${started.state.attempts} times`} and haven't passed it yet, so let's finish it today`,
       problem: started.problem,
     });
   }
@@ -190,7 +190,7 @@ export function personalCards(queue: TodayEntry[], skills: Skill[] | null, title
       kind: "weak",
       label: "Still building",
       title: weak.technique_title,
-      body: `It's still ${weak.level}${outcome ? `. After a few clean solves ${outcome}` : ""}`,
+      body: `${weak.level === "shaky" ? "This one still feels shaky" : "You're making progress on this one"}${outcome ? `. A few clean solves and ${outcome}` : ""}`,
       problem: null,
     });
   }
@@ -204,8 +204,8 @@ export function onThisDay(queue: TodayEntry[], skills: Skill[] | null, now: Date
   const h = (skills ?? []).flatMap((s) => s.history).find((a) => a.mark !== "clean" && back.has(a.date) && due.has(a.problem));
   if (!h) return null;
   const when = cap(dayAgo(h.date, now).replace("14 days ago", "two weeks ago").replace("30 days ago", "a month ago"));
-  const what = h.mark === "missed" ? `you couldn't solve ${h.title}` : h.mark === "hint" ? `you needed a hint on ${h.title}` : `${h.title} took you past the time target`;
-  return `${when} ${what}. It's back in today's reviews, so try it clean`;
+  const what = h.mark === "missed" ? `${h.title} didn't come together for you` : h.mark === "hint" ? `you needed a hint on ${h.title}` : `${h.title} took you past the time target`;
+  return `${when} ${what}. It's back in today's reviews, and this is your chance to solve it cleanly`;
 }
 
 export const CLEAN_MILESTONES = [10, 25, 50, 100, 250, 500, 1000];
@@ -217,8 +217,7 @@ export function milestone(states: Record<string, State>, seen: number): number |
   return m !== undefined && m > seen ? m : null;
 }
 
-const ORD = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"}`;
-export const milestoneLine = (n: number) => `That's your ${ORD(n)} clean pass`;
+export const milestoneLine = (n: number) => `You've now reached ${n} clean passes in all`;
 
 /** "Friday" for a `YYYY-MM-DD`. */
 export const weekdayOf = (day: string): string => new Date(`${day}T12:00:00`).toLocaleDateString("en-US", { weekday: "long" });
@@ -226,7 +225,7 @@ export const weekdayOf = (day: string): string => new Date(`${day}T12:00:00`).to
 /** "You've practiced 3 days in a row", or "You're on a 12-day streak, and Sunday is your rest day", from 2 days on; silent otherwise, never a warning. */
 export function momentum(streak: number, rests: string[] = []): string | null {
   if (streak < 2) return null;
-  if (!rests.length) return `You've practiced ${streak} days in a row`;
+  if (!rests.length) return `You've practiced ${streak} days in a row, so keep that rhythm going`;
   return rests.length === 1 ? `You're on a ${streak}-day streak, and ${weekdayOf(rests[0] ?? "")} is your rest day` : `You're on a ${streak}-day streak, with a rest day each week`;
 }
 
@@ -241,7 +240,7 @@ export function wrapUp(done: { clean: number; total: number; minutes: number }, 
     if (t?.technique) parts.push(`Tomorrow we'll pick up ${midSentence(t.technique)}${t.reviews ? `, after ${t.reviews === 1 ? "a quick review" : `${num(t.reviews)} quick reviews`}` : ""}.`);
     else if (t?.reviews) parts.push(`Tomorrow starts with ${t.reviews === 1 ? "one review" : `${num(t.reviews)} reviews`}.`);
   } else {
-    parts.push("Nothing is due today, so your reviews are on schedule and the rest of the day is yours.");
+    parts.push("You're all caught up. Nothing is due today, so the rest of the day is yours.");
   }
   return parts.join(" ").replace(/\.$/, "");
 }
@@ -252,7 +251,7 @@ export function wrapUp(done: { clean: number; total: number; minutes: number }, 
  */
 export function backlogLine(total: number, today: number): string {
   const take = today === 1 ? "the 1 review that has waited longest" : `the ${today} reviews that have waited longest`;
-  return `You have ${total} reviews waiting, too many for one day. Today's session covers ${take}, and the rest spread over the next few days`;
+  return `You have ${total} reviews waiting, which is more than one day can hold. Today's session covers ${take}, and we'll spread the rest over the next few days`;
 }
 
 /** The review count beside today's minutes. When more are due than today takes, it says so, so Today, Plan and Progress agree. */

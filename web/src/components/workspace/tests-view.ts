@@ -136,7 +136,7 @@ function failureDetail(f: Failure, step: HTMLElement | null = null): HTMLElement
 export function speedRow(v: SpeedVerdict | "checking"): HTMLElement {
   if (v === "checking") return h("p", { class: "speed checking" }, "Checking how your answer scales on bigger inputs");
   const gauge = h("span", { html: icon("gauge", 15, "icon-sm") });
-  if (!v.slow) return h("p", { class: "speed" }, gauge, `Scales like the ${v.expected} this problem expects`);
+  if (!v.slow) return h("p", { class: "speed" }, gauge, `Your answer scales like the ${v.expected} this problem expects!`);
   return h(
     "p",
     { class: "speed slow" },
@@ -173,7 +173,7 @@ export function renderResults(
           { class: "muted" },
           slow
             ? `Your code didn't finish ${r.stoppedIn}, which uses a big input. Look for an approach with a better time complexity`
-            : `${r.stoppedIn ?? "The tests"} never finished. Usually an infinite loop: check what makes your while condition false`,
+            : `${r.stoppedIn ?? "The tests"} never finished. That usually means a loop that never ends, so check what makes your while condition false`,
         ),
       ),
       h(
@@ -189,7 +189,7 @@ export function renderResults(
     return h(
       "div",
       {},
-      h("div", { class: "tsum bad", role: "alert" }, h("span", { class: "big" }, "Couldn't run the tests"), h("span", { class: "muted" }, r.error ?? "pytest found no tests")),
+      h("div", { class: "tsum bad", role: "alert" }, h("span", { class: "big" }, "Couldn't run the tests"), h("span", { class: "muted" }, r.error ?? "pytest didn't find any tests to run")),
       h("pre", { class: "trace" }, r.output.trim()),
     );
   }
@@ -203,7 +203,7 @@ export function renderResults(
       h(
         "div",
         { class: "tsum bad", role: "alert" },
-        h("span", { class: "big" }, syntax ? `Syntax error${f?.line ? ` on line ${f.line}` : ""}` : "Your file didn't import"),
+        h("span", { class: "big" }, syntax ? `Syntax error${f?.line ? ` on line ${f.line}` : ""}` : "Your file couldn't load"),
         h("span", { class: "muted" }, f?.error ?? collect.message),
         f?.line ? h("button", { class: "btn btn-ghost btn-sm grow", onclick: () => o.onJump(f.line!) }, `Line ${f.line}`) : null,
       ),
@@ -224,12 +224,12 @@ export function renderResults(
         )
       : null;
   const head = green
-    ? h("div", { class: "tsum ok", role: "status" }, h("span", { class: "big" }, `All ${r.total} passed`), h("span", { class: "muted", "data-ago": o.ranAt }, ms), stepBtn())
+    ? h("div", { class: "tsum ok", role: "status" }, h("span", { class: "big" }, `All ${r.total} tests passed`), h("span", { class: "muted", "data-ago": o.ranAt }, ms), stepBtn())
     : h(
         "div",
         { class: "tsum bad", role: "status" },
         h("span", { class: "big" }, r.notStarted ? "Not started yet" : `${r.passed} of ${r.total} passed`),
-        h("span", { class: "muted", "data-ago": o.ranAt }, r.notStarted ? "Every test hit NotImplementedError. Replace the raise with your code" : `${agoText(o.ranAt)}, ${ms}`),
+        h("span", { class: "muted", "data-ago": o.ranAt }, r.notStarted ? "Every test hit NotImplementedError. Replace the raise line with your code to get started" : `${agoText(o.ranAt)}, ${ms}`),
         r.notStarted ? null : stepBtn(),
         r.notStarted ? null : h("button", { class: `btn btn-ghost btn-sm${o.onStep ? "" : " grow"}`, onclick: o.onNext }, "Next failure ", h("kbd", {}, "F8")),
       );

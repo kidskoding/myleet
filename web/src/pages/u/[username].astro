@@ -86,7 +86,7 @@ export function getStaticPaths() {
       </div>
       <section class="sec" aria-labelledby="heat-h"><div class="section-head"><h2 id="heat-h">Practice, last 48 weeks</h2></div>
         <div class="panel heatwrap" data-heatwrap>${heatmap(s.heatmap, { label: `${name} practiced on ${plural(days, "day")} in the last 48 weeks` })}</div></section>
-      <footer class="foot"><span>Mastered on myleet means a clean, cold redo on review level 4</span><a class="btn btn-primary btn-sm" href="${ROUTES.home}">Practice with myleet</a></footer>`;
+      <footer class="foot"><span>On myleet, mastered means solving a problem cleanly from memory at review level 4</span><a class="btn btn-primary btn-sm" href="${ROUTES.home}">Practice with myleet</a></footer>`;
   }
 
   async function init(): Promise<void> {
@@ -109,11 +109,11 @@ export function getStaticPaths() {
         mine && missing
           ? html`<section class="panel private"><h1>Your profile is private</h1><p>Turn it on to share a link. This becomes public:</p>
               <ul><li>Your name, streak and mastered and practiced counts</li><li>The practice heatmap</li></ul>
-              <p>Never your code, attempts, notes, hints, weak spots or interview date</p>
+              <p>Your code, attempts, notes, hints, weak spots and interview date always stay private</p>
               <a class="btn btn-primary" href="${ROUTES.settings}#privacy">Make my profile public</a></section>`
           : missing
             ? html`<section class="panel private"><h1>No public profile here</h1><p>Either no one uses the name "${name}", or they haven't made their progress public. Usernames are lowercase</p><a class="btn btn-secondary" href="${ROUTES.home}">What is myleet?</a></section>`
-            : html`<section class="panel private" role="alert"><h1>Couldn't load this profile</h1><p>${navigator.onLine ? "The server didn't answer" : "You're offline"}. Try again in a moment</p><button class="btn btn-secondary" type="button" onclick="location.reload()">Try again</button></section>`,
+            : html`<section class="panel private" role="alert"><h1>We couldn't load this profile</h1><p>${navigator.onLine ? "The server didn't answer" : "You're offline"}. Try again in a moment</p><button class="btn btn-secondary" type="button" onclick="location.reload()">Try again</button></section>`,
       );
     }
   }

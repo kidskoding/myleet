@@ -6,7 +6,7 @@ export type Tier = "guest" | "account";
 
 export interface Rule {
   tier: Tier;
-  /** Finishes "Sign up for free" on the shared prompt; account features only. */
+  /** The shared sign-up prompt's body for this feature; account features only. */
   reason?: string;
 }
 
@@ -17,18 +17,18 @@ export const ACCESS = {
   solve: { tier: "guest" },
   diagnostic: { tier: "guest" },
   mock: { tier: "guest" },
-  today: { tier: "account", reason: "Sign up to get a daily plan built from your diagnostic" },
-  "build-plan": { tier: "account", reason: "Sign up to build a plan around your goals and free hours" },
-  progress: { tier: "account", reason: "Sign up to track your streak, mastery and reviews" },
-  "save-plan": { tier: "account", reason: "Sign up to save this plan and have it follow you to every device" },
-  "calendar-sync": { tier: "account", reason: "Sign up to add your plan to your calendar, where it stays up to date as the plan changes" },
-  "save-mock": { tier: "account", reason: "Sign up to save this score and add your misses to your plan" },
-  "first-solve": { tier: "account", reason: "Sign up and this comes back for review tomorrow" },
-  "review-history": { tier: "account", reason: "Sign up to schedule reviews and keep your progress history" },
-  "pin-company": { tier: "account", reason: "Sign up to add companies to your goals and keep them on every device" },
-  "sync-settings": { tier: "account", reason: "Sign up to sync your settings across devices" },
-  "leetcode-import": { tier: "account", reason: "Sign up to connect LeetCode and build your plan around what you have already solved" },
-  "asked-report": { tier: "account", reason: "Sign up to report that you were asked this problem" },
+  today: { tier: "account", reason: "Make a free account and we'll build you a daily plan from your diagnostic, so you always know what to practice next" },
+  "build-plan": { tier: "account", reason: "Make a free account and we'll build a plan around your goals and the hours you have free" },
+  progress: { tier: "account", reason: "Make a free account to see your streak, what you've mastered and which reviews are coming up" },
+  "save-plan": { tier: "account", reason: "Make a free account to save this plan and pick it up on any device" },
+  "calendar-sync": { tier: "account", reason: "Make a free account to put your plan on your calendar. It stays up to date whenever the plan changes" },
+  "save-mock": { tier: "account", reason: "Make a free account to save this score. We'll add the problems you missed to your plan so you can practice them again" },
+  "first-solve": { tier: "account", reason: "Nice solve! Make a free account and we'll bring this problem back for review tomorrow, so it sticks" },
+  "review-history": { tier: "account", reason: "Make a free account and we'll schedule your reviews and keep a history of everything you've practiced" },
+  "pin-company": { tier: "account", reason: "Make a free account to add companies to your goals and see them on every device" },
+  "sync-settings": { tier: "account", reason: "Make a free account to keep your settings the same on every device" },
+  "leetcode-import": { tier: "account", reason: "Make a free account to connect LeetCode. We'll start your plan with the topics you've done least there" },
+  "asked-report": { tier: "account", reason: "Make a free account to tell us you were asked this problem. Your report helps other learners know what comes up" },
 } as const satisfies Record<string, Rule>;
 
 export type Feature = keyof typeof ACCESS;

@@ -53,7 +53,7 @@ function reminderGroup(): SafeHtml {
   };
   const me = cachedMe();
   return html`
-    <div class="row"><div><label class="lbl" for="rm-lead">Remind me</label><div class="desc">Before each planned session. Never when today's session is already done</div></div>
+    <div class="row"><div><label class="lbl" for="rm-lead">Remind me</label><div class="desc">We remind you before each planned session, and stay quiet once today's session is done</div></div>
       <div class="ctl"><select class="input" id="rm-lead" style="width:160px" data-lead>${LEAD_TIMES.map((m) => html`<option value="${m}" ${p.reminders.lead === m ? "selected" : ""}>${fmtM(m)} before</option>`)}</select></div></div>
     <div class="row"><div><div class="lbl" id="bn-l">Browser notifications</div><div class="desc">Each one says what's planned, like "Two pointers at 9 pm: 3 reviews and 1 new problem, about 1 h", and ${pushSupported() ? "arrives even when myleet is closed" : "shows while myleet is open in a tab"}. A day with nothing planned gets one at ${hourLabel(p.reminders.time)}, and a day off gets none</div></div>
       <div class="ctl">${status}<label class="switch"><input type="checkbox" data-browser ${p.reminders.on ? "checked" : ""} ${s === "unsupported" ? "disabled" : ""} aria-labelledby="bn-l" /></label></div></div>
@@ -129,7 +129,7 @@ async function refreshCalendar(): Promise<void> {
     const s = await calendarStatus();
     calText = s.enabled
       ? `Active. Added ${s.created_at ? new Date(s.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "earlier"}${s.plan_updated_at ? `, plan sent ${new Date(s.plan_updated_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}` : ""}`
-      : "Not set up. Each session can show up in the calendar you already use";
+      : "Not set up yet. Each session can show up in the calendar you already use";
   } catch {
     calText = "Couldn't check right now";
   }

@@ -87,7 +87,7 @@ describe("Plan copy", () => {
     );
     const s = { kept: 4, of: 4, run: 0, onPace: false, slipped: [], days: [] } as never;
     expect(onTrackLine(s, null)).toBe("You've kept all four of your last sessions, and you're on pace for the next four weeks");
-    expect(onTrackLine(s, "2026-12-15", "Meta")).toBe("You've kept all four of your last sessions, but at your daily time a few topics won't be ready for Meta on Dec 15");
+    expect(onTrackLine(s, "2026-12-15", "Meta")).toBe("You've kept all four of your last sessions, but a few topics need a little more daily time to be ready for Meta on Dec 15");
   });
 
   it("talks about pace only once there's enough data", () => {
@@ -159,7 +159,7 @@ describe("Plan copy", () => {
     expect([s.kept, s.of, s.slipped.length]).toEqual([1, 2, 1]);
     expect(onTrackLine(s, null)).toBe("You've kept one of your last two sessions, and you're on pace for the next four weeks");
     expect(weeklyCheckin({ standing: s, today: "2026-11-15", windows: [], topics: ["Opposite-End Pointers"], date: "2026-11-27", focus: "Stack Fundamentals" })?.body).toBe(
-      "This week you kept one of two sessions. You moved forward on opposite-end pointers. You're on pace for Nov 27. Next week leans on stack fundamentals, the topic furthest behind. Keep this pace, add a little time, or shift the date if your interview moved",
+      "This week you kept one of two sessions. You moved forward on opposite-end pointers. You're on pace for Nov 27. Next week puts extra time on stack fundamentals, the topic that needs it most. Keep this pace, add a little time, or shift the date if your interview moved",
     );
     expect(catchUp(s)?.body).toContain("spread those 50 minutes");
   });

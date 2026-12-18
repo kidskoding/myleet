@@ -149,7 +149,7 @@ function paintStreak(): void {
       num.classList.remove("roll");
       void num.offsetWidth;
       num.classList.add("roll");
-      if (STREAK_MILESTONES.includes(s.n)) toast(`${s.n}-day streak`);
+      if (STREAK_MILESTONES.includes(s.n)) toast(`That's a ${s.n}-day streak!`);
     }
   }
   shownStreak = s.n;
@@ -193,7 +193,7 @@ function paintOnline(): void {
   else
     showBanner("offline", {
       icon: "wifi-off",
-      body: html`<strong>You're offline</strong> Practice keeps working: problems you've opened and Python are cached. Progress syncs when you reconnect`,
+      body: html`<strong>You're offline.</strong> You can keep practicing, because the problems you've opened and Python are saved on this device. Your progress syncs when you're back online`,
       live: true,
     });
 }
@@ -312,7 +312,7 @@ async function bootAccount(): Promise<void> {
   } else if (err !== null) {
     params.delete("auth_error");
     history.replaceState(history.state, "", location.pathname + (params.size ? `?${params}` : "") + location.hash);
-    void openSignIn(AUTH_ERRORS[err] ?? "Sign-in didn't finish. Try again or use another method");
+    void openSignIn(AUTH_ERRORS[err] ?? "Sign-in didn't go through. Try again, or pick another way to sign in");
   } else if (params.get("auth") === "signin") {
     void openSignIn();
   }

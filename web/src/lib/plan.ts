@@ -12,10 +12,10 @@ export interface TimeOption {
 
 /** Onboarding's "time on most days"; minutes go to the account's `daily_minutes`. */
 export const TIME_OPTIONS: TimeOption[] = [
-  { minutes: 30, label: "30 minutes", newPerDay: 1, detail: "About 1 problem: mostly reviews, a new one most days" },
-  { minutes: 60, label: "1 hour", newPerDay: 2, detail: "About 3 problems: reviews plus 1 or 2 new" },
-  { minutes: 90, label: "90 minutes", newPerDay: 3, detail: "About 4 problems: reviews plus 2 or 3 new" },
-  { minutes: 120, label: "2 hours or more", newPerDay: 4, detail: "About 5 problems, plus a weekly mock interview" },
+  { minutes: 30, label: "30 minutes", newPerDay: 1, detail: "About 1 problem a day, mostly reviews with a new one most days" },
+  { minutes: 60, label: "1 hour", newPerDay: 2, detail: "About 3 problems a day, your reviews plus 1 or 2 new ones" },
+  { minutes: 90, label: "90 minutes", newPerDay: 3, detail: "About 4 problems a day, your reviews plus 2 or 3 new ones" },
+  { minutes: 120, label: "2 hours or more", newPerDay: 4, detail: "About 5 problems a day, plus a weekly mock interview" },
 ];
 
 export const timeOption = (minutes: number | null): TimeOption =>

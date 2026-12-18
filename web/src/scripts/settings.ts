@@ -46,7 +46,7 @@ function showSaved(state: "ok" | "err" | "idle"): void {
   el.classList.toggle("ok", state === "ok");
   el.classList.toggle("err", state === "err");
   if (state === "ok") render(el, html`${icon("check")}Saved`);
-  else if (state === "err") render(el, html`${icon("triangle-alert")}Couldn't save to your account. Kept on this device; retrying`);
+  else if (state === "err") render(el, html`${icon("triangle-alert")}Couldn't save to your account yet. Your changes are safe on this device, and we'll keep trying`);
   else render(el, html`Changes save as you go`);
   if (state === "ok") savedTimer = setTimeout(() => showSaved("idle"), 2000);
 }
@@ -197,7 +197,7 @@ function onUsername(v: string): void {
       userMsg("ok", `Saved. Your profile is at ${profileHref(v)}`);
       paintProfile();
     } catch (e) {
-      if (e instanceof ApiError && e.status === 409) userMsg("bad", "Taken. Try another");
+      if (e instanceof ApiError && e.status === 409) userMsg("bad", "That username is taken. Try another one");
       else if (e instanceof ApiError && e.status === 400) userMsg("bad", e.message || "That username isn't allowed");
       else userMsg("bad", "Couldn't save. Check your connection and try again");
     }
@@ -261,7 +261,7 @@ async function importFile(file: File): Promise<void> {
       .filter(Boolean),
   );
   if (added <= 0) {
-    toast("Nothing new in that file; your progress already has all of it");
+    toast("Nothing new in that file. Your progress already has all of it");
     return;
   }
   const ok = await confirmDialog({
@@ -311,7 +311,7 @@ function resetFlow(): void {
       const err = d.querySelector<HTMLElement>("[data-rst-err]");
       if (err) {
         err.hidden = false;
-        err.textContent = "Couldn't reach the server. Nothing was reset; try again";
+        err.textContent = "Couldn't reach the server, so nothing was reset. Try again in a moment";
       }
     }
   });
@@ -359,7 +359,7 @@ function deleteFlow(): void {
       const err = d.querySelector<HTMLElement>("[data-del-err]");
       if (err) {
         err.hidden = false;
-        err.textContent = "Couldn't reach the server. Nothing was deleted; try again";
+        err.textContent = "Couldn't reach the server, so nothing was deleted. Try again in a moment";
       }
     }
   });

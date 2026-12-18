@@ -11,7 +11,7 @@ export interface LearnLink {
   text: string;
 }
 
-const EDGE: LearnLink = { href: `${noteHref("guide/05_interview_problem_solving.md")}#test-the-decisions-not-just-the-sample`, text: "How to test the cases that break code" };
+const EDGE: LearnLink = { href: `${noteHref("guide/05_interview_problem_solving.md")}#test-the-decisions-not-just-the-sample`, text: "How to find the cases that break your code" };
 const SLOW: LearnLink = { href: `${noteHref("guide/03_time_and_space_complexity.md")}#count-work-not-syntax`, text: "How to count the work your code does" };
 const INDEX: LearnLink = { href: `${noteHref("guide/02_python_basics.md")}#move-through-values-and-indices-deliberately`, text: "How to move through values and indices" };
 const TRAPS: LearnLink = { href: `${noteHref("guide/02_python_basics.md")}#small-python-traps`, text: "How to avoid small Python traps" };

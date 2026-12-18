@@ -104,7 +104,7 @@ export function forecastRows(rows: Forecast[], o: ForecastOpts): SafeHtml {
       ? ""
       : fx?.weekday_minutes
         ? html`<button type="button" class="fix" data-fix="${fx.weekday_minutes}">Use ${fmtM(fx.weekday_minutes)} on weekdays</button>`
-        : html`<span>Not reachable at up to 2 h on weekdays</span>`;
+        : html`<span>Even 2 h on weekdays won't get there in time</span>`;
     return html`<div class="fc-row${behind ? " is-behind" : ""}">
       <span class="nm">${sentenceCase(f.title)}${f.companies.length ? html`<small>${f.companies.slice(0, 2).join(", ")}</small>` : ""}</span>
       <div class="fc-bar" role="img" aria-label="${sentenceCase(f.title)}: ${f.started_now} started now, ${f.projected} ${when}, ${f.goal} needed"><span class="m" style="width:${pct(mastered)}"></span><span class="c" style="width:${pct(climbing)}"></span><span class="p" style="width:${pct(added)}"></span><i class="need" style="left:${pct(f.goal)}"></i></div>
@@ -182,8 +182,8 @@ export const levelIndex = (l: SkillLevel): number => LEVELS.indexOf(l);
 export function trend(t: Skill["trend"], recent = 4, weak = false): SafeHtml {
   if (t === "improving") return html`<span class="trend">${icon("trending-up")}Improving</span>`;
   if (t === "slipping") return html`<span class="trend down">${icon("trending-down")}Slipping</span>`;
-  if (t === "flat") return html`<span class="trend">${icon("minus")}${weak ? "Not improving yet" : "No change lately"}</span>`;
-  return recent > 0 ? html`<span class="trend">${icon("circle-help")}Not enough attempts to tell</span>` : html``;
+  if (t === "flat") return html`<span class="trend">${icon("minus")}${weak ? "Not improving yet" : "Holding steady"}</span>`;
+  return recent > 0 ? html`<span class="trend">${icon("circle-help")}Too early to tell</span>` : html``;
 }
 
 const SURE_WORD: Record<Skill["sureness"], string> = { none: "No attempts yet", first_read: "Early read from", fairly_sure: "Fairly sure, from", sure: "Based on" };
@@ -208,7 +208,7 @@ export function whatThisChanges(fb: AttemptFeedback, opts: { href?: string } = {
     <div class="shift">
       ${moved ? html`<span class="lv lv-from" style="--lvl:${raw(lvlVar(fb.before))}">${LEVEL_WORD[fb.before]}</span>${icon("arrow-right")}` : ""}
       <span class="lv${moved ? " lv-to" : ""}" style="--lvl:${raw(lvlVar(fb.after))}">${LEVEL_WORD[fb.after]}</span>
-      ${moved ? "" : html`<span class="text-muted">No change for this topic</span>`}
+      ${moved ? "" : html`<span class="text-muted">Same level as before</span>`}
       <span class="shift-end">${trend(fb.trend, 1)}${opts.href ? html`<a class="link text-small" href="${opts.href}">See ${sentenceCase(fb.technique_title)}</a>` : ""}</span>
     </div>
   </div>`;

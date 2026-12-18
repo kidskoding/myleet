@@ -130,7 +130,7 @@ function Card(props: UpNextProps) {
         </p>
         <Show when={!stepping() && up().thenNotes.length}>
           <div class="un-then">
-            <h3>Then the rest of start here</h3>
+            <h3>After that, the rest of the start-here notes</h3>
             <ul>
               <For each={up().thenNotes}>
                 {(n) => (

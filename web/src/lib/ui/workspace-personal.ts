@@ -186,7 +186,7 @@ export async function resultExtras(c: Ctx & { snapshot: Plan | null; attempt: Re
     const i = catalog.problems.findIndex((p) => p.id === c.problem);
     const after = i >= 0 ? catalog.problems[i + 1] : undefined;
     out.guest = true;
-    if (after) out.next = { href: problemHref(after.id), title: after.title, reason: "It's the next one in the curriculum" };
+    if (after) out.next = { href: problemHref(after.id), title: after.title, reason: "It's the next problem in the curriculum, right after this one" };
     return out;
   }
   const evs = parseEvents(c.events);

@@ -170,11 +170,11 @@ pub fn why(
     let skill = report.of(it.problem);
     if it.kind == Kind::Review {
         let stage = match it.state.rung {
-            i32::MIN..=0 => "you only just learned it",
-            1 => "it's still settling in",
-            2 => "it's getting solid",
-            3 => "it's mastered",
-            _ => "it's locked in",
+            i32::MIN..=0 => "you only just learned it, so this pass helps it stick",
+            1 => "it's still settling in, so a clean pass moves it up a level",
+            2 => "it's getting solid, so a clean pass brings it close to mastered",
+            3 => "you've mastered it, so a quick pass keeps it that way",
+            _ => "it's locked in, so this is just a quick check",
         };
         let base = match it.overdue_days {
             0 => format!("This review is due today, and {stage}"),
@@ -224,24 +224,52 @@ fn why_new(
         .map_or(0, |t| days_between(local_day(t, tz), today));
     match it.reason {
         Some(Reason::Weak) => match skill.filter(|s| s.evidence.attempts > 0) {
-            Some(s) => format!("weak spot: {tech}, {}", s.struggle_text()),
+            Some(s) => {
+                let e = &s.evidence;
+                let missed = e.attempts - e.clean;
+                let were = if missed == 1 { "was" } else { "were" };
+                format!(
+                    "{} is a weak spot right now. {missed} of your {} tries {were}n't clean, so it gets extra practice",
+                    crate::reason::cap(&skills::mid_sentence(tech)),
+                    e.attempts
+                )
+            }
             None => {
                 let m = c.module_of(it.problem);
                 let by = weak.get(&m.id).copied().unwrap_or("check-in");
                 format!(
-                    "weak spot: your {by} flagged {}",
+                    "Your {by} flagged {}, so that's where we're starting",
                     skills::mid_sentence(&m.title)
                 )
             }
         },
         Some(Reason::InProgress) => match skill {
-            Some(s) => format!("in progress: {tech}, {}/{} started", s.seen, s.total),
-            None => format!("in progress: {tech}"),
+            Some(s) => format!(
+                "You've started {} of {} {} problems, so this keeps that going",
+                s.seen,
+                s.total,
+                skills::mid_sentence(tech)
+            ),
+            None => format!(
+                "You've started {}, so this keeps that going",
+                skills::mid_sentence(tech)
+            ),
         },
-        Some(Reason::NewTopic) => format!("new topic: {tech}"),
-        Some(Reason::ColdRedo) => format!("cold redo: last solved {days_ago} days ago"),
-        Some(Reason::KeepSharp) => format!("keep sharp: {tech} has been shaky"),
-        Some(Reason::InterviewMix) => format!("interview mix: {tech}"),
+        Some(Reason::NewTopic) => format!(
+            "This is your first step into {}",
+            skills::mid_sentence(tech)
+        ),
+        Some(Reason::ColdRedo) => format!(
+            "You last solved this {days_ago} days ago, so let's see if you can still do it from scratch"
+        ),
+        Some(Reason::KeepSharp) => format!(
+            "{} has been shaky, so this keeps it sharp",
+            crate::reason::cap(&skills::mid_sentence(tech))
+        ),
+        Some(Reason::InterviewMix) => format!(
+            "This mixes in {} the way a real interview jumps between topics",
+            skills::mid_sentence(tech)
+        ),
         None => String::new(),
     }
 }
@@ -738,7 +766,7 @@ mod tests {
         );
         let why = &today(&c, &none, day(19), &tz, 1, &events)[0].why;
         assert!(
-            why.starts_with("weak spot: your diagnostic flagged"),
+            why.starts_with("Your diagnostic flagged"),
             "names the diagnostic, not a check-in: {why}"
         );
     }
@@ -767,6 +795,6 @@ mod tests {
             "checkpoint weak modules should lead"
         );
         let why = &today(&c, &HashMap::new(), day(19), &chicago(), 1, &events)[0].why;
-        assert!(why.starts_with("weak spot: your check-in flagged"), "{why}");
+        assert!(why.starts_with("Your check-in flagged"), "{why}");
     }
 }

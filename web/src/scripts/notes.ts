@@ -151,7 +151,7 @@ function noteCard(a: Annotation): string {
       <div class="acts"><button class="btn btn-ghost btn-sm" type="button" data-cancel>Cancel</button><button class="btn btn-primary btn-sm" type="button" data-save>Save note <kbd>${navigator.platform.includes("Mac") ? "⌘↵" : "Ctrl ↵"}</kbd></button></div></div>`.value;
   return html`<div class="mnote${bad ? " failed" : ""}" id="mn-${a.id}" data-mnote="${a.id}"${bad ? html` role="alert"` : ""}>
     <p>${a.text}</p>
-    <div class="when">${bad ? html`<span>Not saved. This browser's storage is full or blocked</span><button type="button" data-retry-save>Retry</button>` : html`<span>${shortDate(a.updated)}</span><button type="button" data-edit>Edit</button><button type="button" data-remove>Remove</button>`}</div></div>`.value;
+    <div class="when">${bad ? html`<span>This note didn't save because this browser's storage is full or blocked</span><button type="button" data-retry-save>Retry</button>` : html`<span>${shortDate(a.updated)}</span><button type="button" data-edit>Edit</button><button type="button" data-remove>Remove</button>`}</div></div>`.value;
 }
 
 function marginVisible(): boolean {
@@ -205,7 +205,7 @@ function renderMine(list = placed()): void {
   const placedOnes = list.filter((x) => x.at);
   const detached = list.filter((x) => !x.at);
   const body = n
-    ? html`${items(placedOnes)}${detached.length ? html`<h3>Detached highlights</h3><p>The note's text changed and these passages are gone</p>${detached.map(({ a }) => html`<div class="mnote-detached"><q>${a.quote}</q>${a.text ? html`<span>${a.text}</span>` : ""}</div>`)}` : ""}<p>${whereSaved("Highlights and notes")}</p>`
+    ? html`${items(placedOnes)}${detached.length ? html`<h3>Detached highlights</h3><p>This note has been updated since you highlighted these, and the passages are no longer in it</p>${detached.map(({ a }) => html`<div class="mnote-detached"><q>${a.quote}</q>${a.text ? html`<span>${a.text}</span>` : ""}</div>`)}` : ""}<p>${whereSaved("Highlights and notes")}</p>`
     : html`<p>Select text in the note to highlight it or add a note. ${whereSaved("They")}</p>`;
   render($("[data-mine]"), body);
   render($("[data-mine-mob]"), n ? html`<h3>Your notes</h3>${items(placedOnes)}` : html``);
@@ -279,7 +279,7 @@ function highlight(withNote: boolean): void {
   getSelection()?.removeAllRanges();
   hidePop();
   anns = [...anns, a].sort((x, y) => x.start - y.start);
-  if (!save(a)) toast("Couldn't save the highlight: this browser's storage is full or blocked");
+  if (!save(a)) toast("We couldn't save the highlight because this browser's storage is full or blocked");
   if (withNote) composing = { id: a.id, draft: "" };
   renderMarks();
 }
@@ -293,7 +293,7 @@ function copyLink(): void {
   const url = `${location.origin}${location.pathname}#:~:text=${frag}`;
   void navigator.clipboard?.writeText(url).then(
     () => toast("Link copied. It opens this note at the passage"),
-    () => toast("Couldn't copy the link"),
+    () => toast("We couldn't copy the link, so try again in a moment"),
   );
   hidePop();
 }
@@ -432,7 +432,7 @@ async function renderPractice(): Promise<void> {
         href: problemHref(id),
         title: p?.title ?? id,
         ...(t ? { tag: tag(t[0], t[1]) } : {}),
-        sub: t ? why : `Not started. ${why}`,
+        sub: t ? why : `${why}, not started yet`,
         ladder: { rung: st ? displayRung(st.rung) : 0, due: t?.[0] === "due" },
         ...(p ? { difficulty: p.difficulty } : {}),
         mins: `${Math.round((p?.time_target_secs ?? 1500) / 60)}m`,
@@ -533,7 +533,7 @@ async function runTry(): Promise<void> {
     const { getRunner } = await import("../lib/runner");
     const r = await getRunner().run({ test: TRY_TEST, code });
     const t = r.tests[0];
-    if (r.timedOut) render(out, html`<span class="bad">Stopped after 10 seconds</span> An infinite loop is the usual cause`);
+    if (r.timedOut) render(out, html`<span class="bad">Stopped after 10 seconds</span> An infinite loop is the usual cause, so check that each loop moves toward its end`);
     else if (t?.outcome === "passed") render(out, html`<span class="ok">Every assert passed</span> ${Math.round(r.durationMs)} ms`);
     else render(out, html`<span class="bad">${t ? (t.message || "An assert failed") : (r.error ?? "It didn't run")}</span><pre>${t?.detail || r.output}</pre>`);
   } catch {

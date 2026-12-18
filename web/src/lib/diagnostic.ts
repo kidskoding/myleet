@@ -257,9 +257,9 @@ export function findingText(f: Finding, topic: string): string {
     return `You coded the ${n} problem, but the tests didn't all pass`;
   }
   if (f.grade === "clean") return `You spotted the ${n} pattern right away`;
-  if (f.grade === "hinted") return `You found the ${n} pattern, but slowly`;
+  if (f.grade === "hinted") return `You found the ${n} pattern, though it took you a little while`;
   if (f.grade === "skipped") return fits ? `You weren't sure which pattern fits, and this one needs ${fits}` : `You weren't sure which pattern fits ${n} problems`;
-  if (!fits) return `You picked the wrong pattern for ${/^[aeio]/i.test(n) ? "an" : "a"} ${n} problem`;
+  if (!fits) return `You picked a different pattern than ${/^[aeio]/i.test(n) ? "an" : "a"} ${n} problem needs`;
   return `${f.chose ? `You picked "${f.chose}"` : "You picked a different pattern"}, but this one needs ${fits}`;
 }
 
@@ -299,8 +299,8 @@ export function startCopy(o: { company: string | null; days: number | null; modu
     };
   }
   return mod
-    ? { heading: `Your first module: ${mod}`, body: `It's the first pattern you marked "Start here" or got shaky on` }
-    : { heading: "Your first module: the core patterns", body: "Nothing came out shaky, so your plan starts with the patterns asked most often in interviews" };
+    ? { heading: `${mod} comes first`, body: `It's the first pattern in your results that came out "Start here" or shaky, so it's where your practice pays off soonest` }
+    : { heading: "The core patterns come first", body: "Nothing came out shaky, so your plan starts with the patterns asked most often in interviews" };
 }
 
 /**
@@ -384,7 +384,7 @@ export function failingSubmitCopy(placement: boolean, r: { passed: number; total
   const failing = r.timedOut ? "a run that never finished" : `${n} failing test${n === 1 ? "" : "s"}`;
   return {
     title: `Submit with ${failing}?`,
-    body: placement ? "It goes in your results as missed. If you keep working, you can still pass" : "This counts as a miss, so it goes back to level 1. If you keep working, you can still pass",
+    body: placement ? "It goes in your results as missed, which only means we'll start you there. If you keep working, you can still pass" : "This counts as a miss, so it goes back to level 1. If you keep working, you can still pass",
     ok: "Submit as a miss",
     cancel: "Keep working",
     danger: true,
@@ -394,7 +394,7 @@ export function failingSubmitCopy(placement: boolean, r: { passed: number; total
 /** The check before "I don't know this yet" in the editor, since it can't be taken back. */
 export const DONT_KNOW_COPY: ConfirmCopy = {
   title: "Move on from this problem?",
-  body: "It goes in your results as a pattern to start on, and you can't come back to it in this diagnostic",
+  body: "That's completely fine. It goes in your results as a pattern to start on, though you can't come back to it in this diagnostic",
   ok: "Move on",
   cancel: "Keep working",
 };

@@ -314,7 +314,7 @@ export default function PlanApp() {
                 <h1>Plan</h1>
               </div>
             </header>
-            {raw(errorPanel("Couldn't build the plan", s.failure()))}
+            {raw(errorPanel("We couldn't build your plan", s.failure()))}
           </Match>
           <Match when={s.status() === "ready" && !hasWindows()}>
             <Show when={s.ctx()} keyed>

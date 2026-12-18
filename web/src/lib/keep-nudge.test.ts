@@ -22,10 +22,10 @@ describe("solvedBefore", () => {
 describe("keepNudge", () => {
   const evs = [...solve("a", "two-sum", "2026-12-13"), ...solve("b", "valid-anagram", "2026-12-14")];
   it("says how many problems would be lost", () => {
-    expect(keepNudge(evs, TODAY, null)).toBe("The 2 problems you solved are saved only in this browser. Sign up for free to keep them and get them back when they're due for review");
+    expect(keepNudge(evs, TODAY, null)).toBe("Welcome back! The 2 problems you've solved are saved only in this browser. Make a free account to keep them, and we'll bring each one back when it's due for review");
   });
   it("speaks of one problem in the singular", () => {
-    expect(keepNudge(solve("a", "two-sum", "2026-12-14"), TODAY, "2026-12-14")).toMatch(/^The problem you solved is saved only in this browser\. .* keep it and get it back when it's due/);
+    expect(keepNudge(solve("a", "two-sum", "2026-12-14"), TODAY, "2026-12-14")).toMatch(/^Welcome back! The problem you solved on an earlier visit is saved only in this browser\. .* keep it, and we'll bring it back when it's due/);
   });
   it("shows at most once a day", () => {
     expect(keepNudge(evs, TODAY, TODAY)).toBeNull();
