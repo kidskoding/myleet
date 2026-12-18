@@ -293,6 +293,9 @@
   .learn .mod-row { padding: var(--space-3) var(--space-2); }
   .learn .mod-body { padding: var(--space-2) 0 var(--space-6); }
   .learn .tech-head, .learn .tech-collapsed { grid-template-columns: 1fr; gap: var(--space-2); }
+  /* Collapse stays beside the title, not stranded on a line of its own */
+  .learn .tech-head { grid-template-columns: minmax(0, 1fr) auto; }
+  .learn .tech-head .tbar { grid-column: 1 / -1; grid-row: 2; }
   .learn .mini, .learn .tech-collapsed .k { text-align: left; }
   /* On a phone the path runs down the page, the line joining the nodes on the left. */
   .learn .lpath { grid-auto-flow: row; gap: 0; }

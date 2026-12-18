@@ -51,7 +51,7 @@
 .cos .crumbs a { color: var(--ink-2); text-decoration: none; }
 .cos .crumbs a:hover { text-decoration: underline; }
 .cos .crumbs .icon { width: 14px; height: 14px; }
-.cos .prep-head { margin-top: var(--space-4); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-6) var(--space-10); align-items: start; }
+.cos .prep-head { margin-top: var(--space-4); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); gap: var(--space-6) var(--space-10); align-items: start; }
 .cos .prep-head h1 { display: flex; align-items: center; gap: 0.3em; }
 .cos .prep-head h1 .co-logo { width: 0.85em !important; height: 0.85em !important; }
 .cos .prep-head .lead { margin-top: var(--space-3); color: var(--ink-2); font-size: var(--text-lede); line-height: 1.55; max-width: 60ch; }
@@ -113,6 +113,10 @@
   .cos .prep-grid aside { position: static; order: -1; grid-template-columns: 1fr 1fr; align-items: start; }
   .cos .prep-grid aside .inplan { grid-column: 1 / -1; }
   .cos .prep-grid aside > .panel:not(.inplan) { padding-top: 0; border-top: 0; }
+  /* Below this width the sign-up note beside the title squeezed the lead into a sliver, so the header stacks */
+  .cos .prep-head { grid-template-columns: 1fr; }
+  .cos .prep-head .actions { justify-content: flex-start; }
+  .cos .pinned-note { text-align: left; margin-left: 0; }
 }
 @media (max-width: 760px) {
 
