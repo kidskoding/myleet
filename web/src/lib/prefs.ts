@@ -7,7 +7,7 @@ import { localDay } from "./streak";
 import type { Availability, BusyBlock, Difficulty, Interview, PlanMove, PlanSettings } from "./types";
 
 export type ThemePref = Flavor;
-export type Goal = "internship" | "coop" | "newgrad";
+export type Goal = "internship" | "coop" | "newgrad" | "notlooking";
 /** What the learner is working toward; any mix. Decides which onboarding questions follow. */
 export type Aim = "interview" | "companies" | "topics" | "sharp";
 /** What a learner hid from "Finish setting up": the whole card, or the optional LeetCode row. */

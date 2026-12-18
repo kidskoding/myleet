@@ -75,10 +75,10 @@ function radios(name: string, label: string, opts: { id: string; label: string; 
 function goalStep(): SafeHtml {
   const g = roleOf(readPrefs().plan.goal);
   return html`${head("goal")}<section class="q" aria-labelledby="q1">
-    <h1 id="q1">What are you preparing for?</h1>
+    <h1 id="q1">What kind of job are you looking for?</h1>
     <p class="sub">Pick the one that fits you best. You can change it any time in Settings</p>
     ${radios("goal", "q1", ROLES, g)}
-    <div class="next"><button class="btn btn-primary btn-lg" type="button" data-continue ${g ? "" : "disabled"}>Continue</button><span class="hint">Press ${kbd("1")} or ${kbd("2")} to pick and ${kbd("enter")} to continue</span></div>
+    <div class="next"><button class="btn btn-primary btn-lg" type="button" data-continue ${g ? "" : "disabled"}>Continue</button><span class="hint">Press ${kbd("1")} to ${kbd("3")} to pick and ${kbd("enter")} to continue</span></div>
   </section>`;
 }
 

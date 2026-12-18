@@ -80,7 +80,7 @@ function formView(h: Host, v: Extract<View, { kind: "form" }>): SafeHtml {
   const email = html`<form class="auth-stack" novalidate data-email-form>
         <div class="field">
           <label for="si-email">Email</label>
-          <input class="input" id="si-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@school.edu" value="${v.email ?? ""}" ${busy ? "disabled" : ""} aria-describedby="si-email-err" />
+          <input class="input" id="si-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" value="${v.email ?? ""}" ${busy ? "disabled" : ""} aria-describedby="si-email-err" />
           <p class="err" id="si-email-err" hidden></p>
         </div>
         <button class="btn btn-primary btn-lg" type="submit" ${busy ? "disabled" : ""}>Email me a sign-in link</button>
@@ -155,7 +155,7 @@ function mount(h: Host, view: View): void {
     };
     const check = () => {
       const ok = EMAIL_RE.test(input?.value.trim() ?? "");
-      invalid(ok ? null : "Enter your email address, like name@school.edu");
+      invalid(ok ? null : "Enter your email address, like name@example.com");
       return ok;
     };
     input?.addEventListener("blur", () => input.value.trim() && check());

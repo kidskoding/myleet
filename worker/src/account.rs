@@ -254,6 +254,7 @@ pub enum Goal {
     Internship,
     Coop,
     Newgrad,
+    Notlooking,
 }
 
 /// What the learner is working toward; any mix, picked in onboarding or "Your goals".
@@ -1346,6 +1347,8 @@ mod tests {
         assert_eq!(gone.extra.leetcode_username, Some(None));
         assert!(s.apply(patch(r#"{"leetcode_username":"a b"}"#)).is_err());
         assert_eq!(s.extra.goal, Some(Some(Goal::Coop)));
+        let idle = s.apply(patch(r#"{"goal":"notlooking"}"#)).unwrap();
+        assert_eq!(idle.extra.goal, Some(Some(Goal::Notlooking)));
         assert_eq!(s.extra.setup_hidden, Some(vec![SetupHide::Leetcode]));
         assert_eq!(s.extra.language, Some(Language::Typescript));
         assert!(serde_json::from_str::<SettingsPatch>(r#"{"language":"cobol"}"#).is_err());
