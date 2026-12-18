@@ -184,6 +184,36 @@ github-light light github-dark
   a40e26 d1242f bf3989 0969da cf222e a40e26 bc4c00 9a6700 1a7f37 1b7c83 0550ae 1b7c83 0969da 8250df
   text=1f2328 subtext1=424a53 subtext0=57606a overlay2=656d76 overlay1=6e7781 overlay0=8c959f
   surface2=afb8c1 surface1=d0d7de surface0=eaeef2 base=ffffff mantle=f6f8fa crust=eaeef2
+dracula-soft dark
+  f6f6f4 f7c67f f286c4 bf9eee ee6666 f28c8c f7c67f e7ee98 62e884 97e1f1 97e1f1 97e1f1 7b7f8b bf9eee
+  text=f6f6f4 overlay0=7b7f8b surface1=44475a base=282a36 mantle=21222c crust=191a21
+one-dark-darker dark
+  d7dae0 d19a66 c678dd 61afef e06c75 be5046 d19a66 e5c07b 98c379 56b6c2 56b6c2 61afef 61afef c678dd
+  text=d7dae0 subtext1=abb2bf overlay0=5c6370 surface0=333842 base=23272e mantle=1e2227 crust=16191d
+github-dark-high-contrast dark
+  ffd6d4 ffb1af ff8dc7 71b7ff ff9492 ff6a69 ffb757 f0b72f 4ae168 56d4dd 91cbff 56d4dd 71b7ff dbb7ff
+  text=f0f3f6 subtext1=d9dee3 subtext0=c4ccd4 overlay2=9ea7b3 overlay1=8b949e overlay0=7a828e
+  surface2=525964 surface1=272b33 surface0=151b23 base=0a0c10 mantle=05070a crust=010409
+github-dark-colorblind dark
+  ffdfb6 fdac54 f778ba 58a6ff ec8e2c d47616 ffa657 d29922 58a6ff 39c5cf 79c0ff 56d4dd 58a6ff d2a8ff
+  text=e6edf3 subtext1=c9d1d9 subtext0=b1bac4 overlay2=8b949e overlay1=6e7681 overlay0=484f58
+  surface2=30363d surface1=21262d surface0=161b22 base=0d1117 mantle=090c10 crust=010409
+github-dark-tritanopia dark
+  ffdcd7 ffa198 f778ba 58a6ff ff7b72 f85149 ffa657 d29922 58a6ff 39c5cf 79c0ff 56d4dd 58a6ff d2a8ff
+  text=e6edf3 subtext1=c9d1d9 subtext0=b1bac4 overlay2=8b949e overlay1=6e7681 overlay0=484f58
+  surface2=30363d surface1=21262d surface0=161b22 base=0d1117 mantle=090c10 crust=010409
+github-light-high-contrast light github-dark-high-contrast
+  86061d a0111f 971368 0349b4 a0111f 86061d 702c00 744500 055d20 1b7c83 023b95 1b7c83 0349b4 622cbc
+  text=0e1116 subtext1=1f2328 subtext0=343b43 overlay2=4b535d overlay1=66707b overlay0=88929d
+  surface2=acb6c0 surface1=ced5dc surface0=e7ecf0 base=ffffff mantle=f6f8fa crust=e7ecf0
+github-light-colorblind light github-dark-colorblind
+  953800 bc4c00 bf3989 0969da bc4c00 953800 bc4c00 9a6700 0969da 1b7c83 0550ae 1b7c83 0969da 8250df
+  text=1f2328 subtext1=424a53 subtext0=57606a overlay2=656d76 overlay1=6e7781 overlay0=8c959f
+  surface2=afb8c1 surface1=d0d7de surface0=eaeef2 base=ffffff mantle=f6f8fa crust=eaeef2
+github-light-tritanopia light github-dark-tritanopia
+  a40e26 d1242f bf3989 0969da cf222e a40e26 bc4c00 9a6700 0969da 1b7c83 0550ae 1b7c83 0969da 8250df
+  text=1f2328 subtext1=424a53 subtext0=57606a overlay2=656d76 overlay1=6e7781 overlay0=8c959f
+  surface2=afb8c1 surface1=d0d7de surface0=eaeef2 base=ffffff mantle=f6f8fa crust=eaeef2
 ayu-dark dark
   e6b673 f29668 d2a6ff e6b450 f07178 d95757 ff8f40 ffb454 aad94c 95e6cb 39bae6 59c2ff 59c2ff d2a6ff
   text=bfbdb6 subtext1=b3b1ad subtext0=a6a49f overlay2=8a8986 overlay1=6c7380 overlay0=565b66

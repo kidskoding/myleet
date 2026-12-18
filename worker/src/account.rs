@@ -208,6 +208,14 @@ pub enum Theme {
     FlexokiLight,
     NightOwl,
     LightOwl,
+    DraculaSoft,
+    OneDarkDarker,
+    GithubDarkHighContrast,
+    GithubDarkColorblind,
+    GithubDarkTritanopia,
+    GithubLightHighContrast,
+    GithubLightColorblind,
+    GithubLightTritanopia,
 }
 
 /// The dark flavor `system` uses at night.
@@ -916,6 +924,14 @@ impl Theme {
             Theme::FlexokiLight => "flexoki-light",
             Theme::NightOwl => "night-owl",
             Theme::LightOwl => "light-owl",
+            Theme::DraculaSoft => "dracula-soft",
+            Theme::OneDarkDarker => "one-dark-darker",
+            Theme::GithubDarkHighContrast => "github-dark-high-contrast",
+            Theme::GithubDarkColorblind => "github-dark-colorblind",
+            Theme::GithubDarkTritanopia => "github-dark-tritanopia",
+            Theme::GithubLightHighContrast => "github-light-high-contrast",
+            Theme::GithubLightColorblind => "github-light-colorblind",
+            Theme::GithubLightTritanopia => "github-light-tritanopia",
         }
     }
 }
@@ -1255,6 +1271,14 @@ mod tests {
             "flexoki-light",
             "night-owl",
             "light-owl",
+            "dracula-soft",
+            "one-dark-darker",
+            "github-dark-high-contrast",
+            "github-dark-colorblind",
+            "github-dark-tritanopia",
+            "github-light-high-contrast",
+            "github-light-colorblind",
+            "github-light-tritanopia",
         ] {
             assert_eq!(t(&format!("\"{name}\"")).as_str(), name);
         }
