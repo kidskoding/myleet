@@ -895,15 +895,16 @@ export function buildScene({ trace, index, code, use = codeUse(code), params = p
   }
 
   // Frames.
-  const frameViews: FrameView[] = step.f.map((f) => {
-    const names = params.get(f.id) ?? [];
+  const argsOf = (f: TraceFrame): [string, string][] => {
     const pairs = vars(trace, f);
-    const args = names
-      .map((k) => {
-        const v = pairs.find(([n]) => n === k)?.[1];
-        return v === undefined ? null : `${k}=${show(v, heap, 1)}`;
-      })
-      .filter(Boolean)
+    return (params.get(f.id) ?? []).flatMap((k) => {
+      const v = pairs.find(([n]) => n === k)?.[1];
+      return v === undefined ? [] : [[k, show(v, heap, 1)] as [string, string]];
+    });
+  };
+  const frameViews: FrameView[] = step.f.map((f) => {
+    const args = argsOf(f)
+      .map(([k, v]) => `${k}=${v}`)
       .join(", ");
     return { key: `f${f.id}`, name: f.n === "<module>" ? "Top level" : f.n, args: f.n === "<module>" ? "" : args, line: f.l, current: f === cur };
   });
@@ -914,8 +915,8 @@ export function buildScene({ trace, index, code, use = codeUse(code), params = p
   // Caption: what the line that just ran did.
   const parts: string[] = [];
   if (step.e === "call") {
-    const fv = frameViews.at(-1);
-    parts.push(`${c(cur.n)} is called${fv?.args ? ` with ${fv.args.split(", ").map((a) => c(a.replace("=", " = "))).join(", ")}` : ""}`);
+    const args = argsOf(cur);
+    parts.push(`${c(cur.n)} is called${args.length ? ` with ${args.map(([k, v]) => c(`${k} = ${v}`)).join(", ")}` : ""}`);
   } else if (step.e === "return") {
     parts.push(`${c(cur.n)} returns ${c(returns ?? "None")}`);
   } else if (raised) {

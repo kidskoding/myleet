@@ -222,6 +222,11 @@ assert depth(root) == 3`),
     expect(deep.frames.map((f) => f.args)).toEqual(["", "node=TreeNode(1)", "node=TreeNode(2)", "node=TreeNode(4)"]);
   });
 
+  it("keeps a list argument whole in the call caption", () => {
+    const all = scenes(run("def total(nums, k):\n    return sum(nums) * k\n\nassert total([1, 2], 3) == 9"));
+    expect(all.find((s) => s.event === "call")?.caption).toBe("`total` is called with `nums = [1, 2]`, `k = 3`");
+  });
+
   it("draws a trie through its wrapper object, with letters on the edges", () => {
     const all = scenes(
       run(`class TrieNode:
