@@ -13,8 +13,8 @@ import {
   type Provider,
   type SessionInfo,
 } from "../lib/account";
-import { ACCENT_MEANING, ACCENT_NAMES, ACCENTS, flavorTokens, isAccent, isNight, type Accent } from "../lib/flavors";
-import { readAccent, readNight, readPrefs, readTheme, resolvedFlavor, setAccent, setNight, setTheme, updatePrefs, type Prefs, type ThemePref } from "../lib/prefs";
+import { FAMILIES, familyOf, flavorName, isFlavor, isLight } from "../lib/flavors";
+import { readPrefs, readTheme, setFamily, setMode, setTheme, updatePrefs, type Prefs } from "../lib/prefs";
 import { exportEvents, importEvents, mergeEvents, readEvents } from "../lib/progress";
 import { profileHref, ROUTES } from "../lib/routes";
 import { clearDevice, unlinkDevice } from "../lib/sync";
@@ -76,37 +76,21 @@ function paintPrefs(): void {
   if (mod) mod.textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘" : "Ctrl";
 }
 
-function accentNote(accent: Accent, latte: boolean): string {
-  const meaning = ACCENT_MEANING[accent];
-  if (meaning)
-    return `${ACCENT_NAMES[accent]} is also the color of “${meaning}”, so your current level, links and heatmap will look like it. Tags and the levels keep their words and shapes. Mauve, Blue, Lavender or Sapphire keep them apart`;
-  return latte ? "Pale accents are drawn deeper in Latte so text on them stays readable" : "Every accent is readable as text in this flavor";
-}
-
 function paintAppearance(): void {
   const theme = readTheme();
-  const night = readNight();
-  const accent = readAccent();
-  const flavor = resolvedFlavor(theme, night);
-  const check = (name: string, value: string) => {
-    for (const r of root()?.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`) ?? []) r.checked = r.value === value;
-  };
-  check("theme", theme);
-  check("night", night);
-  check("accent", accent);
-  const row = $("[data-night-row]");
-  if (row) row.hidden = theme !== "system";
-  // Each dot's centre is the fill this flavor applies to that accent (deeper than the palette in Latte).
-  for (const a of ACCENTS) {
-    const dot = $<HTMLElement>(`[data-accent-dot="${a}"] .dot`);
-    const t = flavorTokens(flavor, a);
-    dot?.style.setProperty("--f", t["accent-fill"] ?? "");
-    dot?.style.setProperty("--o", t["on-accent"] ?? "");
+  const fam = familyOf(theme);
+  const shown: readonly string[] = isLight(theme) ? fam.light : fam.dark;
+  for (const r of root()?.querySelectorAll<HTMLInputElement>('input[name="mode"]') ?? []) r.checked = r.value === (isLight(theme) ? "light" : "dark");
+  for (const r of root()?.querySelectorAll<HTMLInputElement>('input[name="family"]') ?? []) r.checked = r.value === fam.id;
+  for (const r of root()?.querySelectorAll<HTMLInputElement>('input[name="variant"]') ?? []) {
+    r.checked = r.value === theme;
+    const l = r.closest("label");
+    if (l) l.hidden = !shown.includes(r.value);
   }
-  const name = $("[data-accent-name]");
-  if (name) name.textContent = ACCENT_NAMES[accent];
-  const note = $("[data-accent-note]");
-  if (note) note.textContent = accentNote(accent, flavor === "latte");
+  const variants = $("[data-variants]");
+  if (variants) variants.hidden = shown.length < 2;
+  const name = $("[data-theme-name]");
+  if (name) name.textContent = flavorName(theme);
 }
 
 const PROVIDERS: { id: Provider; label: string; icon: IconName; add: string }[] = [
@@ -387,10 +371,11 @@ function deleteFlow(): void {
 function onChange(e: Event): void {
   if (!root()) return;
   const el = e.target as HTMLInputElement | HTMLSelectElement;
-  if (el.name === "theme" || el.name === "night" || el.name === "accent") {
-    if (el.name === "theme") setTheme(el.value as ThemePref);
-    else if (el.name === "night" && isNight(el.value)) setNight(el.value);
-    else if (isAccent(el.value)) setAccent(el.value);
+  if (el.name === "mode" || el.name === "family" || el.name === "variant") {
+    const fam = FAMILIES.find((f) => f.id === el.value);
+    if (el.name === "mode") setMode(el.value === "light" ? "light" : "dark");
+    else if (fam) setFamily(fam);
+    else if (isFlavor(el.value)) setTheme(el.value);
     showSaved("ok");
     return;
   }

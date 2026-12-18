@@ -141,10 +141,11 @@ pub fn resolve(identity_user: Option<String>, email_user: Option<String>) -> Res
     }
 }
 
-/// `system` follows the OS between `latte` and the night flavor. Rows written before
-/// the Catppuccin themes hold `light` and `dark`, read as `latte` and `mocha`.
+/// The site theme (web/src/lib/flavors.ts). `system` is the default, which the web app reads as
+/// Macchiato. Rows written before the Catppuccin themes hold `light` and `dark`, read as `latte`
+/// and `mocha`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
+#[serde(rename_all = "kebab-case")]
 pub enum Theme {
     System,
     #[serde(alias = "light")]
@@ -153,6 +154,68 @@ pub enum Theme {
     Macchiato,
     #[serde(alias = "dark")]
     Mocha,
+    GruvboxDark,
+    GruvboxLight,
+    SolarizedDark,
+    SolarizedLight,
+    TokyoNight,
+    TokyoNightStorm,
+    TokyoNightMoon,
+    TokyoNightDay,
+    Dracula,
+    DraculaAlucard,
+    Nord,
+    NordLight,
+    OneDark,
+    OneLight,
+    RosePine,
+    RosePineMoon,
+    RosePineDawn,
+    #[serde(alias = "kanagawa")]
+    KanagawaWave,
+    KanagawaDragon,
+    KanagawaLotus,
+    #[serde(alias = "everforest")]
+    EverforestDark,
+    EverforestLight,
+    GruvboxDarkHard,
+    GruvboxDarkSoft,
+    GruvboxLightHard,
+    GruvboxLightSoft,
+    EverforestDarkHard,
+    EverforestDarkSoft,
+    EverforestLightHard,
+    EverforestLightSoft,
+    GithubDark,
+    GithubDarkDimmed,
+    GithubLight,
+    AyuDark,
+    AyuMirage,
+    AyuLight,
+    Nightfox,
+    Duskfox,
+    Nordfox,
+    Terafox,
+    Carbonfox,
+    Dayfox,
+    Dawnfox,
+    MaterialOceanic,
+    MaterialDarker,
+    MaterialPalenight,
+    MaterialDeepOcean,
+    MaterialLighter,
+    FlexokiDark,
+    FlexokiLight,
+    NightOwl,
+    LightOwl,
+    DraculaSoft,
+    OneDarkDarker,
+    GithubDarkHighContrast,
+    GithubDarkColorblind,
+    GithubDarkTritanopia,
+    GithubLightHighContrast,
+    GithubLightColorblind,
+    GithubLightTritanopia,
 }
 
 /// The dark flavor `system` uses at night.
@@ -291,6 +354,11 @@ pub const MAX_EXTRA_BYTES: usize = 32 * 1024;
 pub struct Extra {
     pub night_flavor: NightFlavor,
     pub accent: Accent,
+    /// The variant each mode shows; `theme` is whichever mode is on.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dark_theme: Option<Theme>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub light_theme: Option<Theme>,
     /// Saturday and Sunday budget; `null` means the same as `daily_minutes`.
     #[serde(deserialize_with = "present", skip_serializing_if = "Option::is_none")]
     pub weekend_minutes: Option<Option<u32>>,
@@ -432,6 +500,8 @@ pub struct SettingsPatch {
     pub reminder_minutes: Option<Option<u32>>,
     pub night_flavor: Option<NightFlavor>,
     pub accent: Option<Accent>,
+    pub dark_theme: Option<Theme>,
+    pub light_theme: Option<Theme>,
     #[serde(default, deserialize_with = "present")]
     pub weekend_minutes: Option<Option<u32>>,
     pub day_minutes: Option<BTreeMap<String, u32>>,
@@ -560,6 +630,12 @@ impl Extra {
         }
         if let Some(v) = p.accent {
             x.accent = v;
+        }
+        if p.dark_theme.is_some() {
+            x.dark_theme = p.dark_theme;
+        }
+        if p.light_theme.is_some() {
+            x.light_theme = p.light_theme;
         }
         if let Some(v) = p.weekend_minutes {
             if v.is_some_and(|m| !DAILY_MINUTES.contains(&m)) {
@@ -796,6 +872,66 @@ impl Theme {
             Theme::Frappe => "frappe",
             Theme::Macchiato => "macchiato",
             Theme::Mocha => "mocha",
+            Theme::GruvboxDark => "gruvbox-dark",
+            Theme::GruvboxLight => "gruvbox-light",
+            Theme::SolarizedDark => "solarized-dark",
+            Theme::SolarizedLight => "solarized-light",
+            Theme::TokyoNight => "tokyo-night",
+            Theme::TokyoNightStorm => "tokyo-night-storm",
+            Theme::TokyoNightMoon => "tokyo-night-moon",
+            Theme::TokyoNightDay => "tokyo-night-day",
+            Theme::Dracula => "dracula",
+            Theme::DraculaAlucard => "dracula-alucard",
+            Theme::Nord => "nord",
+            Theme::NordLight => "nord-light",
+            Theme::OneDark => "one-dark",
+            Theme::OneLight => "one-light",
+            Theme::RosePine => "rose-pine",
+            Theme::RosePineMoon => "rose-pine-moon",
+            Theme::RosePineDawn => "rose-pine-dawn",
+            Theme::KanagawaWave => "kanagawa-wave",
+            Theme::KanagawaDragon => "kanagawa-dragon",
+            Theme::KanagawaLotus => "kanagawa-lotus",
+            Theme::EverforestDark => "everforest-dark",
+            Theme::EverforestLight => "everforest-light",
+            Theme::GruvboxDarkHard => "gruvbox-dark-hard",
+            Theme::GruvboxDarkSoft => "gruvbox-dark-soft",
+            Theme::GruvboxLightHard => "gruvbox-light-hard",
+            Theme::GruvboxLightSoft => "gruvbox-light-soft",
+            Theme::EverforestDarkHard => "everforest-dark-hard",
+            Theme::EverforestDarkSoft => "everforest-dark-soft",
+            Theme::EverforestLightHard => "everforest-light-hard",
+            Theme::EverforestLightSoft => "everforest-light-soft",
+            Theme::GithubDark => "github-dark",
+            Theme::GithubDarkDimmed => "github-dark-dimmed",
+            Theme::GithubLight => "github-light",
+            Theme::AyuDark => "ayu-dark",
+            Theme::AyuMirage => "ayu-mirage",
+            Theme::AyuLight => "ayu-light",
+            Theme::Nightfox => "nightfox",
+            Theme::Duskfox => "duskfox",
+            Theme::Nordfox => "nordfox",
+            Theme::Terafox => "terafox",
+            Theme::Carbonfox => "carbonfox",
+            Theme::Dayfox => "dayfox",
+            Theme::Dawnfox => "dawnfox",
+            Theme::MaterialOceanic => "material-oceanic",
+            Theme::MaterialDarker => "material-darker",
+            Theme::MaterialPalenight => "material-palenight",
+            Theme::MaterialDeepOcean => "material-deep-ocean",
+            Theme::MaterialLighter => "material-lighter",
+            Theme::FlexokiDark => "flexoki-dark",
+            Theme::FlexokiLight => "flexoki-light",
+            Theme::NightOwl => "night-owl",
+            Theme::LightOwl => "light-owl",
+            Theme::DraculaSoft => "dracula-soft",
+            Theme::OneDarkDarker => "one-dark-darker",
+            Theme::GithubDarkHighContrast => "github-dark-high-contrast",
+            Theme::GithubDarkColorblind => "github-dark-colorblind",
+            Theme::GithubDarkTritanopia => "github-dark-tritanopia",
+            Theme::GithubLightHighContrast => "github-light-high-contrast",
+            Theme::GithubLightColorblind => "github-light-colorblind",
+            Theme::GithubLightTritanopia => "github-light-tritanopia",
         }
     }
 }
@@ -1093,7 +1229,57 @@ mod tests {
         let t = |j: &str| serde_json::from_str::<Theme>(j).unwrap();
         assert_eq!(t(r#""light""#), Theme::Latte);
         assert_eq!(t(r#""dark""#), Theme::Mocha);
-        for name in ["system", "latte", "frappe", "macchiato", "mocha"] {
+        assert_eq!(t(r#""kanagawa""#), Theme::KanagawaWave);
+        for name in [
+            "system",
+            "latte",
+            "frappe",
+            "macchiato",
+            "mocha",
+            "gruvbox-dark",
+            "rose-pine-dawn",
+            "tokyo-night-storm",
+            "kanagawa-wave",
+            "everforest-light",
+            "gruvbox-dark-hard",
+            "gruvbox-dark-soft",
+            "gruvbox-light-hard",
+            "gruvbox-light-soft",
+            "everforest-dark-hard",
+            "everforest-dark-soft",
+            "everforest-light-hard",
+            "everforest-light-soft",
+            "github-dark",
+            "github-dark-dimmed",
+            "github-light",
+            "ayu-dark",
+            "ayu-mirage",
+            "ayu-light",
+            "nightfox",
+            "duskfox",
+            "nordfox",
+            "terafox",
+            "carbonfox",
+            "dayfox",
+            "dawnfox",
+            "material-oceanic",
+            "material-darker",
+            "material-palenight",
+            "material-deep-ocean",
+            "material-lighter",
+            "flexoki-dark",
+            "flexoki-light",
+            "night-owl",
+            "light-owl",
+            "dracula-soft",
+            "one-dark-darker",
+            "github-dark-high-contrast",
+            "github-dark-colorblind",
+            "github-dark-tritanopia",
+            "github-light-high-contrast",
+            "github-light-colorblind",
+            "github-light-tritanopia",
+        ] {
             assert_eq!(t(&format!("\"{name}\"")).as_str(), name);
         }
         let base = Settings::default();
@@ -1105,6 +1291,15 @@ mod tests {
         assert_eq!(
             (s.theme, s.extra.night_flavor, s.extra.accent),
             (Theme::Frappe, NightFlavor::Macchiato, Accent::Lavender)
+        );
+        let s = base
+            .apply(patch(
+                r#"{"theme":"nord-light","dark_theme":"nord","light_theme":"nord-light"}"#,
+            ))
+            .unwrap();
+        assert_eq!(
+            (s.extra.dark_theme, s.extra.light_theme),
+            (Some(Theme::Nord), Some(Theme::NordLight))
         );
         for bad in [
             r#"{"night_flavor":"latte"}"#,

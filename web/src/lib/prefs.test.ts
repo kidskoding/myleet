@@ -1,20 +1,20 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { fromServer, isDefaultServer, toServer, type ServerSettings } from "./account";
+import { FAMILIES } from "./flavors";
 import { memoryStorage } from "./memory-storage";
 import {
   adoptAppearance,
   DEFAULT_PREFS,
-  NIGHT_KEY,
   planSettings,
-  readAccent,
-  readNight,
   readPrefs,
   readTheme,
-  resolvedFlavor,
-  setAccent,
-  setNight,
+  resolvedTheme,
+  readAppearance,
+  setFamily,
+  setMode,
   setTheme,
-  THEME_KEY,
+  DARK_KEY,
+  MODE_KEY,
   dropPastInterviews,
   updatePrefs,
 } from "./prefs";
@@ -23,29 +23,40 @@ beforeEach(() => {
   globalThis.localStorage = memoryStorage();
 });
 
-describe("Macchiato appearance", () => {
-  it("always resolves to Macchiato, including legacy and system preferences", () => {
-    for (const pref of ["latte", "frappe", "macchiato", "mocha", "system"] as const) {
-      localStorage.setItem(THEME_KEY, pref);
-      expect(readTheme()).toBe("macchiato");
-      expect(resolvedFlavor(pref)).toBe("macchiato");
-      setTheme(pref);
-      expect(localStorage.getItem(THEME_KEY)).toBe("macchiato");
-    }
+describe("theme", () => {
+  it("defaults to Macchiato in dark mode and Latte in light, ignoring unknown values", () => {
+    expect(readTheme()).toBe("macchiato");
+    localStorage.setItem(DARK_KEY, "latte");
+    expect(readTheme()).toBe("macchiato");
+    localStorage.setItem(DARK_KEY, "neon");
+    expect(readTheme()).toBe("macchiato");
+    localStorage.setItem(MODE_KEY, "light");
+    expect(readTheme()).toBe("latte");
   });
-  it("does not restore a saved alternate night flavor", () => {
-    setNight("frappe");
-    expect(readNight()).toBe("macchiato");
-    expect(localStorage.getItem(NIGHT_KEY)).toBe("macchiato");
+  it("picks a family per mode and keeps each mode's variant", () => {
+    setTheme("tokyo-night-storm");
+    expect(readAppearance()).toEqual({ mode: "dark", dark: "tokyo-night-storm", light: "tokyo-night-day" });
+    setMode("light");
+    expect(readTheme()).toBe("tokyo-night-day");
+    expect(resolvedTheme()).toBe("light");
+    setMode("dark");
+    expect(readTheme()).toBe("tokyo-night-storm");
+    setFamily(FAMILIES[0]);
+    expect(readTheme()).toBe("macchiato");
+    expect(localStorage.getItem(DARK_KEY)).toBeNull();
+    setTheme("mocha");
+    setFamily(FAMILIES[0]);
+    expect(readTheme()).toBe("mocha");
   });
-  it("keeps personal accent choices within Macchiato", () => {
-    expect(readAccent()).toBe("mauve");
-    setAccent("teal");
-    expect(readAccent()).toBe("teal");
-    adoptAppearance({ theme: "latte", night: "frappe", accent: "peach" });
-    expect([readTheme(), readNight(), readAccent()]).toEqual(["macchiato", "macchiato", "peach"]);
-    adoptAppearance({ theme: "neon", accent: 3 });
-    expect([readTheme(), readAccent()]).toEqual(["macchiato", "peach"]);
+  it("adopts the account's theme and ignores anything unknown", () => {
+    adoptAppearance({ theme: "rose-pine-dawn", dark_theme: "rose-pine-moon" });
+    expect(readAppearance()).toEqual({ mode: "light", dark: "rose-pine-moon", light: "rose-pine-dawn" });
+    adoptAppearance({ theme: "gruvbox-dark" });
+    expect(readAppearance()).toEqual({ mode: "dark", dark: "gruvbox-dark", light: "gruvbox-light" });
+    adoptAppearance({ theme: "system" });
+    expect(readTheme()).toBe("macchiato");
+    adoptAppearance({ theme: 3 });
+    expect(readTheme()).toBe("macchiato");
   });
 });
 

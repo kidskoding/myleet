@@ -208,6 +208,8 @@ and premium, 7 days for `none`), so LeetCode sees at most one request per proble
 | `GET /api/auth/github/callback`     | OAuth callback                                                    |
 | `GET /api/auth/google`              | Redirects to Google (scopes `openid email profile`)               |
 | `GET /api/auth/google/callback`     | OAuth callback                                                    |
+| `GET /api/auth/relay?token=&state=` | Preview only: finishes a GitHub or Google sign-in (see below)     |
+| `GET /api/auth/relay/<token>`       | Production only: hands a Preview the relayed profile, once        |
 | `POST /api/auth/email`              | Body `{"email": "..."}`. Sends a magic link: `202 {"sent": true}` |
 | `GET /api/auth/email/verify?token=` | The link in the email. Single use, expires in 15 minutes          |
 | `POST /api/auth/logout`             | Revokes this session and clears the cookie: `204`                 |
@@ -217,6 +219,16 @@ failed one redirects to `SITE_ORIGIN/?auth_error=<reason>`, where reason is `den
 (declined at the provider), `state` (stale or forged callback), `email` (the provider
 has no verified email), `link` (unknown, used or expired magic link) or `upstream`
 (provider failed).
+
+On a Preview, GitHub and Google sign-in borrow production's registered callback, since
+the providers only accept registered addresses and each Preview has its own. The
+Preview sends the browser to the provider with production's callback and a state that
+names the Preview. Production exchanges the code, keeps the profile in KV for 120
+seconds under a one-time token, and redirects to the Preview's `/api/auth/relay`. The
+Preview checks the state against its own cookie, fetches the profile from production
+once, and signs in against the Preview database. Production only redirects to an
+address of the form `https://<name>-myleet.anirudhkonidala.workers.dev`. Google
+Calendar sync still works on production only.
 
 Accounts link by verified email: signing in with GitHub, Google or a magic link for
 an address that already has an account adds that sign-in method to it. GitHub
@@ -267,10 +279,17 @@ body as `GET /api/me`. Validation:
 - `username`: 3-30 characters of `a-z 0-9 - _`, starting with a letter or digit,
   not a reserved word (`admin`, `api`, `u`, ...). Taken is `409`.
 - `display_name`: up to 60 characters, no control characters; `null` or empty clears.
-- `theme`: `system`, `latte`, `frappe`, `macchiato` or `mocha` (Catppuccin; legacy
-  `light` and `dark` are accepted and read as `latte` and `mocha`). `night_flavor`, the
-  dark flavor `system` uses: `frappe`, `macchiato` or `mocha` (default). `accent`: one
-  of `rosewater flamingo pink mauve red maroon peach yellow green teal sky sapphire blue lavender` (default `mauve`). `editor_keymap`: `standard` or `vim`.
+- `theme`: the theme showing now. `system` (the default, which the web app shows as
+  Catppuccin Macchiato), `latte`, `frappe`, `macchiato`, `mocha`, `gruvbox-dark`,
+  `gruvbox-light`, `solarized-dark`, `solarized-light`, `tokyo-night`, `tokyo-night-storm`,
+  `tokyo-night-moon`, `tokyo-night-day`, `dracula`, `dracula-alucard`, `nord`, `nord-light`,
+  `one-dark`, `one-light`, `rose-pine`, `rose-pine-moon`, `rose-pine-dawn`, `kanagawa-wave`,
+  `kanagawa-dragon`, `kanagawa-lotus`, `everforest-dark`, `everforest-light`, `gruvbox-dark-hard`, `gruvbox-dark-soft`, `gruvbox-light-hard`, `gruvbox-light-soft`, `everforest-dark-hard`, `everforest-dark-soft`, `everforest-light-hard`, `everforest-light-soft`, `github-dark`, `github-dark-dimmed`, `github-light`, `ayu-dark`, `ayu-mirage`, `ayu-light`, `nightfox`, `duskfox`, `nordfox`, `terafox`, `carbonfox`, `dayfox`, `dawnfox`, `material-oceanic`, `material-darker`, `material-palenight`, `material-deep-ocean`, `material-lighter`, `flexoki-dark`, `flexoki-light`, `night-owl` `light-owl`, `dracula-soft`, `one-dark-darker`, `github-dark-high-contrast`, `github-dark-colorblind`, `github-dark-tritanopia`, `github-light-high-contrast`, `github-light-colorblind` or `github-light-tritanopia`. Legacy
+  `light` and `dark` are accepted and read as `latte` and `mocha`. `dark_theme` and
+  `light_theme` (same values, absent until set) are the variants the dark and light modes
+  remember; the mode is whichever one `theme` is. `night_flavor` (`frappe`, `macchiato` or `mocha`) and `accent`
+  (one of `rosewater flamingo pink mauve red maroon peach yellow green teal sky sapphire blue lavender`,
+  default `mauve`) are still stored, but the web app no longer changes them. `editor_keymap`: `standard` or `vim`.
   `editor_font_size`: 10-28. `new_per_day`: 0-20. `interview_date`: `YYYY-MM-DD`.
   `target_companies`: up to 40 company slugs (a playlist id without its `NNN_` prefix,
   so `a-z 0-9 - _`).

@@ -11,6 +11,7 @@ pub mod magic;
 pub mod moved;
 pub mod oauth;
 pub mod push;
+pub mod relay;
 pub mod reports;
 pub mod session;
 pub mod statement;

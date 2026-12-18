@@ -2,7 +2,7 @@
 import "@fontsource-variable/jetbrains-mono/index.css";
 import Icon from "../components/Icon.astro";
 import Base from "../layouts/Base.astro";
-import { ACCENT_NAMES, ACCENTS, FLAVOR_NAMES, SITE_FLAVOR } from "../lib/flavors";
+import { FAMILIES, VARIANT_NAMES, flavorTokens, type Flavor } from "../lib/flavors";
 import { LANG_ORDER, LANGS } from "../lib/langs";
 import { ROUTES } from "../lib/routes";
 
@@ -75,19 +75,36 @@ const account = [
         <section class="grp" aria-labelledby="appearance">
           <h2 id="appearance">Appearance</h2>
           <div class="panel">
-            <div class="row"><div><div class="lbl">Catppuccin {FLAVOR_NAMES[SITE_FLAVOR]}</div><div class="desc">Dark theme with your choice of accent color</div></div></div>
+            <div class="row">
+              <div><div class="lbl" id="mode-l">Mode</div><div class="desc">Each theme has a light and a dark version, and each mode keeps its own</div></div>
+              <div class="ctl">
+                <div class="seg seg-radio" role="radiogroup" aria-labelledby="mode-l">
+                  <label><input type="radio" name="mode" value="light" />Light</label>
+                  <label><input type="radio" name="mode" value="dark" />Dark</label>
+                </div>
+              </div>
+            </div>
             <div class="row stack">
-              <div><div class="lbl" id="ac-l">Accent <b data-accent-name>Mauve</b></div><div class="desc">Buttons, links, focus, your current level and the heatmap. Tags keep their own colors</div></div>
+              <div><div class="lbl" id="th-l">Theme <b class="th-name" data-theme-name>Catppuccin Macchiato</b></div><div class="desc">Catppuccin is the default. Pick a theme and the whole site follows, with that theme's own accent color</div></div>
               <div>
-                <div class="accents" role="radiogroup" aria-labelledby="ac-l">
-                  {ACCENTS.map((a) => (
-                    <label title={ACCENT_NAMES[a]} data-accent-dot={a}>
-                      <input type="radio" name="accent" value={a} aria-label={ACCENT_NAMES[a]} />
-                      <span class="dot" style={`--r: var(--ctp-${a})`}><Icon name="check" /></span>
+                <div class="flavors" role="radiogroup" aria-labelledby="th-l">
+                  {FAMILIES.map((fam) => (
+                    <label>
+                      <input type="radio" name="family" value={fam.id} />
+                      {([fam.dark[0], fam.light[0]] as Flavor[]).map((f, i) => {
+                        const t = flavorTokens(f);
+                        return <span class={`sw ${i ? "sw-light" : "sw-dark"}`} style={`--m: ${t.ground}; --b: ${t.surface}; --t: ${t.ink}; --a: ${t["accent-fill"]}; --o: ${t["on-accent"]}`} aria-hidden="true"><span></span><span><i></i><i></i><i></i></span><b class="tick"><Icon name="check" /></b></span>;
+                      })}
+                      <span>{fam.name}</span>
                     </label>
                   ))}
                 </div>
-                <p class="ac-note" data-accent-note>Pick the color for buttons, links and your practice progress</p>
+                <div class="variants" data-variants>
+                  <span class="lbl" id="var-l">Variant</span>
+                  <div class="seg seg-radio" role="radiogroup" aria-labelledby="var-l">
+                    {FAMILIES.flatMap((fam) => [...fam.dark, ...fam.light].map((f) => <label data-family={fam.id}><input type="radio" name="variant" value={f} />{VARIANT_NAMES[f as Flavor]}</label>))}
+                  </div>
+                </div>
                 <div class="ac-preview" aria-hidden="true"><span class="btn btn-primary btn-sm">Start</span><span class="ac-link">Edit plan</span><span class="tag tag-new">New topic</span></div>
               </div>
             </div>
@@ -103,7 +120,7 @@ const account = [
               <div><div class="lbl" id="rm-l">Reduce motion</div><div class="desc">Off follows your system setting. On also stops the level-up animation and the highlight after a pass</div></div>
               <div class="ctl"><label class="switch"><input type="checkbox" data-pref="reduceMotion" aria-labelledby="rm-l" /></label></div>
             </div>
-            <p class="credit">Colors are <a href="https://catppuccin.com" rel="noopener">Catppuccin</a>, MIT licensed</p>
+            <p class="credit">The default colors are <a href="https://catppuccin.com" rel="noopener">Catppuccin</a>, MIT licensed. The other themes follow their published palettes</p>
           </div>
         </section>
 
@@ -296,47 +313,40 @@ const account = [
   .settings .avatar-lg { width: 44px; height: 44px; font-size: var(--text-sm); background: var(--accent-soft); color: var(--accent); }
   .settings .row.stack { grid-template-columns: 1fr; }
   .settings .row .lbl b { font-weight: 600; color: var(--ink-2); }
+  .settings .row .lbl .th-name { margin-left: var(--space-2); padding-left: var(--space-2); border-left: 1px solid var(--line-strong); font-weight: 500; }
   /* Flavor cards: each swatch is drawn from that flavor's own palette, whatever flavor is showing. */
-  .settings .flavors { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); }
+  .settings .flavors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
   .settings .flavors label { position: relative; display: grid; gap: 6px; padding: 6px 6px var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); font-size: var(--text-xs); font-weight: 600; cursor: pointer; text-align: center; transition: border-color var(--dur-fast) var(--ease-out); }
   .settings .flavors label:hover { border-color: var(--ink-3); }
   .settings .flavors label:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
   .settings .flavors label:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .settings .flavors input, .settings .accents input, .settings .seg-radio input { position: absolute; opacity: 0; pointer-events: none; }
-  .settings .flavors small { display: block; font-weight: 500; color: var(--ink-3); font-size: var(--text-2xs); }
-  .settings .sw { height: 52px; border-radius: 4px; display: grid; grid-template-columns: 34% 1fr; overflow: hidden; outline: 1px solid var(--line-strong); outline-offset: -1px; }
+  .settings .flavors input, .settings .seg-radio input { position: absolute; opacity: 0; pointer-events: none; }
+  .settings .sw { position: relative; height: 52px; border-radius: 4px; display: grid; grid-template-columns: 34% 1fr; overflow: hidden; outline: 1px solid var(--line-strong); outline-offset: -1px; }
   .settings .sw > span:first-child { background: var(--m); }
-  .settings .sw > span:last-child { background: var(--b); display: grid; align-content: center; gap: 5px; padding: 0 8px; }
+  .settings .sw .tick { position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; border-radius: 50%; display: none; place-items: center; background: var(--a); color: var(--o); }
+  .settings .sw .tick .icon { width: 12px; height: 12px; }
+  .settings .flavors label:has(input:checked) .tick { display: grid; }
+  .settings .sw > span:nth-child(2) { background: var(--b); display: grid; align-content: center; gap: 5px; padding: 0 8px; }
   .settings .sw i { display: block; height: 4px; border-radius: 2px; background: var(--t); width: 80%; }
   .settings .sw i:nth-child(2) { width: 55%; background: var(--a); }
   .settings .sw i:nth-child(3) { width: 65%; opacity: 0.5; }
-  .settings .sw.sys { grid-template-columns: 1fr 1fr; }
-  .settings .sw.sys > span:first-child { background: var(--ctp-latte-base); }
-  .settings .sw.sys > span:last-child { background: var(--ctp-base); }
   .settings .seg-radio label { position: relative; display: grid; place-items: center; height: 28px; padding: 0 var(--space-3); font-size: var(--text-xs); font-weight: 600; color: var(--ink-2); border-radius: 4px; cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
   .settings .seg-radio label:hover { color: var(--ink); }
   .settings .seg-radio label:has(input:checked) { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
   .settings .seg-radio label:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
-  @media (pointer: coarse) { .settings .seg-radio label { height: 40px; } }
-  /* Accent dots: the outer ring is the palette colour (the name people know), the centre is the fill this
-     flavor actually applies, so in Latte a pale accent shows its deeper button colour before you pick it. */
-  .settings .accents { display: grid; grid-template-columns: repeat(7, 36px); gap: var(--space-2) var(--space-3); }
-  .settings .accents label { position: relative; width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer; border-radius: 50%; }
-  .settings .accents .dot { width: 28px; height: 28px; border-radius: 50%; background: var(--f, var(--r)); box-shadow: inset 0 0 0 6px var(--r), inset 0 0 0 7px color-mix(in srgb, var(--ink) 14%, transparent); display: grid; place-items: center; color: var(--o, var(--on-accent)); transition: transform var(--dur-press) var(--ease-out); }
-  .settings .accents label:active .dot { transform: scale(0.94); }
-  .settings .accents label:has(input:checked) { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--f, var(--r)); }
-  .settings .accents label:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 4px; }
-  .settings .accents .icon { width: 16px; height: 16px; opacity: 0; }
-  .settings .accents label:has(input:checked) .icon { opacity: 1; }
-  .settings .ac-note { font-size: var(--text-xs); color: var(--ink-3); margin-top: var(--space-3); max-width: 60ch; }
+  @media (pointer: coarse) { .settings .seg-radio label { height: 44px; } }
+  :root[data-theme="light"] .settings .sw-dark, :root:not([data-theme="light"]) .settings .sw-light { display: none; }
+  .settings .variants { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-4); }
+  /* Hidden but still taking its height, so the preview below doesn't jump between families. */
+  .settings .variants[hidden] { display: flex; visibility: hidden; }
+  .settings .variants label[hidden] { display: none; }
+  .settings .variants .seg { flex-wrap: wrap; max-width: 100%; }
   .settings .ac-preview { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; margin-top: var(--space-4); }
   .settings .ac-link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; font-size: var(--text-sm); }
   .settings .credit { padding: var(--space-3) 0 var(--space-4); border-top: 1px solid var(--line); font-size: var(--text-xs); color: var(--ink-3); }
   .settings .credit a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
   @media (max-width: 760px) {
-    .settings .flavors { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .settings .accents { grid-template-columns: repeat(7, minmax(0, 44px)); gap: var(--space-1) 0; justify-content: space-between; }
-    .settings .accents label { width: 100%; height: 44px; }
+    .settings .flavors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   .settings .codeprev { margin-top: var(--space-2); font-family: var(--font-code); line-height: 1.6; background: var(--code-bg); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); white-space: pre; overflow-x: auto; font-size: 14px; }
   .settings .codeprev.no-lig { font-variant-ligatures: none; }

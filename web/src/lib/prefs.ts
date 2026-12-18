@@ -1,12 +1,12 @@
 // Device preferences and the learner's plan. Local-first (localStorage); the account
 // copy is pushed by lib/account.ts when signed in. Theme lives under its own key so the
 // blocking head script can read it before first paint.
-import { DEFAULT_ACCENT, SITE_FLAVOR, flavorTokens, isAccent, type Accent, type Flavor, type NightFlavor } from "./flavors";
+import { SITE_FLAVOR, SITE_LIGHT, familyOf, flavorTokens, isFlavor, isLight, type DarkFlavor, type Family, type Flavor, type LightFlavor, type Mode } from "./flavors";
 import type { Lang } from "./langs";
 import { localDay } from "./streak";
 import type { Availability, BusyBlock, Difficulty, Interview, PlanMove, PlanSettings } from "./types";
 
-export type ThemePref = "system" | Flavor;
+export type ThemePref = Flavor;
 export type Goal = "internship" | "coop" | "newgrad";
 /** What the learner is working toward; any mix. Decides which onboarding questions follow. */
 export type Aim = "interview" | "companies" | "topics" | "sharp";
@@ -86,9 +86,9 @@ export interface Prefs {
   plan: Plan;
 }
 
-export const THEME_KEY = "myleet-theme";
-export const NIGHT_KEY = "myleet-night";
-export const ACCENT_KEY = "myleet-accent";
+export const MODE_KEY = "myleet-mode";
+export const DARK_KEY = "myleet-dark";
+export const LIGHT_KEY = "myleet-light";
 const PREFS_KEY = "myleet-prefs";
 
 export const DEFAULT_PREFS: Prefs = {
@@ -264,70 +264,84 @@ function write(key: string, value: string | null): void {
   }
 }
 
-export function readTheme(): ThemePref { return SITE_FLAVOR; }
-
-export function readNight(): NightFlavor { return SITE_FLAVOR; }
-
-export function readAccent(): Accent {
-  const v = storage()?.getItem(ACCENT_KEY);
-  return isAccent(v) ? v : DEFAULT_ACCENT;
+/** Light or dark mode, and the variant picked for each; anything unknown falls back to Macchiato and Latte. */
+export interface Appearance {
+  mode: Mode;
+  dark: DarkFlavor;
+  light: LightFlavor;
 }
 
-export function resolvedFlavor(_pref: ThemePref = readTheme(), _night: NightFlavor = readNight()): Flavor {
-  return SITE_FLAVOR;
+export function readAppearance(): Appearance {
+  const s = storage();
+  const d = s?.getItem(DARK_KEY);
+  const l = s?.getItem(LIGHT_KEY);
+  return {
+    mode: s?.getItem(MODE_KEY) === "light" ? "light" : "dark",
+    dark: isFlavor(d) && !isLight(d) ? d : SITE_FLAVOR,
+    light: isFlavor(l) && isLight(l) ? l : SITE_LIGHT,
+  };
 }
 
-/** Only the scheme, for callers that don't care which dark flavor. */
-export function resolvedTheme(pref: ThemePref = readTheme()): "light" | "dark" {
-  return resolvedFlavor(pref) === "latte" ? "light" : "dark";
+/** The theme showing now. */
+export function readTheme(): Flavor {
+  const a = readAppearance();
+  return a.mode === "light" ? a.light : a.dark;
 }
 
-function changed(): void {
+/** Only the scheme, for callers that don't care which theme. */
+export function resolvedTheme(pref: Flavor = readTheme()): Mode {
+  return isLight(pref) ? "light" : "dark";
+}
+
+function saveAppearance(a: Appearance, announce: boolean): void {
+  write(MODE_KEY, a.mode === "light" ? "light" : null);
+  write(DARK_KEY, a.dark === SITE_FLAVOR ? null : a.dark);
+  write(LIGHT_KEY, a.light === SITE_LIGHT ? null : a.light);
   applyTheme(readTheme(), true);
-  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("myleet:theme", { detail: readTheme() }));
+  if (announce && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("myleet:theme", { detail: readTheme() }));
 }
 
-/** Writes the choice and applies it with the 240 ms theme ease. */
-export function setTheme(_pref: ThemePref): void {
-  write(THEME_KEY, SITE_FLAVOR);
-  changed();
+/** Shows `f` and switches to its mode. The other mode follows to the same family, keeping its variant if it is already there. */
+export function setTheme(f: Flavor): void {
+  const a = readAppearance();
+  const fam = familyOf(f);
+  if (isLight(f)) saveAppearance({ mode: "light", light: f, dark: familyOf(a.dark) === fam ? a.dark : fam.dark[0] }, true);
+  else saveAppearance({ mode: "dark", dark: f, light: familyOf(a.light) === fam ? a.light : fam.light[0] }, true);
 }
 
-export function setNight(_night: NightFlavor): void {
-  write(NIGHT_KEY, SITE_FLAVOR);
-  changed();
+/** Switches family in the current mode, keeping the variant if this family is already showing. */
+export function setFamily(fam: Family): void {
+  const now = readTheme();
+  if (familyOf(now) !== fam) setTheme(isLight(now) ? fam.light[0] : fam.dark[0]);
 }
 
-export function setAccent(accent: Accent): void {
-  write(ACCENT_KEY, accent === DEFAULT_ACCENT ? null : accent);
-  changed();
+export function setMode(mode: Mode): void {
+  saveAppearance({ ...readAppearance(), mode }, true);
 }
 
-/** Theme, night flavor and accent at once (the account's copy), without the sync event. */
-export function adoptAppearance(a: { theme?: unknown; night?: unknown; accent?: unknown }): void {
-  write(THEME_KEY, SITE_FLAVOR);
-  write(NIGHT_KEY, SITE_FLAVOR);
-  if (isAccent(a.accent)) write(ACCENT_KEY, a.accent === DEFAULT_ACCENT ? null : a.accent);
-  applyTheme(readTheme(), true);
+/** The account's copy, without the sync event. `theme` is the one showing; an unknown or `system` theme is the default. */
+export function adoptAppearance(a: { theme?: unknown; dark_theme?: unknown; light_theme?: unknown }): void {
+  const t = isFlavor(a.theme) ? a.theme : SITE_FLAVOR;
+  const light = isLight(t);
+  saveAppearance(
+    {
+      mode: light ? "light" : "dark",
+      dark: isFlavor(a.dark_theme) && !isLight(a.dark_theme) ? a.dark_theme : light ? familyOf(t).dark[0] : t,
+      light: isFlavor(a.light_theme) && isLight(a.light_theme) ? a.light_theme : light ? t : familyOf(t).light[0],
+    },
+    false,
+  );
 }
 
-export function applyTheme(pref: ThemePref = readTheme(), ease = false): void {
+export function applyTheme(pref: Flavor = readTheme(), ease = false): void {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
   if (ease) root.classList.add("theme-transition");
-  const f = resolvedFlavor(pref);
-  root.dataset.flavor = f;
-  root.dataset.accent = readAccent();
-  root.dataset.theme = f === "latte" ? "light" : "dark";
-  const ground = flavorTokens(f).ground ?? "";
+  root.dataset.flavor = pref;
+  root.dataset.theme = resolvedTheme(pref);
+  const ground = flavorTokens(pref).ground ?? "";
   for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) meta.content = ground;
   if (ease) setTimeout(() => root.classList.remove("theme-transition"), 300);
-}
-
-/** Legacy theme shortcuts keep the site palette consistent. */
-export function toggleTheme(): Flavor {
-  setTheme(SITE_FLAVOR);
-  return SITE_FLAVOR;
 }
 
 /** Sets data-font and data-read-font; the head script in lib/flavors.ts does the same before first paint. */
