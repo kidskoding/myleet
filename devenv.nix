@@ -1,4 +1,6 @@
-{pkgs, ...}: {
+{pkgs, inputs, ...}: let
+  unstable = import inputs.nixpkgs-unstable {inherit (pkgs.stdenv) system;};
+in {
   languages.rust = {
     enable = true;
     toolchainFile = ./rust-toolchain.toml;
@@ -26,10 +28,10 @@
     rusty-man
     trunk
     wasm-pack
+    
+    # must match the worker crate version in worker/Cargo.lock
+    unstable.worker-build
 
-    # cargo install worker-build (must match the worker crate version) needs these
-    openssl
-    pkg-config
     git
     just
     
