@@ -2,9 +2,11 @@
 
 ## Goal
 
-A teaching-first DSA curriculum for SWE internship, co-op, and new-grad interviews targeting Meta, Amazon, Microsoft, Apple, Google, Airbnb, Bloomberg, Coinbase, Palantir, Slack/Salesforce, TikTok/ByteDance, Oracle, NVIDIA, Snowflake, Databricks, Capital One, IBM, OpenAI, ServiceNow, Uber, and analogous FAANG+ companies.
+myleet is personalized preparation for LeetCode and data structures and algorithms, for anyone practicing them, whether or not they have an interview booked. Each learner's plan adapts to their strengths and weaknesses through a skill model fed by the diagnostic, their solves and their LeetCode history. Learners can shape it further with upcoming interviews, dream companies they want to crack, topics they want to focus on, or a no-deadline routine for staying sharp. Interviews are one reason to practice, never a requirement, so copy should never assume the reader has one.
 
-The repo should teach concepts deeply inside numbered module folders, provide from-scratch implementations/templates, and give guided practice that builds toward timed mixed interview performance.
+Company practice sets cover Meta, Amazon, Microsoft, Apple, Google, Airbnb, Bloomberg, Coinbase, Palantir, Slack/Salesforce, TikTok/ByteDance, Oracle, NVIDIA, Snowflake, Databricks, Capital One, IBM, OpenAI, ServiceNow, Uber and similar companies.
+
+The repo teaches concepts in depth inside numbered module folders, provides from-scratch implementations and templates, and gives guided practice that builds toward timed, mixed problem solving.
 
 ______________________________________________________________________
 
