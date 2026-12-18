@@ -36,6 +36,7 @@
 .stp .stp-line { display: grid; grid-template-columns: 3.25ch 1fr; gap: var(--space-3); padding-right: var(--space-4); transition: background-color var(--dur-fast) var(--ease-out); }
 .stp .stp-gut { position: relative; text-align: right; color: var(--code-gutter); user-select: none; font-variant-numeric: tabular-nums; }
 .stp .stp-src { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 4ch; text-indent: -4ch; }
+.stp .stp-op { white-space: nowrap; }
 .stp .stp-line.ran { background: color-mix(in srgb, var(--ctp-overlay0) 10%, transparent); }
 .stp .stp-line.ran .stp-gut { color: var(--ink-2); }
 .stp .stp-line.next { background: var(--code-active-line); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) 25%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--accent) 25%, transparent); }
