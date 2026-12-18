@@ -312,14 +312,16 @@ fn pick(
 
 fn reason(c: &Catalog, d: &Drill, p: &Problem, g: Group, steer: Option<&HabitStat>) -> String {
     let what = match g {
-        Group::Missed => "Your last try at this one wasn't clean".to_string(),
+        Group::Missed => {
+            "Your last try at this one wasn't clean, so here's another shot at it".to_string()
+        }
         Group::Fresh => "You haven't tried this one yet".to_string(),
-        Group::Passed => "You passed this one before, so it checks the idea held".to_string(),
+        Group::Passed => "You passed this one before, so it checks that the idea stuck".to_string(),
     };
     let last = d.steps.last();
     if last.is_some_and(|l| l.problem == p.order && !l.clean) {
         return format!(
-            "This is another try at {}, since the last one wasn't clean",
+            "Let's take another try at {}, since the last one wasn't clean",
             p.title
         );
     }
@@ -337,11 +339,13 @@ fn reason(c: &Catalog, d: &Drill, p: &Problem, g: Group, steer: Option<&HabitSta
                     prev.title
                 )
             }
-            (true, _) => format!("Your clean pass on {} counts toward the streak", prev.title),
+            (true, _) => format!("Your clean pass on {} adds to the streak", prev.title),
             (false, std::cmp::Ordering::Less) => {
-                format!("This one is a step easier because {slip}")
+                format!("This one is a step easier because {slip}, so you can rebuild from there")
             }
-            (false, _) => format!("The streak starts over because {slip}"),
+            (false, _) => format!(
+                "The streak starts over because {slip}, and it builds back one clean pass at a time"
+            ),
         }
     });
     let base = match after {
@@ -496,7 +500,10 @@ mod tests {
         assert_eq!(next_id(&c, &d), "e-two");
         let n = d.next.unwrap();
         assert_eq!(n.mode, mode::DRILL);
-        assert_eq!(n.reason, "Your last try at this one wasn't clean");
+        assert_eq!(
+            n.reason,
+            "Your last try at this one wasn't clean, so here's another shot at it"
+        );
     }
 
     #[test]
@@ -522,7 +529,7 @@ mod tests {
         assert_eq!(next_id(&c, &d), "e-two");
         assert_eq!(
             d.next.as_ref().unwrap().reason,
-            "This one is a step easier because you missed P Two. You haven't tried this one yet"
+            "This one is a step easier because you missed P Two, so you can rebuild from there. You haven't tried this one yet"
         );
         assert_eq!(d.next.as_ref().unwrap().note, None);
     }
@@ -605,7 +612,7 @@ mod tests {
         assert_eq!(c.problems()[n.problem].id, "p-three");
         assert_eq!(
             n.reason,
-            "This is another try at P Three, since the last one wasn't clean"
+            "Let's take another try at P Three, since the last one wasn't clean"
         );
     }
 

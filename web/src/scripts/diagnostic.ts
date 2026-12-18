@@ -135,7 +135,7 @@ function statementBody(id: string): SafeHtml {
   const url = cat?.byId.get(id)?.url;
   if (s === undefined || s === null) return html`<div class="skel" style="height:18px;width:92%"></div><div class="skel" style="height:18px;width:70%;margin-top:8px"></div>`;
   if (s) return raw(s);
-  return html`<p>The statement didn't load here</p>${url ? html`<a class="btn btn-secondary btn-sm" href="${url}" target="_blank" rel="noopener">${raw(brandIcon("leetcode", 16))}Read it on LeetCode${icon("external-link")}</a>` : ""}`;
+  return html`<p>The problem statement didn't load here, but you can read it on LeetCode</p>${url ? html`<a class="btn btn-secondary btn-sm" href="${url}" target="_blank" rel="noopener">${raw(brandIcon("leetcode", 16))}Read it on LeetCode${icon("external-link")}</a>` : ""}`;
 }
 
 /** The whole run as one bar: the warm-up questions, then the problems, the last of which only comes after a clean pass. */
@@ -154,12 +154,12 @@ function steps(text: string, answered: number, coded: number, stop: boolean, may
 function intro(): SafeHtml {
   return html`<section class="q gate" aria-labelledby="d-h" style="margin-top:var(--space-4)">
     <h1 id="d-h" tabindex="-1">Find your level</h1>
-    <p class="lede">You'll answer ${QUESTIONS} quick warm-up questions, then code two or three real interview problems. It takes about 15 minutes, and you <strong>don't need an account</strong></p>
+    <p class="lede">Let's see what you already know. You'll answer ${QUESTIONS} quick warm-up questions, then code two or three real interview problems. It takes about 15 minutes, and you <strong>don't need an account</strong></p>
     <div data-target-slot></div>
     ${gateSteps([
-      [`${QUESTIONS} quick warm-up questions`, "Each one shows a real problem and asks which pattern fits. Your answers only pick which problems you get"],
+      [`${QUESTIONS} quick warm-up questions`, "Each one shows a real problem and asks which pattern fits. There's no penalty for guessing, since your answers only pick which problems you get next"],
       ["Then two or three real problems", "You code them in the editor and run the tests, the way you would in an interview. This is what sets your starting point"],
-      ["Your starting point", "None of it goes on your review schedule. It only decides what you study first"],
+      ["Your starting point", "Nothing here counts against you or goes on your review schedule. It only decides what you study first"],
     ])}
     <div class="gate-actions"><button class="btn btn-primary btn-lg" type="button" data-start>Start ${kbd("enter")}</button><a class="link" href="${ROUTES.howItWorks}">How myleet works</a></div>
   </section>`;
@@ -183,7 +183,7 @@ function questionView(s: DiagnosticState, q: Question, i: number): SafeHtml {
 
 const GRADE_TAG: Record<Grade, SafeHtml> = {
   clean: tag("pass", "Clean pass"),
-  hinted: tag("progress", "Passed with help or over time"),
+  hinted: tag("progress", "Passed with help or extra time"),
   failed: tag("fail", "Missed"),
   skipped: tag("outline", "Not yet", { dot: false }),
 };
@@ -203,7 +203,7 @@ function codingView(s: DiagnosticState, grades: (Grade | null)[]): SafeHtml {
   return html`${steps(`Problem ${Math.min(done + 1, s.coding.length)} of up to ${CODING_MAX}`, qs.length, done, true, s.coding.length < CODING_MAX ? 1 : 0)}
     <section class="q" aria-labelledby="dc-h">
       <h1 id="dc-h" tabindex="-1">${done ? "Next problem" : "Now a real problem"}</h1>
-      <p class="sub">${lead(s, nowIdx)}. Solve it as you would in an interview, with the timer on and no notes. Submit when you're done, or choose <strong>I don't know this yet</strong> in the editor</p>
+      <p class="sub">${lead(s, nowIdx)}. Solve it the way you would in an interview, with the timer on and no notes. Submit when you're done, or choose <strong>I don't know this yet</strong> in the editor if it's new to you</p>
       <ol class="warm">${s.coding.map((c, i) => {
         const g = grades[i];
         const p = cat?.byId.get(c.problem);
@@ -249,7 +249,7 @@ function resultsView(t: TrainerApi, events: string): SafeHtml {
       <div class="mesh" aria-hidden="true" style="--mesh-1: var(--pass-solid); --mesh-2: var(--due-solid); --mesh-3: var(--ctp-accent); --mesh-a: ${pool(strong)}; --mesh-b: ${pool(shaky)}; --mesh-c: ${pool(start)}"></div>
       <div class="dres-sum">
         <h1 id="dr-h" tabindex="-1">Your starting point</h1>
-        <p class="sub">${summaryLine(items.flatMap((i) => (fmap[i.problem] ? [fmap[i.problem] as Finding] : [])))}${items.some((i) => fmap[i.problem]) ? ". " : ""}${counts}.${spotted ? " Spotted means you named the pattern but haven't coded it yet." : ""} None of this goes on your review schedule. It only sets what you study first</p>
+        <p class="sub">${summaryLine(items.flatMap((i) => (fmap[i.problem] ? [fmap[i.problem] as Finding] : [])))}${items.some((i) => fmap[i.problem]) ? ". " : ""}${counts}.${spotted ? " Spotted means you named the pattern but haven't coded it yet." : ""} None of this goes on your review schedule. It only sets where we start</p>
         <div class="split" role="img" aria-label="${counts}">${split.map(([k, n]) => html`<span class="${k}" style="flex:${n}"></span>`)}</div>
         <ul class="split-key">${split.map(([k, n, name]) => html`<li class="${k}"><span class="num">${n}</span>${name}</li>`)}</ul>
       </div>
@@ -258,7 +258,7 @@ function resultsView(t: TrainerApi, events: string): SafeHtml {
       <h2 class="sec" id="dr-topics">By topic</h2>
       <ul class="topics">${items.map((it, i) => {
         const f = fmap[it.problem];
-        const how = f ? findingText(f, label(it.topic)) : ({ skipped: `you chose "I don't know this yet"`, failed: "missed", hinted: "right, but slow or with help", spotted: "spotted the pattern right away", clean: "" }[it.outcome] ?? "");
+        const how = f ? findingText(f, label(it.topic)) : ({ skipped: `you chose "I don't know this yet"`, failed: "missed", hinted: "solved with help or extra time", spotted: "spotted the pattern right away", clean: "" }[it.outcome] ?? "");
         const mi = c.catalog.modules.findIndex((m) => m.id === topicOf(it.topic)?.module);
         // A topic to work on links straight to the note that teaches it.
         const meta = cat?.byId.get(it.problem);
@@ -270,13 +270,13 @@ function resultsView(t: TrainerApi, events: string): SafeHtml {
     <section class="dres-sec start-at" aria-labelledby="dr-week">
       <h2 class="sec" id="dr-week">${lead.heading}</h2>
       <p>${lead.body}${rec ? html`. <a class="link" href="${moduleHref(rec)}">Read its notes</a>` : ""}</p>
-      ${week ? html`<p>Your first week has ${plural(week.problems, "problem")}, planned around ${plural(readPrefs().plan.dailyMinutes ?? 60, "minute")} a day. You can change the time after you sign up. Each new pattern opens with a note that teaches it, so you never have to solve one cold</p><div class="tech">${week.techniques.slice(0, 5).map((x) => tag("new", sentenceCase(x)))}</div>` : ""}
+      ${week ? html`<p>Your first week has ${plural(week.problems, "problem")}, planned around ${plural(readPrefs().plan.dailyMinutes ?? 60, "minute")} a day. You can change the time after you sign up. Each new pattern starts with a note that teaches it, so you'll never face one cold</p><div class="tech">${week.techniques.slice(0, 5).map((x) => tag("new", sentenceCase(x)))}</div>` : ""}
       ${firstNew.length ? html`<ol>${firstNew.map((x) => html`<li>${x.title}</li>`)}</ol>` : ""}
     </section>
     <div class="next"><button class="btn btn-secondary" type="button" data-retake>${icon("rotate-ccw")}Take it again</button>${me ? html`<a class="link" href="${ROUTES.skills}">See it on Skills</a>` : ""}</div>
     <aside class="l2 save" aria-labelledby="dr-save">
         <h2 id="dr-save">${me ? "Your plan is ready" : "Save this plan"}</h2>
-        <p>${me ? "It starts with the patterns you missed" : "A free account keeps this plan and your progress on every device"}</p>
+        <p>${me ? "It starts with the patterns that need the most work, so your practice counts from day one" : "A free account keeps this plan and your progress on every device"}</p>
         ${cta}
         ${me ? "" : html`<p class="fine">Until then, your answers stay in this browser</p>`}
       </aside>
@@ -426,7 +426,7 @@ async function init(): Promise<void> {
   } catch {
     render(
       el,
-      html`<div class="panel state-note" role="alert"><h2>Couldn't load the problems</h2><p>The diagnostic needs the problem list once. Check your connection and try again.</p><div class="actions"><button class="btn btn-primary" type="button" onclick="location.reload()">Try again</button></div></div>`,
+      html`<div class="panel state-note" role="alert"><h2>We couldn't load the problems</h2><p>The diagnostic needs to download the problem list once. Check your connection and try again</p><div class="actions"><button class="btn btn-primary" type="button" onclick="location.reload()">Try again</button></div></div>`,
     );
     return;
   }

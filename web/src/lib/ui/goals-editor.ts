@@ -51,7 +51,7 @@ export function planPatch(g: Partial<Goals>): Partial<Prefs["plan"]> {
 
 const SECTIONS: { aim: Aim | "time"; title: string; desc: string }[] = [
   { aim: "interview", title: "Interviews", desc: "Give each one a date and, if you know it, the company. In the 3 weeks before it, your new problems come from that company's list" },
-  { aim: "companies", title: "Dream companies", desc: "The plan works through their practice sets. Curated sets, not actual interview questions" },
+  { aim: "companies", title: "Dream companies", desc: "The plan works through their practice sets. These are curated sets, not actual interview questions" },
   { aim: "topics", title: "Focus topics", desc: "These get extra time, and the rest still gets covered" },
   { aim: "time", title: "Time per day", desc: "How much of your practice hours the plan fills each day. Reviews come first, then new problems if there's time" },
   { aim: "sharp", title: "Just staying sharp", desc: "A steady routine of new patterns and reviews, with no deadline" },

@@ -126,10 +126,10 @@ export function stepFor(c: Catalog, t: Topic, level: Level, diagProblem: string,
       ? [harder, "Try a harder one to see how far the pattern goes"]
       : level === "spotted"
         ? ["medium", "You named the pattern, so code one to show you can build it"]
-        : ["easy", "Start with an easy one to make the pattern steady"];
+        : ["easy", "Start with an easy one so the pattern feels steady"];
   const p = untried(c, t, want, skip);
   if (!p) return null;
-  return problemStep(p, p.difficulty === want ? reason : "One you haven't tried yet, to keep building the pattern", null);
+  return problemStep(p, p.difficulty === want ? reason : "You haven't tried this one yet, and it keeps building the pattern", null);
 }
 
 /**

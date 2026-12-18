@@ -144,7 +144,7 @@ function applyIndexFilter(): void {
     if (!any)
       render(
         empty,
-        html`<h2>No set for “${query.trim()}”</h2><p>There is no practice set with that name yet. Try a similar company or continue with the core topics in Learn</p><div class="actions"><button class="btn btn-secondary" type="button" data-clear-find>Clear search</button></div>`,
+        html`<h2>No set for “${query.trim()}”</h2><p>We don't have a practice set with that name yet. Try a similar company, or keep building the core topics in Learn</p><div class="actions"><button class="btn btn-secondary" type="button" data-clear-find>Clear search</button></div>`,
       );
   }
 }
@@ -214,7 +214,7 @@ function renderReadiness(c: Ctx, p: Playlist): void {
       <p class="f">${
         all
           ? `Every problem in this set is ready. Keep it sharp with a ${p.title} mock`
-          : `Ready means mastered or leveling up with a clean last pass${pace !== null && date && left !== null ? `. ${plural(left, "day")} to ${shortDate(date)}: about ${plural(pace, `${p.title} problem`)} a day gets the whole set ready` : ""}`
+          : `Ready means mastered or leveling up with a clean last pass${pace !== null && date && left !== null ? `. You have ${plural(left, "day")} until ${shortDate(date)}, and about ${plural(pace, `${p.title} problem`)} a day gets the whole set ready` : ""}`
       }</p>`,
   );
 }
@@ -229,7 +229,7 @@ function renderLeans(c: Ctx, p: Playlist): void {
   render(
     $("[data-leans]"),
     html`<h2 id="ln">Your ${p.title} focus</h2>
-      <p class="text-small text-muted">Your plan takes these in order: what you need most first, weighted by how much ${p.title} uses each one. Pick one to filter the problems</p>
+      <p class="text-small text-muted">Your plan takes these in order, starting with what you need most and weighting each by how much ${p.title} uses it. Pick one to filter the problems</p>
       <ol>${l.slice(0, 5).map(row)}</ol>
       ${l.length > 5 ? html`<details><summary class="link">Show all ${l.length} techniques</summary><ol>${l.slice(5).map(row)}</ol></details>` : ""}`,
   );
@@ -258,7 +258,7 @@ function renderInPlan(c: Ctx, p: Playlist): void {
   try {
     plan = c.t.plan(c.events, planSettings());
   } catch {
-    render(el, html`<h2 id="ip">In your plan</h2><p class="text-small text-secondary" style="margin-top:var(--space-2)">The plan couldn't be built right now</p><div class="foot"><a class="btn btn-secondary btn-sm" href="${ROUTES.plan}">Open plan</a></div>`);
+    render(el, html`<h2 id="ip">In your plan</h2><p class="text-small text-secondary" style="margin-top:var(--space-2)">We couldn't build your plan just now. Open it to try again</p><div class="foot"><a class="btn btn-secondary btn-sm" href="${ROUTES.plan}">Open plan</a></div>`);
     return;
   }
   const ids = new Set(p.entries.map((e) => (e.problem === null ? "" : (c.cat.catalog.problems[e.problem]?.id ?? ""))));
@@ -277,7 +277,7 @@ function renderInPlan(c: Ctx, p: Playlist): void {
               ({ s, picks }) =>
                 html`<li><span class="d">${sessionDay(s.start_ms)}<span class="tm">${sessionTime(s.start_ms)}</span></span><span>${picks.map((x, i) => html`${i ? ", " : ""}<a class="ti" href="${sessionHref(x.problem, localDay(new Date(s.start_ms)))}">${x.title}</a>`)}<span class="why">${picks[0]?.reason.replace(/\.$/, "") ?? ""}</span></span></li>`,
             )}</ol>`
-          : html`<p class="text-small text-secondary" style="margin-top:var(--space-2)">No ${p.title} problems in the next sessions: reviews and other techniques come first right now</p>`
+          : html`<p class="text-small text-secondary" style="margin-top:var(--space-2)">Your next sessions don't have ${p.title} problems yet, because reviews and other techniques come first right now</p>`
       }
       ${
         fc.length
@@ -288,7 +288,7 @@ function renderInPlan(c: Ctx, p: Playlist): void {
                 <div class="bar" role="img" aria-label="${sentenceCase(f.title)}: ${f.started_now} started now, ${f.projected} ${plan.interview_date ? "by the date" : "by the end of the plan"}, ${f.goal} planned">${raw(
                   `<span class="c" style="width:${Math.min(100, (f.started_now / goal) * 100).toFixed(1)}%"></span><span class="p" style="width:${Math.max(0, Math.min(100, ((f.projected - f.started_now) / goal) * 100)).toFixed(1)}%"></span>`,
                 )}</div>
-                <span class="detail">${f.started_now} started. ${f.projected >= f.goal ? `Plan goal of ${f.goal} met` : `${f.projected} of ${f.goal} by ${plan.interview_date ? shortDate(plan.interview_date) : "the end of the plan"}`}</span></div>`;
+                <span class="detail">${f.started_now} started. ${f.projected >= f.goal ? `Plan goal of ${f.goal} reached` : `${f.projected} of ${f.goal} by ${plan.interview_date ? shortDate(plan.interview_date) : "the end of the plan"}`}</span></div>`;
             })}</div>`
           : ""
       }
@@ -311,7 +311,7 @@ function renderPin(p: Playlist): void {
     const slug = p.id.replace(/^\d+_/, "");
     const date = ivs.filter((i) => i.company === slug && i.date >= localDay()).sort((a, b) => a.date.localeCompare(b.date))[0]?.date ?? pacingInterview(ivs)?.date ?? null;
     note.hidden = !pinned;
-    note.textContent = `One of your dream companies. Your plan leans toward ${p.title}'s problems and techniques${date ? ` until ${shortDate(date)}` : ""}`;
+    note.textContent = `This is one of your dream companies, so your plan leans toward ${p.title}'s problems and techniques${date ? ` until ${shortDate(date)}` : ""}`;
   }
 }
 

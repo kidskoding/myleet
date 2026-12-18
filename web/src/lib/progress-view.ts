@@ -209,11 +209,11 @@ export interface Milestone {
 
 export function milestoneList(f: MilestoneFacts): Milestone[] {
   const items: Milestone[] = [];
-  items.push({ name: "First clean pass", day: f.firstClean?.day ?? null, detail: f.firstClean?.title ?? "Pass a problem with no hints, under the target", near: 0.5 });
+  items.push({ name: "First clean pass", day: f.firstClean?.day ?? null, detail: f.firstClean?.title ?? "Pass a problem with no hints, inside the time target", near: 0.5 });
   items.push({
     name: "First problem mastered",
     day: f.firstMastered?.day ?? null,
-    detail: f.firstMastered ? `${f.firstMastered.title}, on level 4` : "A clean cold redo on level 4",
+    detail: f.firstMastered ? `${f.firstMastered.title}, on level 4` : "Solve one cleanly from memory at level 4",
     near: f.mastered > 0 ? 1 : 0.3,
   });
   let prevStreak = 0;
@@ -229,7 +229,7 @@ export function milestoneList(f: MilestoneFacts): Milestone[] {
     });
     prevStreak = n;
   }
-  items.push({ name: "First mock", day: f.firstMock?.day ?? null, detail: f.firstMock?.detail ?? "One timed round, technique hidden", near: 0.2 });
+  items.push({ name: "First mock", day: f.firstMock?.day ?? null, detail: f.firstMock?.detail ?? "Finish one timed round with the technique hidden", near: 0.2 });
   for (const n of [50, 100, 250]) {
     const day = f.masteredOn[n] ?? null;
     items.push({ name: `${n} problems mastered`, day, detail: day ? `You're at ${f.mastered} now` : `${f.mastered} of ${n}`, near: f.mastered / n });
@@ -245,7 +245,7 @@ export function milestoneList(f: MilestoneFacts): Milestone[] {
   items.push({
     name: "First module mastered",
     day: m?.day ?? null,
-    detail: m ? (m.day ? m.title : `${m.title} is closest: ${m.mastered} of ${m.total}`) : "Master every problem in one module",
+    detail: m ? (m.day ? m.title : `${m.title} is closest, with ${m.mastered} of ${m.total} mastered`) : "Master every problem in one module",
     near: m ? m.mastered / Math.max(1, m.total) : 0,
   });
   return items;

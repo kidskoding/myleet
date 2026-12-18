@@ -77,7 +77,7 @@ function whenPlanned(c: Ctx, a: SkillAction): string | null {
 function plannedText(c: Ctx, d: string): string {
   const diff = Math.round((dateOf(d).getTime() - dateOf(c.today).getTime()) / 86_400_000);
   const when = diff === 0 ? "for tonight" : diff === 1 ? "for tomorrow" : `for ${DAY_LONG[weekdayIndex(d)]}`;
-  return diff === 0 ? `Planned ${when}. Starting it here is the same session` : `Planned ${when}. Starting it now moves it up`;
+  return diff === 0 ? `It's planned ${when}, so starting it here counts as that session` : `It's planned ${when}. Starting it now moves it up`;
 }
 
 function attemptStrip(s: Skill): SafeHtml {
@@ -109,7 +109,7 @@ function spotCard(c: Ctx, s: Skill, i: number, compact: boolean): SafeHtml {
         ? html`<div class="step"><a class="btn ${i === 0 ? "btn-primary" : "btn-secondary"}" href="${actionHref(s, step)}" data-step-link>${icon(ACTION_ICON[step.kind])}<span>${step.title}<small>${step.minutes} min. ${step.reason}</small></span></a>${
             whenPlanned(c, step) ? html`<p>${whenPlanned(c, step)}</p>` : ""
           }</div>`
-        : html`<p class="fineprint">Keep going: the next attempt sharpens this read</p>`}
+        : html`<p class="fineprint">Keep going. Each attempt makes this read a little sharper</p>`}
       ${altList(s, alts, drillRow(c, s))}
     </div>
   </article></li>`;
@@ -189,7 +189,7 @@ function detail(c: Ctx, s: Skill): SafeHtml {
     <div class="lvlrow" aria-label="Level: ${LEVEL_WORD[s.level]}">${LEVELS.map((l, i) => html`<span class="${i === li ? "on" : ""}" style="--lvl:var(--lvl-${i})">${LEVEL_WORD[l]}</span>`)}</div>
     <div class="dmeta">${trend(s.trend, s.recent)}${confidence(s)}</div>
     ${diagnosticNote(readFor(c.read, s))}
-    ${s.diagnosis ? html`<div class="dsec"><h3>Diagnosis</h3><p class="diag">${s.diagnosis.replace(/\.$/, "")}</p></div>` : html`<div class="dsec"><p class="fineprint">Complete a few attempts to see which parts need practice</p></div>`}
+    ${s.diagnosis ? html`<div class="dsec"><h3>Diagnosis</h3><p class="diag">${s.diagnosis.replace(/\.$/, "")}</p></div>` : html`<div class="dsec"><p class="fineprint">After a few attempts, we'll show you which parts need practice</p></div>`}
     <div class="dsec"><h3>Where attempts went wrong</h3><div class="causes">${causeCounts(s).map(
       ([k, n]) => html`<div><span>${CAUSE_WORD[k]}</span>${bar([{ value: n / max, kind: "c" }])}<b>${n}</b></div>`,
     )}</div></div>
@@ -221,7 +221,7 @@ function diagnosticRow(c: Ctx, r: TopicRead): SafeHtml {
     <div class="hb-probs"><h4>Next step</h4>${
       s
         ? html`<ul class="alts"><li>${icon(s.kind === "note" ? "book-open" : "arrow-right")}<a href="${s.href}">${s.title}<small>${s.planned ? plannedText(c, s.planned) : s.reason}</small></a><span class="m">${s.minutes}m</span></li></ul>`
-        : html`<p class="fineprint">You've tried every problem in this pattern. Your reviews keep it fresh</p>`
+        : html`<p class="fineprint">You've tried every problem in this pattern, and your reviews will keep it fresh</p>`
     }</div></li>`;
 }
 
@@ -271,8 +271,8 @@ function paint(): void {
       el,
       html`${back}<header class="head"><div><h1>Skills</h1>${c.read ? html`<p class="lede">Your diagnostic gave a first read on ${plural(c.read.topics.length, "pattern")}. Every attempt from here adds to it</p>` : ""}</div></header>
       ${diagnosticSection(c)}
-      <div class="panel empty"><div><h2>Weak spots show up after about 10 attempts</h2><p>You've made ${total} so far. Each attempt records how it went: clean, a hint, over time, or a miss, and where it went wrong. Once a technique has a few, this page says what's holding it back and what to do about it</p><div style="margin-top:var(--space-5)"><a class="btn btn-primary" href="${ROUTES.today}">Practice on Today</a></div></div>
-        <div><h3>What it looks for</h3><ol><li><b>Stuck at the start.</b> No test passed before you stopped</li><li><b>Wrong approach.</b> You needed a hint or a restart to find the idea, or your answer passed but was slower than expected on big inputs</li><li><b>Edge cases.</b> Most tests passed; an empty input or a boundary failed</li><li><b>Too slow.</b> Clean, but past the time target</li><li><b>Forgetting.</b> Clean once, then missed on a later review</li></ol></div></div>
+      <div class="panel empty"><div><h2>Weak spots show up after about 10 attempts</h2><p>You've made ${total} so far, so keep practicing and this page will fill in. Each attempt records how it went (clean, a hint, over time, or a miss) and where it went wrong. Once a technique has a few, we'll tell you what's holding it back and what to do about it</p><div style="margin-top:var(--space-5)"><a class="btn btn-primary" href="${ROUTES.today}">Practice on Today</a></div></div>
+        <div><h3>What it looks for</h3><ol><li><b>Stuck at the start.</b> No test passed before you stopped</li><li><b>Wrong approach.</b> You needed a hint or a restart to find the idea, or your answer passed but was slower than expected on big inputs</li><li><b>Edge cases.</b> Most tests passed, but an empty input or a boundary failed</li><li><b>Too slow.</b> The solve was clean, but it went past the time target</li><li><b>Forgetting.</b> You solved it cleanly once, then missed it on a later review</li></ol></div></div>
       ${mistakesSection(c)}
       ${skillMap(c, true)}`,
     );
@@ -299,7 +299,7 @@ function paint(): void {
     }</p></div>
       <div class="seg" role="group" aria-label="Show"><button type="button" data-mode="weak" aria-pressed="${m === "weak"}">Weak spots first</button><button type="button" data-mode="module" aria-pressed="${m === "module"}">By module</button></div></header>
     ${state === "none-weak"
-      ? html`<div class="panel calm">${icon("circle-check")}<div><h2>No weak spots found</h2><p>Your latest attempt on every technique you've started was a clean pass, so your plan keeps going with new topics and reviews</p></div><a class="btn btn-secondary" href="${ROUTES.plan}">See the plan</a></div>`
+      ? html`<div class="panel calm">${icon("circle-check")}<div><h2>No weak spots right now</h2><p>Your latest attempt on every technique you've started was a clean pass, so your plan keeps going with new topics and reviews</p></div><a class="btn btn-secondary" href="${ROUTES.plan}">See the plan</a></div>`
       : html`<section class="sec" aria-labelledby="ws-h"><div class="section-head"><h2 id="ws-h">Your weak spots</h2><span class="meta">${meta}</span></div>
         <ol class="spots">${ordered.map((s, i) => spotCard(c, s, i, m === "module"))}</ol>
         ${spots.length > CARDS_SHOWN && !showAll ? html`<button type="button" class="btn btn-ghost spots-more" data-more>Show ${spots.length - CARDS_SHOWN} more</button>` : ""}</section>`}
@@ -463,7 +463,7 @@ async function init(): Promise<void> {
     render(
       root(),
       html`<a class="back" href="${ROUTES.progress}">${icon("arrow-left")}Progress</a><header class="head"><div><h1>Skills</h1></div></header>
-      ${errorPanel("Couldn't read your attempts", "Your progress is safe. Try again in a moment")}`,
+      ${errorPanel("We couldn't load your attempts", "Your progress is safe. Try again in a moment")}`,
     );
     root()?.querySelector("[data-retry]")?.addEventListener("click", () => void init());
   }

@@ -57,7 +57,7 @@ const NEAR_DAYS = 14;
 const REVIEW_ONLY_DAYS = 2;
 const PREP_DAYS = 21;
 
-export const STATUS_TEXT: Record<DayStatus, string> = { done: "Done", partial: "Part done", missed: "Missed" };
+export const STATUS_TEXT: Record<DayStatus, string> = { done: "Done", partial: "Partly done", missed: "Not done" };
 export const STICKY_NOTES = new Set(["offline", "date_passed", "over_budget"]);
 
 /** Toasts for `/plan?gcal=<outcome>` after connecting Google Calendar. */
@@ -267,7 +267,7 @@ export function currentNote(c: Ctx): PlanNote | null {
     pool.push({
       kind: "no_date" as PlanNote["kind"],
       title: "Your next four weeks",
-      body: "Keep a steady practice routine or work toward your target companies. Your plan covers the next four weeks and adjusts as you practice. An interview date is optional",
+      body: "Your plan covers the next four weeks and adjusts as you practice. Add target companies to work toward, or an interview date if you have one. Both are optional",
       actions: [{ kind: "change_plan", label: "Edit goals" }],
     });
   return pool.find((n) => !noteDismissed(n)) ?? null;

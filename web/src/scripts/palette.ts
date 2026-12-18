@@ -180,7 +180,7 @@ function paint(): void {
   active = Math.min(active, Math.max(0, flat.length - 1));
   let i = 0;
   if (!loaded && q.trim()) {
-    render(list, html`<li class="palette-empty" role="presentation">${loadError ? "Couldn't load the search index. Commands still work; check your connection" : "Loading the index"}</li>`);
+    render(list, html`<li class="palette-empty" role="presentation">${loadError ? "Couldn't load search. Commands still work, so check your connection and try again" : "Loading search"}</li>`);
   } else if (!flat.length) {
     render(list, html`<li class="palette-empty" role="presentation">No match for '${q}'. Try a technique name or a LeetCode number</li>`);
   } else {

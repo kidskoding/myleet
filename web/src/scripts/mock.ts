@@ -123,11 +123,11 @@ function pick(c: Ctx, n: number, source: Source, seed: number): { ids: string[];
     else if (source === "company") ids = pickCompanies(c.cat.catalog, setupCompanies(), states, n, seed);
     else ids = pickWeak(c.cat.catalog, c.t.stats(c.events).weakest, states, n, seed);
   } catch (e) {
-    return { ids: [], err: `Couldn't build a round from ${SOURCE_NAME[source]}: ${e instanceof Error ? e.message : "no problems qualify"}` };
+    return { ids: [], err: `We couldn't build a round from ${SOURCE_NAME[source]}: ${e instanceof Error ? e.message : "no problems qualify"}` };
   }
   if (ids.length >= n) return { ids: ids.slice(0, n), err: null };
   const fix = n > 1 && ids.length > 0 ? `Pick ${ids.length === 1 ? "1 problem" : `${ids.length} problems`} or another source` : "Pick another source";
-  return { ids, err: `Couldn't build a round from ${SOURCE_NAME[source]}: only ${plural(ids.length, "problem")} ${ids.length === 1 ? "qualifies" : "qualify"}. ${fix}` };
+  return { ids, err: `We couldn't build a round from ${SOURCE_NAME[source]}, because only ${plural(ids.length, "problem")} ${ids.length === 1 ? "qualifies" : "qualify"}. ${fix}` };
 }
 
 function validate(): void {
@@ -189,7 +189,7 @@ function paintSetup(c: Ctx): void {
     if (weakInput.disabled && weakInput.checked) document.querySelector<HTMLInputElement>('[data-setup] input[value="mixed"]')!.checked = true;
   }
   const wt = $("[data-weak-text]");
-  if (wt) wt.textContent = weak.length ? `Only techniques where you've missed clean passes: ${weak.slice(0, 2).map((w) => sentenceCase(w.technique_title)).join(", ")}${weak.length > 2 ? " and more" : ""}` : "No weak spots yet. A technique becomes one after a few attempts that weren't clean";
+  if (wt) wt.textContent = weak.length ? `This draws only from techniques where clean passes haven't come yet, such as ${weak.slice(0, 2).map((w) => sentenceCase(w.technique_title)).join(" and ")}${weak.length > 2 ? ", and a few more" : ""}` : "No weak spots yet. A technique becomes one after a few attempts that weren't clean";
 
   paintHistory();
   const cp = c.t.checkpoint(c.events);
@@ -199,7 +199,7 @@ function paintSetup(c: Ctx): void {
     const txt = $("[data-checkin-text]");
     if (txt)
       txt.textContent = cp.suggest_through > 0
-        ? `A check-in on modules 1 to ${cp.suggest_through} is ready: a short mixed set from what you've covered. It runs from Today`
+        ? `A check-in on modules 1 to ${cp.suggest_through} is ready for you on Today. It's a short mixed set from what you've covered`
         : "Check-ins on the modules you've covered run from Today once you've started enough of them";
   }
   validate();
@@ -229,7 +229,7 @@ function paintHistory(): void {
           const when = new Date(m.start).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
           return html`<li><a href="/mock?r=${m.id}"><span class="when">${when}</span><span class="what">${plural(m.problems.length, "problem")}, ${sourceLabel(m)}, ${mins} min${m.timeUp ? ", time up" : ""}</span><span class="score">${solved}<small> / ${m.problems.length}</small></span></a></li>`;
         })}</ol>`
-      : html`<p class="empty-hist">You have not completed a mock interview yet. Start with two problems to practice choosing an approach and managing your time without technique labels</p>`,
+      : html`<p class="empty-hist">You haven't finished a mock interview yet. Two problems make a good first round, with practice at choosing an approach and pacing yourself without technique labels</p>`,
   );
 }
 
@@ -371,7 +371,7 @@ function openTimeUp(timeUp: boolean): void {
   const mins = Math.round(round.secs / 60);
   if (t) t.textContent = timeUp ? "Time's up" : "End the round now?";
   if (body)
-    body.textContent = `${timeUp ? `The ${mins}-minute time limit has ended` : "The clock is still running. Unsubmitted problems count as attempted only if you opened them"} Your code is saved as it is: ${round.problems.map(reportLine).join(", ")}. Submit in each workspace to count a pass`;
+    body.textContent = `${timeUp ? `The ${mins}-minute time limit has ended` : "The clock is still running. Unsubmitted problems count as attempted only if you opened them"}. Your code is saved as it is: ${round.problems.map(reportLine).join(", ")}. Submit in each workspace to count a pass`;
   if (keep) keep.textContent = timeUp ? "Keep coding, mark as over time" : "Keep going";
   d?.setAttribute("role", timeUp ? "alertdialog" : "dialog");
   openDialog(d);
@@ -461,7 +461,7 @@ async function record(): Promise<void> {
         c.events = await appendEvent(c.t.eventLine({ kind: l.kind, problem: p.id, attempt: p.attempt, mode: "interview", ...(l.data ? { data: l.data } : {}) }));
     }
   } catch {
-    toast("Couldn't save this round's results to your progress. Try again from this page");
+    toast("We couldn't save this round's results to your progress. Try again from this page");
     return;
   }
   const after = c.t.states(c.events);
@@ -485,13 +485,13 @@ async function record(): Promise<void> {
 
 function effectText(p: ProblemResult): string {
   const level = (rung: number) => `level ${Math.max(0, rung) + 1}, back in ${plural(RUNG_DAYS[Math.max(0, rung)] ?? 1, "day")}`;
-  if (!p.started) return p.rungBefore < 0 ? "Not started. Nothing recorded" : "Not started. Its schedule didn't change";
-  if (!p.green) return `${p.total ? `${p.passed} of ${p.total} tests` : "No submit"}. Back to level 1`;
-  if (p.rungBefore < 0) return allYes(p.checks) && !p.overTime ? "First pass. Level 1, review in 1 day" : "Passed with help. Level 1, review in 1 day";
-  if (p.rungAfter > p.rungBefore) return `Clean pass. Up to ${level(p.rungAfter)}`;
-  if (p.rungAfter === p.rungBefore && p.rungAfter > 0) return `Clean pass, same day as the last one. Stays on ${level(p.rungAfter)}`;
-  const why = !allYes(p.checks) ? "self-check not all yes" : p.overTime ? "after time ran out" : "over its time target";
-  return `Passed, not clean (${why}). Back to level 1`;
+  if (!p.started) return p.rungBefore < 0 ? "You didn't start this one, so nothing was recorded" : "You didn't start this one, so its schedule didn't change";
+  if (!p.green) return `${p.total ? `${p.passed} of ${p.total} tests passed` : "It wasn't submitted"}, so it goes back to level 1 and comes around again soon`;
+  if (p.rungBefore < 0) return allYes(p.checks) && !p.overTime ? "That's your first pass on it. It starts at level 1, with a review in 1 day" : "You passed with help, so it starts at level 1 with a review in 1 day";
+  if (p.rungAfter > p.rungBefore) return `A clean pass moves it up to ${level(p.rungAfter)}`;
+  if (p.rungAfter === p.rungBefore && p.rungAfter > 0) return `A clean pass, but on the same day as the last one, so it stays on ${level(p.rungAfter)}`;
+  const why = !allYes(p.checks) ? "not every self-check was a yes" : p.overTime ? "it finished after time ran out" : "it went over its time target";
+  return `It passed, but not cleanly because ${why}, so it goes back to level 1`;
 }
 
 const yesNo = (c: Checks | null) => (c ?? []).map((x) => (x ? "yes" : "no")).join(", ");
@@ -527,7 +527,7 @@ function paintReveal(m: MockResult): void {
     host,
     html`<div class="reveal-head">
         <div><h1 id="rv-title" tabindex="-1">Round results</h1>
-        <p class="lede">${when}. ${solved} of ${m.problems.length} solved, ${clock(used)} used${m.timeUp ? ", time ran out" : ""}. ${sourceLabel(m) === "mixed" ? "Mixed" : sourceLabel(m)} draw</p>
+        <p class="lede">${when}. You solved ${solved} of ${m.problems.length} in ${clock(used)}${m.timeUp ? " before time ran out" : ""}, drawn from ${sourceLabel(m) === "mixed" ? "a mixed set" : `your ${sourceLabel(m)}`}</p>
         <p class="track-cta when-out"><span><a class="link" href="${signupHref()}">Sign up for free</a> to save this score and add your misses to your plan</span></p></div>
         <div class="btns"><a class="btn btn-secondary" href="/mock">Back to mocks</a><a class="btn btn-primary" href="/mock" data-again>Another round</a></div>
       </div>
@@ -568,7 +568,7 @@ async function init(): Promise<void> {
     const el = $("[data-setup-err]");
     if (el) {
       el.hidden = false;
-      el.textContent = `Couldn't load the problem list (${e instanceof Error ? e.message : "network error"}). Your progress is safe on this device. Reload to try again`;
+      el.textContent = `We couldn't load the problem list (${e instanceof Error ? e.message : "network error"}). Your progress is safe on this device, so reload to try again`;
     }
     const start = $<HTMLButtonElement>("[data-start]");
     if (start) start.disabled = true;

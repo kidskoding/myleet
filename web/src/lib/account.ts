@@ -291,11 +291,11 @@ export const fetchProfile = (username: string): Promise<PublicProfile> =>
 
 /** Sign-in failure reasons the Worker puts in `?auth_error=`. */
 export const AUTH_ERRORS: Record<string, string> = {
-  denied: "Sign-in was canceled at the provider. Try again or use another method",
-  state: "That sign-in took too long or was opened twice. Start it again",
-  email: "That account has no verified email address. Verify one with the provider, or use another method",
-  link: "That sign-in link has expired or was already used. Links work once, for 15 minutes",
-  upstream: "The provider didn't answer. Try again in a minute, or use another method",
+  denied: "Sign-in was canceled before it finished. You can try again or choose another way to sign in",
+  state: "That sign-in took too long or was opened in two tabs. Please start it again from here",
+  email: "That account doesn't have a verified email address yet. Verify one with the provider, or choose another way to sign in",
+  link: "That sign-in link has expired or was already used. Each link works once, for 15 minutes, so ask for a new one",
+  upstream: "The sign-in provider didn't respond. Try again in a minute, or choose another way to sign in",
 };
 
 // Theme stays device-local, so it never goes to the server.

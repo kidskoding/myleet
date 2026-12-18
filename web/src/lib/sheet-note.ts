@@ -101,8 +101,9 @@ export function resultNote(f: ResultFacts): string | null {
   const tie = f.company && tech ? `${f.company}'s set leans on ${tech}${f.daysLeft && f.daysLeft > 0 && f.daysLeft <= 30 ? ` and your interview is ${daysText(f.daysLeft)} away` : ""}.` : "";
   if (f.kind === "clean") {
     const n = Math.max(1, f.cleanThisWeek);
-    const then = f.guest ? "" : `, which ${masteryAfter(f.reviewDays)}`;
-    const lead = tech ? `That's your ${ord(n)} clean ${tech} solve this week${then}.` : `That was a clean pass${then}.`;
+    // Leads with the cheer, then what the pass does for the schedule (an account only).
+    const lead = tech ? `That's your ${ord(n)} clean ${tech} solve this week!` : "That was a clean pass!";
+    const then = f.guest ? "" : f.reviewDays <= 1 ? "It comes back tomorrow to help it stick." : `That ${masteryAfter(f.reviewDays)}.`;
     // An unchanged level is already stated in the sheet's "What this changes" panel.
     const held = f.levelBefore === f.levelAfter && f.levelAfter !== "shaky";
     // A level that dropped earlier today and came back is a recovery, not a level-up; one still
@@ -111,13 +112,14 @@ export function resultNote(f: ResultFacts): string | null {
     const recovering = !!after && !!f.levelToday && RANK_OF[after] <= RANK_OF[f.levelToday];
     const clause = !after || held ? null : recovering ? (after === f.levelToday ? `is back to ${after} after today's miss` : null) : LEVEL_CLAUSE[after];
     const level = tech && f.attempts >= 3 && clause ? `${tech.charAt(0).toUpperCase()}${tech.slice(1)} ${clause}.` : "";
-    return join([lead, level, f.guest ? account : "", tie]);
+    return join([lead, then, level, f.guest ? account : "", tie]);
   }
   if (f.kind === "hint") {
-    if (f.guest) return join(["You used a hint on this one, so it doesn't count as a clean pass yet.", account, tie]);
+    const got = "You got there with a hint.";
+    if (f.guest) return join([got, "It doesn't count as a clean pass yet.", account, tie]);
     return join([
-      `You used a hint on this one, so the review stays at ${review} instead of leveling up.`,
-      "A clean pass on a later day gets it moving again.",
+      got,
+      `The review stays at ${review} for now, and a clean pass on a later day starts it climbing again.`,
       tie,
     ]);
   }
@@ -129,11 +131,12 @@ export function resultNote(f: ResultFacts): string | null {
     // Only a company the learner named gets this line, so the expectation is theirs.
     const push = f.company ? `In a ${f.company} interview, expect to be asked for the ${expected} version${f.daysLeft && f.daysLeft > 0 && f.daysLeft <= 30 ? `, and yours is ${daysText(f.daysLeft)} away` : ""}.` : "";
     if (f.guest) return join([lead, "So it doesn't count as a clean pass yet.", account, push]);
-    return join([lead, `That counts like a hint, so it comes back ${when} for a faster approach.`, push]);
+    return join([lead, `That counts like a hint, so it comes back ${when} and we'll look for a faster approach.`, push]);
   }
   if (f.kind === "over") {
-    if (f.guest) return join([`You got the right answer, but past the ${f.targetMins}-minute target, so it counts like a hint.`, account]);
-    return join([`You got the right answer, but past the ${f.targetMins}-minute target, so it counts like a hint and comes back in ${review}.`, "When it comes back, solve it again with the clock running."]);
+    const right = "You got the right answer.";
+    if (f.guest) return join([right, `It went past the ${f.targetMins}-minute target, so it counts like a hint.`, account]);
+    return join([right, `It went past the ${f.targetMins}-minute target, so it counts like a hint and comes back ${when}.`, `Next time, aim to finish inside ${f.targetMins} minutes.`]);
   }
   if (!f.total) {
     // Nothing finished, so there are no counts to report, only what stopped the run.
@@ -254,7 +257,7 @@ export function planChange(before: Plan | null, after: Plan | null, technique: s
 
 /** The line under an interviewer follow-up once it's answered: right or not, then why. */
 export function followUpVerdict(why: string, right: boolean): string {
-  return `${right ? "That's right" : "Not quite"}. ${why.replace(/\.$/, "")}`;
+  return `${right ? "That's right!" : "Not quite."} ${why.replace(/\.$/, "")}`;
 }
 
 /** What missing a follow-up changes. `due` is the review date when the miss moved it earlier, else `null`. */

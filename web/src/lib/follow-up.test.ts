@@ -39,7 +39,7 @@ describe("askedOn", () => {
 
 describe("copy", () => {
   it("says right or not, then why, with no trailing period", () => {
-    expect(followUpVerdict(F.why, true)).toBe("That's right. Sorted input lets two pointers meet in the middle with no extra space");
+    expect(followUpVerdict(F.why, true)).toBe("That's right! Sorted input lets two pointers meet in the middle with no extra space");
     expect(followUpVerdict(F.why, false)).toMatch(/^Not quite\. Sorted input/);
   });
 

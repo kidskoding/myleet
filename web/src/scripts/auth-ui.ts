@@ -54,13 +54,13 @@ export function rememberAccount(): void {
 const COPY: Record<Mode, { title: string; sub: string; swap: string; swapTo: Mode }> = {
   signup: {
     title: "Create your free account",
-    sub: "Your account keeps your study plan and your review dates, so each review shows up on the right day on any device you sign in from",
+    sub: "Your account keeps your study plan and review dates, so every review shows up on the right day on any device you sign in from",
     swap: "Already have an account? Sign in",
     swapTo: "signin",
   },
   signin: {
     title: "Welcome back",
-    sub: "Sign in to pick up your plan and today's reviews",
+    sub: "Sign in to pick up where you left off, with your plan and today's reviews ready",
     swap: "New to myleet? Create a free account",
     swapTo: "signup",
   },
@@ -90,7 +90,7 @@ function formView(h: Host, v: Extract<View, { kind: "form" }>): SafeHtml {
     ${h.inline ? html`<h1 id="si-h" tabindex="-1">${c.title}</h1>` : html`<h2 id="si-h" tabindex="-1">${c.title}</h2>`}
     <p class="auth-sub" id="si-d">${c.sub}</p>
     ${v.error ? html`<p class="auth-alert" role="alert">${icon("circle-alert")}<span>${v.error}</span></p>` : ""}
-    ${offline ? html`<p class="auth-alert" role="status">${icon("wifi-off")}<span>You're offline. Sign in when you reconnect</span></p>` : ""}
+    ${offline ? html`<p class="auth-alert" role="status">${icon("wifi-off")}<span>You're offline right now. You can sign in once you're back online</span></p>` : ""}
     ${none ? html`<p class="auth-alert" role="status">${icon("circle-alert")}<span>Sign-in isn't set up on this copy of myleet yet</span></p>` : ""}
     <div class="auth-stack">
       ${
@@ -101,23 +101,23 @@ function formView(h: Host, v: Extract<View, { kind: "form" }>): SafeHtml {
       }
     </div>
     <p class="auth-swap"><button class="btn btn-ghost btn-sm" type="button" data-swap>${c.swap}</button></p>
-    <p class="auth-fine">${m.oauth.length ? "Signing up and signing in use the same buttons. " : ""}We store your email and your practice history, nothing else, and there are no passwords. <a class="link" href="${ROUTES.privacy}">Privacy</a></p>`;
+    <p class="auth-fine">${m.oauth.length ? "New or returning, you use the same buttons. " : ""}We keep only your email and your practice history, and there's no password to remember. <a class="link" href="${ROUTES.privacy}">Privacy</a></p>`;
 }
 
 function sentView(h: Host, v: Extract<View, { kind: "sent" }>): SafeHtml {
   return html`${h.inline ? "" : html`<button class="icon-btn auth-close" type="button" data-close aria-label="Close">${icon("x")}</button>`}
     <div class="big-icon">${icon("mail-check")}</div>
     <h2 id="si-h" tabindex="-1">Check your email</h2>
-    <p class="auth-sub">We sent a sign-in link to <strong>${v.email}</strong>. It works once and expires in 15 minutes. You can close this tab; the link signs you in wherever you open it</p>
+    <p class="auth-sub">We sent a sign-in link to <strong>${v.email}</strong>. It works once and expires in 15 minutes. You can close this tab, since the link signs you in wherever you open it</p>
     <div class="auth-row"><button class="btn btn-secondary" type="button" data-resend disabled>Resend in 1:00</button><button class="btn btn-ghost" type="button" data-other-email>Use a different email</button></div>
-    <p class="auth-fine">Nothing after a minute? Check spam or promotions, then resend</p>`;
+    <p class="auth-fine">Nothing after a minute? Check your spam or promotions folder, then resend</p>`;
 }
 
 function expiredView(h: Host): SafeHtml {
   return html`${h.inline ? "" : html`<button class="icon-btn auth-close" type="button" data-close aria-label="Close">${icon("x")}</button>`}
     <div class="big-icon bad">${icon("link-off")}</div>
     <h2 id="si-h" tabindex="-1">That sign-in link has expired</h2>
-    <p class="auth-sub" id="si-d">Links work once and last 15 minutes. Send a new one, or sign in another way</p>
+    <p class="auth-sub" id="si-d">Each link works once and lasts 15 minutes. We can send you a fresh one, or you can sign in another way</p>
     <div class="auth-row"><button class="btn btn-primary" type="button" data-new-link>Send a new link</button>${
       signInMethods(h.providers).oauth.length ? html`<button class="btn btn-ghost" type="button" data-other-way>Sign in another way</button>` : ""
     }</div>`;
@@ -155,7 +155,7 @@ function mount(h: Host, view: View): void {
     };
     const check = () => {
       const ok = EMAIL_RE.test(input?.value.trim() ?? "");
-      invalid(ok ? null : "Enter an email like name@school.edu");
+      invalid(ok ? null : "Enter your email address, like name@school.edu");
       return ok;
     };
     input?.addEventListener("blur", () => input.value.trim() && check());
@@ -176,10 +176,10 @@ function mount(h: Host, view: View): void {
       } catch (e2) {
         const msg =
           e2 instanceof ApiError && e2.status === 429
-            ? "Too many links for this address in the last hour. Try GitHub or Google, or wait a bit"
+            ? "We've sent this address a lot of links in the last hour. Try GitHub or Google, or wait a little and try again"
             : e2 instanceof ApiError && e2.status === 404
               ? "Sign-in isn't available on this copy of myleet"
-              : "Couldn't send the link. Check your connection and try again";
+              : "We couldn't send the link. Check your connection and try again";
         mount(h, { kind: "form", email, error: msg });
       }
     });
@@ -202,7 +202,7 @@ function mount(h: Host, view: View): void {
         toast(`Sent another link to ${v.email}`);
         mount(h, v);
       } catch {
-        mount(h, { kind: "form", email: v.email, error: "Couldn't send the link. Check your connection and try again" });
+        mount(h, { kind: "form", email: v.email, error: "We couldn't send the link. Check your connection and try again" });
       }
     });
     h.el.querySelector("[data-other-email]")?.addEventListener("click", () => mount(h, { kind: "form" }));
@@ -314,9 +314,9 @@ export async function openMerge(me: Me, remote: RemoteProgress, transport: SyncT
   const body = (error?: string) =>
     html`<div class="auth-panel">
       <h2 id="mg-h" tabindex="-1">Keep your progress</h2>
-      <p class="auth-sub" id="mg-d">You practiced on this device before signing in, and your account already has progress from another device. Merging keeps both</p>
+      <p class="auth-sub" id="mg-d">You practiced on this device before signing in, and your account already has progress from another device. Merging keeps all of it</p>
       <div class="sides">${side("dev-h", "laptop", "This device", dev, false)}<div class="plus" aria-hidden="true">${icon("plus")}</div>${side("acc-h", "cloud", me.user.email, acc, true)}</div>
-      <p class="result-line">After merging: <strong>${plural(after.practised, "problem")}, ${after.mastered} mastered</strong> Where both have the same problem, the higher rung wins and both histories are kept. The streak counts every day you practiced on either</p>
+      <p class="result-line">After merging, you'll have <strong>${plural(after.practised, "problem")}, ${after.mastered} mastered</strong>. Where both have the same problem, the higher level wins and both histories are kept. Your streak counts every day you practiced on either one</p>
       ${both.length
         ? html`<details class="overlap"><summary>See the ${plural(both.length, "problem")} on both</summary>
           <table class="otable"><thead><tr><th scope="col">Problem</th><th scope="col">This device</th><th scope="col">Account</th><th scope="col">Kept</th></tr></thead>
@@ -341,14 +341,14 @@ export async function openMerge(me: Me, remote: RemoteProgress, transport: SyncT
         render(
           d,
           html`<div class="auth-panel"><div class="big-icon ok">${icon("check")}</div><h2 id="mg-h" tabindex="-1">Progress merged</h2>
-            <p class="auth-sub">${plural(after.practised, "problem")} and ${after.mastered} mastered are on your account now. This device syncs automatically, and keeps working offline</p>
+            <p class="auth-sub">${plural(after.practised, "problem")} and ${after.mastered} mastered are on your account now. This device syncs on its own and keeps working offline</p>
             <div class="auth-row"><button class="btn btn-primary" type="button" data-done>Back to practice</button></div></div>`,
         );
         d.querySelector<HTMLElement>("#mg-h")?.focus();
         d.querySelector("[data-done]")?.addEventListener("click", () => closeDialog(d));
         window.dispatchEvent(new Event("myleet:synced"));
       } catch {
-        render(d, body("Couldn't reach the server. Nothing was changed; try again"));
+        render(d, body("We couldn't reach the server, so nothing changed. Please try again"));
         wire();
       }
     });
@@ -370,7 +370,7 @@ export async function openMerge(me: Me, remote: RemoteProgress, transport: SyncT
         toast("This device now shows your account's progress");
         window.dispatchEvent(new Event("myleet:synced"));
       } catch {
-        render(d, body("Couldn't reach the server. Nothing was changed; try again"));
+        render(d, body("We couldn't reach the server, so nothing changed. Please try again"));
         wire();
       }
     });

@@ -76,7 +76,7 @@ function goalStep(): SafeHtml {
   const g = roleOf(readPrefs().plan.goal);
   return html`${head("goal")}<section class="q" aria-labelledby="q1">
     <h1 id="q1">What are you preparing for?</h1>
-    <p class="sub">Pick the one closest to you. You can change it later in Settings</p>
+    <p class="sub">Pick the one that fits you best. You can change it any time in Settings</p>
     ${radios("goal", "q1", ROLES, g)}
     <div class="next"><button class="btn btn-primary btn-lg" type="button" data-continue ${g ? "" : "disabled"}>Continue</button><span class="hint">Press ${kbd("1")} or ${kbd("2")} to pick and ${kbd("enter")} to continue</span></div>
   </section>`;
@@ -86,17 +86,17 @@ function goalsStep(error?: string): SafeHtml {
   const any = aimsOf(readPrefs().plan).length > 0;
   return html`${head("goals")}<section class="q ob-goals" aria-labelledby="q2">
     <h1 id="q2">What are you working toward?</h1>
-    <p class="sub">Turn on as many as fit. Your plan blends them, and you can edit your goals any time</p>
+    <p class="sub">Turn on as many as fit you. We'll blend them into one plan, and you can change them any time</p>
     <div class="panel ob-goals-panel" data-goals-host></div>
     <p class="err field" id="ge-err" role="alert" ${error ? "" : "hidden"} style="margin-top:var(--space-3)">${error ?? ""}</p>
-    <div class="next"><button class="btn btn-primary btn-lg" type="button" data-continue ${any ? "" : "disabled"}>Continue</button><span class="hint" data-goals-hint>${any ? html`Keys ${kbd("1")} to ${kbd("4")} turn goals on or off` : "Turn on at least one goal"}</span></div>
+    <div class="next"><button class="btn btn-primary btn-lg" type="button" data-continue ${any ? "" : "disabled"}>Continue</button><span class="hint" data-goals-hint>${any ? html`Keys ${kbd("1")} to ${kbd("4")} turn goals on or off` : "Turn on at least one goal to continue"}</span></div>
   </section>`;
 }
 
 function leetcodeStep(): SafeHtml {
   return html`${head("leetcode")}<section class="q" aria-labelledby="q3b">
     <h1 id="q3b">Connect your <span class="co-inline">${raw(brandIcon("leetcode", 30))}LeetCode</span></h1>
-    <p class="sub">This is optional. If you already practice on LeetCode, your plan can start with the topics you've done least there and bring back your recent solves as quick reviews</p>
+    <p class="sub">This step is optional. If you already practice on LeetCode, we'll start your plan with the topics you've done least there and bring your recent solves back as quick reviews</p>
     <div class="ob-lc" data-lc-host></div>
     <div class="next"><button class="btn btn-primary btn-lg" type="button" data-continue>Continue</button></div>
   </section>`;
@@ -114,9 +114,9 @@ function whenStep(): SafeHtml {
   seedWindows();
   return html`${head("when")}<section class="q ob-when" aria-labelledby="q5w">
     <h1 id="q5w">When can you practice?</h1>
-    <p class="sub">Pick a pattern below or drag across the grid to mark the hours you're usually free. Your sessions only go inside those hours, and you can change them any time</p>
+    <p class="sub">Pick a pattern below, or drag across the grid to mark the hours you're usually free. We'll only schedule practice inside those hours, and you can change them any time</p>
     <div data-when-editor></div>
-    <div class="next"><button class="btn btn-primary btn-lg" type="button" data-continue>Build my plan ${kbd("enter")}</button><span class="hint">You can add days off in Settings</span></div>
+    <div class="next"><button class="btn btn-primary btn-lg" type="button" data-continue>Build my plan ${kbd("enter")}</button><span class="hint">Need a day off? You can add days off in Settings</span></div>
   </section>`;
 }
 
@@ -136,8 +136,8 @@ function planStep(): SafeHtml {
   return html`${head("plan", { skip: false })}<section class="q" aria-labelledby="q5">
     <h1 id="q5">${title}</h1>
     ${plan.prep?.topics.length
-      ? html`<p class="sub">${plan.summary.headline} Until your interview, each day goes to whichever ${plan.prep.company} topic you're least ready for, so every topic gets practice before any of them gets a second pass</p>${prepChecklist(plan.prep, named(p.interviews.filter((i) => i.date === plan.prep?.date && i.company).map((i) => i.company as string)))}`
-      : html`<p class="sub">${plan.summary.headline} Techniques come in by how often they're asked${p.companies.length ? ", weighted toward what your companies lean on" : ""}${p.focusTopics.length ? `${p.companies.length ? " and" : ","} with extra time on your focus topics` : ""}, around your daily time</p>${plan.dream?.topics.length ? prepChecklist(plan.dream, named([...new Set([...p.interviews.flatMap((i) => (i.company ? [i.company] : [])), ...p.companies])]), true) : ""}`}
+      ? html`<p class="sub">${plan.summary.headline} Until your interview, each day goes to the ${plan.prep.company} topic you're least ready for, so every topic gets practice before any of them gets a second pass</p>${prepChecklist(plan.prep, named(p.interviews.filter((i) => i.date === plan.prep?.date && i.company).map((i) => i.company as string)))}`
+      : html`<p class="sub">${plan.summary.headline} We'll bring in techniques in order of how often interviewers ask them${p.companies.length ? ", weighted toward what your companies lean on" : ""}${p.focusTopics.length ? `${p.companies.length ? " and" : ","} with extra time on your focus topics` : ""}, and fit them around your daily time</p>${plan.dream?.topics.length ? prepChecklist(plan.dream, named([...new Set([...p.interviews.flatMap((i) => (i.company ? [i.company] : [])), ...p.companies])]), true) : ""}`}
     <ol class="weeks" aria-label="Week by week">${weeks.map(
       (w) =>
         html`<li class="week"><div class="when">${w.label}<small>${shortDate(w.from)}${w.from !== w.to ? ` to ${shortDate(w.to)}` : ""}</small></div><div class="tech">${
@@ -147,10 +147,10 @@ function planStep(): SafeHtml {
         }</div><span class="n">${plural(w.problems, "problem")}</span></li>`,
     )}</ol>
     ${glossed.length ? html`<div class="glossary"><h2>What these mean</h2><ul>${glossed.map((x) => html`<li><strong>${sentenceCase(x)}</strong> means ${gloss.get(x)}</li>`)}</ul></div>` : ""}
-    ${later.length ? html`<p class="later-list">Short of the plan's goal at this pace: ${later.join(", ")}${plan.summary.behind.length > later.length ? ", and more" : ""}. More daily time, or an earlier start on them, closes the gap</p>` : ""}
+    ${later.length ? html`<p class="later-list">At this pace, these won't reach the plan's goal in time: ${later.join(", ")}${plan.summary.behind.length > later.length ? ", and a few more" : ""}. A little more daily time, or an earlier start on them, closes the gap</p>` : ""}
     ${plan.prep?.topics.length ? "" : html`<div class="how">
-      <p><strong>On track</strong> means a technique is projected to reach the plan's goal by the date</p>
-      <p><strong>Behind</strong> pulls that technique into Today first, never past your daily time. The plan never hides a review to catch up</p>
+      <p><strong>On track</strong> means a technique should reach the plan's goal by your date at this pace</p>
+      <p><strong>Behind</strong> means we'll move that technique to the front of Today, without going past your daily time. We never skip a review to catch up</p>
     </div>`}
     <div class="next"><button class="btn btn-primary btn-lg" type="button" data-finish-plan>${placeNext() ? "Find your level" : "Go to Today"}</button><button class="btn btn-secondary" type="button" data-add-cal>${icon("calendar-plus")}Add to calendar</button><button class="btn btn-ghost" type="button" data-change>Change answers</button></div>
   </section>`;
@@ -199,7 +199,7 @@ function mountGoals(): void {
       const btn = root()?.querySelector<HTMLButtonElement>("[data-continue]");
       if (btn) btn.disabled = !any;
       const hint = root()?.querySelector<HTMLElement>("[data-goals-hint]");
-      if (hint) render(hint, any ? html`Keys ${kbd("1")} to ${kbd("4")} turn goals on or off` : html`Turn on at least one goal`);
+      if (hint) render(hint, any ? html`Keys ${kbd("1")} to ${kbd("4")} turn goals on or off` : html`Turn on at least one goal to continue`);
     },
     availability: () => go("when"),
   });
@@ -208,7 +208,7 @@ function mountGoals(): void {
 function advance(): void {
   const step = currentStep();
   if (step === "goals" && readPrefs().plan.interviews.some((i) => i.date <= localDay())) {
-    render(root(), goalsStep("Each interview needs a date after today"));
+    render(root(), goalsStep("Give each interview a date after today"));
     mountGoals();
     root()?.querySelector<HTMLElement>("[data-iv-date]")?.focus();
     return;
@@ -306,7 +306,7 @@ async function init(): Promise<void> {
   if (!cat) {
     render(
       root(),
-      html`<div class="panel state-note" role="alert"><h2>Couldn't load the curriculum</h2><p>Setup needs the problem list once. Your answers so far are saved on this device. Check your connection and try again</p><div class="actions"><button class="btn btn-primary" type="button" onclick="location.reload()">Try again</button></div></div>`,
+      html`<div class="panel state-note" role="alert"><h2>We couldn't load the problem list</h2><p>Setup needs to download it once. Your answers so far are saved on this device, so check your connection and try again</p><div class="actions"><button class="btn btn-primary" type="button" onclick="location.reload()">Try again</button></div></div>`,
     );
     return;
   }

@@ -84,7 +84,7 @@ describe("diagnostic read on Skills", () => {
     // With every easy one tried, a shaky pattern moves up a level rather than claiming nothing is left.
     const up = stepFor(c, trees, "shaky", diag, 0, new Set(easy().map((p) => p.id)), null)!;
     expect(c.problems.find((p) => p.id === up.problem)?.difficulty).toBe("medium");
-    expect(up.reason).toBe("One you haven't tried yet, to keep building the pattern");
+    expect(up.reason).toBe("You haven't tried this one yet, and it keeps building the pattern");
   });
 
   it("calls a spotted answer answered, even when an abandoned run coded the same problem", () => {

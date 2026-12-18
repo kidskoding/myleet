@@ -50,7 +50,7 @@ interface Drag {
   overTimer: number;
 }
 
-const BLOCK_TEXT: Record<DropBlock, string> = { off: "That day is off", past: "That time has passed", overlap: "Overlaps another session" };
+const BLOCK_TEXT: Record<DropBlock, string> = { off: "That day is off", past: "That time has passed", overlap: "It overlaps another session" };
 const SPRING = "cubic-bezier(0.34, 1.32, 0.64, 1)";
 const EDGE = 48;
 
@@ -125,7 +125,7 @@ export function createMover(s: PlanState, ghost: () => HTMLElement | undefined, 
       m.el.style.transform = "";
       endMove(m);
       if (tf && !still) m.el.animate([{ transform: tf }, { transform: "none" }], { duration: 180, easing: SPRING });
-      if (at?.blocked) s.say(`Not moved. ${BLOCK_TEXT[at.blocked]}`);
+      if (at?.blocked) s.say(`Couldn't move it there. ${BLOCK_TEXT[at.blocked]}`);
       return;
     }
     endMove(m);

@@ -274,7 +274,7 @@ describe("startCopy", () => {
     expect(a.body).toContain("Google's problems lean on");
     expect(a.body).toContain("Sliding window is the first pattern you were unsure of");
     expect(startCopy({ company: "Google", days: 1, module: null }).heading).toBe("Your Google interview is in 1 day");
-    expect(startCopy({ company: null, days: 21, module: "Sliding window" }).heading).toBe("Your first module: Sliding window");
+    expect(startCopy({ company: null, days: 21, module: "Sliding window" }).heading).toBe("Sliding window comes first");
     expect(startCopy({ company: null, days: null, module: null }).body).toContain("asked most often");
   });
 });
@@ -291,7 +291,7 @@ describe("summaryLine", () => {
   });
   it("names the pattern as a noun, with an before a vowel", () => {
     expect(findingText({ source: "answered", grade: "failed" }, "Intervals: sort and sweep")).toBe("You picked a different pattern, but this one needs sorting the intervals by start and sweeping through them");
-    expect(findingText({ source: "answered", grade: "failed" }, "Union find")).toBe("You picked the wrong pattern for a union find problem");
+    expect(findingText({ source: "answered", grade: "failed" }, "Union find")).toBe("You picked a different pattern than a union find problem needs");
     expect(findingText({ source: "coded", grade: "skipped", mins: null }, "Graph BFS or DFS")).toBe(`You chose "I don't know this yet" on the graph problem`);
   });
   it("says more topics only after a coded problem", () => {

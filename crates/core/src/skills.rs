@@ -87,7 +87,9 @@ impl Cause {
                 format!("Picking the right approach is still the hardest part of {tech} for you.")
             }
             Cause::EdgeCases => format!("Edge cases are still what trip you up most on {tech}."),
-            Cause::TooSlow => format!("Speed is still what holds {tech} back for you."),
+            Cause::TooSlow => format!(
+                "Speed is still what holds {tech} back for you, and that part comes with reps."
+            ),
             Cause::Forgetting => {
                 format!("{} still tends to fade for you between reviews.", cap(tech))
             }
@@ -338,16 +340,6 @@ impl Skill {
         self.evidence.attempts > 0
             && (self.confidence < LOW_CONFIDENCE
                 || matches!(self.cause, Some(Cause::CantStart | Cause::WrongApproach)))
-    }
-
-    /// "fails 3/5 (wrong approach)" style evidence for reasons.
-    pub fn struggle_text(&self) -> String {
-        let e = &self.evidence;
-        let missed = e.attempts - e.clean;
-        let cause = self
-            .cause
-            .map_or(String::new(), |c| format!(", {}", c.as_str()));
-        format!("{missed}/{} not clean{cause}", e.attempts)
     }
 }
 
@@ -906,7 +898,7 @@ pub fn diagnosis(c: &Catalog, s: &Skill) -> String {
         out += match cause {
             Cause::EdgeCases => " Most tests passed each time, so your approach is right.",
             Cause::TooSlow => " Each one passed, so you have the idea, and speed is what's left.",
-            Cause::Forgetting => " You had it once, and it faded.",
+            Cause::Forgetting => " You had it once, so it will come back with a little review.",
             Cause::CantStart | Cause::WrongApproach => "",
         };
     } else {
@@ -1036,7 +1028,7 @@ fn actions(
                     x.p,
                     format!("Timed rep: {}", x.p.title),
                     format!(
-                        "{} took you {} minutes against a {}-minute target",
+                        "{} took you {} minutes against a {}-minute target, so this rep is all about speed",
                         x.p.title,
                         mins(x.a.elapsed),
                         mins(target_of(x.p))
@@ -1050,7 +1042,7 @@ fn actions(
                     ActionKind::SpacedRedo,
                     x.p,
                     format!("Spaced redo: {}", x.p.title),
-                    format!("{} slipped after you'd passed it cleanly before", x.p.title),
+                    format!("You passed {} cleanly before, but it slipped, so a redo now brings it back", x.p.title),
                 ));
             }
         }
@@ -1077,7 +1069,11 @@ fn actions(
                 ActionKind::Next,
                 p,
                 format!("Next: {}", p.title),
-                with_habit(format!("It's next in {}", mid_sentence(tech)), p, steer),
+                with_habit(
+                    format!("It's the next {} problem for you", mid_sentence(tech)),
+                    p,
+                    steer,
+                ),
             ));
         }
     }

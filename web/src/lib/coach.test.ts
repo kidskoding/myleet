@@ -21,10 +21,10 @@ describe("todaySummary", () => {
   it("names every target set and a focus topic behind the theme", () => {
     const items = [item("new", "Graph Traversal"), item("new", "Graph Traversal")];
     expect(todaySummary({ items, skills: null, daysLeft: null, now, sets: { "Graph Traversal": ["Stripe", "Ramp"] }, focus: { "Graph Traversal": "graphs" } })).toBe(
-      "Today we're spending most of our time on graph traversal. Your Stripe and Ramp sets lean on graph traversal, so it's likely to come up. You picked graphs as a focus topic, so it gets extra time",
+      "Today we're spending most of our time on graph traversal. Your Stripe and Ramp sets lean on graph traversal, so it's likely to come up. You asked to focus on graphs, so it gets extra time",
     );
     expect(todaySummary({ items, skills: null, daysLeft: null, now, focus: { "Graph Traversal": "graphs" } })).toBe(
-      "Today we're spending most of our time on graph traversal. You picked graphs as a focus topic, so it gets extra time",
+      "Today we're spending most of our time on graph traversal. You asked to focus on graphs, so it gets extra time",
     );
   });
   it("says when LeetCode history is why a topic comes first", () => {
@@ -95,8 +95,8 @@ describe("personal cards", () => {
     const q = [entry("a", "new", { rung: -1, attempts: 2 }), entry("r", "review", {}, 3), entry("s", "review", {}, 1)];
     const skills = [skill({ history: [attempt({ problem: "a", date: "2026-11-13" })] }), skill({ technique_title: "Hashing", level: "solid", need: 0.1 })];
     expect(personalCards(q, skills, title, now)).toEqual([
-      { kind: "resume", label: "Jump back in", title: "A", body: "Last time you passed 5 of 7 tests, 2 days ago", problem: "a" },
-      { kind: "weak", label: "Still building", title: "Sliding Window", body: "It's still shaky. After a few clean solves you'll stop needing hints on it", problem: null },
+      { kind: "resume", label: "Jump back in", title: "A", body: "2 days ago you passed 5 of 7 tests. Let's finish it today", problem: "a" },
+      { kind: "weak", label: "Still building", title: "Sliding Window", body: "This one still feels shaky. A few clean solves and you'll stop needing hints on it", problem: null },
     ]);
   });
   it("leaves the hero's problem and a flagged weak spot to their own cards", () => {
@@ -112,18 +112,18 @@ describe("personal cards", () => {
 describe("on this day, milestones and momentum", () => {
   it("recalls a miss from a week ago that is due today", () => {
     const skills = [skill({ history: [attempt({ problem: "r", title: "Two Sum", date: "2026-11-08" })] })];
-    expect(onThisDay([entry("r", "review")], skills, now)).toBe("A week ago you couldn't solve Two Sum. It's back in today's reviews, so try it clean");
+    expect(onThisDay([entry("r", "review")], skills, now)).toBe("A week ago Two Sum didn't come together for you. It's back in today's reviews, and this is your chance to solve it cleanly");
     expect(onThisDay([], skills, now)).toBeNull();
   });
   it("fires each milestone once", () => {
     const s = { a: state({ clean_passes: 6 }), b: state({ clean_passes: 4 }) };
     expect(milestone(s, 0)).toBe(10);
     expect(milestone(s, 10)).toBeNull();
-    expect(milestoneLine(10)).toBe("That's your 10th clean pass");
-    expect(milestoneLine(1000)).toBe("That's your 1000th clean pass");
+    expect(milestoneLine(10)).toBe("You've now reached 10 clean passes in all");
+    expect(milestoneLine(1000)).toBe("You've now reached 1000 clean passes in all");
   });
   it("only shows momentum when true", () => {
-    expect(momentum(3)).toBe("You've practiced 3 days in a row");
+    expect(momentum(3)).toBe("You've practiced 3 days in a row, so keep that rhythm going");
     expect(momentum(12, ["2026-11-15"])).toBe("You're on a 12-day streak, and Sunday is your rest day");
     expect(momentum(20, ["2026-11-15", "2026-11-06"])).toBe("You're on a 20-day streak, with a rest day each week");
     expect(momentum(1)).toBeNull();
@@ -138,7 +138,7 @@ describe("empty Today", () => {
     expect(wrapUp({ clean: 2, total: 2, minutes: 40 }, { technique: "Opposite-End Pointers", reviews: 2 })).toBe(
       "You worked through two problems today, all cleanly, in about 40 minutes! Nothing else is due until tomorrow, so the rest of the day is yours. Tomorrow we'll pick up opposite-end pointers, after two quick reviews",
     );
-    expect(wrapUp({ clean: 0, total: 0, minutes: 0 })).toBe("Nothing is due today, so your reviews are on schedule and the rest of the day is yours");
+    expect(wrapUp({ clean: 0, total: 0, minutes: 0 })).toBe("You're all caught up. Nothing is due today, so the rest of the day is yours");
   });
 });
 
@@ -163,7 +163,7 @@ describe("reviewCount", () => {
 describe("backlogLine", () => {
   it("names the whole backlog and the share today's session takes", () => {
     expect(backlogLine(44, 2)).toBe(
-      "You have 44 reviews waiting, too many for one day. Today's session covers the 2 reviews that have waited longest, and the rest spread over the next few days",
+      "You have 44 reviews waiting, which is more than one day can hold. Today's session covers the 2 reviews that have waited longest, and we'll spread the rest over the next few days",
     );
     expect(backlogLine(41, 1)).toContain("covers the 1 review that has waited longest");
   });

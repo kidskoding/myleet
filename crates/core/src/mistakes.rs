@@ -122,13 +122,13 @@ impl Habit {
     /// Chip text for a problem picked to practise this habit.
     pub fn chip(self) -> &'static str {
         match self {
-            Habit::Empty => "Has an empty input test",
-            Habit::Single => "Has a one-element test",
-            Habit::Duplicates => "Has a duplicates test",
-            Habit::Negatives => "Has a negative numbers test",
-            Habit::Zeros => "Has a zeros test",
-            Habit::NoAnswer => "Has a no-answer test",
-            Habit::Slow => "Has a large input test",
+            Habit::Empty => "Tests an empty input",
+            Habit::Single => "Tests a one-element input",
+            Habit::Duplicates => "Tests duplicate values",
+            Habit::Negatives => "Tests negative numbers",
+            Habit::Zeros => "Tests zeros",
+            Habit::NoAnswer => "Tests a case with no answer",
+            Habit::Slow => "Tests a large input",
             Habit::SlowPass | Habit::Hang | Habit::Index | Habit::Recursion | Habit::Missing => "",
         }
     }

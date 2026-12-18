@@ -124,7 +124,7 @@ function masteryPanel(c: Ctx): SafeHtml {
       `${k.mastered} mastered, ${k.climbing} leveling up, ${k.started} started, ${k.notStarted} not started`,
     )}</div>
     <div class="legend"><span><i class="lg-m"></i>Mastered ${k.mastered}</span><span><i class="lg-c"></i>Leveling up ${k.climbing}</span><span><i class="lg-s"></i>Started ${k.started}</span><span><i class="lg-n"></i>Not started ${k.notStarted}</span></div>
-    <p class="next">A problem is mastered once you solve it cleanly at level 4, two weeks after your last clean pass</p>
+    <p class="next">You master a problem when you solve it cleanly at level 4, two weeks after your last clean pass</p>
   </section>`;
 }
 
@@ -136,7 +136,7 @@ function remindPanel(): SafeHtml {
   if (remindState === "unsupported")
     return html`<section class="panel remind" role="status">${icon("bell")}<p><strong>This browser can't show notifications here</strong> On iPhone and iPad, add myleet to your Home Screen (Share, then Add to Home Screen) and open it from there</p><button class="btn btn-ghost btn-sm" type="button" data-remind-close>Close</button></section>`;
   return html`<section class="panel remind" aria-labelledby="rm">${icon("bell")}
-    <p id="rm"><strong>Want a nudge on days you haven't practiced?</strong> One browser notification at the time you pick. Nothing on days you've already solved</p>
+    <p id="rm"><strong>Want a nudge on days you haven't practiced?</strong> We'll send one browser notification at the time you pick, and nothing on days you've already solved something</p>
     <label class="visually-hidden" for="rt">Reminder time</label><input class="input" id="rt" type="time" value="${time}" />
     <button class="btn btn-ghost btn-sm" type="button" data-remind-close>Not now</button>
     <button class="btn btn-primary btn-sm" type="button" data-remind-on>Turn on reminders</button>
@@ -172,8 +172,8 @@ function dayList(c: Ctx, by: Map<string, DueItem[]>, day: string): SafeHtml {
   const items = by.get(day) ?? [];
   const mins = Math.round(items.reduce((n, x) => n + targetSecs(c, x.id), 0) / 60);
   const head = html`<h3>${day === c.today ? `Today, ${shortDay(day)}` : longDay(day)}</h3>`;
-  if (day < c.today) return html`${head}<p>This day has passed. Reviews show from today on</p>`;
-  if (!items.length) return html`${head}<p>No reviews are due. You can work on new problems today</p>`;
+  if (day < c.today) return html`${head}<p>This day has passed. Pick today or a later day to see what's coming up</p>`;
+  if (!items.length) return html`${head}<p>Nothing is due this day, which leaves room for new problems</p>`;
   const more = items.length - DAY_LIST_MAX;
   // A backlog too long for one sitting is not today's workload, so it isn't priced in hours.
   const lede = day === c.today && mins > LONG_DAY_MINS ? `You have ${plural(items.length, "review")} waiting, which is more than one sitting can hold. Today takes the ones that have waited longest, and the rest spread over the next few days` : `${plural(items.length, "review")} ${items.length === 1 ? "is" : "are"} due, about ${formatMinutes(mins)} in all, and the most overdue come first`;
@@ -255,10 +255,10 @@ function weakRows(c: Ctx): WeakRow[] {
 function weakSection(c: Ctx): SafeHtml {
   const rows = weakRows(c);
   const body = rows.length
-    ? html`<p class="weak-lede">Where your attempts most often end with a hint, a peek, overtime or a give-up</p>
+    ? html`<p class="weak-lede">These are the techniques where your attempts most often end with a hint, a peek, overtime or a give-up. A drill gives you a fresh problem in each one</p>
       <ol>${rows.map((r) => html`<li><a class="weak-row" href="${r.drill ? problemHref(r.drill, "drill") : ROUTES.learn}"><strong>${r.title}</strong><span>${r.module}, ${plural(r.attempts, "attempt")}</span><span class="rate">${r.missed} of ${r.attempts} missed</span></a>${r.note ? html`<a class="weak-read" href="${noteHref(r.note)}">${icon("book-open")}Re-read the ${midSentence(r.title)} note</a>` : ""}</li>`)}</ol>
       ${rows[0]?.drill ? html`<a class="btn btn-secondary" href="${problemHref(rows[0].drill, "drill")}">${rows.length === 1 ? `Drill ${rows[0].title}` : `Drill these ${rows.length}, one problem each`}</a>` : ""}`
-    : html`<p class="weak-lede">Nothing stands out yet. A technique shows here after 3 attempts with hints, peeks, overtime or give-ups</p>`;
+    : html`<p class="weak-lede">Nothing stands out yet. If a technique collects 3 attempts with hints, peeks, overtime or give-ups, it shows up here so you can drill it</p>`;
   return html`<section aria-labelledby="wk"><div class="section-head"><h2 id="wk">Weakest techniques</h2></div><div class="panel weak">${body}</div></section>`;
 }
 
@@ -327,7 +327,7 @@ function skillsSection(c: Ctx, skills: Skill[] | null): SafeHtml {
           <p>${ev["clean"] ?? 0} of your ${plural(ev["attempts"] ?? 0, "attempt")} here were clean${spot.cause ? html`, and most misses came down to <strong>${MISS_REASON[spot.cause]}</strong>` : ""}</p>
           ${act && act.kind !== "read_note" ? html`<p class="spot-act">${act.reason}</p>` : ""}
           ${actHref || spotRead ? html`<div class="spot-acts">${actHref ? html`<a class="btn btn-secondary btn-sm" href="${actHref}">${act?.kind === "read_note" ? "Read the note" : "Do the next step"}</a>` : ""}${spotRead ? html`<a class="spot-read" href="${spotRead.href}">${icon("book-open")}${spotRead.text}</a>` : ""}</div>` : ""}`
-        : html`<h3>No weak spots</h3><p>A technique becomes a weak spot after at least 4 attempts that mostly didn't pass cleanly</p>`}
+        : html`<h3>No weak spots right now</h3><p>If a technique has 4 or more attempts and most of them didn't pass cleanly, we'll flag it here with a next step</p>`}
       </div>
       <div class="panel lvls">
         <h3>${skills.length} techniques by level</h3>
@@ -428,7 +428,7 @@ function overTimeSection(c: Ctx, first: number | null, skills: Skill[] | null, m
         </div>
         <div class="panel lvls">
           <h3>Mock interviews</h3>
-          <p class="weak-lede">${trend ?? "You haven't finished a mock interview yet. A mock is a timed round of one to three problems with no technique labels"}</p>
+          <p class="weak-lede">${trend ?? "You haven't finished a mock interview yet. A mock is a timed round of one to three problems with no technique labels, so it feels like the real thing"}</p>
           <a class="link text-small" href="${ROUTES.mock}">${trend ? "See every round" : "Start a mock"}</a>
         </div>
       </div>
@@ -599,7 +599,7 @@ function renderAll(c: Ctx): void {
   if (!started) {
     render(
       root,
-      html`<section class="gate" aria-labelledby="pg-h"><h1 id="pg-h">Progress</h1><p class="lede">Your streak, mastery and reviews show up here <strong>after your first solve</strong></p>
+      html`<section class="gate" aria-labelledby="pg-h"><h1 id="pg-h">Progress</h1><p class="lede">Your streak, mastery and reviews will show up here <strong>after your first solve</strong>. Let's get that one done today!</p>
         ${gateSteps([
           ["Your streak", "Days in a row you've practiced, also in the top bar"],
           ["Topic by topic", "Which patterns are solid and which are still leveling up"],
@@ -678,7 +678,7 @@ async function refresh(): Promise<void> {
   } catch {
     render(
       $("[data-progress]"),
-      html`<h1>Progress</h1>${errorPanel("Couldn't read your progress", "The trainer didn't load (network error). Your progress is safe on this device")}`,
+      html`<h1>Progress</h1>${errorPanel("We couldn't load your progress", "The trainer didn't load because of a network error. Your progress is still safe on this device")}`,
     );
   }
 }
@@ -739,10 +739,10 @@ async function resetAll(): Promise<void> {
       }
       recordStats({ streak: 0, heatmap: {} });
       window.dispatchEvent(new Event("myleet:progress"));
-      toast("Progress reset. Today will start with the warm-up");
+      toast("Your progress is reset. Today starts fresh with the warm-up");
       void navigate(ROUTES.today);
     } catch {
-      toast("Couldn't reset your account's progress. Nothing was deleted. Try again when you're online");
+      toast("We couldn't reset your account's progress, so nothing was deleted. Try again when you're online");
     }
   });
   openDialog(d);
@@ -763,7 +763,7 @@ async function turnOnReminders(): Promise<void> {
   if (r === "granted") {
     updatePrefs({ reminders: { on: true, time } });
     remindOpen = false;
-    toast("Reminders on");
+    toast("Reminders are on. We'll nudge you on days you haven't practiced");
   } else remindState = r === "unsupported" ? "unsupported" : "denied";
   if (ctx) renderAll(ctx);
 }

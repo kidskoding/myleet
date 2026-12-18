@@ -377,7 +377,7 @@ export function Agenda(p: { s: PlanState; c: Ctx }) {
               </>
             ))
           ) : (
-            <div class="ag-empty">{d.windows.length ? "Nothing planned in your windows" : "No window this day"}</div>
+            <div class="ag-empty">{d.windows.length ? "Nothing is planned in your windows this day" : "You have no practice window on this day"}</div>
           )}
         </>
       );
@@ -582,9 +582,9 @@ export function EmptyState(p: { s: PlanState; c: Ctx; useSuggest: () => void }) 
         <div>
           <h3>How sessions are scheduled</h3>
           <ol>
-            <li>Puts each day's reviews and new problems into sessions inside your windows</li>
-            <li>Sizes sessions from how long you actually take, then adds weekly mocks, closer together near the date</li>
-            <li>Moves anything you miss into the next free windows, without stacking it up</li>
+            <li>We put each day's reviews and new problems into sessions inside your windows</li>
+            <li>We size sessions from how long you actually take, then add weekly mocks that get closer together near the date</li>
+            <li>Anything you miss moves to your next free windows, so it never piles up on one day</li>
           </ol>
         </div>
       </div>
