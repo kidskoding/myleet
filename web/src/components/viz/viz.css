@@ -46,7 +46,10 @@
 .stp .stp-line.failed .stp-gut::before { background: var(--fail); }
 
 /* State */
-.stp .stp-state { display: grid; align-content: start; gap: var(--space-4); padding: var(--space-4) var(--space-5) var(--space-6); min-width: 0; }
+.stp .stp-state { --stp-pad: var(--space-5); display: grid; align-content: start; gap: var(--space-4); padding: var(--space-4) var(--stp-pad) var(--space-6); min-width: 0; }
+/* Drawings that scroll sideways run into the panel's side padding, so a label hanging past the
+   first or last cell still shows and a scrolled row reaches the panel edge instead of stopping short. */
+.stp .stp-arr, .stp .stp-tree-scroll, .stp .stp-chains, .stp .stp-grid-wrap, .stp .stp-items.queue { margin-inline: calc(-1 * var(--stp-pad)); padding-inline: var(--stp-pad); }
 .stp .stp-cap { margin: 0; font-size: var(--text-base); line-height: var(--leading-ui); color: var(--ink); text-wrap: pretty; }
 .stp .stp-cap code, .stp .stp-legend code, .stp .stp-end-note code { font-family: var(--font-code); font-size: 0.875em; padding: 1px 5px; border-radius: var(--radius-xs); background: var(--surface-sunk); color: var(--ink); white-space: pre; display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
 .stp .stp-cap.bad { color: var(--fail); }
@@ -95,9 +98,11 @@
 @keyframes stp-pop { from { transform: scale(1.12); } }
 
 /* Array with pointers */
-.stp .stp-arr { position: relative; overflow-x: auto; overflow-y: hidden; padding: 0 2px 2px; scrollbar-width: thin; }
+.stp .stp-arr { position: relative; overflow-x: auto; overflow-y: hidden; padding-block: 0 2px; scrollbar-width: thin; }
 .stp .stp-ptrs { position: relative; height: calc(var(--lanes) * var(--stp-lane) + 10px); min-width: max-content; }
 .stp .stp-ptr { position: absolute; left: 0; bottom: 8px; transform: translate(calc(var(--at) * var(--pitch) + var(--pitch) / 2 - 50%), calc(var(--lane) * -1 * var(--stp-lane))); padding: 1px 6px; border-radius: var(--radius-xs); background: color-mix(in srgb, var(--hue) 18%, var(--surface)); border: 1px solid color-mix(in srgb, var(--hue) 60%, transparent); color: var(--ink); font-family: var(--font-label); font-size: var(--label-size); letter-spacing: var(--label-track); font-weight: 600; line-height: 16px; white-space: nowrap; transition: transform var(--dur-slow) var(--ease-out-expo); }
+/* Lower lanes sit on top, so a higher label's line runs behind the labels under it. */
+.stp .stp-ptr { z-index: calc(20 - var(--lane)); }
 .stp .stp-ptr::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1.5px; height: calc(8px + var(--lane) * var(--stp-lane)); margin-left: -0.75px; background: var(--hue); }
 .stp .stp-row { position: relative; display: flex; min-width: max-content; }
 .stp .stp-row .stp-cell + .stp-cell { margin-left: -1px; }
@@ -159,7 +164,7 @@
 .stp .stp-end { font-family: var(--font-label); font-size: var(--label-size); color: var(--ink-3); font-weight: 500; }
 
 /* Tree */
-.stp .stp-tree-scroll { overflow-x: auto; padding: 22px 2px 4px; scrollbar-width: thin; }
+.stp .stp-tree-scroll { overflow-x: auto; padding-block: 22px 4px; scrollbar-width: thin; }
 .stp .stp-tree { position: relative; margin-inline: auto; }
 .stp .stp-edges { position: absolute; inset: 0; overflow: visible; }
 .stp .stp-edges line { stroke: var(--line-strong); stroke-width: 1.5; }
@@ -175,7 +180,7 @@
 .stp .stp-node.moved .stp-node-tag { animation: stp-drop var(--dur-slow) var(--ease-out-expo); }
 
 /* Linked list */
-.stp .stp-chains { display: grid; gap: var(--space-8); overflow-x: auto; padding: 22px 2px 2px; scrollbar-width: thin; }
+.stp .stp-chains { display: grid; gap: var(--space-8); overflow-x: auto; padding-block: 22px 2px; scrollbar-width: thin; }
 .stp .stp-chain { display: flex; align-items: center; min-width: max-content; }
 .stp .stp-link { display: inline-flex; align-items: center; }
 .stp .stp-lnode { position: relative; display: grid; place-items: center; min-width: 2.5rem; height: 2.25rem; padding: 0 var(--space-2); border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); font-family: var(--font-code); font-size: var(--stp-mono); color: var(--ink); transition: background-color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out); }
@@ -255,8 +260,8 @@
   .stp .stp-code code { min-width: max-content; }
   .stp .stp-src { white-space: pre; padding-left: 0; text-indent: 0; }
   .stp .stp-cap { min-height: calc(2 * 1.45em); }
-  .stp .stp-state { padding: var(--space-4) var(--space-4) calc(var(--space-5) + 44px); }
-  .stp .stp-vars { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .stp .stp-state { --stp-pad: var(--space-4); padding: var(--space-4) var(--stp-pad) calc(var(--space-5) + 44px); }
+  .stp .stp-vars { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--stp-pad)); padding: 0 var(--stp-pad) 2px; }
   .stp .stp-vars > div { flex: none; }
   .stp .stp-play span { display: none; }
   .stp .stp-play { min-width: 44px; }

@@ -16,6 +16,8 @@ Nothing the tracer does may raise into the traced program: values whose `repr`, 
 ordering or attributes raise are shown as `…` instead.
 """
 
+import __future__
+
 import collections
 import contextlib
 import io
@@ -32,7 +34,8 @@ MAX_TEXT = 80
 CO_NEWLOCALS = 0x02
 CO_GENERATOR = 0x20
 SKIP_LINE = ("def ", "async def ", "class ", "@", "import ", "from ")
-HIDDEN = (types.FunctionType, types.BuiltinFunctionType, types.MethodType, types.ModuleType, type)
+# `from __future__ import annotations` binds a _Feature, which is setup, not program state.
+HIDDEN = (types.FunctionType, types.BuiltinFunctionType, types.MethodType, types.ModuleType, type, __future__._Feature)
 
 
 class TooManySteps(BaseException):
@@ -145,7 +148,8 @@ class Recorder:
         out = []
         names = frame.f_locals
         for k, v in list(names.items()):
-            if k.startswith("__") or isinstance(v, HIDDEN):
+            # `.0` is the iterator CPython hands a comprehension or generator expression.
+            if k.startswith(("__", ".")) or isinstance(v, HIDDEN):
                 continue
             if module and k not in self.module_names:
                 continue
@@ -183,7 +187,7 @@ class Recorder:
             if not module:
                 c = f.f_code
                 count = c.co_argcount + c.co_kwonlyargcount + bool(c.co_flags & 0x04) + bool(c.co_flags & 0x08)
-                entry["p"] = self.intern(list(c.co_varnames[:count]))
+                entry["p"] = self.intern([n for n in c.co_varnames[:count] if not n.startswith(".")])
             frames.append(self.intern(entry))
         step = {"l": frame.f_lineno, "e": event, "f": frames, "o": self.out.tell()}
         if event in ("return", "yield"):

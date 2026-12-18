@@ -474,7 +474,7 @@ async function init(): Promise<void> {
   const lc = $("[data-lc-settings]");
   if (lc && !lc.dataset.mounted) {
     lc.dataset.mounted = "1";
-    void import("../lib/ui/leetcode-connect").then((m) => m.mountLeetcodePanel(lc));
+    void import("../lib/ui/leetcode-connect").then((m) => m.mountLeetcodePanel(lc, { rows: true }));
   }
   if (me) {
     paintProfile();
