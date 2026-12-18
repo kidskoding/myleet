@@ -46,7 +46,8 @@ export interface ResultFacts {
 const ORDINAL = ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
 const ord = (n: number) => ORDINAL[n] ?? `${n}th`;
 const daysText = (n: number) => (n === 1 ? "1 day" : `${n} days`);
-const EDGE = /empty|single|zero|null|none|negative|duplicate|edge|boundary|corner|min|max/;
+/** A test name that reads as an edge case. */
+export const EDGE = /empty|single|zero|null|none|negative|duplicate|edge|boundary|corner|min|max/;
 
 const RANK_OF: Record<SkillLevel, number> = { new: 0, shaky: 1, building: 2, solid: 3, strong: 4 };
 

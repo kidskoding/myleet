@@ -2,6 +2,7 @@
 // the diagnostic found per pattern, and the skill map of every technique. Weak spots come
 // from the wasm skill model; the diagnostic read comes from lib/skills-diagnostic.
 import { sentenceCase } from "../lib/display";
+import { habitLink } from "../lib/learn-links";
 import { planSettings } from "../lib/prefs";
 import { readEvents } from "../lib/progress";
 import { parseEvents } from "../lib/attempts";
@@ -234,9 +235,15 @@ function diagnosticSection(c: Ctx): SafeHtml {
     <ul class="panel habits">${r.topics.map((t) => diagnosticRow(c, t))}</ul></section>`;
 }
 
+/** The section of the guide that teaches what the habit keeps missing. */
+function habitReading(h: HabitStat): SafeHtml {
+  const l = habitLink(h.habit);
+  return l ? html`<a class="hb-read" href="${l.href}">${icon("book-open")}${l.text}</a>` : html``;
+}
+
 function habitRow(c: Ctx, h: HabitStat): SafeHtml {
   const more = h.week && h.week !== h.month ? `${h.month} problems in four weeks` : "";
-  return html`<li><div class="hb-main"><h3>${h.label}${more ? html`<small>${more}</small>` : ""}</h3><p class="diag">${bold(h.text)}</p><p class="hb-tip">${icon("lightbulb")}<span>${h.tip}</span></p></div>
+  return html`<li><div class="hb-main"><h3>${h.label}${more ? html`<small>${more}</small>` : ""}</h3><p class="diag">${bold(h.text)}</p><p class="hb-tip">${icon("lightbulb")}<span>${h.tip}</span></p>${habitReading(h)}</div>
     <div class="hb-probs"><h4>Recent problems</h4><ul class="alts">${h.problems.slice(0, 3).map(
       (id) => html`<li>${icon("repeat")}<a href="${problemHref(id)}">${c.titles.get(id) ?? id}</a><span></span></li>`,
     )}</ul></div></li>`;
