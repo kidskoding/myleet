@@ -1,4 +1,4 @@
-# Top K
+# Top-K
 
 A **top-k** question asks for the `k` best items out of `n`, scored by some rule,
 and does not ask for anything about the other `n - k`. "The 3 largest numbers",

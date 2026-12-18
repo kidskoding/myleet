@@ -35,17 +35,15 @@ The four signals below appear under different names at different companies, but
 the split is consistent, and each one is proved by a specific artifact you leave
 behind:
 
-```text
-problem solving   did the approach come from reasoning about the input, or from
-                  recognition alone?          proved by: the brute force you
-                  stated and the bottleneck you named in it
-coding            does the idea survive contact with syntax?
-                  proved by: code that runs, with names that say what they hold
-communication     could the interviewer follow the decision as it was made?
-                  proved by: the sentence you said before each chunk, not after
-verification      do you find your own bugs?
-                  proved by: a trace on a small input, run before you say "done"
-```
+- **Problem solving:** did the approach come from reasoning about the input, or
+  from recognition alone? Proved by the brute force you stated and the bottleneck
+  you named in it.
+- **Coding:** does the idea survive contact with syntax? Proved by code that runs,
+  with names that say what they hold.
+- **Communication:** could the interviewer follow the decision as it was made?
+  Proved by the sentence you said before each chunk, not after.
+- **Verification:** do you find your own bugs? Proved by a trace on a small input,
+  run before you say "done".
 
 The load-bearing fact is that **evidence you did not produce out loud does not
 exist**. An interviewer who watched you sit silent for eight minutes and then type
@@ -420,15 +418,13 @@ making the return value carry the extra information instead
 Before starting a mock, and again while reviewing the recording, make sure you
 can answer each of these
 
-```text
-Did someone or something other than me choose this problem?
-Is the clock external and visible, and did I record audio plus screen?
-By minute 5, had I restated the contract and walked one example?
-By minute 12, had I said an approach and its complexity out loud?
-When the optimum was out of reach, did I offer the slower version or go silent?
-Did I code first and test after, or claim "looks right" and stop?
-Did I state time and space unprompted, or wait to be asked?
-Did I take a hint, and is that written down so this counts as hint-assisted?
-Where is the longest silence on the tape, and what was I doing during it?
-Was my miss a knowledge gap for the review log, or a habit to rehearse next time?
-```
+- Did someone or something other than me choose this problem?
+- Is the clock external and visible, and did I record audio plus screen?
+- By minute 5, had I restated the contract and walked one example?
+- By minute 12, had I said an approach and its complexity out loud?
+- When the optimum was out of reach, did I offer the slower version or go silent?
+- Did I code first and test after, or claim "looks right" and stop?
+- Did I state time and space unprompted, or wait to be asked?
+- Did I take a hint, and is that written down so this counts as hint-assisted?
+- Where is the longest silence on the tape, and what was I doing during it?
+- Was my miss a knowledge gap for the review log, or a habit to rehearse next time?

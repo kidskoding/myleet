@@ -73,6 +73,8 @@ small, .text-small { font-size: var(--text-sm); }
 .prose ul, .prose ol { padding-left: 1.3em; }
 .prose li + li { margin-top: 0.3em; }
 .prose strong { font-weight: 650; }
+/* No italics in the house style: emphasis reads as weight */
+:is(em, i) { font-style: normal; font-weight: 600; }
 .prose code {
   font-family: var(--font-code);
   font-size: 0.86em;

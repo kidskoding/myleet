@@ -51,7 +51,8 @@ const INVITE_STEPS: [string, string][] = [
 ];
 
 /** Numbered step cards: a title and a one-line description each. */
-export const gateSteps = (steps: [string, string][]): SafeHtml => html`<ol class="gate-steps">${steps.map(([t, d]) => html`<li><strong>${t}</strong><span>${d}</span></li>`)}</ol>`;
+/** Numbered only when the items happen in order; a list of features gets plain markers. */
+export const gateSteps = (steps: [string, string][], numbered = true): SafeHtml => html`<ol class="gate-steps${numbered ? "" : " is-plain"}">${steps.map(([t, d]) => html`<li><strong>${t}</strong><span>${d}</span></li>`)}</ol>`;
 
 /** A labelled preview of the personal Today a learner gets after the diagnostic. */
 function todayExample(company: string | null, slug: string | null): SafeHtml {
@@ -101,7 +102,7 @@ export function todayResults(greet: string, line: string, first: GuestFirst | nu
 
 const GIVES: Record<"plan" | "progress", { h: string; lede: SafeHtml; steps: [string, string][] }> = {
   plan: {
-    h: "Your plan",
+    h: "Plan",
     lede: html`Tell us what you're working toward and when you're free, and we'll plan out your days. With an interview coming up, we'll pace things so you're <strong>ready by the date</strong>. Aiming for a dream company? We'll help you build a <strong>steady routine</strong> you can keep up week after week`,
     steps: [
       ["Built for what you're working toward", "An interview on a date, a few dream companies, the topics you want to get better at, or all of them at once"],
@@ -110,7 +111,7 @@ const GIVES: Record<"plan" | "progress", { h: string; lede: SafeHtml; steps: [st
     ],
   },
   progress: {
-    h: "Your progress",
+    h: "Progress",
     lede: html`Everything you practice is <strong>saved to your account</strong>, so it follows you to every device`,
     steps: [
       ["Your streak", "Days in a row you've practiced, right in the top bar"],
@@ -123,7 +124,7 @@ const GIVES: Record<"plan" | "progress", { h: string; lede: SafeHtml; steps: [st
 /** Plan and Progress for a guest: what they get after signing up, laid out like the Today invitation. */
 export function featureGate(kind: "plan" | "progress", diagnosticDone: boolean): SafeHtml {
   const g = GIVES[kind];
-  return html`<section class="gate" aria-labelledby="gate-h"><h1 id="gate-h">${g.h}</h1><p class="lede">${g.lede}</p>${gateSteps(g.steps)}
+  return html`<section class="gate" aria-labelledby="gate-h"><h1 id="gate-h">${g.h}</h1><p class="lede">${g.lede}</p>${gateSteps(g.steps, false)}
     <div class="gate-actions"><a class="btn btn-primary btn-lg" href="${signupToToday()}">Create your free account</a>${
       kind === "progress"
         ? html`<a class="btn btn-ghost btn-lg" href="${ROUTES.learn}">Browse the modules</a>`

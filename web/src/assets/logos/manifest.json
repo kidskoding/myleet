@@ -939,7 +939,8 @@
  "disney": {
   "source": "thesvg",
   "url": "https://raw.githubusercontent.com/glincker/thesvg/5c8bf9e866c44d3361b443d70e503734f3d3f298/public/icons/disney/default.svg",
-  "file": "disney.svg"
+  "file": "disney.svg",
+  "crop": "the D symbol"
  },
  "ups": {
   "source": "wikimedia",

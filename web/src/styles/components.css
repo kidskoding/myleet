@@ -267,7 +267,7 @@ body[data-shell="focused"] .account { display: none; }
   .qrow .sub { flex-wrap: wrap; row-gap: 2px; }
 }
 
-.bar { height: 6px; background: color-mix(in srgb, var(--ctp-text) 7%, transparent); border-radius: var(--radius-pill); overflow: hidden; display: flex; }
+.bar { height: 6px; background: color-mix(in srgb, var(--ctp-text) 11%, transparent); border-radius: var(--radius-pill); overflow: hidden; display: flex; }
 .bar > span { display: block; height: 100%; background: var(--accent); border-radius: var(--radius-pill); }
 .bar > span + span { margin-left: 2px; }
 .bar > .m { background: var(--pass-solid); }
@@ -296,7 +296,7 @@ body[data-shell="focused"] .account { display: none; }
 .switch input { appearance: none; width: 34px; height: 20px; border-radius: var(--radius-pill); background: var(--control-edge); position: relative; transition: background-color var(--dur-fast) var(--ease-out); cursor: pointer; flex: none; margin: 0; }
 .switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--thumb); box-shadow: var(--shadow-sm); transition: transform var(--dur-base) var(--ease-spring); }
 .switch input:checked { background: var(--accent); }
-.switch input:checked::after { transform: translateX(14px); }
+.switch input:checked::after { transform: translateX(14px); background: var(--on-accent); }
 .switch input:disabled { opacity: 0.5; }
 
 .heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 11px); gap: 3px; }
@@ -887,6 +887,7 @@ details.overlap summary { cursor: pointer; color: var(--accent); font-weight: 60
 .gate-steps { list-style: none; padding: 0; margin: var(--space-6) 0 0; display: grid; gap: var(--space-4) var(--space-6); counter-reset: step; }
 .gate-steps li { counter-increment: step; display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: var(--space-4); row-gap: 2px; align-items: start; align-content: start; }
 .gate-steps li::before { content: counter(step); grid-row: span 2; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; font: 650 var(--text-sm) var(--font-label); color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.gate-steps.is-plain li::before { content: ""; width: 8px; height: 8px; margin: 7px 10px 0; border-radius: 2px; background: var(--accent); }
 .gate-steps strong { font-weight: 650; color: var(--ink); }
 .gate-steps span { color: var(--ink-2); font-size: var(--text-sm); line-height: 1.5; }
 @media (min-width: 900px) { .gate { max-width: none; } .gate-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

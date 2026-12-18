@@ -134,7 +134,7 @@ export function Head(p: { s: PlanState; c: Ctx }) {
             {raw(icon("calendar-check"))}Save plan
           </button>
           <button type="button" class="btn btn-secondary" data-act="sync" aria-keyshortcuts="c" onClick={() => openSync(p.s)}>
-            {raw(icon("calendar-plus"))}Add to calendar
+            {raw(icon("calendar-plus"))}Add to calendar {raw(kbd("c"))}
           </button>
         </div>
         {goal ? raw(goal) : null}

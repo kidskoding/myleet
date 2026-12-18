@@ -177,7 +177,10 @@
 .learn .pcheck .pc-nostatement a { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); }
 .learn .pcheck .pc-nostatement .icon, .learn .pcheck .pc-nostatement svg { width: 14px; height: 14px; }
 .learn .pcheck .pc-ask { font-weight: 650; }
-.learn .pcheck .pc-opts { margin-top: var(--space-3); display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-2); }
+.learn .pcheck .pc-opts { margin-top: var(--space-3); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+/* An odd last choice takes the whole row, so three choices never leave a hole */
+.learn .pcheck .pc-opts > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (max-width: 520px) { .learn .pcheck .pc-opts { grid-template-columns: 1fr; } }
 .learn .pcheck .pc-opt { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 44px; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--text-sm); text-align: left; cursor: pointer; transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
 .learn .pcheck .pc-opt:hover:not([aria-disabled]) { border-color: var(--ink-3); }
 .learn .pcheck .pc-opt:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -280,7 +283,7 @@
 @media (max-width: 1100px) {
   .learn .mods-head { display: none; }
   .learn .mods { margin-top: var(--space-8); }
-  .learn .mod-row { grid-template-columns: 32px minmax(0, 1fr) 34px; grid-template-areas: "n t c" ". r r" ". k k"; row-gap: var(--space-2); }
+  .learn .mod-row { grid-template-columns: 32px minmax(0, 1fr) 34px; grid-template-areas: "n t c" ". r ." ". k k"; row-gap: var(--space-2); }
   .learn .mod-num { grid-area: n; } .learn .mod-row > .mod-main { grid-area: t; } .learn .rail { grid-area: r; } .learn .mod-count { grid-area: k; } .learn .chev { grid-area: c; }
   .learn .mod-count .line2 { display: inline; } .learn .mod-count .line2::before { content: ", "; }
   .learn .mod-body { padding-left: var(--space-4); }

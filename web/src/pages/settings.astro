@@ -101,7 +101,7 @@ const account = [
                     {FAMILIES.flatMap((fam) => [...fam.dark, ...fam.light].map((f) => <label data-family={fam.id}><input type="radio" name="variant" value={f} />{VARIANT_NAMES[f as Flavor]}</label>))}
                   </div>
                 </div>
-                <div class="ac-preview" aria-hidden="true"><span class="btn btn-primary btn-sm">Start</span><span class="ac-link">Edit plan</span><span class="tag tag-new">New topic</span></div>
+                <div class="ac-preview" aria-hidden="true"><span class="ac-label">Preview</span><span class="btn btn-primary btn-sm">Start</span><span class="ac-link">Edit plan</span><span class="tag tag-new">New topic</span></div>
               </div>
             </div>
             <div class="row">
@@ -247,7 +247,7 @@ const account = [
             </div>
             <div class="row">
               <div><div class="lbl" id="imp-l">Import</div><div class="desc">Merge an <code>events.jsonl</code> from the CLI or another browser, or an account export. Nothing you already have is overwritten</div></div>
-              <div class="ctl"><label class="btn btn-ghost btn-sm file-btn"><Icon name="upload" />Choose file<input type="file" accept=".jsonl,.json,.ndjson,application/json" data-import aria-labelledby="imp-l" /></label></div>
+              <div class="ctl"><label class="btn btn-secondary btn-sm file-btn"><Icon name="upload" />Choose file<input type="file" accept=".jsonl,.json,.ndjson,application/json" data-import aria-labelledby="imp-l" /></label></div>
             </div>
           </div>
         </section>
@@ -341,6 +341,7 @@ const account = [
   .settings .variants label[hidden] { display: none; }
   .settings .variants .seg { flex-wrap: wrap; max-width: 100%; }
   .settings .ac-preview { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; margin-top: var(--space-4); }
+  .settings .ac-preview .ac-label { font-size: var(--text-xs); color: var(--ink-3); }
   .settings .ac-link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; font-size: var(--text-sm); }
   .settings .credit { padding: var(--space-3) 0 var(--space-4); border-top: 1px solid var(--line); font-size: var(--text-xs); color: var(--ink-3); }
   .settings .credit a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
@@ -365,6 +366,8 @@ const account = [
   .settings .note .icon { margin-top: 2px; flex: none; }
   .settings .note.warn { background: var(--due-soft); color: var(--due); }
   .settings .danger { margin-top: var(--space-24); padding-top: var(--space-6); border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: var(--space-6); flex-wrap: wrap; }
+  /* Reset and delete read as one closing block, not two islands */
+  .settings .danger + .danger { margin-top: 0; }
   .settings .danger h2 { font-size: var(--text-base); }
   .settings .danger p { font-size: var(--text-sm); color: var(--ink-2); margin-top: 2px; max-width: 58ch; }
   .settings .file-btn { position: relative; overflow: hidden; }

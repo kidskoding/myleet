@@ -114,6 +114,8 @@
 
 @media (max-width: 1100px) {
   .cos .co-grid { grid-template-columns: repeat(2, 1fr); }
+  /* Two columns show eight in the overview, so no row ends with one company */
+  .cos [data-view="all"] .co-grid li:nth-child(n + 9) { display: none; }
   .cos .pin { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 150px; }
   .cos .pin .next { display: none; }
   .cos .prep-grid { grid-template-columns: 1fr; }
