@@ -246,6 +246,14 @@ assert depth(root) == 3`),
     expect(deep.frames.map((f) => f.args)).toEqual(["", "node=TreeNode(1)", "node=TreeNode(2)", "node=TreeNode(4)"]);
   });
 
+  it("inside a function, points with its own indexes but still draws the top level's list", () => {
+    const all = scenes(run("nums = [5, 6, 7]\ni = 2\ndef first():\n    j = 0\n    return nums[j]\nfirst()\nprint(nums[i])"));
+    const inFirst = all.find((s) => s.line === 5 && s.event === "line") as Scene;
+    expect(kind(inFirst, "array", "nums")?.pointers.map((p) => p.name)).toEqual(["j"]);
+    const atTop = all.find((s) => s.line === 7) as Scene;
+    expect(kind(atTop, "array", "nums")?.pointers.map((p) => p.name)).toEqual(["i"]);
+  });
+
   it("keeps a list argument whole in the call caption", () => {
     const all = scenes(run("def total(nums, k):\n    return sum(nums) * k\n\nassert total([1, 2], 3) == 9"));
     expect(all.find((s) => s.event === "call")?.caption).toBe("`total` is called with `nums = [1, 2]`, `k = 3`");

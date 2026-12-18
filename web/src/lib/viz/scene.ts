@@ -687,9 +687,8 @@ function frameVarMap(trace: Trace, step: TraceStep | undefined) {
   const f = step?.f.at(-1);
   if (f) {
     const outer = step?.f[0];
-    // A function's own names, plus the module's when the function is called from the top level.
-    const pairs = f.n === "<module>" ? vars(trace, f) : vars(trace, f);
-    for (const [k, v] of pairs) {
+    // Indexes come only from the current frame; the top level adds the objects it can't see.
+    for (const [k, v] of vars(trace, f)) {
       if (typeof v === "number" && Number.isInteger(v)) ints.set(k, v);
       else if (isRef(v)) refs.set(k, v[1]);
     }
