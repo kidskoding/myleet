@@ -106,7 +106,6 @@ export function lessonPath(i: LessonInput): Step[] {
   return steps.map(({ done, skippable: _s, ...s }, k) => ({ ...s, state: done ? "done" : k === at ? "current" : "todo" }));
 }
 
-/** The step to take next, or null when nothing is left to do. */
 export const currentStep = (steps: Step[]): Step | null => steps.find((s) => s.state === "current") ?? null;
 
 /** "Next: spot the pattern", for a collapsed technique row. */

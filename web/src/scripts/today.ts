@@ -111,7 +111,6 @@ function where(cat: LoadedCatalog, p: ProblemMeta): string {
   return [m ? sentenceCase(m.title) : "", tech ? midSentence(tech.title) : ""].filter(Boolean).join(", ");
 }
 
-/** Capitalizes the first letter of a reason line. */
 const sentence = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 const targetMins = (p: ProblemMeta | undefined) => Math.round((p?.time_target_secs ?? 1500) / 60);

@@ -123,7 +123,6 @@ export function topicProblems(c: Catalog, topic: Topic, levels: Difficulty[]): P
 
 const leetcode = (p: ProblemMeta) => /leetcode\.com\/problems\//.test(p.url);
 
-/** The problems in a company's set, by id. */
 const setIds = (c: Catalog, pl: Playlist): Set<string> =>
   new Set(pl.entries.flatMap((e) => (e.problem === null ? [] : [c.problems[e.problem]?.id ?? ""])).filter(Boolean));
 

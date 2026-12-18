@@ -99,9 +99,9 @@ export function weekStrip(states: Record<string, State>, now: Date = new Date())
   return days.map((d) => ({ day: d, count: counts.get(d) ?? 0, today: d === today }));
 }
 
+/** Today's time budget is per day: tomorrow starts back at "All due". */
 const BUDGET_KEY = "myleet:budget";
 
-/** Today's time budget is per day: tomorrow starts back at "All due". */
 /** Today's time choice; with a plan, the default is the plan's minutes for today, so finishing Today keeps the plan. */
 export function readBudget(now: Date = new Date(), hasPlan = false): Budget {
   try {

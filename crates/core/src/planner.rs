@@ -3818,7 +3818,6 @@ mod tests {
             "{}",
             review.1.reason
         );
-        // Nothing new in the last 2 days before the interview.
         // Nothing new in the last 2 days before the interview, nothing on the day, and new
         // problems again after it.
         assert!(
