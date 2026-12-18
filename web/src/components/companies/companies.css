@@ -58,7 +58,8 @@
 .cos .crumbs .icon { width: 14px; height: 14px; }
 .cos .prep-head { margin-top: var(--space-4); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); gap: var(--space-6) var(--space-10); align-items: start; }
 .cos .prep-head h1 { display: flex; align-items: center; gap: 0.3em; }
-.cos .prep-head h1 .co-logo { width: 0.85em !important; height: 0.85em !important; }
+/* Width follows the mark, so a wordmark like Lowe's reads at heading size instead of shrinking into a square */
+.cos .prep-head h1 .co-logo { width: auto !important; max-width: 3em; height: 0.85em !important; }
 .cos .prep-head .lead { margin-top: var(--space-3); color: var(--ink-2); font-size: var(--text-lede); line-height: 1.55; max-width: 60ch; }
 .cos .prep-head .related-note { margin-top: var(--space-2); color: var(--ink-3); font-size: var(--text-sm); line-height: 1.6; max-width: 60ch; text-wrap: pretty; }
 .cos .prep-head .related-note a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 1px; margin-inline: 0.1em; }

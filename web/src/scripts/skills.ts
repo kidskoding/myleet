@@ -274,7 +274,8 @@ function paint(): void {
       <div class="panel empty"><div><h2>Weak spots show up after about 10 attempts</h2><p>You've made ${total} so far, so keep practicing and this page will fill in. Each attempt records how it went (clean, a hint, over time, or a miss) and where it went wrong. Once a technique has a few, we'll tell you what's holding it back and what to do about it</p><div style="margin-top:var(--space-5)"><a class="btn btn-primary" href="${ROUTES.today}">Practice on Today</a></div></div>
         <div><h3>What it looks for</h3><ol><li><b>Stuck at the start.</b> No test passed before you stopped</li><li><b>Wrong approach.</b> You needed a hint or a restart to find the idea, or your answer passed but was slower than expected on big inputs</li><li><b>Edge cases.</b> Most tests passed, but an empty input or a boundary failed</li><li><b>Too slow.</b> The solve was clean, but it went past the time target</li><li><b>Forgetting.</b> You solved it cleanly once, then missed it on a later review</li></ol></div></div>
       ${mistakesSection(c)}
-      ${skillMap(c, true)}`,
+      <section class="sec" aria-labelledby="map-h"><div class="section-head"><h2 id="map-h">Skill map</h2><span class="meta">${new Set(c.skills.map((s) => s.module)).size} modules, ${c.skills.length} techniques. Each fills in as you practice it</span></div>
+      ${skillMap(c, true)}</section>`,
     );
     return;
   }

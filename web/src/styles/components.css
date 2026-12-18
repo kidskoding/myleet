@@ -802,6 +802,8 @@ details.overlap summary { cursor: pointer; color: var(--accent); font-weight: 60
 }
 /* A guest's streak chip, Sign in and Sign up don't fit a phone; the sign-up page links to sign in. */
 @media (max-width: 480px) { .topbar [data-signin-link="in"] { display: none; } }
+/* Tablets keep all six nav links, so the guest button drops "for free" to fit */
+@media (min-width: 761px) and (max-width: 900px) { .topbar [data-signin-link="up"] .free { display: none; } }
 
 /* Company search dialog (mock page, interviews) */
 .company-picked { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); }

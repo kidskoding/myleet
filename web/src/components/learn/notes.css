@@ -36,7 +36,7 @@
 /* On phones a wide table scrolls with readable columns instead of squeezing every cell to a few words */
 @media (max-width: 600px) { .notes-page .prose :is(td, th) { min-width: 12em; } }
 @supports (animation-timeline: scroll()) {
-  .notes-page .prose table { animation: table-edge linear both; animation-timeline: scroll(self inline); }
+  .notes-page .prose :is(table, pre) { animation: table-edge linear both; animation-timeline: scroll(self inline); }
 }
 .notes-page .prose th, .notes-page .prose td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .notes-page .prose th { color: var(--ink-3); font-weight: 600; }

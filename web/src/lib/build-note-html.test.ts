@@ -40,4 +40,9 @@ describe("renderNote", () => {
     expect(r.html).toContain("graph LR");
     expect(r.html).not.toContain("<b>");
   });
+
+  it("gives the contents list plain heading text, without HTML entities", () => {
+    const r = renderNote('# T\n\n## Build a key that captures "equivalent"\n\nx\n', "x.md");
+    expect(r.headings[0]?.text).toBe('Build a key that captures "equivalent"');
+  });
 });

@@ -145,7 +145,7 @@ const data = JSON.stringify({ meta: problem, starter, moduleTitle, techniqueTitl
           <span class="saved" data-saved aria-live="off"></span>
           <div class="tools">
             <span class="mode-tag" data-interview-tag hidden>Interview mode</span>
-            <button class="btn btn-ghost btn-sm hide-m" data-act="drafts" aria-haspopup="dialog" aria-expanded="false"><span set:html={icon("history", 14, "icon-sm")} />Drafts</button>
+            <button class="btn btn-ghost btn-sm hide-m" data-act="drafts" aria-haspopup="dialog" aria-expanded="false" aria-label="Drafts" title="Drafts"><span set:html={icon("history", 14, "icon-sm")} /><span class="t-label">Drafts</span></button>
             <button class="icon-btn" data-act="save" aria-label="Format with ruff (Ctrl S)" set:html={icon("wand-sparkles")} />
             <button class="icon-btn" data-act="settings" aria-label="Editor settings" aria-haspopup="dialog" aria-expanded="false" set:html={icon("settings-2")} />
             <button class="icon-btn hide-m" data-act="zen" aria-label="Zen: hide problem and tests panes" aria-pressed="false" set:html={icon("maximize-2")} />
@@ -178,7 +178,7 @@ const data = JSON.stringify({ meta: problem, starter, moduleTitle, techniqueTitl
             <button role="tab" id="tt-custom" aria-controls="tp-custom" aria-selected="false" tabindex="-1" data-ttab="custom" data-exam-hide>Custom input</button>
             <button role="tab" id="tt-console" aria-controls="tp-console" aria-selected="false" tabindex="-1" data-ttab="console">Console</button>
           </div>
-          <label class="switch hide-m"><input type="checkbox" data-run-on-save /> Run on save</label>
+          <label class="switch hide-m" title="Run on save"><input type="checkbox" data-run-on-save aria-label="Run on save" /> <span class="t-label">Run on save</span></label>
           <button class="icon-btn" data-act="toggleTests" aria-label="Collapse tests pane (Ctrl J)" set:html={icon("panel-bottom-close")} />
         </div>
         <div class="pane-body tests-body" data-scroll>

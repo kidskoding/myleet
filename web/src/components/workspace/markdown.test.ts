@@ -2,6 +2,15 @@ import { describe, expect, it } from "vitest";
 import { renderMarkdown } from "./markdown";
 
 describe("renderMarkdown", () => {
+  it("drops the stars around a bolded lone period", () => {
+    expect(renderMarkdown("after removing **exactly** k elements**.**")).toBe("<p>after removing <strong>exactly</strong> k elements.</p>\n");
+  });
+
+  it("keeps a short code span on one line but lets a long one wrap", () => {
+    expect(renderMarkdown("`n - 1`")).toContain('<code class="nw">n - 1</code>');
+    expect(renderMarkdown("`a very long expression that should wrap`")).toContain("<code>a very long");
+  });
+
   it("renders formatting inside link text", () => {
     const html = renderMarkdown("Modify `nums` [**in-place**](https://en.wikipedia.org/wiki/In-place_algorithm).");
     expect(html).toContain('<a href="https://en.wikipedia.org/wiki/In-place_algorithm" target="_blank" rel="noopener"><strong>in-place</strong></a>');
@@ -16,9 +25,9 @@ describe("renderMarkdown", () => {
 
   it("writes 10^4 and k^th as superscripts, in inline code too, but not in a code block", () => {
     expect(renderMarkdown("1 <= n <= 10^4")).toContain("10<sup>4</sup>");
-    expect(renderMarkdown("`-10^4 <= nums[i] <= 10^4`")).toContain("<code>-10<sup>4</sup> &lt;= nums[i] &lt;= 10<sup>4</sup></code>");
-    expect(renderMarkdown("return *the* `k^th` *largest element*")).toContain("<code>k<sup>th</sup></code>");
-    expect(renderMarkdown("`2^(32 - k)` and `(x1 - x2)^2`")).toContain("<code>2<sup>32 - k</sup></code> and <code>(x1 - x2)<sup>2</sup></code>");
+    expect(renderMarkdown("`-10^4 <= nums[i] <= 10^4`")).toContain("<code class=\"nw\">-10<sup>4</sup> &lt;= nums[i] &lt;= 10<sup>4</sup></code>");
+    expect(renderMarkdown("return *the* `k^th` *largest element*")).toContain("<code class=\"nw\">k<sup>th</sup></code>");
+    expect(renderMarkdown("`2^(32 - k)` and `(x1 - x2)^2`")).toContain("<code class=\"nw\">2<sup>32 - k</sup></code> and <code class=\"nw\">(x1 - x2)<sup>2</sup></code>");
     expect(renderMarkdown("```\nx = a^b\n```")).toContain("x = a^b");
   });
 
@@ -26,7 +35,7 @@ describe("renderMarkdown", () => {
     const html = renderMarkdown("each `tokens[i]` denotes the value of token*\\_i*.");
     expect(html).toContain("token<sub>i</sub>.");
     expect(html).not.toContain("*");
-    expect(renderMarkdown("1.  Play token*\\_0* (`100`) face-up")).toContain("Play token<sub>0</sub> (<code>100</code>)");
+    expect(renderMarkdown("1.  Play token*\\_0* (`100`) face-up")).toContain("Play token<sub>0</sub> (<code class=\"nw\">100</code>)");
   });
 
   it("turns an example LeetCode wrote as a pre block into one card, code lines kept apart", () => {
@@ -76,7 +85,7 @@ describe("renderMarkdown", () => {
     expect(html.match(/class="stmt-example"/g)).toHaveLength(1);
     expect(html).toContain('<p class="ex-h">Example 2</p><div class="ex-row"><span class="ex-k">Input</span><div class="ex-code"><span class="ln">tokens = [200,100], power = 150</span></div></div>');
     expect(html).toContain('<span class="ex-k">Output</span><div class="ex-code"><span class="ln">1</span>');
-    expect(html).toContain('<span class="ex-k">Explanation</span><div class="ex-v">Play token<sub>1</sub> (<code>100</code>) face-up.</div>');
+    expect(html).toContain('<span class="ex-k">Explanation</span><div class="ex-v">Play token<sub>1</sub> (<code class="nw">100</code>) face-up.</div>');
     expect(html).toContain("<p>There is no need to play token<sub>0</sub>.</p>\n<ol>\n<li>Play token<sub>0</sub>");
     expect(html.indexOf("</ol>")).toBeLessThan(html.indexOf("Constraints"));
     expect(html).not.toMatch(/<p><strong>(Input|Output|Explanation)/);

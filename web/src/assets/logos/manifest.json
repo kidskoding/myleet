@@ -818,8 +818,7 @@
   "source": "website-icon",
   "domain": "bridgewater.com",
   "url": "https://www.google.com/s2/favicons?domain=bridgewater.com&sz=128",
-  "file": "bridgewater.svg",
-  "treatment": "light-background"
+  "file": "bridgewater.svg"
  },
  "walmart": {
   "source": "website-icon",

@@ -118,6 +118,9 @@ const md = new Marked({
     image({ text }) {
       return escapeHtml(text);
     },
+    codespan({ text }) {
+      return codeSpan(text, escapeHtml);
+    },
     // CSS can't tell "**Constraints:**" alone from "the **fewest** coins", so a bold-only paragraph is marked.
     paragraph({ tokens }: Tokens.Paragraph) {
       const parts = tokens.filter((t) => !(t.type === "text" && !t.raw.trim()));
@@ -127,9 +130,13 @@ const md = new Marked({
   },
 });
 
+/** A short span like `n - 1` reads as one token, so it never breaks; a long one still wraps. */
+export const codeSpan = (code: string, esc: (s: string) => string) => `<code${code.length <= 24 ? ' class="nw"' : ""}>${esc(code)}</code>`;
+
 /** Markdown to safe HTML; `10^5` and `k^th` read as superscripts everywhere but code blocks. */
 export function renderMarkdown(src: string): string {
-  const html = md.parse(src, { async: false });
+  // LeetCode bolds a lone period ("elements**.**"), which markdown can't open after a letter, so the stars would show
+  const html = md.parse(src.replace(/\*\*([.,;:!?])\*\*/g, "$1"), { async: false });
   // The Worker writes 10<sup>4</sup> as 10^4, inline code included; a fenced code block keeps its carets.
   return html.replace(/(<pre>[\s\S]*?<\/pre>)|([\w)])\^(-?\w+|\([^()<>]*\))/g, (m, block: string | undefined, base: string, exp: string) =>
     block ? m : `${base}<sup>${exp.replace(/^\((.*)\)$/, "$1")}</sup>`,
