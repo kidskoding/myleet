@@ -33,4 +33,11 @@ describe("renderNote", () => {
     expect(r.html).toContain('class="sk"');
     expect(r.html).not.toContain("<script>");
   });
+
+  it("turns a Mermaid fence into a diagram figure that keeps its escaped source", () => {
+    const r = renderNote("# T\n\n```mermaid\ngraph LR\n  a[\"<b>\"] --> b\n```\n", "x.md");
+    expect(r.html).toContain('<figure class="diagram" data-mermaid>');
+    expect(r.html).toContain("graph LR");
+    expect(r.html).not.toContain("<b>");
+  });
 });

@@ -186,6 +186,17 @@ Before committing, check all of these:
 
 For anything bigger than a one-line tweak, the `design-pass` workflow runs that whole loop with separate agents (see the global design rule). Here, give it a clean worktree off master as `workdir`, never the main folder, which often holds other sessions' unsaved work. Its render step serves the site with `just dev` on localhost:8787, signed in as the demo learner.
 
+### Known and intentional
+
+These look like bugs in a review but are deliberate. Don't report or "fix" them:
+
+- Notes leave the final period off their paragraphs, as the `17_advanced/notes/03_mst.md` exemplar does.
+- The UnitedHealth, VMware and D. E. Shaw marks are wordmarks, because neither Simple Icons nor any other source we can reach has a symbol version.
+- Disabled buttons have low contrast, most visibly in light mode. WCAG exempts disabled controls, and the dimness is how they read as disabled.
+- `/signin` and `/app` report a body `scrollWidth` near 2000px at 1440 wide. That is `overflow-x: clip` on a decoration, and nothing scrolls.
+- The weekend daily time stepper starts at 1 hour and the weekday one at 30 minutes (`WEEKEND_STEPS` and `WEEKDAY_STEPS`), so the weekend "−" is disabled at 1 hour.
+- Wide note diagrams and tables scroll sideways on phones, with a fade at the cut edge, rather than shrinking their text.
+
 ## Writing for people
 
 Personalized copy (Today, Plan, reasons, notes, result sheet, onboarding) uses complete sentences and complete thoughts, never choppy fragments like "Due 19 days ago, still settling in". Run the `humanizer` skill on every piece of prose a person will read: web pages (How it works, About, Privacy, Terms, landing), UI copy and descriptions, notes, READMEs, commit messages and PR descriptions. Docs pages should be thorough and long enough to answer the reader's real questions, with concrete numbers and examples taken from the code (for example the ladder rungs, time targets and skill thresholds in `crates/core`), never invented. Use full sentences with periods, sentence-case headings, and no em dashes. In UI copy, never end a text block with a trailing period, whether it is one sentence or several: periods go only between sentences, and the last sentence may end with "!" (at most one per block) where the voice calls for it. Long-form docs pages keep normal punctuation.
