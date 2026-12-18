@@ -50,7 +50,7 @@ const {
 } = Astro.props;
 
 const site = Astro.site ?? new URL("https://myleet.dev");
-const fullTitle = title === "myleet" ? "myleet · Coding interview prep built around your interview" : `${title} · myleet`;
+const fullTitle = title === "myleet" ? "myleet · LeetCode practice that sticks" : `${title} · myleet`;
 const canonical = new URL(Astro.url.pathname, site).href;
 const image = new URL(ogImage, site).href;
 const night = flavorTokens(SITE_FLAVOR).ground;
