@@ -171,7 +171,7 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 /* A narrow pane scrolls its tabs; fade the cut edge until the row is scrolled to the end (no overflow, no timeline, no fade) */
 @supports (animation-timeline: scroll()) {
   .pane-head .tabs { animation: wsx-tabs-edge linear both; animation-timeline: scroll(self inline); }
-  @keyframes wsx-tabs-edge { from { mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); } to { mask-image: none; } }
+  @keyframes wsx-tabs-edge { from { mask-image: linear-gradient(to right, var(--ink) calc(100% - 32px), transparent); } to { mask-image: none; } }
 }
 .pane-body { overflow: auto; min-height: 0; overscroll-behavior: contain; }
 .pane:focus-within { border-color: color-mix(in srgb, var(--line) 50%, var(--line-strong)); }
