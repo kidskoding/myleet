@@ -340,7 +340,8 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 .sa { color: var(--syn-param); }
 .se { color: var(--syn-escape); }
 .sd .sb, .sb .sd { color: var(--syn-def); }
-.cm-marks .cm-gutterElement { width: 16px; display: grid; place-items: center; cursor: default; }
+/* One 22px row at the top, so on a wrapped line the marker stays beside the first row */
+.cm-marks .cm-gutterElement { width: 16px; display: grid; grid-auto-rows: 22px; align-content: start; place-items: center; cursor: default; }
 .cm-mark { display: block; width: 8px; height: 8px; border-radius: 50%; }
 .cm-mark-fail { background: var(--fail-solid); }
 .cm-mark-warning { background: var(--due-solid); border-radius: 2px; }
