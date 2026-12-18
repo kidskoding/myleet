@@ -231,7 +231,7 @@ export function weeklyCheckin(o: { standing: Standing; today: string; windows: A
   const lead = kept
     ? `This week you kept ${count(kept)} of ${count(planned)} ${planned === 1 ? "session" : "sessions"}${solved}.`
     : `This week's ${planned === 1 ? "session" : `${count(planned)} sessions`} slipped by, and their work moved forward${solved ? `. You still${solved.replace(" and", "")}` : ""}.`;
-  const best = r?.best ? ` Your best moment: ${r.best.title}, clean ${r.best.days === 1 ? "a day" : `${count(r.best.days)} days`} after it got the better of you!` : "";
+  const best = r?.best ? ` You solved ${r.best.title} cleanly ${r.best.days === 1 ? "a day" : `${count(r.best.days)} days`} after it got the better of you!` : "";
   const moved = list ? ` You moved forward on ${list}.` : "";
   const pace = o.standing.onPace || !o.date ? ` You're on pace${o.date ? ` for ${shortDate(o.date)}` : ""}.` : ` At your daily time a few topics won't be ready for ${shortDate(o.date)}.`;
   const focus = o.focus ? ` Next week leans on ${midSentence(o.focus)}, the topic furthest behind.` : "";

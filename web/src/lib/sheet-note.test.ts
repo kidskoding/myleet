@@ -139,7 +139,7 @@ describe("planChange", () => {
   });
   it("notices fewer reviews this week, and stays silent when nothing changed", () => {
     const r = { kind: "review", technique: null };
-    expect(planChange(plan([[], [r], [r]]), plan([[], [r], []]), null)).toBe("One less review needed this week");
+    expect(planChange(plan([[], [r], [r]]), plan([[], [r], []]), null)).toBe("You need one fewer review this week");
     expect(planChange(plan([[], [r]]), plan([[], [r]]), null)).toBeNull();
     expect(planChange(null, plan([[]]), null)).toBeNull();
   });
