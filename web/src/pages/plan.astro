@@ -188,8 +188,8 @@ import Base from "../layouts/Base.astro";
   .pop .items { list-style: none; padding: 0; margin: var(--space-4) 0 0; display: grid; }
   .pop .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-3); padding: var(--space-3) 0; }
   .pop .item + .item { border-top: 1px solid var(--line); }
-  .pop .item .ti { font-weight: 600; font-size: var(--text-sm); color: var(--ink); text-decoration: none; }
-  .pop .item a.ti:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .pop .item .ti { font-weight: 600; font-size: var(--text-sm); color: var(--ink); text-decoration: underline 1px var(--line-strong); text-underline-offset: 3px; transition: text-decoration-color var(--dur-fast) var(--ease-out); }
+  .pop .item a.ti:hover { text-decoration-color: currentColor; }
   .pop .item .m { font-size: var(--text-xs); color: var(--ink-3); font-weight: 600; font-variation-settings: "wdth" 75; padding-top: 2px; }
   .pop .item .reason { grid-column: 1 / -1; }
   .pop-sum { font-size: var(--text-xs); color: var(--ink-3); margin-top: var(--space-2); }
