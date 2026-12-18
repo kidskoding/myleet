@@ -18,6 +18,8 @@ export interface Cell {
 
 export interface Pointer {
   name: string;
+  /** What to print when the code reads the cell beside it: "i-1" for `text[i - 1]`, kept short to fit one cell. */
+  label?: string;
   /** A cell index; `length` means one past the end. */
   at: number;
   changed: boolean;
@@ -207,6 +209,8 @@ export interface CodeUse {
   heaps: Set<string>;
   /** `for i, x in enumerate(nums)`: nums -> {i}. Kept apart, so it doesn't count as indexing. */
   walk: Map<string, Set<string>>;
+  /** When every `text[i ...]` reads `text[i - 1]`: text -> i -> -1. Mixed offsets leave no entry. */
+  shift: Map<string, Map<string, number>>;
 }
 
 const IDENT = /[A-Za-z_]\w*/g;
@@ -216,6 +220,8 @@ export function codeUse(code: string): CodeUse {
   const two = new Map<string, [Set<string>, Set<string>]>();
   const heaps = new Set<string>();
   const walk = new Map<string, Set<string>>();
+  // name -> var -> the one offset seen, or null once two different ones are.
+  const offs = new Map<string, Map<string, number | null>>();
   const add = (m: Map<string, Set<string>>, k: string, inner: string) => {
     const s = m.get(k) ?? new Set<string>();
     for (const id of inner.match(IDENT) ?? []) s.add(id);
@@ -228,12 +234,24 @@ export function codeUse(code: string): CodeUse {
     for (const id of b.match(IDENT) ?? []) cur[1].add(id);
     two.set(name, cur);
   }
-  for (const m of code.matchAll(/([A-Za-z_]\w*)\s*\[([^[\]]*)\]/g)) add(one, m[1] as string, m[2] as string);
+  for (const m of code.matchAll(/([A-Za-z_]\w*)\s*\[([^[\]]*)\]/g)) {
+    const [, name, inner] = m as unknown as [string, string, string];
+    add(one, name, inner);
+    const o = /^\s*([A-Za-z_]\w*)\s*(?:([+-])\s*(\d+))?\s*$/.exec(inner);
+    if (!o) continue;
+    const k = o[2] ? (o[2] === "-" ? -1 : 1) * Number(o[3]) : 0;
+    const per = offs.get(name) ?? new Map<string, number | null>();
+    const seen = per.get(o[1] as string);
+    per.set(o[1] as string, seen === undefined || seen === k ? k : null);
+    offs.set(name, per);
+  }
+  const shift = new Map<string, Map<string, number>>();
+  for (const [name, per] of offs) for (const [v, k] of per) if (k) shift.set(name, (shift.get(name) ?? new Map<string, number>()).set(v, k));
   for (const m of code.matchAll(/heapq\.\w+\(\s*(?:self\.)?([A-Za-z_]\w*)/g)) heaps.add(m[1] as string);
   // `for i, x in enumerate(nums)` walks `i` along `nums`. Not with a start or a slice, where `i`
   // would sit off by some cells.
   for (const m of code.matchAll(/for\s+([A-Za-z_]\w*)\s*,\s*[A-Za-z_]\w*\s+in\s+enumerate\(\s*([A-Za-z_]\w*)\s*\)/g)) add(walk, m[2] as string, m[1] as string);
-  return { one, two, heaps, walk };
+  return { one, two, heaps, walk, shift };
 }
 
 /** One step's objects by id. */
@@ -359,14 +377,20 @@ function pointersFor(ctx: Ctx, names: string[], length: number): Pointer[] {
   for (const n of names) for (const x of ctx.use.one.get(n) ?? []) idx.add(x);
   // Binary search reads only nums[mid], but left and right bound it: once the code indexes
   // this list, the usual bound names count too.
-  if (idx.size) for (const pair of WINDOW_PAIRS) for (const x of pair) if (ctx.ints.has(x)) idx.add(x);
+  // Not a name the code only uses on another sequence: in LCS, `j` reads `text2`, never `text1`.
+  const elsewhere = (x: string) => [...ctx.use.one].some(([n, ids]) => !names.includes(n) && ids.has(x));
+  if (idx.size) for (const pair of WINDOW_PAIRS) for (const x of pair) if (ctx.ints.has(x) && (idx.has(x) || !elsewhere(x))) idx.add(x);
   for (const n of names) for (const x of ctx.use.walk.get(n) ?? []) idx.add(x);
   const out: Pointer[] = [];
   for (const name of idx) {
-    const at = ctx.ints.get(name);
-    if (at === undefined || at < 0 || at > length) continue;
+    const k = names.map((n) => ctx.use.shift.get(n)?.get(name)).find((x) => x !== undefined) ?? 0;
+    const raw = ctx.ints.get(name);
+    if (raw === undefined) continue;
+    const at = raw + k;
+    if (at < 0 || at > length) continue;
     const before = ctx.prevInts.get(name);
-    out.push({ name, at, changed: before !== undefined && before !== at });
+    const label = k ? `${name}${k < 0 ? "-" : "+"}${Math.abs(k)}` : undefined;
+    out.push({ name, at, changed: before !== undefined && before !== raw, ...(label ? { label } : {}) });
   }
   return out.sort((a, b) => a.at - b.at || a.name.localeCompare(b.name));
 }
