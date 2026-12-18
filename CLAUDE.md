@@ -62,7 +62,6 @@ myleet/
 │   │       └── NNN_<problem>/          problem.toml, starter.py, test_problem.py, [solution.py]
 ├── bank/                    playlist-only trackable problems (not on the map / Today new)
 ├── playlists/               company sets as TOML; the NNN_ prefix is display order, the slug after it is permanent
-├── mock-interviews/
 ├── tools/evidence/          collects candidate-reported problems from public posts (see its README)
 ├── tools/demo/              seed.py: the demo learner `just dev` and Previews sign in as (or ?as=new, a fresh one)
 ├── tools/deploy.sh          what Workers Builds runs: production on master, a Preview (on the myleet-preview database) on other branches
