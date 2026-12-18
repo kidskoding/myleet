@@ -8,7 +8,7 @@ import { sentenceCase } from "../lib/display";
 import { keep, pstatus, statusTag, tally, textHit, touched, type FilterMode, type Tally } from "../lib/learn";
 import { planSettings, readPrefs } from "../lib/prefs";
 import { currentStep, lessonPath, pathLine, type CheckRecord, type Step } from "../lib/lesson-path";
-import { hasCheck, checkEvent, checkQuestions, type CheckQuestion } from "../lib/pattern-check";
+import { hasCheck, hasMixed, checkEvent, checkQuestions, type CheckQuestion } from "../lib/pattern-check";
 import { appendEvent, readEvents } from "../lib/progress";
 import { moduleHref, noteHref, problemHref } from "../lib/routes";
 import { midSentence } from "../lib/schedule";
@@ -431,9 +431,50 @@ async function showCheck(c: Ctx, t: TrainerApi): Promise<void> {
   }
 }
 
+let unmountMixed: (() => void) | null = null;
+
+/** Modules with a problem the learner has opened, the ones a mixed round draws from. */
+function startedModules(c: Ctx): string[] {
+  const all = c.cat.catalog.problems;
+  return c.cat.catalog.modules
+    .filter((m) => m.techniques.some((t) => t.problems.some((i) => pstatus(c.states[all[i]?.id ?? ""]) !== "unseen")))
+    .map((m) => m.id);
+}
+
+/** "Spot the pattern across modules" on the map, once two started modules can mix. Signed out the map keeps no progress, so it never shows. */
+async function showMixed(c: Ctx, t: TrainerApi): Promise<void> {
+  const el = $("[data-mixed]");
+  if (!el || el.dataset["mounted"]) return;
+  const mods = startedModules(c);
+  if (!signedIn() || !hasMixed(c.cat.catalog, mods)) {
+    el.hidden = true;
+    return;
+  }
+  el.dataset["mounted"] = "1";
+  const { mountPatternCheck } = await import("../components/learn/PatternCheck");
+  unmountMixed?.();
+  unmountMixed = mountPatternCheck(el, {
+    catalog: c.cat.catalog,
+    mixed: mods,
+    problems: c.cat.byId,
+    started: (id) => pstatus(c.states[id]) !== "unseen",
+    signedIn: true,
+    record: async (q: CheckQuestion, picked: string) => {
+      await appendEvent(checkEvent(t, q, picked));
+      const cur = ctx ?? c;
+      const k = `${q.module}/${q.technique}`;
+      const was = cur.checks.get(k) ?? { right: 0, missed: 0, open: false };
+      cur.checks.set(k, picked === q.answer ? { ...was, right: was.right + 1, open: false } : { ...was, missed: was.missed + 1, open: true });
+    },
+  });
+  el.hidden = false;
+}
+
 document.addEventListener("astro:before-swap", () => {
   unmountCheck?.();
   unmountCheck = null;
+  unmountMixed?.();
+  unmountMixed = null;
 });
 
 /** The lesson the plan needs next, at the top of the map. */
@@ -502,7 +543,10 @@ async function load(): Promise<void> {
     ctx = { cat, states, weak, next, now, reads: signedIn() ? allReads() : {}, minutes, checks };
     if (root.dataset["learn"] === "map") void showUpNext(ctx, plan);
     $("[data-error]")?.setAttribute("hidden", "");
-    if (root.dataset["learn"] === "map") renderMap(ctx);
+    if (root.dataset["learn"] === "map") {
+      renderMap(ctx);
+      void showMixed(ctx, t);
+    }
     else {
       renderModulePage(ctx);
       void showCheck(ctx, t);

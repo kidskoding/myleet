@@ -16,15 +16,19 @@ const NOT_A_PATTERN = /^(hards and extensions|multi-pattern problems)$/i;
 
 export interface CheckQuestion {
   problem: string;
-  /** Technique id and title of the answer. */
+  /** Module id, technique id and title of the answer. */
+  module: string;
   technique: string;
   answer: string;
   /** Technique titles, the answer among them, in the order shown. */
   options: string[];
+  /** In a mixed round, the module id of each option, since a title like "Fundamentals" needs it. */
+  where?: string[];
 }
 
 export interface CheckAnswer {
   problem: string;
+  module: string;
   answer: string;
   picked: string;
 }
@@ -69,6 +73,15 @@ export interface CheckOptions {
   count?: number;
 }
 
+/** A problem from `t` to ask about: easy and medium LeetCode problems first, since their statements load, and unstarted before started. */
+function pickProblem(c: Catalog, t: Technique, options: string[], r: () => number, started?: (id: string) => boolean): ProblemMeta | undefined {
+  const pool = t.problems.map((i) => c.problems[i]).filter((p): p is ProblemMeta => !!p && !giveaway(p.title, t.title, options));
+  const rank = (p: ProblemMeta) => (p.difficulty === "hard" ? 2 : 0) + (leetcode(p) ? 0 : 4) + (started?.(p.id) ? 1 : 0);
+  const best = Math.min(...pool.map(rank));
+  const top = pool.filter((p) => rank(p) === best);
+  return top[Math.floor(r() * top.length)];
+}
+
 /** The same seed always gives the same questions, options and order. */
 export function checkQuestions(c: Catalog, moduleId: string, o: CheckOptions): CheckQuestion[] {
   const m = c.modules.find((x) => x.id === moduleId);
@@ -84,15 +97,77 @@ export function checkQuestions(c: Catalog, moduleId: string, o: CheckOptions): C
     if (out.length >= (o.count ?? CHECK_QUESTIONS)) break;
     const wrong = shuffle(titles.filter((x) => x !== t.title), r).slice(0, MAX_OPTIONS - 1);
     const options = shuffle([t.title, ...wrong], r);
-    const pool = t.problems
-      .map((i) => c.problems[i])
-      .filter((p): p is ProblemMeta => !!p && !giveaway(p.title, t.title, options));
-    // Easy and medium LeetCode problems first (their statements load), unstarted before started.
-    const rank = (p: ProblemMeta) => (p.difficulty === "hard" ? 2 : 0) + (leetcode(p) ? 0 : 4) + (o.started?.(p.id) ? 1 : 0);
-    const best = Math.min(...pool.map(rank));
-    const top = pool.filter((p) => rank(p) === best);
-    const p = top[Math.floor(r() * top.length)];
-    if (p) out.push({ problem: p.id, technique: t.id, answer: t.title, options });
+    const p = pickProblem(c, t, options, r, o.started);
+    if (p) out.push({ problem: p.id, module: m.id, technique: t.id, answer: t.title, options });
+  }
+  return out;
+}
+
+// Mixed rounds: the interview never says which module a problem comes from, so these draw
+// from every module the learner has started and offer techniques from across them.
+
+export const MIXED_QUESTIONS = 5;
+/** The last module is mixed practice: its problems chain patterns, so none has one answer. */
+const MIXED_MODULE = "mixed_interview_practice";
+
+/** Modules a mixed round can draw from, of those in `ids`, in book order. */
+export function mixedModules(c: Catalog, ids: Iterable<string>): Module[] {
+  const want = new Set(ids);
+  return c.modules.filter((m) => want.has(m.id) && !m.bank && m.id !== MIXED_MODULE && patternTechniques(m).length > 0);
+}
+
+/** A mixed round needs two modules to mix and four techniques to fill the options. */
+export function hasMixed(c: Catalog, ids: Iterable<string>): boolean {
+  const ms = mixedModules(c, ids);
+  return ms.length >= 2 && ms.reduce((n, m) => n + patternTechniques(m).length, 0) >= MAX_OPTIONS;
+}
+
+// "Traversal" and "Traversals" can't both be options: a learner can't tell them apart.
+const same = (a: string, b: string) => a.toLowerCase().replace(/s$/, "") === b.toLowerCase().replace(/s$/, "");
+
+export interface MixedOptions {
+  seed: number;
+  /** Module ids to draw from: the ones the learner has started. */
+  modules: Iterable<string>;
+  started?: (id: string) => boolean;
+  count?: number;
+}
+
+/**
+ * A round across modules: each question from a different module while they last, with one
+ * wrong option from the answer's own module (the near miss) and the rest from others.
+ */
+export function mixedQuestions(c: Catalog, o: MixedOptions): CheckQuestion[] {
+  if (!hasMixed(c, o.modules)) return [];
+  const r = rng(o.seed);
+  const ms = mixedModules(c, o.modules);
+  const all = ms.flatMap((m) => patternTechniques(m).map((t) => ({ m, t })));
+  const count = o.count ?? MIXED_QUESTIONS;
+  const used = new Set<string>();
+  const out: CheckQuestion[] = [];
+  let order: Module[] = [];
+  for (let tries = 0; out.length < count && tries < count * 4; tries++) {
+    if (!order.length) order = shuffle(ms, r);
+    const m = order.shift() as Module;
+    const t = shuffle(patternTechniques(m), r).find((x) => !used.has(`${m.id}/${x.id}`));
+    if (!t) continue;
+    const near = shuffle(patternTechniques(m).filter((x) => x.id !== t.id && !same(x.title, t.title)), r).slice(0, 1).map((x) => ({ m, t: x }));
+    const picks = [{ m, t }, ...near];
+    for (const x of shuffle(all.filter((x) => x.m.id !== m.id), r)) {
+      if (picks.length >= MAX_OPTIONS) break;
+      if (!picks.some((y) => same(y.t.title, x.t.title))) picks.push(x);
+    }
+    // With few modules started, the answer's own module fills the rest.
+    for (const x of shuffle(all, r)) {
+      if (picks.length >= MAX_OPTIONS) break;
+      if (!picks.some((y) => same(y.t.title, x.t.title))) picks.push(x);
+    }
+    const shown = shuffle(picks, r);
+    const options = shown.map((x) => x.t.title);
+    const p = pickProblem(c, t, options, r, o.started);
+    if (!p || out.some((q) => q.problem === p.id)) continue;
+    used.add(`${m.id}/${t.id}`);
+    out.push({ problem: p.id, module: m.id, technique: t.id, answer: t.title, options, where: shown.map((x) => x.m.id) });
   }
   return out;
 }
