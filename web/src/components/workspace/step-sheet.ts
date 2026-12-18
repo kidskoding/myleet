@@ -6,6 +6,7 @@ import type { Failure } from "../../lib/editor/failure";
 import { highlightLines } from "../../lib/editor/highlight";
 import type { Trace, TraceInput, TestResult } from "../../lib/runner/types";
 import { closeDialog, openDialog } from "../../lib/ui/overlay";
+import { testCalls } from "../../lib/viz/own-input";
 import type { EndNote } from "../viz/StepThrough";
 import { icon } from "./icons";
 import { h } from "./ui";
@@ -74,11 +75,12 @@ export async function openStepSheet(o: StepSheetInput): Promise<void> {
   );
   const slot = h("div", { class: "step-slot" });
   const sub = h("p", { class: "step-dlg-call" });
+  const title = h("h2", { id: "step-dlg-title" }, "Step through a test");
   const closeBtn = h("button", { class: "icon-btn", type: "button", "aria-label": "Close", html: icon("x", 18, "icon-md") });
   const dialog = h(
     "dialog",
     { class: "dlg step-dlg", "aria-labelledby": "step-dlg-title" },
-    h("div", { class: "step-dlg-head" }, h("div", { class: "step-dlg-title" }, h("h2", { id: "step-dlg-title" }, "Step through a test"), sub), picker, closeBtn),
+    h("div", { class: "step-dlg-head" }, h("div", { class: "step-dlg-title" }, title, sub), picker, closeBtn),
     slot,
   );
   document.body.append(dialog);
@@ -87,13 +89,19 @@ export async function openStepSheet(o: StepSheetInput): Promise<void> {
 
   const { mountStepThrough } = await import("../viz/StepThrough");
   if (open !== me) return;
+  // Calls the learner can start their own input from: the failing ones first, as pytest printed them.
+  const failed = o.fails.map((f) => f.input).filter((x): x is string => !!x && !x.includes("..."));
+  const seeds = [...new Set([...failed, ...testCalls(o.test, o.code)])];
   const show = (name: string) => {
     me.unmount?.();
     const passed = passing.includes(name);
     const fail = o.fails.find((f) => f.test === name);
-    const call = testCall(fail);
-    sub.replaceChildren(...call.split("`").map((part, i) => (i % 2 ? h("code", {}, part) : part)));
-    sub.hidden = !call;
+    const subline = (call: string) => {
+      sub.replaceChildren(...call.split("`").map((part, i) => (i % 2 ? h("code", {}, part) : part)));
+      sub.hidden = !call;
+    };
+    subline(testCall(fail));
+    title.textContent = "Step through a test";
     me.unmount = mountStepThrough(
       slot,
       { code: o.code, lines },
@@ -108,6 +116,22 @@ export async function openStepSheet(o: StepSheetInput): Promise<void> {
         endNote: (t) => testEndNote(name, passed, fail, t),
         emptyNote: "This test never reached your code, so there's nothing to step through",
         loadingNote: "Running the test and recording each line",
+        own: {
+          whole: true,
+          seeds,
+          examplesLabel: "From the tests",
+          name: "test",
+          onChange: (call) => {
+            title.textContent = call ? "Step through your input" : "Step through a test";
+            subline(call ? chip(call) : testCall(fail));
+          },
+          record: (src) => {
+            const ticket = ++wanted;
+            const run = recording.then(() => (ticket === wanted && open === me ? o.trace({ code: src.code }) : null));
+            recording = run.catch(() => null);
+            return run;
+          },
+        },
       },
     );
   };
