@@ -5,10 +5,11 @@ use jiff::civil::Date;
 use jiff::tz::TimeZone;
 
 use crate::catalog::{Catalog, Difficulty, Problem};
+use crate::job::{Job, holds_back};
 use crate::mistakes::HabitStat;
 use crate::progress::Event;
 use crate::schedule::{State, Status, local_day};
-use crate::skills::{self, ActionKind, Report};
+use crate::skills::{self, ActionKind, Level, Report};
 use crate::{checkpoint, placement};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -100,6 +101,19 @@ pub fn today<'a>(
     new_per_day: u32,
     events: &[Event],
 ) -> Vec<Item<'a>> {
+    today_for(c, states, now, tz, new_per_day, events, None)
+}
+
+/// `today` for a learner who gave a job answer, which can hold back new hard problems.
+pub fn today_for<'a>(
+    c: &'a Catalog,
+    states: &HashMap<String, State>,
+    now: Timestamp,
+    tz: &TimeZone,
+    new_per_day: u32,
+    events: &[Event],
+    job: Option<Job>,
+) -> Vec<Item<'a>> {
     let today = local_day(now, tz);
     let day = midnight(today, tz);
     let mut reviews = Vec::new();
@@ -136,6 +150,7 @@ pub fn today<'a>(
         new_per_day.saturating_sub(started_today),
         &weak,
         &report,
+        job,
     ));
     if out.is_empty() {
         let slots = if new_per_day == 0 {
@@ -314,11 +329,13 @@ fn pick_new<'a>(
     slots: u32,
     weak_mods: &HashMap<String, &'static str>,
     report: &Report,
+    job: Option<Job>,
 ) -> Vec<Item<'a>> {
     let (mut started, mut untouched, mut placed) = (Vec::new(), Vec::new(), Vec::new());
     for (mi, m) in c.modules.iter().enumerate().filter(|(_, m)| !m.bank) {
         for (ti, t) in m.techniques.iter().enumerate() {
             let skill = report.get(mi, ti);
+            let level = skill.map_or(Level::New, |s| s.level());
             let mut cand = Candidate {
                 unseen: vec![],
                 reason: Reason::NewTopic,
@@ -328,6 +345,7 @@ fn pick_new<'a>(
             for &i in &t.problems {
                 let p = &c.problems()[i];
                 match states.get(&p.id).filter(|st| st.status != Status::Unseen) {
+                    None if holds_back(job, p, level) => {}
                     None => cand.unseen.push(p),
                     Some(st) => {
                         seen = true;
@@ -361,7 +379,15 @@ fn pick_new<'a>(
                 cand.struggle = 1.0 - s.mastery;
                 weak = s.weak();
                 // Easier problems first while warming up.
-                cand.unseen = s.unseen.iter().map(|&i| &c.problems()[i]).collect();
+                cand.unseen = s
+                    .unseen
+                    .iter()
+                    .map(|&i| &c.problems()[i])
+                    .filter(|p| !holds_back(job, p, level))
+                    .collect();
+                if cand.unseen.is_empty() {
+                    continue;
+                }
             }
             cand.reason = if weak {
                 Reason::Weak
@@ -669,6 +695,20 @@ mod tests {
         let c = good_catalog();
         let states = map(vec![("deleted-problem", st(Status::Learning, 0, mid(1)))]);
         assert_eq!(summary(&queue(&c, &states, 0)), "");
+    }
+
+    #[test]
+    fn an_intern_skips_new_hard_problems_until_the_topic_is_strong() {
+        let c = good_catalog();
+        let none = HashMap::new();
+        let for_job = |job| new_ids(&today_for(&c, &none, day(19), &chicago(), 3, &[], job));
+        assert_eq!(
+            for_job(Some(Job::Internship)),
+            ["p-one", "two-sum", "p-two"]
+        );
+        assert_eq!(for_job(Some(Job::Coop)), for_job(Some(Job::Internship)));
+        assert_eq!(for_job(Some(Job::Newgrad)), ["p-one", "p-three", "two-sum"]);
+        assert_eq!(for_job(None), for_job(Some(Job::Notlooking)));
     }
 
     #[test]

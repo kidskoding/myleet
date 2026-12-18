@@ -251,6 +251,7 @@ export function planSettings(p: Prefs = readPrefs()): PlanSettings {
     day_minutes: Object.fromEntries(p.plan.dayMinutes.map((d) => [d.date, d.minutes])),
     moves: p.plan.moves,
     busy: p.plan.busy,
+    job: p.plan.goal,
   };
 }
 

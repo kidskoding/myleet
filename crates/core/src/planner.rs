@@ -20,6 +20,7 @@ use jiff::{SignedDuration, Timestamp, ToSpan};
 use serde::{Deserialize, Serialize};
 
 use crate::catalog::{Catalog, Difficulty, Problem};
+use crate::job::{Job, holds_back};
 use crate::mistakes::HabitStat;
 use crate::progress::{Event, kind, mode};
 use crate::reason::{self, Facts};
@@ -124,6 +125,8 @@ pub struct Settings {
     pub moves: Vec<Move>,
     /// Times the learner is busy in their own calendar; no session overlaps one.
     pub busy: Vec<Busy>,
+    /// The job answer from onboarding (the account's `goal`).
+    pub job: Option<Job>,
 }
 
 impl Default for Settings {
@@ -142,6 +145,7 @@ impl Default for Settings {
             day_minutes: BTreeMap::new(),
             moves: Vec::new(),
             busy: Vec::new(),
+            job: None,
         }
     }
 }
@@ -478,6 +482,9 @@ pub struct Plan {
     /// its own date, and when its prep starts.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub readiness: Vec<PrepCover>,
+    /// Unseen hard problems the job answer holds back; read by `notes`.
+    #[serde(skip)]
+    pub held_back: usize,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -538,7 +545,7 @@ pub struct PrepTopic {
 /// A re-plan note: what changed, in counts, and what it means for the date.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Note {
-    /// `missed`, `away`, `great_day`, `over_budget`, `cram`, `date_passed`, `backlog`.
+    /// `missed`, `away`, `great_day`, `over_budget`, `cram`, `date_passed`, `backlog`, `job`.
     pub kind: String,
     /// The bold first sentence.
     pub title: String,
@@ -1595,7 +1602,12 @@ fn build_with(
             .and_then(|a| a.note.clone().map(|n| (n, a.reason.clone())));
         techs.push(TechQ {
             skill: i,
-            queue: s.unseen.iter().copied().collect(),
+            queue: s
+                .unseen
+                .iter()
+                .copied()
+                .filter(|&pi| !holds_back(settings.job, &c.problems()[pi], s.level()))
+                .collect(),
             goal,
             started: s.seen,
             placed: 0,
@@ -1655,7 +1667,8 @@ fn build_with(
                 }
             };
             t.weight += 1;
-            if left.contains(&pi) {
+            let level = report.techniques[techs[ti].skill].level();
+            if left.contains(&pi) && !holds_back(settings.job, p, level) {
                 t.list.push_back(pi);
             }
         }
@@ -2749,6 +2762,16 @@ fn build_with(
             dream,
             prep,
             readiness,
+            held_back: report
+                .techniques
+                .iter()
+                .map(|s| {
+                    s.unseen
+                        .iter()
+                        .filter(|&&pi| holds_back(settings.job, &c.problems()[pi], s.level()))
+                        .count()
+                })
+                .sum(),
         },
         short,
     ))
@@ -3292,6 +3315,22 @@ fn notes(
                 days_between(today, *end) + 1
             ),
             actions: Vec::new(),
+        });
+    }
+    if plan.held_back > 0 {
+        let n = plan.held_back;
+        out.push(Note {
+            kind: "job".into(),
+            title: "Hard problems wait until you're strong in their topic.".into(),
+            body: format!(
+                "You're looking for an internship or co-op, so the plan holds back {n} hard {} for now. Each one comes back once its topic reaches Strong.",
+                if n == 1 { "problem" } else { "problems" }
+            ),
+            actions: vec![NoteAction {
+                kind: "change_plan".into(),
+                label: "Edit goals".into(),
+                value: None,
+            }],
         });
     }
     out
@@ -4034,6 +4073,41 @@ mod tests {
         }
         let cov = p.forecast.iter().find(|f| f.technique == "one").unwrap();
         assert_eq!(cov.cause, Some(Cause::CantStart));
+    }
+
+    #[test]
+    fn an_intern_gets_hard_problems_once_their_topic_is_strong() {
+        let new_ids = |p: &Plan| -> Vec<String> {
+            all_items(p)
+                .into_iter()
+                .filter(|(_, i)| i.kind == ItemKind::New)
+                .filter_map(|(_, i)| i.problem.clone())
+                .collect()
+        };
+        let anyone = run(&[], &settings(r#"{"new_per_day":3}"#), at(11, 14, 8));
+        assert!(
+            new_ids(&anyone).iter().any(|id| id == "p-three"),
+            "{:?}",
+            new_ids(&anyone)
+        );
+        assert!(!anyone.notes.iter().any(|n| n.kind == "job"));
+        for job in ["internship", "coop"] {
+            let s = settings(&format!(r#"{{"new_per_day":3,"job":"{job}"}}"#));
+            let p = run(&[], &s, at(11, 14, 8));
+            let ids = new_ids(&p);
+            assert!(!ids.iter().any(|id| id == "p-three"), "{job}: {ids:?}");
+            assert!(
+                ids.iter().any(|id| id == "p-one"),
+                "{job}: the rest still comes"
+            );
+            assert!(p.notes.iter().any(|n| n.kind == "job"), "{job}: says why");
+        }
+        let grad = run(
+            &[],
+            &settings(r#"{"new_per_day":3,"job":"newgrad"}"#),
+            at(11, 14, 8),
+        );
+        assert_eq!(new_ids(&grad), new_ids(&anyone));
     }
 
     #[test]
