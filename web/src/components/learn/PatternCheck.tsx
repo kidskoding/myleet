@@ -1,11 +1,12 @@
 // "Spot the pattern" on a module page: three problems from the module, each asking which of
-// its techniques solves it. A miss points back to that technique's note, and each answer is
+// its techniques solves it. On the Learn map the same check runs mixed, across every module
+// the learner has started. A miss points back to that technique's note, and each answer is
 // a `pattern_check` line the skill model reads (see lib/pattern-check.ts).
 
 import { createMemo, createResource, createSignal, For, Show } from "solid-js";
 import { render } from "solid-js/web";
 import { sentenceCase } from "../../lib/display";
-import { type CheckAnswer, type CheckQuestion, checkQuestions, roundLine } from "../../lib/pattern-check";
+import { type CheckAnswer, type CheckQuestion, checkQuestions, mixedModules, mixedQuestions, roundLine } from "../../lib/pattern-check";
 import { noteHref, problemHref } from "../../lib/routes";
 import { midSentence } from "../../lib/schedule";
 import { statementExcerpt } from "../../lib/statement-excerpt";
@@ -16,11 +17,14 @@ import { icon } from "../../lib/ui/icons";
 
 export interface PatternCheckProps {
   catalog: Catalog;
-  module: Module;
+  /** A module page's round, from that module's techniques. */
+  module?: Module;
+  /** A mixed round instead, across these module ids. */
+  mixed?: string[];
   problems: Map<string, ProblemMeta>;
   started: (id: string) => boolean;
-  /** A technique id to ask about first. */
-  focus: string | null;
+  /** A technique id to ask about first, on a module page. */
+  focus?: string | null;
   /** Saved answers shape the plan only with an account. */
   signedIn: boolean;
   record: (q: CheckQuestion, picked: string) => Promise<void>;
@@ -39,7 +43,13 @@ function Check(props: PatternCheckProps) {
   const first = Math.floor(Date.now() / 1000);
   const [seed, setSeed] = createSignal(first);
   // The focus technique leads the first round only.
-  const qs = createMemo(() => checkQuestions(props.catalog, props.module.id, { seed: seed(), started: props.started, focus: seed() === first ? props.focus : null }));
+  const qs = createMemo(() =>
+    props.mixed
+      ? mixedQuestions(props.catalog, { seed: seed(), modules: props.mixed, started: props.started })
+      : checkQuestions(props.catalog, props.module?.id ?? "", { seed: seed(), started: props.started, focus: seed() === first ? (props.focus ?? null) : null }),
+  );
+  // A mixed round sits on the Learn map, so it waits for a click before it takes the space.
+  const [going, setGoing] = createSignal(!props.mixed);
   const [at, setAt] = createSignal(0);
   const [answers, setAnswers] = createSignal<CheckAnswer[]>([]);
   const [unsaved, setUnsaved] = createSignal(false);
@@ -47,7 +57,25 @@ function Check(props: PatternCheckProps) {
   const picked = () => answers()[at()]?.picked ?? null;
   const done = () => qs().length > 0 && answers().length === qs().length && at() >= qs().length;
   const meta = (id: string) => props.problems.get(id);
-  const tech = (title: string) => props.module.techniques.find((t) => t.title === title);
+  const mod = (id: string) => props.catalog.modules.find((m) => m.id === id);
+  const tech = (module: string, title: string) => mod(module)?.techniques.find((t) => t.title === title);
+  /** A technique title inside a sentence: "prefix and suffix sums", never an ampersand. */
+  const prose = (title: string) => midSentence(title).replace(/ & /g, " and ");
+  const modName = (id: string | undefined) => prose(mod(id ?? "")?.title ?? "");
+  /** "Two Sum is a hashing problem", or in a mixed round "Two Sum uses hashing from the arrays and hashing module". */
+  const isA = (q: CheckQuestion, p: ProblemMeta | undefined) =>
+    props.mixed ? `${p?.title ?? "This one"} uses ${prose(q.answer)} from the ${modName(q.module)} module` : `${p?.title ?? "This one"} is ${withArticle(prose(q.answer))} problem`;
+  const verdict = (q: CheckQuestion, p: ProblemMeta | undefined, picked: string) =>
+    picked === q.answer ? isA(q, p) : props.mixed ? `${isA(q, p)}. You picked ${prose(picked)}` : `${isA(q, p)}, not ${prose(picked)}`;
+  // One-word titles like "Fundamentals" or "Traversal" mean nothing without their module, so
+  // those show it from the start. The rest show it only after a pick: before, it would give the answer away.
+  const vague = (title: string) => !/\s/.test(title.trim());
+  const whereOf = (q: CheckQuestion, option: string) => q.where?.[q.options.indexOf(option)];
+  const mixedCount = () => (props.mixed ? mixedModules(props.catalog, props.mixed).length : 0);
+  const mixedSub = () =>
+    !going()
+      ? `An interviewer won't say which module a problem comes from. Here are ${qs().length} problems drawn from the ${mixedCount()} modules you've started, and ${props.signedIn ? "a miss puts that technique's note back in your plan" : "you can sign in to keep your answers in your skill status"}`
+      : `${qs().length} problems drawn from the ${mixedCount()} modules you've started`;
 
   const [statement] = createResource(
     () => q()?.problem,
@@ -60,7 +88,7 @@ function Check(props: PatternCheckProps) {
   function pick(option: string) {
     const cur = q();
     if (!cur || picked()) return;
-    setAnswers((a) => [...a, { problem: cur.problem, answer: cur.answer, picked: option }]);
+    setAnswers((a) => [...a, { problem: cur.problem, module: cur.module, answer: cur.answer, picked: option }]);
     setUnsaved(false);
     void props.record(cur, option).catch(() => setUnsaved(true));
     queueMicrotask(() => nextBtn?.focus());
@@ -68,6 +96,11 @@ function Check(props: PatternCheckProps) {
 
   function next() {
     setAt((i) => i + 1);
+    queueMicrotask(() => heading?.focus());
+  }
+
+  function start() {
+    setGoing(true);
     queueMicrotask(() => heading?.focus());
   }
 
@@ -79,7 +112,8 @@ function Check(props: PatternCheckProps) {
   }
 
   function onKey(e: KeyboardEvent) {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
+    // Before a mixed round starts its first question is built but not on screen.
+    if (!going() || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return;
     const target = e.target as HTMLElement;
     if (target.closest("a, input, textarea")) return;
     const n = Number(e.key);
@@ -91,19 +125,28 @@ function Check(props: PatternCheckProps) {
   }
 
   const missed = () => answers().filter((a) => a.picked !== a.answer);
+  /** Two misses on the same technique share one note link. */
+  const firstMiss = (a: CheckAnswer) => missed().find((x) => x.module === a.module && x.answer === a.answer) === a;
 
   return (
-    <section class="l2 pcheck" id="check" aria-labelledby="pc-h" onKeyDown={onKey} hidden={qs().length === 0}>
+    <section class="pcheck" classList={{ l2: going(), mixed: !!props.mixed, idle: !going() }} id={props.mixed ? "mixed-check" : "check"} aria-labelledby="pc-h" onKeyDown={onKey} hidden={qs().length === 0}>
       <header class="pc-head">
         <div>
-          <h2 id="pc-h">Spot the pattern</h2>
+          <h2 id="pc-h">{props.mixed ? "Spot the pattern across modules" : "Spot the pattern"}</h2>
           <p class="pc-sub">
-            {props.signedIn
-              ? "Pick the technique from this module that solves each problem. A miss puts that technique's note back in your plan"
-              : "Pick the technique from this module that solves each problem. Sign in to keep your answers in your skill status"}
+            {props.mixed
+              ? mixedSub()
+              : props.signedIn
+                ? "Pick the technique from this module that solves each problem. A miss puts that technique's note back in your plan"
+                : "Pick the technique from this module that solves each problem. Sign in to keep your answers in your skill status"}
           </p>
         </div>
-        <Show when={!done()}>
+        <Show when={!going()}>
+          <button class="btn btn-primary pc-start" type="button" onClick={start}>
+            Start the round
+          </button>
+        </Show>
+        <Show when={going() && !done()}>
           <ol class="pc-steps" aria-hidden="true">
             <For each={qs()}>
               {(_, i) => {
@@ -115,11 +158,11 @@ function Check(props: PatternCheckProps) {
         </Show>
       </header>
 
-      <Show when={!done() && q()} keyed>
+      <Show when={going() && !done() && q()} keyed>
         {(cur) => {
           const p = meta(cur.problem);
           const right = () => picked() === cur.answer;
-          const t = tech(cur.answer);
+          const t = tech(cur.module, cur.answer);
           return (
             <div class="pc-q" data-answered={picked() ? "" : undefined}>
               <div class="pc-problem">
@@ -171,7 +214,12 @@ function Check(props: PatternCheckProps) {
                       return (
                         <button class={`pc-opt ${state()}`} type="button" aria-disabled={picked() ? "true" : undefined} aria-pressed={picked() === o} onClick={() => pick(o)}>
                           <span class="pc-mark" aria-hidden="true" innerHTML={state() === "is-right" ? icon("check").value : state() === "is-wrong" ? icon("x").value : ""} />
-                          <span class="pc-label">{sentenceCase(o)}</span>
+                          <span class="pc-label">
+                            {sentenceCase(o)}
+                            <Show when={props.mixed && (picked() || vague(o))}>
+                              <span class="pc-where">{sentenceCase(mod(whereOf(cur, o) ?? "")?.title ?? "")}</span>
+                            </Show>
+                          </span>
                           <Show when={!picked()}>
                             <span class="pc-key" innerHTML={kbd(String(j() + 1)).value} />
                           </Show>
@@ -182,7 +230,7 @@ function Check(props: PatternCheckProps) {
                 </div>
 
                 <p class="visually-hidden" role="status">
-                  {picked() ? `${right() ? "Yes" : "Not quite"}. ${p?.title ?? "This one"} is ${withArticle(midSentence(cur.answer))} problem` : ""}
+                  {picked() ? `${right() ? "Yes" : "Not quite"}. ${verdict(cur, p, picked() ?? "")}` : ""}
                 </p>
                 <div class="pc-result">
                   <Show when={picked()}>
@@ -190,7 +238,7 @@ function Check(props: PatternCheckProps) {
                       <>
                         <p class="pc-verdict" aria-hidden="true">
                           <strong>{right() ? "Yes. " : "Not quite. "}</strong>
-                          {right() ? `${p?.title ?? "This one"} is ${withArticle(midSentence(cur.answer))} problem` : `${p?.title ?? "This one"} is ${withArticle(midSentence(cur.answer))} problem, not ${midSentence(chosen())}`}
+                          {verdict(cur, p, chosen())}
                         </p>
                         <Show when={p?.key_idea}>
                           <p class="pc-idea">
@@ -237,13 +285,13 @@ function Check(props: PatternCheckProps) {
             <For each={answers()}>
               {(a) => {
                 const ok = a.picked === a.answer;
-                const t = tech(a.answer);
+                const t = tech(a.module, a.answer);
                 return (
                   <li classList={{ wrong: !ok }}>
                     <span class="pc-mark" aria-hidden="true" innerHTML={icon(ok ? "check" : "x").value} />
                     <a href={problemHref(a.problem)}>{meta(a.problem)?.title ?? a.problem}</a>
-                    <span class="pc-what">{ok ? sentenceCase(a.answer) : `${sentenceCase(a.answer)}, and you picked ${midSentence(a.picked)}`}</span>
-                    <Show when={!ok && t?.note && missed().length > 1}>
+                    <span class="pc-what">{ok ? idea(prose(a.answer)) : `The answer was ${prose(a.answer)}. You picked ${prose(a.picked)}`}</span>
+                    <Show when={!ok && t?.note && missed().length > 1 && firstMiss(a)}>
                       <a class="pc-note" href={noteHref(t?.note ?? "")}>
                         Re-read the note
                       </a>
@@ -256,7 +304,7 @@ function Check(props: PatternCheckProps) {
           <div class="pc-actions">
             <Show when={missed()[0]}>
               {(m) => {
-                const t = tech(m().answer);
+                const t = tech(m().module, m().answer);
                 return (
                   <Show when={t?.note}>
                     <a class="btn btn-primary" href={noteHref(t?.note ?? "")}>

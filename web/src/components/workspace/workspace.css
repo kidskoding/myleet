@@ -486,6 +486,12 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 .result .fu-result:empty { display: none; }
 .result .fu-result { display: grid; gap: var(--space-1); }
 .result .followup .fu-next { color: var(--ink-2); }
+/* The reading after a wrong answer, styled like the sheet's own re-read link. */
+.result .followup .fu-read { display: inline-flex; align-items: center; gap: 6px; justify-self: start; margin-top: var(--space-1); color: var(--accent); font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
+.result .followup .fu-read:hover, .result .followup .fu-read:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.result .followup .fu-read > span { display: flex; }
+.result .followup .fu-read .icon { flex: none; }
+@media (pointer: coarse) { .result .followup .fu-read { min-height: 44px; } }
 .result .fu-skip { justify-self: start; margin-inline-start: calc(-1 * var(--space-3)); }
 @media (pointer: coarse) { .result .fu-opt { min-height: 44px; } }
 .result .adapt { color: var(--ink-3); font-size: var(--text-xs); margin-top: var(--space-2); padding-left: var(--space-2); border-left: 2px solid var(--accent); }

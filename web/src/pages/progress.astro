@@ -97,12 +97,12 @@ import Base from "../layouts/Base.astro";
   .progress .weak { padding: var(--space-5) var(--space-6); }
   .progress .weak-lede { font-size: var(--text-sm); color: var(--ink-2); }
   .progress .weak ol { list-style: none; padding: 0; margin-top: var(--space-3); }
-  .progress .weak li a { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--space-3); padding: var(--space-3) 0; text-decoration: none; }
+  .progress .weak li a.weak-row { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--space-3); padding: var(--space-3) 0; text-decoration: none; }
   .progress .weak li + li { border-top: 1px solid var(--line); }
   .progress .weak li strong { font-size: var(--text-sm); font-weight: 600; }
-  .progress .weak li a:hover strong { color: var(--accent); }
-  .progress .weak li span { font-size: var(--text-xs); color: var(--ink-3); }
-  .progress .weak li .rate { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-size: var(--text-sm); font-weight: 700; font-variation-settings: "wdth" var(--wdth-tag); color: var(--weak); }
+  .progress .weak li a.weak-row:hover strong { color: var(--accent); }
+  .progress .weak li .weak-row span { font-size: var(--text-xs); color: var(--ink-3); }
+  .progress .weak li .weak-row .rate { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-size: var(--text-sm); font-weight: 700; font-variation-settings: "wdth" var(--wdth-tag); color: var(--weak); }
   .progress .weak .btn { margin-top: var(--space-4); width: 100%; white-space: normal; text-align: center; height: auto; min-height: var(--h); padding-block: var(--space-2); line-height: 1.3; }
   .progress .hist .qrow { grid-template-columns: minmax(0, 1fr) auto auto; }
 
@@ -112,7 +112,16 @@ import Base from "../layouts/Base.astro";
   .progress .spot h3 { margin-top: var(--space-3); font-size: var(--text-md); }
   .progress .spot p { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--ink-2); max-width: 56ch; }
   .progress .spot .spot-act { font-family: var(--font-read); font-size: var(--text-base); color: var(--ink); }
-  .progress .spot .btn { margin-top: var(--space-4); }
+  .progress .spot-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-4); }
+  /* Links back to the reading, under a weak technique and under the weak spot. */
+  .progress .weak-read, .progress .spot-read { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
+  /* Quieter than the panel's Drill button: ink until hovered. */
+  .progress .weak-read { margin: 0 0 var(--space-3); color: var(--ink-2); font-size: var(--text-xs); }
+  .progress .weak-read:hover, .progress .weak-read:focus-visible { color: var(--accent); }
+  .progress .weak-read:hover, .progress .spot-read:hover, .progress .weak-read:focus-visible, .progress .spot-read:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+  @media (pointer: coarse) { .progress .weak-read, .progress .spot-read { min-height: 44px; } .progress .weak-read { margin: calc(-1 * var(--space-3)) 0 0; } }
+  .progress .weak-read .icon { width: 14px; height: 14px; flex: none; }
+  .progress .spot-read .icon { width: 16px; height: 16px; flex: none; }
   .progress .lvls h3, .progress .ins-panel h3 { font-size: var(--text-base); }
   .progress .lvls ul { list-style: none; padding: 0; margin-top: var(--space-3); display: grid; gap: var(--space-2); }
   .progress .lvls li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-3); font-size: var(--text-sm); color: var(--ink-2); }

@@ -44,6 +44,7 @@ import {
 } from "../../lib/editor/timer";
 import { fetchProblem, loadCatalog } from "../../lib/catalog";
 import { draftId, LANG_ORDER, LANGS, pythonOnly, starterFor, type Lang } from "../../lib/langs";
+import { followUpLink } from "../../lib/learn-links";
 import { planSettings, readPrefs, updatePrefs } from "../../lib/prefs";
 import { signedIn } from "../../lib/account";
 import { appendEvent, loadDraft, readEvents, saveDraft, type Draft } from "../../lib/progress";
@@ -1067,6 +1068,11 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
           return due && (!was || due < was) ? formatDay(due) : null;
         },
         onSkip: () => resultSlot.querySelector<HTMLElement>(".acts .btn-primary")?.focus({ preventScroll: true }),
+        learn: async () => {
+          const { catalog } = await loadCatalog();
+          const tech = catalog.modules[meta.module]?.techniques[meta.technique];
+          return followUpLink(f, catalog.modules, tech?.note ? { path: tech.note, technique: tech.title } : null);
+        },
       });
     } catch {
       return null;

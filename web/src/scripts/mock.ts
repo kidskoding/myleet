@@ -34,6 +34,7 @@ import {
 } from "../lib/mock";
 import { nextInterview, readPrefs } from "../lib/prefs";
 import { appendEvent, readEvents } from "../lib/progress";
+import { selfCheckLinks } from "../lib/learn-links";
 import { noteHref, problemHref } from "../lib/routes";
 import { recordStats } from "../lib/streak";
 import { loadTrainer, type TrainerApi } from "../lib/trainer";
@@ -514,6 +515,8 @@ function paintReveal(m: MockResult): void {
     if (!p.started) facts.push(html`<span>Not opened in this round</span>`);
     facts.push(html`<a class="link" href="${problemHref(p.id)}">Open the problem</a>`);
     if (tech.note && tech.noteTitle && !(p.green && allYes(p.checks))) facts.push(html`<a class="link" href="${noteHref(tech.note)}">Read: ${tech.noteTitle}</a>`);
+    // A "no" on complexity or edge cases in the self-check points at the guide section for it.
+    for (const l of selfCheckLinks(p.checks)) facts.push(html`<a class="link" href="${l.href}">Read: ${l.text}</a>`);
     return html`<li class="panel">
       <div><h3>${title(p.id)}</h3><div class="tech">Technique <span class="unveil" style="--i:${i}">${tech.label || "Unlabelled"}</span></div></div>
       <div class="effect">${ladder({ rung: after, size: "lg", ...(fell ? { fell } : {}) })}<p>${effectText(p)}</p></div>
