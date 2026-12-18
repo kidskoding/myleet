@@ -404,7 +404,8 @@ async function showCheck(c: Ctx, t: TrainerApi): Promise<void> {
     catalog: c.cat.catalog,
     module: m,
     problems: c.cat.byId,
-    started: (id) => pstatus(c.states[id]) !== "unseen",
+    // Read through ctx, so a sync that lands after the mount still counts.
+    started: (id) => pstatus((ctx ?? c).states[id]) !== "unseen",
     focus,
     signedIn: signed,
     record: async (q: CheckQuestion, picked: string) => {
@@ -457,7 +458,7 @@ async function showMixed(c: Ctx, t: TrainerApi): Promise<void> {
     catalog: c.cat.catalog,
     mixed: mods,
     problems: c.cat.byId,
-    started: (id) => pstatus(c.states[id]) !== "unseen",
+    started: (id) => pstatus((ctx ?? c).states[id]) !== "unseen",
     signedIn: true,
     record: async (q: CheckQuestion, picked: string) => {
       await appendEvent(checkEvent(t, q, picked));
@@ -505,13 +506,18 @@ async function showUpNext(c: Ctx, plan: Plan | null): Promise<void> {
   if (start) start.hidden = !up.module;
 }
 
+/** Bumped by every load, so a slower earlier load can't paint over a newer one. */
+let loads = 0;
+
 async function load(): Promise<void> {
   const root = $("[data-learn]");
   if (!root) return;
+  const run = ++loads;
   const minutes = JSON.parse($("[data-minutes]")?.textContent ?? "{}") as Record<string, number>;
   try {
     // Signed out, the map is read-only: no progress, even if this browser has some.
     const [cat, t, events] = await Promise.all([loadCatalog(), loadTrainer(), readEvents()]);
+    if (run !== loads) return;
     const now = Date.now();
     const states = events.trim() ? t.states(events) : {};
     let weak = new Set<string>();
@@ -552,6 +558,7 @@ async function load(): Promise<void> {
       void showCheck(ctx, t);
     }
   } catch {
+    if (run !== loads) return;
     $("[data-error]")?.removeAttribute("hidden");
     $("[data-upnext]")?.setAttribute("hidden", "");
   }
@@ -569,7 +576,9 @@ document.addEventListener("astro:page-load", () => {
   query = "";
   void load();
 });
-window.addEventListener("myleet:progress", () => void ($("[data-learn]") && load()));
+// On a fresh browser the account's history arrives after the first paint ("myleet:synced"),
+// so Learn repaints then instead of waiting for a visit to Today.
+for (const ev of ["myleet:progress", "myleet:synced"]) window.addEventListener(ev, () => void ($("[data-learn]") && load()));
 
 document.addEventListener("click", (e) => {
   if (!$("[data-learn]")) return;
