@@ -4,8 +4,8 @@
 export function retryResult(f: { clock: string; level: number; back: string; guest?: boolean }): { title: string; body: string } {
   const title = `Passed on a retry in ${f.clock}`;
   // A guest has no review schedule, so the line says what an account would do.
-  if (f.guest) return { title, body: `You missed it earlier today, so this pass doesn't count as clean yet. With an account, it would come back for review ${f.back}` };
-  return { title, body: `You missed it earlier today, so it stays on level ${Math.max(1, f.level)} and comes back ${f.back}. A clean pass on a later day moves it up` };
+  if (f.guest) return { title, body: `Nice recovery! You missed it earlier today, so this pass doesn't count as clean yet. With an account, it would come back for review ${f.back}` };
+  return { title, body: `Nice recovery! You missed it earlier today, so it stays on level ${Math.max(1, f.level)} and comes back ${f.back}. A clean pass on a later day moves it up` };
 }
 
 /**

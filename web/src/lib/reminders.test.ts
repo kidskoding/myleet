@@ -49,7 +49,7 @@ describe("daily reminders without a plan", () => {
   it("come at the daily time for a week, with today's reviews in today's", () => {
     const r = reminderSchedule(new Date(at(14, 12)), null, { ...o, today: { day: day(14), due: 3, mins: 25 } });
     expect(r).toHaveLength(7);
-    expect(r[0]).toMatchObject({ at_ms: at(14, 19), title: "3 reviews are due today", body: "About 25 min" });
+    expect(r[0]).toMatchObject({ at_ms: at(14, 19), title: "3 reviews are waiting for you today", body: "They take about 25 min" });
     expect(r[1]).toMatchObject({ at_ms: at(15, 19), title: "Your next problem is ready" });
   });
   it("skip today once something is solved, and a time already past", () => {

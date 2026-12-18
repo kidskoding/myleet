@@ -39,18 +39,18 @@ const svg = (s: string, size = 16) => s.replace("<svg", `<svg class="icon" width
                   <Fragment set:html={svg(Search)} />
                 </button>
               </div>
-              <label class="opt"><input type="radio" name="src" value="weak" data-weak-input /><strong>Weak spots</strong><span data-weak-text>Only techniques where you've missed clean passes</span></label>
+              <label class="opt"><input type="radio" name="src" value="weak" data-weak-input /><strong>Weak spots</strong><span data-weak-text>Only techniques where clean passes haven't come yet</span></label>
             </div>
           </fieldset>
           <ul class="rules">
             <li><Fragment set:html={svg(EyeOff)} /><span>Problem titles are visible. Technique labels, module labels, hints, and reference solutions stay hidden during the round</span></li>
-            <li><Fragment set:html={svg(Timer)} /><span>One clock for the whole round. You can move between problems; time keeps running</span></li>
-            <li><Fragment set:html={svg(GitCommitHorizontal)} /><span>Results count like reviews: a clean pass levels a problem up, and a miss sends it back to level 1. A pass counts as clean only if your self-check is all yes</span></li>
+            <li><Fragment set:html={svg(Timer)} /><span>One clock runs for the whole round. You can move between problems, and the time keeps running while you do</span></li>
+            <li><Fragment set:html={svg(GitCommitHorizontal)} /><span>Results count just like reviews. A clean pass moves a problem up a level, and a miss sends it back to level 1. A pass only counts as clean if you answer yes to every self-check</span></li>
           </ul>
           <p class="mk-err" data-setup-err role="alert" hidden></p>
           <div class="go">
             <button class="btn btn-primary btn-lg" type="submit" data-start>Start the round <kbd>enter</kbd></button>
-            <p>Focus mode turns on and the top bar hides. End the round any time from the round menu</p>
+            <p>Focus mode turns on and the top bar hides so nothing distracts you. You can end the round any time from the round menu</p>
           </div>
         </form>
       </section>
@@ -97,7 +97,7 @@ const svg = (s: string, size = 16) => s.replace("<svg", `<svg class="icon" width
       <div class="menu" id="mk-menu" role="menu" hidden>
         <button type="button" role="menuitem" data-end>End round</button>
       </div>
-      <p class="phone-note" data-phone-note hidden>Mocks work best on a laptop keyboard <button type="button" class="link" data-phone-ok>Got it</button></p>
+      <p class="phone-note" data-phone-note hidden>Mocks work best on a laptop with a keyboard <button type="button" class="link" data-phone-ok>Got it</button></p>
       <div class="frames" data-frames></div>
       <div class="visually-hidden" aria-live="polite" data-announce></div>
     </div>
@@ -127,7 +127,7 @@ const svg = (s: string, size = 16) => s.replace("<svg", `<svg class="icon" width
       <form method="dialog" data-check-form>
         <div class="dlg-head"><h2 id="sc-title" data-sc-title></h2></div>
         <div class="dlg-body">
-          <p>Be honest about how well you explained your approach. Your answers stay private and help choose your next practice problems</p>
+          <p>Be honest with yourself about how well you explained your approach. Your answers stay private, and they help us choose your next practice problems</p>
           <div class="checks" data-checks></div>
         </div>
         <div class="dlg-actions"><button class="btn btn-primary" type="submit" data-check-next disabled>See results <kbd>enter</kbd></button></div>

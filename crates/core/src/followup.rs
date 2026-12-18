@@ -67,7 +67,6 @@ impl Answer {
     }
 }
 
-/// One recorded answer.
 #[derive(Debug, Clone, Copy)]
 pub struct Answered<'a> {
     pub time: Timestamp,

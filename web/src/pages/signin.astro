@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 ---
 
-<Base title="Sign up or sign in" shell="focused" description="Create a free myleet account to keep your study plan, get reviews on the right day and sync progress across devices">
+<Base title="Sign up or sign in" shell="focused" description="Create a free myleet account to keep your study plan, get each review on the right day and carry your progress across devices">
   <div class="signin-page">
     <div class="panel auth-panel" data-signin-page aria-live="polite">
       <h1 id="si-h" class="visually-hidden">Sign up or sign in</h1>
@@ -36,7 +36,7 @@ import Base from "../layouts/Base.astro";
       return;
     }
     const { mountSignInPage } = await import("../scripts/auth-ui");
-    await mountSignInPage(el, code === null ? undefined : (AUTH_ERRORS[code] ?? "Sign-in didn't finish. Try again or use another method"));
+    await mountSignInPage(el, code === null ? undefined : (AUTH_ERRORS[code] ?? "Sign-in didn't go through. Try again, or pick another way to sign in"));
   }
   document.addEventListener("astro:page-load", () => void init());
 </script>

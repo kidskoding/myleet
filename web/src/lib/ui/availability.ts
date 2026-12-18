@@ -91,7 +91,7 @@ export function mountAvailability(el: HTMLElement, opts: AvailabilityOpts = {}):
         const k = cellKey(d, r);
         const lit = on.has(k);
         const isCursor = cursor.d === d && cursor.r === r;
-        return html`<span role="gridcell" class="cell${r % 2 === 0 ? " hr" : ""}${lit ? " on" : ""}${h.has(k) ? " hist" : ""}" data-k="${k}" aria-selected="${lit ? "true" : "false"}" aria-label="${DAY_LONG[d]} ${clock(m)}${h.has(k) ? ", you practised here" : ""}" tabindex="${isCursor ? "0" : "-1"}"></span>`;
+        return html`<span role="gridcell" class="cell${r % 2 === 0 ? " hr" : ""}${lit ? " on" : ""}${h.has(k) ? " hist" : ""}" data-k="${k}" aria-selected="${lit ? "true" : "false"}" aria-label="${DAY_LONG[d]} ${clock(m)}${h.has(k) ? ", you practiced here" : ""}" tabindex="${isCursor ? "0" : "-1"}"></span>`;
       })}</div>`);
     }
     return html`<div class="paint" role="grid" aria-label="Practice windows, half-hour cells, Monday to Sunday" aria-describedby="${id}-paint-help">

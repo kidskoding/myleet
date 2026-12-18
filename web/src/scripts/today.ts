@@ -111,7 +111,6 @@ function where(cat: LoadedCatalog, p: ProblemMeta): string {
   return [m ? sentenceCase(m.title) : "", tech ? midSentence(tech.title) : ""].filter(Boolean).join(", ");
 }
 
-/** Capitalizes the first letter of a reason line. */
 const sentence = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 const targetMins = (p: ProblemMeta | undefined) => Math.round((p?.time_target_secs ?? 1500) / 60);
@@ -150,7 +149,7 @@ function checkinPanel(c: Ctx): SafeHtml {
     const finished = progress.filter((p) => p.finished).length;
     return html`<section class="panel checkin" aria-labelledby="ci-h">
       <div class="section-head"><h2 id="ci-h">Check-in</h2><span class="meta">${finished} of ${active.ids.length} done</span></div>
-      <p>Modules 1 to ${active.through}. Solve them cold, like an interview. Anything you don't finish counts as skipped</p>
+      <p>These cover modules 1 to ${active.through}. Solve them cold, the way you would in a real interview. Anything you don't finish counts as skipped</p>
       <ol class="queue">${progress.map((p) => {
         const m = meta(c.cat, p.problem);
         const f = p.finished;
@@ -164,7 +163,7 @@ function checkinPanel(c: Ctx): SafeHtml {
   if (cp.suggest_through <= 0) return html``;
   return html`<section class="panel checkin" aria-labelledby="ci-h">
     <h2 id="ci-h">Check-in on modules 1 to ${cp.suggest_through}</h2>
-    <p>Review the topics you have covered in a mixed set that takes about 45 minutes. The results show what needs more practice without changing your review schedule</p>
+    <p>Let's see how everything you've covered holds up when it's all mixed together. The set takes about 45 minutes, and the results show what needs more practice without changing your review schedule</p>
     <div class="actions"><button class="btn btn-secondary btn-sm" type="button" data-checkin-start="${cp.suggest_through}">Start the check-in</button><button class="btn btn-ghost btn-sm" type="button" data-checkin-snooze="${cp.suggest_through}">Not now</button></div>
   </section>`;
 }
@@ -198,7 +197,7 @@ function planInfo(c: Ctx): { panel: SafeHtml; inline: string } {
   if (left < 0) {
     return {
       panel: html`<section class="panel" aria-labelledby="cd"><h2 id="cd">${markCompanies(title, marks(c))}</h2>
-        <p class="plan-note">${markCompanies(`Your ${who ? `${who} ` : ""}interview date was ${shortDate(p.interviewDate)}. Keep practicing or set a date for your next interview`, marks(c))}</p>
+        <p class="plan-note">${markCompanies(`Your ${who ? `${who} ` : ""}interview was on ${shortDate(p.interviewDate)}, and we hope it went well! You can keep practicing, or set a date for your next interview`, marks(c))}</p>
         <div class="goal-actions"><a class="btn btn-secondary btn-sm" href="${ROUTES.goals}">${editGoalsLabel()}</a><button class="btn btn-ghost btn-sm" type="button" data-remove-date>Keep practicing without a date</button></div></section>`,
       inline: "",
     };
@@ -406,7 +405,7 @@ function budgetPanel(b: Budget, planned: number, planMode: boolean, now: Date): 
     <div class="budget"><div class="seg seg-block" role="group" aria-labelledby="tb">${opts.map(
       (o) => html`<button type="button" data-budget="${o.id}" aria-pressed="${o.id === b ? "true" : "false"}">${o.label}</button>`,
     )}</div></div>
-    <p class="fineprint">${planMode ? "This changes today's plan only, and with less time new problems drop before reviews. Practicing any one problem keeps your streak going" : "Reducing your time removes new problems before reviews. Any one problem you practice counts toward your streak"}</p></section>`;
+    <p class="fineprint">${planMode ? "This only changes today's plan. With less time, new problems drop off before reviews do, and practicing even one problem keeps your streak going" : "With less time, new problems drop off before reviews do. Practicing even one problem keeps your streak going"}</p></section>`;
 }
 
 function nextUp(c: Ctx, e: TodayEntry, day = ""): SafeHtml {
@@ -416,10 +415,10 @@ function nextUp(c: Ctx, e: TodayEntry, day = ""): SafeHtml {
   const rung = displayRung(e.state.rung);
   const cap =
     e.state.last_ms !== null
-      ? `Last solved ${ago(e.state.last_ms, c.now)}`
+      ? `You last solved it ${ago(e.state.last_ms, c.now)}`
       : e.state.attempts > 0
-        ? "Started, not solved yet"
-        : "Not started";
+        ? "You've started this one but haven't solved it yet"
+        : "You haven't tried this one yet";
   return html`<article class="l2 nextup" aria-labelledby="nu-title">
     <div>
       ${day ? html`<p class="day">${day}</p>` : ""}<div class="tags">${tag(k, label)}</div>
@@ -461,8 +460,8 @@ function doneRow(c: Ctx, d: DoneItem, states: Record<string, State>): SafeHtml {
   const rung = displayRung(s?.rung ?? -1);
   const time = d.elapsedMs !== null ? formatDuration(d.elapsedMs) : "";
   const next = rung ? `${RUNG_DAYS[rung - 1]} ${RUNG_DAYS[rung - 1] === 1 ? "day" : "days"}` : "";
-  const t = d.finish === "clean" ? tag("pass", "Clean pass") : d.finish === "assisted" ? tag("progress", "Passed with help") : tag("fail", "Gave up");
-  const sub = d.finish === "clean" ? `Up to ${next}${time ? `, ${time}` : ""}` : `Back to 1 day${time ? `, ${time}` : ""}`;
+  const t = d.finish === "clean" ? tag("pass", "Clean pass") : d.finish === "assisted" ? tag("progress", "Passed with help") : tag("fail", "Not solved yet");
+  const sub = d.finish === "clean" ? `Comes back in ${next}${time ? `, ${time}` : ""}` : `Comes back tomorrow${time ? `, ${time}` : ""}`;
   return queueRow({
     href: problemHref(d.problem),
     title: m?.title ?? d.problem,
@@ -805,8 +804,8 @@ function paint(c: Ctx): void {
       <div class="greet"><h1 id="ad-h">${hello}</h1>${noteHtml}${statusHtml}<p>${wrap}</p>${trackLine ? html`<p>${trackLine}</p>` : ""}<p class="countdown-inline">${plan.inline}</p></div>
       ${setupPanel(setup, "main")}
       ${drills.length
-        ? html`<div class="panel state-note" style="margin-top:var(--space-8)"><h2>More practice</h2>
-          <p>If you'd like more, these revisit topics you've practiced, including ones you found hard, and they don't change your review schedule</p>
+        ? html`<div class="panel state-note" style="margin-top:var(--space-8)"><h2>Want a bit more?</h2>
+          <p>These revisit topics you've already practiced, including the ones you found hard. They won't change your review schedule</p>
           <ol class="queue" style="margin-top:var(--space-4)" aria-label="Keep sharp drills">${drills.map((e) => entryRow(c, e))}</ol></div>`
         : ""}
       ${done.length ? html`<div class="group"><div class="section-head"><h2>Done today</h2><span class="meta">${plural(cleanCount, "clean pass", "clean passes")}</span></div><ol class="panel queue" aria-label="Done today">${done.map((d) => doneRow(c, d, states))}</ol></div>` : ""}
@@ -894,7 +893,7 @@ function banners(practised: number, days: number, sample: boolean): void {
   if (sample) {
     showBanner("sample", {
       icon: "sunrise",
-      body: html`<strong>This is a sample day.</strong> Sign up for free to get yours`,
+      body: html`<strong>This is a sample day.</strong> Make a free account and we'll build one around you`,
       actions: html`<a class="btn btn-primary btn-sm" href="${signupHref()}">Sign up for free</a>`,
     });
     hideBanner("local");
@@ -905,7 +904,7 @@ function banners(practised: number, days: number, sample: boolean): void {
   if (nudge) {
     showBanner("local", {
       icon: "hard-drive",
-      body: html`<strong>Saved on this device.</strong> Sign up for free to keep it`,
+      body: html`<strong>Your progress is saved only on this device.</strong> Make a free account to keep it`,
       actions: html`<a class="btn btn-secondary btn-sm" href="${signupHref()}">Sign up for free</a>`,
       dismissDays: 7,
     });
@@ -929,8 +928,8 @@ function banners(practised: number, days: number, sample: boolean): void {
         const planned = readRemindPlan()?.days.some((d) => d.sessions.length);
         await enablePush();
         updatePrefs({ reminders: { on: true, time: "19:00" } });
-        toast(planned ? `Reminders on: ${fmtM(readPrefs().reminders.lead)} before each planned session. Change it in Settings` : "Reminder on: 7 pm on days you haven't practiced. Change it in Settings");
-      } else toast("The browser blocked notifications. You can allow them in its site settings");
+        toast(planned ? `Reminders are on. We'll nudge you ${fmtM(readPrefs().reminders.lead)} before each planned session, and you can change that in Settings` : "Reminders are on. We'll nudge you at 7 pm on days you haven't practiced, and you can change that in Settings");
+      } else toast("Your browser blocked notifications. You can allow them for myleet in the browser's site settings");
       hideBanner("remind");
       dismiss("remind");
     });
@@ -944,7 +943,7 @@ function banners(practised: number, days: number, sample: boolean): void {
   if (!crowded && !nudge && !remind && install && days >= 3 && !bannerDismissed("install")) {
     const el = showBanner("install", {
       icon: "download",
-      body: html`Install myleet for one-click practice and offline use`,
+      body: html`Install myleet to start practicing in one click, even when you're offline`,
       actions: html`<button class="btn btn-secondary btn-sm" type="button" data-install>Install</button><button class="btn btn-ghost btn-sm" type="button" data-install-no>Not now</button>`,
     });
     el?.querySelector("[data-install]")?.addEventListener("click", () => (install(), hideBanner("install")));
@@ -967,7 +966,7 @@ function errorState(err: unknown): void {
   render(
     main,
     html`<div class="greet"><h1>${greeting(new Date(), cachedMe()?.user.display_name?.trim().split(/\s+/)[0] || null, false)}</h1></div>
-    <div style="margin-top:var(--space-8)">${errorPanel("Couldn't load the curriculum", `The problem list didn't download (${offline ? "you're offline and it isn't cached yet" : err instanceof Error ? err.message : "network error"}). Your progress is safe on this device. Try again, or open a problem you've already practiced; those work offline`)}</div>`,
+    <div style="margin-top:var(--space-8)">${errorPanel("We couldn't load your problems", `The problem list didn't download (${offline ? "you're offline and it isn't cached yet" : err instanceof Error ? err.message : "network error"}). Your progress is safe on this device. Try again, or open a problem you've already practiced, since those work offline`)}</div>`,
   );
   main?.removeAttribute("aria-busy");
   render(aside, html``);
@@ -1050,7 +1049,7 @@ document.addEventListener("click", async (e) => {
       const d = await startDrill(ctx.t, begin.dataset.drillStart);
       href = d && drillNextHref(d);
     } catch {
-      toast("Couldn't start the drill. Try again");
+      toast("We couldn't start the drill. Please try again");
     }
     if (href) void navigate(href);
     else void refresh();
@@ -1060,9 +1059,9 @@ document.addEventListener("click", async (e) => {
   if (ctx && stop?.dataset.drillStop) {
     try {
       await stopDrill(ctx.t, stop.dataset.drillStop);
-      toast("Drill stopped. Your attempts still count toward your skills");
+      toast("Drill stopped. Every attempt you made still counts toward your skills");
     } catch {
-      toast("Couldn't stop the drill. Try again");
+      toast("We couldn't stop the drill. Please try again");
     }
     void refresh();
     return;
@@ -1130,7 +1129,7 @@ document.addEventListener("click", async (e) => {
     const clean = results.filter((r) => r.passed && !r.hints).length;
     await refresh();
     const weak = ctx.t.checkpoint(ctx.events).weak_modules.map((id) => ctx?.cat.catalog.modules.find((m) => m.id === id)?.title).filter(Boolean);
-    toast(`Check-in saved: ${clean} of ${results.length} clean.${weak.length ? ` ${weak[0]} comes first in new problems` : ""}`);
+    toast(`Check-in saved. You solved ${clean} of ${results.length} cleanly${weak.length ? `, and ${weak[0]} comes first in your new problems` : ""}`);
   }
 });
 
@@ -1170,14 +1169,14 @@ function paintMock(): void {
   const at = new Date(s.start_ms).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   const len = formatMinutes(s.minutes);
   if (st === "done") {
-    return void render(el, html`<p class="plan-note" style="margin-block:var(--space-4)">Mock done: ${done?.solved} of ${done?.total} solved.</p>`);
+    return void render(el, html`<p class="plan-note" style="margin-block:var(--space-4)">Mock interview done. You solved ${done?.solved} of ${done?.total}</p>`);
   }
   const copy =
     st === "before"
-      ? { h: `Mock interview today at ${at}`, p: `About ${len}.` }
+      ? { h: `Mock interview today at ${at}`, p: `It takes about ${len}, so find a quiet spot` }
       : st === "now"
-        ? { h: "Your mock interview starts now", p: `Planned for ${at}, about ${len}.` }
-        : { h: "You missed today's mock interview", p: `It was planned for ${at}.` };
+        ? { h: "Your mock interview starts now", p: `It was planned for ${at} and takes about ${len}. Good luck!` }
+        : { h: "Today's mock interview is still waiting", p: `It was planned for ${at}, and you can still do it now` };
   const tomorrow = ctx?.plan?.days[1];
   render(
     el,
@@ -1196,7 +1195,7 @@ function moveMockTomorrow(): void {
   if (!c?.plan || !m || !d0 || !d1) return;
   const prev = readPrefs().plan.moves;
   updatePrefs({ plan: { moves: addMove(prev, moveFor(m.s, d0.date, d1.date, minuteOf(m.s.start_ms)), c.plan.start) } });
-  toast("Moved to tomorrow", { ms: 8000, action: { label: "Undo", run: () => updatePrefs({ plan: { moves: prev } }) } });
+  toast("Your mock interview moved to tomorrow", { ms: 8000, action: { label: "Undo", run: () => updatePrefs({ plan: { moves: prev } }) } });
 }
 
 document.addEventListener("click", (e) => {

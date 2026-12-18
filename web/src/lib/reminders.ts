@@ -69,10 +69,10 @@ export interface RemindPlan {
 }
 
 const PLAN_KEY = "myleet:remind-plan";
-/** Reminders look this many days ahead, so they stop a week after the last visit. */
 /** Capitalize a mid-sentence phrase that opens a line, leaving names like BFS alone. */
 const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** Reminders look this many days ahead, so they stop a week after the last visit. */
 export const REMIND_DAYS = 7;
 
 export function remindPlan(p: Plan, mockLead: number): RemindPlan {
@@ -179,7 +179,7 @@ export function reminderSchedule(now: Date, plan: RemindPlan | null, o: Schedule
     if (!keep(daily.getTime()) || (i === 0 && o.solvedToday)) continue;
     const exam = interviewLine(day, interviews);
     if (i === 0 && t && t.due > 0) {
-      out.push({ at_ms: daily.getTime(), title: `${count(t.due, "review is", "reviews are")} due today`, body: [`About ${fmtM(t.mins)}`, exam].filter(Boolean).join(". "), url: "/app" });
+      out.push({ at_ms: daily.getTime(), title: `${count(t.due, "review is", "reviews are")} waiting for you today`, body: [`${t.due === 1 ? "It takes" : "They take"} about ${fmtM(t.mins)}`, exam].filter(Boolean).join(". "), url: "/app" });
     } else {
       out.push({ at_ms: daily.getTime(), title: "Your next problem is ready", body: exam ?? "One problem a day keeps what you've solved from fading", url: "/app" });
     }

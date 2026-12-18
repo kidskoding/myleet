@@ -34,7 +34,7 @@ export function drawerLede(history: Habits["history"] | null): string {
   const habit = history ? habitPhrase(history.cells) : null;
   return habit
     ? `You've been solving ${habit}, so we started there. Change anything and your plan reshapes as you go`
-    : "Mark the hours that usually work for you. Change anything later and your plan reshapes as you go";
+    : "Mark the hours that usually work for you, and we'll fit your sessions into them. You can change anything later and your plan reshapes as you go";
 }
 
 /** "evenings" from the start times of the windows on the given days; "" when they're mixed or there are none. */
@@ -115,7 +115,7 @@ export function forecastLead(o: { forecast: Forecast[]; date: string | null; com
     return `In four weeks you'll have practiced ${practiced} of ${of}${ready ? `, and ${ready} of them will be at the plan's goal` : ""}. ${calm}, and the plan keeps working through the rest after that`;
   }
   const extra = o.closeAll && o.closeAll > o.weekday ? ` Adding ${fmtM(o.closeAll - o.weekday)} on weekdays gets you to all of them` : "";
-  if (!ready) return `None of ${of.replace(/^the /, "the ")} ${n === 1 ? "is" : "are"} on pace ${by} yet${extra ? `.${extra}` : ""}`;
+  if (!ready) return `At your current pace, ${n === 1 ? "this topic won't" : `none of ${one || many ? of : `the ${of}`} will`} be ready ${by}${extra ? `.${extra}` : ""}`;
   return `At this pace you'll be ready for ${ready} of ${of} ${by}${extra ? `.${extra}` : ""}`;
 }
 
@@ -124,7 +124,7 @@ export function paceLine(pace: Plan["pace"], targets: Record<"easy" | "medium" |
   const sample = pace.sample ?? 0;
   if (sample < 5) return `After ${sample ? "a few more" : "a few"} solves we'll size sessions to your own speed. Until then they use the ${targets.medium}-minute target for mediums`;
   const level = (["medium", "easy", "hard"] as const).find((d) => pace.median_secs[d]);
-  if (!level) return "Sessions are sized from your own times and update after every solve";
+  if (!level) return "We size your sessions from your own solving times and update them after every solve";
   const mins = Math.round((pace.median_secs[level] ?? 0) / 60);
   const target = targets[level];
   const gap = mins - target;
@@ -141,8 +141,8 @@ export function onTrackLine(s: Standing, date: string | null, company: string | 
   const goal = date ? `${company ? `${company} on ` : ""}${shortDate(date)}` : "";
   // Without a date nothing can run late, so only a dated plan that your daily time can't cover says so.
   const short = !s.onPace && !!date;
-  const pace = !short ? (date ? `you're right on pace for ${goal}` : "you're on pace for the next four weeks") : `at your daily time a few topics won't be ready for ${goal}`;
-  if (!s.kept) return `Your last ${s.of === 1 ? "session" : `${count(s.of)} sessions`} slipped by, so the work moved forward. Right now ${pace}`;
+  const pace = !short ? (date ? `you're right on pace for ${goal}` : "you're on pace for the next four weeks") : `a few topics need a little more daily time to be ready for ${goal}`;
+  if (!s.kept) return `Your last ${s.of === 1 ? "session" : `${count(s.of)} sessions`} didn't happen, so we moved that work to your next free windows. Right now ${pace}`;
   const kept = s.kept === s.of ? `You've kept ${s.of === 1 ? "your first session" : `all ${count(s.of)} of your last sessions`}` : `You've kept ${count(s.kept)} of your last ${count(s.of)} sessions`;
   return `${kept}, ${short ? "but" : "and"} ${pace}`;
 }
@@ -167,11 +167,11 @@ export function catchUp(s: Standing): CatchUp | null {
   if (!last) return null;
   const minutes = missedMinutes(s);
   // A full sentence, so the note reads "Saturday's session didn't happen. Its reviews moved..."
-  const title = days.length === 1 ? `${dayWord(last.date)}'s session didn't happen.` : `${count(days.length)} sessions slipped this week.`.replace(/^./, (c) => c.toUpperCase());
+  const title = days.length === 1 ? `${dayWord(last.date)}'s session didn't happen.` : `${count(days.length)} sessions didn't happen this week.`.replace(/^./, (c) => c.toUpperCase());
   return {
     key: last.date,
     title,
-    body: `${days.length === 1 ? "Its" : "Their"} reviews moved into your next free windows, so nothing is lost. To catch up a little sooner, spread those ${proseMinutes(minutes)} over the next few days or add some time on weekdays.`,
+    body: `${days.length === 1 ? "Its" : "Their"} reviews moved into your next free windows, so nothing is lost. To catch up a little sooner, spread those ${proseMinutes(minutes)} over the next few days or add some time on weekdays`,
     minutes,
   };
 }
@@ -230,11 +230,11 @@ export function weeklyCheckin(o: { standing: Standing; today: string; windows: A
   const solved = r?.solved ? ` and solved ${plural(r.solved, "problem")}${r.clean === r.solved ? `, all of them clean` : r.clean ? `, ${count(r.clean)} of them clean` : ""}` : "";
   const lead = kept
     ? `This week you kept ${count(kept)} of ${count(planned)} ${planned === 1 ? "session" : "sessions"}${solved}.`
-    : `This week's ${planned === 1 ? "session" : `${count(planned)} sessions`} slipped by, and their work moved forward${solved ? `. You still${solved.replace(" and", "")}` : ""}.`;
+    : `This week's ${planned === 1 ? "session" : `${count(planned)} sessions`} didn't happen, so their work moved to your next free windows${solved ? `. You still${solved.replace(" and", "")}` : ""}.`;
   const best = r?.best ? ` You solved ${r.best.title} cleanly ${r.best.days === 1 ? "a day" : `${count(r.best.days)} days`} after it got the better of you!` : "";
   const moved = list ? ` You moved forward on ${list}.` : "";
-  const pace = o.standing.onPace || !o.date ? ` You're on pace${o.date ? ` for ${shortDate(o.date)}` : ""}.` : ` At your daily time a few topics won't be ready for ${shortDate(o.date)}.`;
-  const focus = o.focus ? ` Next week leans on ${midSentence(o.focus)}, the topic furthest behind.` : "";
+  const pace = o.standing.onPace || !o.date ? ` You're on pace${o.date ? ` for ${shortDate(o.date)}` : ""}.` : ` A few topics need a little more daily time to be ready by ${shortDate(o.date)}.`;
+  const focus = o.focus ? ` Next week puts extra time on ${midSentence(o.focus)}, the topic that needs it most.` : "";
   return {
     key: o.today,
     title: "Your weekly check-in",

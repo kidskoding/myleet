@@ -74,14 +74,14 @@ const lede = parts.length
         </section>
         <section class="panel" aria-labelledby="nx" data-next>
           <h2 id="nx">Next in this module</h2>
-          <p class="text-small text-secondary" style="margin-top:var(--space-2)">Start with the first note, then its problems</p>
+          <p class="text-small text-secondary" style="margin-top:var(--space-2)">Start with the first note, then try its problems</p>
           {m.notes[0] && <a class="btn btn-primary btn-block" style="margin-top:var(--space-4)" href={noteHref(m.notes[0].path)}>Start reading</a>}
         </section>
       </aside>
     </div>
     <section class="panel state-note" data-error hidden role="alert" style="margin-top:var(--space-8)">
-      <h2>Couldn't load your progress</h2>
-      <p>The trainer didn't load (network error). Your progress is safe on this device</p>
+      <h2>We couldn't load your progress</h2>
+      <p>The trainer didn't load because of a network error. Your progress is still safe on this device</p>
       <div class="actions"><button class="btn btn-primary" type="button" data-retry>Try again</button></div>
     </section>
     <script type="application/json" data-minutes set:html={JSON.stringify(minutes)} />

@@ -22,7 +22,6 @@ export interface StepSource {
 }
 
 export interface StepOptions {
-  /** Called when the learner closes the viewer. */
   onClose?: () => void;
   /** Records the run; the notes page uses the shared Pyodide runner. */
   record: (src: StepSource) => Promise<Trace | null>;

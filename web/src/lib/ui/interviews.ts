@@ -64,7 +64,7 @@ async function runFind(taken: () => Interview[]): Promise<void> {
       return;
     }
     search.found = r.found ?? [];
-    if (!search.found.some((f) => !taken().some((iv) => iv.date === f.date))) search.note = "No interviews in your Google Calendar for the next 3 months. Add one above";
+    if (!search.found.some((f) => !taken().some((iv) => iv.date === f.date))) search.note = "We didn't find any interviews in your Google Calendar for the next 3 months. You can add one above";
   } catch {
     search.note = "Google Calendar isn't answering right now. Try again soon";
   }
@@ -166,7 +166,7 @@ export function mountInterviews(host: HTMLElement, playlists: Company[], o: Inte
     history.replaceState(null, "", url);
     if (back === "ok") void find();
     else {
-      search.note = "Google didn't share your calendar events, so add the interview above";
+      search.note = "Google didn't share your calendar events, so you can add the interview above";
       dispatchEvent(new Event(SEARCHED));
     }
   }

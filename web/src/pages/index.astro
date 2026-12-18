@@ -49,7 +49,7 @@ const ruleIcon = (s: string, cls: string) =>
 <Base
   title="myleet"
   shell="public"
-  description="Personalized LeetCode interview prep. Solve real problems in your browser, and myleet brings each one back until you can solve it cold. It's free, and a 15-minute diagnostic shows you where to start"
+  description="Coding interview prep built around your next interview. Solve real problems in your browser, and we'll bring each one back until you can solve it cold. It's free, and a 15-minute diagnostic shows you where to start"
   ogImage="/og/default.png"
 >
   <script is:inline>
@@ -64,14 +64,14 @@ const ruleIcon = (s: string, cls: string) =>
   <div class="landing" data-landing>
     <div class="lwrap">
       <section class="intro" aria-labelledby="l-h">
-        <h1 id="l-h">Personalized technical interview prep</h1>
+        <h1 id="l-h">Coding interview prep built around your next interview</h1>
         <div>
-          <p>Tell us which interview you're preparing for, and we'll build your practice around it, starting from <strong>what you already know</strong></p>
-          <p class="sub">You solve real problems in the browser. Each one comes back after 1 day, then after about 3, 7, 14 and 30 days as it levels up, sooner for topics you tend to forget and later for ones you keep</p>
+          <p>Tell us which companies you're interviewing with and when, and we'll build your practice around that interview, starting from <strong>what you already know</strong></p>
+          <p class="sub">You solve real problems right in your browser. Each one comes back the next day, then after about 3, 7, 14 and 30 days as you keep solving it cleanly. Topics you tend to forget come back sooner, and the ones that stick wait longer</p>
           <div class="actions">
             <a class="btn btn-primary btn-lg" href={ROUTES.diagnostic}>Find your level</a>
             <a class="btn btn-secondary btn-lg when-out" href={ROUTES.signin}>Sign in</a><a class="btn btn-secondary btn-lg when-in" href={ROUTES.today}>Open Today</a>
-            <small>Free and about 15 minutes. You don't need an account to take it</small>
+            <small>It's free, takes about 15 minutes and works without an account</small>
           </div>
         </div>
       </section>
@@ -136,7 +136,7 @@ answer: [0, 1]</code></pre>
             <span class="lad lad-before" set:html={ladder({ rung: 2, size: "xl", w: 300, h: 104 }).value} />
             <span class="lad lad-after" set:html={ladder({ rung: 3, size: "xl", climbed: true, draw: true, next: false, w: 300, h: 104 }).value} />
             <p class="msg-before">This problem is on level 2. A clean pass under 25 minutes moves it up to level 3, and it comes back in 7 days</p>
-            <p class="msg-after"><strong>Clean pass in <span data-took>6:40</span>.</strong> It moves up to level 3, and the next review is <span data-next>in 7 days</span></p>
+            <p class="msg-after"><strong>Clean pass in <span data-took>6:40</span>!</strong> It moves up to level 3, and its next review is <span data-next>in 7 days</span></p>
           </div>
         </div>
       </article>
@@ -156,7 +156,7 @@ answer: [0, 1]</code></pre>
     <section class="band on-wall" aria-labelledby="ladder-h">
       <div class="lwrap">
         <h2 id="ladder-h">A problem comes back until you can solve it cold</h2>
-        <p class="lede">Solving a problem once won't hold up in an interview a month away. You need to solve it again on later days until the pattern is automatic, and myleet schedules those repeats for you. Each time you pass on your own and inside the time target, the problem levels up and comes back a little later</p>
+        <p class="lede">Solving a problem once won't carry you through an interview a month from now. What sticks is solving it again on later days until the pattern feels automatic, and we'll schedule those repeats for you. Each time you pass on your own within the time target, the problem moves up a level and waits a little longer before it comes back</p>
         <div class="topo">
           <figure>
             <svg viewBox="-40 0 680 300" role="img" aria-labelledby="topo-t topo-d">
@@ -182,10 +182,10 @@ answer: [0, 1]</code></pre>
             </svg>
           </figure>
           <ul class="rules">
-            <li><Fragment set:html={ruleIcon(ArrowUpRight, "up")} /><div><strong>Levels up</strong><span>All tests pass, with no hint, no look at the solution, and under the <strong>25-minute target</strong></span></div></li>
-            <li><Fragment set:html={ruleIcon(CornerLeftDown, "down")} /><div><strong>Back to level 1</strong><span>Using a hint, looking at the solution, going over time, or giving up sends it back to level 1. The attempt stays in your history</span></div></li>
-            <li><Fragment set:html={ruleIcon(Equal, "same")} /><div><strong>Same day doesn't count</strong><span>Passing again on the same day keeps its level. You need to solve it on a later day to move up</span></div></li>
-            <li><Fragment set:html={ruleIcon(CheckCheck, "done")} /><div><strong>Mastered at level 4</strong><span>It gets there with a clean pass a week after its level 3 review. It still comes back 14 days later, then every 30 days</span></div></li>
+            <li><Fragment set:html={ruleIcon(ArrowUpRight, "up")} /><div><strong>Levels up</strong><span>Every test passes with no hint and no peek at the solution, inside the <strong>25-minute target</strong></span></div></li>
+            <li><Fragment set:html={ruleIcon(CornerLeftDown, "down")} /><div><strong>Back to level 1</strong><span>Using a hint, looking at the solution, going over time or giving up sends it back to level 1, so you'll see it again tomorrow. The attempt stays in your history</span></div></li>
+            <li><Fragment set:html={ruleIcon(Equal, "same")} /><div><strong>Same day doesn't count</strong><span>Solving it again the same day keeps its level. Come back on a later day to move it up</span></div></li>
+            <li><Fragment set:html={ruleIcon(CheckCheck, "done")} /><div><strong>Mastered at level 4</strong><span>It gets there with a clean pass a week after its level 3 review. After that it still checks in 14 days later, then every 30 days, so it stays fresh</span></div></li>
           </ul>
         </div>
       </div>
@@ -195,7 +195,7 @@ answer: [0, 1]</code></pre>
       <section class="notes" aria-labelledby="notes-h">
         <div>
           <h2 id="notes-h">Learn each pattern, then practice</h2>
-          <p class="lede">{modules.length} modules arranged by interview pattern, with notes you read in order. Each note starts from the brute-force answer and shows why it's too slow before working up to the faster one</p>
+          <p class="lede">{modules.length} modules arranged by interview pattern, with notes you read in order. Each note starts from the brute-force answer that tries everything, shows why it's too slow and then works up to the faster idea step by step</p>
           <ul>
             {
               featured.map((m) => (
@@ -235,7 +235,7 @@ answer: [0, 1]</code></pre>
 
       <section class="companies" aria-labelledby="co-h">
         <h2 id="co-h">Practice for a company once you know the basics</h2>
-        <p class="lede">{c.playlists.length} company sets, with the most-asked problems first. Each problem you've practiced shows its level, and the rest are marked new</p>
+        <p class="lede">{c.playlists.length} company sets, each with its most-asked problems first. Problems you've already practiced show their level, and the rest are marked new so you can see what's left</p>
         <div class="groups">
           {
             groups.map((g, gi) => (
@@ -258,14 +258,14 @@ answer: [0, 1]</code></pre>
             ))
           }
         </div>
-        <p class="disclaim">Add the companies you're interviewing with to your goals, and your plan leans toward the techniques they ask about</p>
+        <p class="disclaim">Add the companies you're interviewing with to your goals, and we'll lean your plan toward the techniques they ask about</p>
       </section>
 
       <section class="close" aria-labelledby="close-h">
         <div class="mesh" aria-hidden="true"></div>
         <div>
           <h2 id="close-h">Find out where to start</h2>
-          <p class="lede">Eight multiple-choice questions and two or three short coding problems show which patterns you already know. Make a free account afterward to keep the plan they build</p>
+          <p class="lede">Eight multiple-choice questions and up to three short coding problems show us which patterns you already know. Afterward, make a free account to keep the plan we build from your answers</p>
           <div class="actions">
             <a class="btn btn-primary btn-lg" href={ROUTES.diagnostic}>Find your level</a>
             <a class="btn btn-secondary btn-lg when-out" href={ROUTES.signin}>Sign in</a><a class="btn btn-secondary btn-lg when-in" href={ROUTES.today}>Open Today</a>

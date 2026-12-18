@@ -86,7 +86,7 @@ function SessionPop(p: { s: PlanState; id: string; move: boolean }) {
                         ))}
                       </ul>
                     ) : (
-                      <p class="fineprint">No other window in the next week has room. Add one in Availability</p>
+                      <p class="fineprint">No other window in the next week has room. You can add one in Availability</p>
                     )}
                   </div>
                 );
@@ -300,7 +300,7 @@ export function ChangeDialog(p: { s: PlanState; weekday?: number; focusDate?: bo
       const who = names(pacingInterview(draft.interviews, c.plan.start)?.company ?? null);
       setPreviewText(changePreview({ before: c.plan, after, company: who, dateMoves: moves }).replace(/\.$/, ""));
     } catch {
-      setPreviewText("Check the dates: each interview needs a real day");
+      setPreviewText("Each interview needs a real date. Check the dates and try again");
     }
   };
 
@@ -330,7 +330,7 @@ export function ChangeDialog(p: { s: PlanState; weekday?: number; focusDate?: bo
       },
     });
     closeDialog(dlg ?? null);
-    toast("Goals updated. Everything you've done so far stays");
+    toast("Goals updated, and everything you've done so far stays");
   };
 
   // Edit availability parks this dialog behind the drawer and brings it back, draft intact, on Done.

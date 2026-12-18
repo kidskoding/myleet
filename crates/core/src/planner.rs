@@ -683,7 +683,7 @@ fn pace_of(c: &Catalog, attempts: &[Attempt], tz: &TimeZone) -> Pace {
     }
     pace.habit = pace.best_hour.map(|h| {
         format!(
-            "You pass most problems between {}.",
+            "Most of your passes come between {}, so that's a good time to practice.",
             crate::habits::range(h * 60, h * 60 + 60).replacen(" to ", " and ", 1)
         )
     });
@@ -980,7 +980,7 @@ impl Ctx<'_> {
                     ago(s.last)
                 ),
                 _ => format!(
-                    "You last solved this {}, and it's locked in. This is a quick check.",
+                    "You last solved this {}, and it's locked in. This is just a quick check to keep it there.",
                     ago(s.last)
                 ),
             }
@@ -1000,8 +1000,8 @@ impl Ctx<'_> {
                 n.to_string()
             };
             reason = format!(
-                "{reason} {co} uses {} in {count} of its problems.",
-                self.tech(p)
+                "{reason} {} comes up in {count} of {co}'s problems.",
+                reason::cap(&self.tech(p))
             );
         }
         if let Some(pp) = self.prep.filter(|pp| pp.has(p.order)) {
@@ -1902,16 +1902,21 @@ fn build_with(
             used += mock_minutes;
             let reason = match days_left {
                 _ if company_mock.is_some() => format!(
-                    "Your {} interview is in {COMPANY_MOCK_DAYS} days, so this is a timed mock. Pick {} on the mock page",
+                    "Your {} interview is in {COMPANY_MOCK_DAYS} days, so let's rehearse it with a timed mock. Pick {} on the mock page",
                     company_mock.as_deref().unwrap_or_default(),
                     company_mock.as_deref().unwrap_or_default()
                 ),
-                Some(1) => "This is your last mock before the interview".to_string(),
+                Some(1) => {
+                    "This is your last mock before the interview, so treat it like the real thing"
+                        .to_string()
+                }
                 Some(n) if near => {
-                    format!("Your interview is in {n} days, so a mock comes every {every} days")
+                    format!(
+                        "Your interview is in {n} days, so we'll run a mock every {every} days to get you used to the clock"
+                    )
                 }
                 _ => format!(
-                    "Your weekly mock is timed at {mock_minutes} minutes and doesn't name the technique"
+                    "This week's mock runs {mock_minutes} minutes like a real round, and it won't tell you the technique, so spotting it is part of the practice"
                 ),
             };
             chosen.push(Chosen {
@@ -1947,10 +1952,10 @@ fn build_with(
                     technique: None,
                     minutes: CHECKPOINT_MINUTES,
                     reason: if last_ck.is_some() {
-                        format!("You've passed {passes_since} problems since your last check-in")
+                        format!("You've passed {passes_since} problems since your last check-in, so let's see what's sticking")
                     } else {
                         format!(
-                            "You've passed {passes_since} problems and haven't had a check-in yet"
+                            "You've passed {passes_since} problems so far, so let's see what's sticking with your first check-in"
                         )
                     },
                     note: None,
@@ -2329,11 +2334,13 @@ fn build_with(
                 let reason = match ctx.company(p) {
                     Some((co, _)) => {
                         format!(
-                            "{co} leans on {}, and you last did this one {ago} days ago",
+                            "{co} leans on {}, and you last did this one {ago} days ago, so a quick pass keeps it fresh",
                             ctx.tech(p)
                         )
                     }
-                    None => format!("You last did this one {ago} days ago"),
+                    None => format!(
+                        "You last did this one {ago} days ago, so a quick pass keeps it fresh"
+                    ),
                 };
                 let mut item = ctx.item(ItemKind::Drill, Tag::Sharp, p, m, reason);
                 item.chips.push(chip("rotate-ccw", "Keep sharp".into()));
@@ -2976,9 +2983,9 @@ fn topic_why(
         let you = k.you();
         match n {
             0 => None,
-            1 => Some(format!("once you {you}")),
-            2 => Some(format!("twice you {you}")),
-            n => Some(format!("{n} times you {you}")),
+            1 => Some(format!("once, you {you}")),
+            2 => Some(format!("twice, you {you}")),
+            n => Some(format!("{n} times, you {you}")),
         }
     });
     let due = states
@@ -3146,10 +3153,10 @@ fn notes(
             };
             let body = match (overdue.len(), review_days(plan, &overdue).last()) {
                 (0, _) | (_, None) => {
-                    "Nothing is overdue, so the plan carries on where you left off.".to_string()
+                    "Welcome back! Nothing is overdue, so the plan picks up right where you left off.".to_string()
                 }
                 (n, Some(end)) => format!(
-                    "{n} {} spread over the next {} days, and no day goes past your daily time.",
+                    "Welcome back! Your {n} {} spread over the next {} days, so no day goes past your daily time.",
                     if n == 1 { "review is" } else { "reviews are" },
                     days_between(today, *end) + 1
                 ),
@@ -3178,12 +3185,12 @@ fn notes(
                     .collect();
                 let landed = review_days(plan, &missed);
                 let mut body = if missed.is_empty() {
-                    "Its work moved into the next free windows.".to_string()
+                    "We moved its work into your next free windows, so nothing is lost.".to_string()
                 } else {
                     let names: Vec<String> = landed.iter().map(|d| day_name(*d, today)).collect();
                     let n = missed.len();
                     format!(
-                        "Its {n} {} moved into {}.",
+                        "We moved its {n} {} into {}.",
                         if n == 1 { "review" } else { "reviews" },
                         and_list(&names)
                     )
@@ -3252,7 +3259,7 @@ fn notes(
                     out.push(Note {
                         kind: "great_day".into(),
                         title: format!(
-                            "You cleared {} problems yesterday, {} more than planned.",
+                            "You cleared {} problems yesterday, {} more than planned!",
                             done.len(),
                             done.len() - planned
                         ),
@@ -3281,7 +3288,7 @@ fn notes(
             kind: "backlog".into(),
             title: format!("You have {} reviews waiting.", due_now.len()),
             body: format!(
-                "The plan works through them over the next {} days at your daily time, starting with the ones that have waited longest.",
+                "No need to catch up all at once. The plan works through them over the next {} days at your daily time, starting with the ones that have waited longest.",
                 days_between(today, *end) + 1
             ),
             actions: Vec::new(),
@@ -3811,7 +3818,6 @@ mod tests {
             "{}",
             review.1.reason
         );
-        // Nothing new in the last 2 days before the interview.
         // Nothing new in the last 2 days before the interview, nothing on the day, and new
         // problems again after it.
         assert!(
@@ -4067,10 +4073,7 @@ mod tests {
             .unwrap();
         assert_eq!(first_new.1.problem.as_deref(), Some("two-sum"));
         assert!(
-            first_new
-                .1
-                .reason
-                .contains("You picked beta as a focus topic"),
+            first_new.1.reason.contains("You asked to focus on beta"),
             "{}",
             first_new.1.reason
         );
@@ -4829,7 +4832,7 @@ mod tests {
             .expect("missed note");
         assert_eq!(n.title, "Friday's session didn't happen.");
         assert!(
-            n.body.starts_with("Its 2 reviews moved into today"),
+            n.body.starts_with("We moved its 2 reviews into today"),
             "{}",
             n.body
         );

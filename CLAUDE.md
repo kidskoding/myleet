@@ -201,3 +201,16 @@ ______________________________________________________________________
 - Classes: `PascalCase`
 - Methods: `snake_case`
 - Constants: `UPPER_SNAKE_CASE`
+
+______________________________________________________________________
+
+## Comments
+
+Add a comment only when the code cannot say it: a reason, a constraint, a workaround, or a non-obvious invariant. Keep it to one short line where you can. Delete comments that restate the code, narrate a change ("now uses X", "moved from Y"), label obvious sections, or repeat a name in a doc comment (`/** The user id. */ userId`). When you edit a file, remove the unnecessary comments in the code you touch.
+
+These stay, because they carry information the code does not:
+
+- `//!` module docs that explain how a part works, and doc comments that state a rule, a unit or an edge case
+- `shortcut: <the limit>, <when to upgrade>` markers
+- the `# Problem N:`, `# Time:` and `# Space:` lines in `starter.py`, and comments in `solution.py` and notes that teach the technique
+- the `# Sources (checked <date>):` comment at the top of a playlist

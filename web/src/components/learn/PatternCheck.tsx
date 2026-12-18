@@ -75,7 +75,7 @@ function Check(props: PatternCheckProps) {
   const mixedSub = () =>
     !going()
       ? `An interviewer won't say which module a problem comes from. Here are ${qs().length} problems drawn from the ${mixedCount()} modules you've started, and ${props.signedIn ? "a miss puts that technique's note back in your plan" : "you can sign in to keep your answers in your skill status"}`
-      : `${qs().length} problems drawn from the ${mixedCount()} modules you've started`;
+      : `These ${qs().length} problems come from the ${mixedCount()} modules you've started`;
 
   const [statement] = createResource(
     () => q()?.problem,

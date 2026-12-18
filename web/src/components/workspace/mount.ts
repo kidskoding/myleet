@@ -194,7 +194,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   if (interview || !meta.hints.length && !meta.key_idea) for (const el of $$(root, "[data-exam-hide-hints]")) el.hidden = true;
   if (interview) {
     const crumb = $(root, "[data-crumb]");
-    crumb.textContent = "Technique hidden until the reveal";
+    crumb.textContent = "The technique stays hidden until the reveal";
     $(root, "[data-interview-tag]").hidden = false;
   }
 
@@ -348,7 +348,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   }
   function renderRuntime() {
     const el = $(root, '[data-st="runtime"]');
-    if (load.python === "err") el.textContent = "Python failed to load";
+    if (load.python === "err") el.textContent = "Python didn't load";
     else if (!pythonReady) el.textContent = navigator.onLine === false ? "Offline, Python not saved yet" : `Python loading ${Math.round(load.pythonPct)}%`;
     else el.textContent = navigator.onLine === false ? "Offline, cached" : LANGS[lang].runtime;
     const label = root.querySelector<HTMLElement>("[data-run-label]");
@@ -511,7 +511,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     timerEl.setAttribute("aria-label", timer.startedAt === null ? `Timer starts when you type, ${Math.round(targetMs / 60_000)} minute target` : timerSpoken(e, targetMs));
     if ((phase === "near" || phase === "over") && announcedPhase !== phase && timer.stoppedMs === null) {
       announcedPhase = phase;
-      announce(phase === "near" ? `${labelEl.textContent}` : `Past the target: ${labelEl.textContent}. Nothing stops you`);
+      announce(phase === "near" ? `${labelEl.textContent}` : "You've reached the target time. Keep going and finish at your own pace");
     }
     for (const a of $$(root, "[data-ago]")) a.textContent = a.textContent?.replace(/^(just now|ran \d+ (s|min) ago)/, agoText(Number(a.dataset["ago"]), now)) ?? "";
   }
@@ -554,7 +554,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     if (pythonReady && load.smarts !== "now") {
       if (!testsPanel.querySelector(".empty-note")) {
         testsPanel.replaceChildren(
-          h("p", { class: "empty-note" }, "Run the tests with ", h("kbd", {}, keyLabel("⌘↵", mac)), ". Nothing is recorded until you Submit"),
+          h("p", { class: "empty-note" }, "Run the tests with ", h("kbd", {}, keyLabel("⌘↵", mac)), " as often as you like. Only Submit records an attempt"),
         );
       }
       return;
@@ -684,13 +684,13 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
             : undefined,
       }),
     );
-    $(root, "[data-console]").textContent = r.output.trim() || "Nothing printed";
+    $(root, "[data-console]").textContent = r.output.trim() || "Your code didn't print anything on this run";
     renderTestsStatus();
     showTestsTab("tests");
     if (green && submit) void import("../../lib/first-solve").then((m) => m.firstSolvePrompt());
     const failing = r.tests.filter((t) => t.outcome !== "passed").map((t) => t.name);
     const restarted = r.budgetMs ? "" : ". Python was restarted";
-    announce(r.timedOut ? (stoppedOnLargeInput(r) ? `Too slow for the large input in ${r.stoppedIn}${restarted}` : `Stopped after the time limit${r.stoppedIn ? ` during ${r.stoppedIn}` : ""}. Python was restarted`) : green ? `All ${r.total} passed` : `${r.passed} of ${r.total} passed. Failing: ${failing.slice(0, 3).join(", ")}`);
+    announce(r.timedOut ? (stoppedOnLargeInput(r) ? `Too slow for the large input in ${r.stoppedIn}${restarted}` : `Stopped after the time limit${r.stoppedIn ? ` during ${r.stoppedIn}` : ""}. Python was restarted`) : green ? `All ${r.total} tests passed` : `${r.passed} of ${r.total} passed. Failing: ${failing.slice(0, 3).join(", ")}`);
   }
 
   async function run(submit: boolean) {
@@ -786,7 +786,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     slowPass = green && speed?.slow ? speed : null;
     if (!trainer) await trainerP;
     if (!trainer) {
-      toast(toastSlot, "Couldn't record this attempt: progress storage didn't load. Your code is saved");
+      toast(toastSlot, "We couldn't record this attempt because your progress didn't load. Your code is still saved");
       return;
     }
     const before = trainer.states(events)[id];
@@ -904,7 +904,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     window.open(meta.url, "_blank", "noopener");
     void navigator.clipboard
       ?.writeText(code)
-      .then(() => toast(toastSlot, "Your code is copied, so paste it and submit on LeetCode"))
+      .then(() => toast(toastSlot, "Your code is copied. Paste it into LeetCode and submit"))
       .catch(() => toast(toastSlot, "Couldn't copy your code. Select it in the editor and copy it by hand"));
   }
 
@@ -923,37 +923,37 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const fell = to < from || (to === 1 && from > 1);
     const retried = green && mode === "practice" && missedAt !== null && sameDay(missedAt, Date.now());
     if (!green) {
-      title = "Counted as a miss";
-      body = `It goes back to level 1 and comes back ${back}. The reference solution is unlocked in the Solution tab`;
+      title = "Not this time";
+      body = `It goes back to level 1 and comes back ${back} for another try, and the reference solution is open in the Solution tab if you want to study it`;
     } else if (mode === "drill") {
-      title = attempt.assisted || over ? "Drill complete" : `Sharp: ${clock}`;
-      body = "Drills keep a problem warm without moving its review";
+      title = attempt.assisted || over ? "Drill done" : `Still sharp, done in ${clock}`;
+      body = "Drills keep a problem fresh without moving its review date";
     } else if (attempt.peeks > 0) {
       title = "Passed after a peek";
-      body = `It goes back to level 1 and comes back ${back}`;
+      body = `You got it working after a look at the solution. It goes back to level 1 and comes back ${back} so you can try it from memory`;
     } else if (attempt.hints > 0) {
       title = "Passed with a hint";
-      body = `It goes back to level 1 and comes back ${back}`;
+      body = `It goes back to level 1 and comes back ${back} so you can try it without a hint`;
     } else if (attempt.restarts > 0) {
-      title = `Passed after a restart, ${clock}`;
-      body = `A restart counts like a hint, so it goes back to level 1 and comes back ${back}`;
+      title = `Passed after a restart in ${clock}`;
+      body = `A restart counts like a hint, so it goes back to level 1 and comes back ${back} for another go`;
     } else if (slowPass) {
       title = `Passed, but slower than ${slowPass.expected}`;
-      body = `${slowPass.measured ? `Your code's time grew like ${slowPass.measured}` : "Your code's time grew faster than that"} as the input doubled. That counts like a hint, so it goes back to level 1 and comes back ${back}`;
+      body = `${slowPass.measured ? `Your code's time grew like ${slowPass.measured}` : "Your code's time grew faster than that"} as the input doubled. That counts like a hint, so it goes back to level 1 and comes back ${back} to find a faster approach`;
     } else if (over) {
-      title = `Passed, ${formatClock(elapsed - targetMs)} over target`;
-      body = `Going over the ${Math.round(targetMs / 60_000)}-minute target counts like a hint, so it goes back to level 1 and comes back ${back}`;
+      title = `Passed, ${formatClock(elapsed - targetMs)} past the target`;
+      body = `You got it right! Going over the ${Math.round(targetMs / 60_000)}-minute target counts like a hint, so it goes back to level 1 and comes back ${back}`;
     } else if (retried) {
       ({ title, body } = retryResult({ clock, level: to, back, guest: !signedIn() }));
     } else if (from === 0) {
-      title = `First pass in ${clock}`;
-      body = `It starts on level 1 and comes back ${back}. Clean passes on later days level it up`;
+      title = `First solve in ${clock}!`;
+      body = `It starts on level 1 and comes back ${back}. Each clean pass on a later day moves it one step up the 1, 3, 7, 14 and 30 day ladder`;
     } else if (to === from) {
       title = `Clean pass in ${clock}`;
-      body = `You already finished it today, so it stays on ${levelName}. The next review is ${dueText ? `on ${dueText}` : "on schedule"}`;
+      body = `You already solved it once today, so it stays on ${levelName} and the next review is ${dueText ? `on ${dueText}` : "on schedule"}`;
     } else {
-      title = `Clean pass in ${clock}`;
-      body = `You solved it with no hints in under ${Math.round(targetMs / 60_000)} minutes, so it moves up to ${levelName} and the next review is ${dueText ? `on ${dueText}` : "on schedule"}`;
+      title = `Clean pass in ${clock}!`;
+      body = `You solved it with no hints in under ${Math.round(targetMs / 60_000)} minutes, so it climbs to ${levelName}. Your next review is ${dueText ? `on ${dueText}` : "on schedule"}`;
       const spacing = spacingNote(after?.scale ?? 1, data.moduleTitle);
       if (spacing) body += `. ${spacing}`;
     }
@@ -986,7 +986,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     showDrillNav(pd);
     const pdHref = pd && drillNextHref(pd);
     const drillNext = pd?.next && pdHref ? { href: pdHref, title: pd.next.problem.title, reason: `${streakSentence(pd)}. ${pd.next.reason}` } : null;
-    const nx = context ? (context.next ? { ...context.next, reason: `Next in the ${context.title} set` } : null) : pd ? drillNext : extras?.next;
+    const nx = context ? (context.next ? { ...context.next, reason: `It's next in your ${context.title} set` } : null) : pd ? drillNext : extras?.next;
     const end = context || pd ? null : extras?.end;
     const next = pd && !drillNext
       ? h("a", { class: "btn btn-primary", href: ROUTES.today }, "Back to Today ", h("kbd", {}, "↵"))
@@ -1025,8 +1025,8 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
         end?.extra ? h("a", { class: "btn btn-secondary", href: end.extra.href }, `One more: ${end.extra.title}`) : null,
         nx ? h("p", { class: "nextwhy", html: markCompanies(nx.reason, extras?.marks ?? {}).value }) : null,
         !green && extras?.learn ? h("a", { class: "btn btn-ghost reread", href: extras.learn.href }, h("span", { html: icon("book-open", 16) }), extras.learn.text) : null,
-        extras?.guest ? h("a", { class: "nextwhy guest-link", href: signupHref() }, "Create a free account to get a plan built around this") : null,
-        files?.solution ? h("button", { class: "btn btn-secondary", onclick: () => (closeResult(), showSolution("diff")) }, "Compare with reference") : null,
+        extras?.guest ? h("a", { class: "nextwhy guest-link", href: signupHref() }, "Create a free account and we'll build a plan around this") : null,
+        files?.solution ? h("button", { class: "btn btn-secondary", onclick: () => (closeResult(), showSolution("diff")) }, "Compare with the reference") : null,
         green && mode !== "drill" && leetcodeSlug(meta.url) ? h("button", { class: "btn btn-ghost", type: "button", "data-submit-lc": "", onclick: submitOnLeetcode }, h("span", { html: brandIcon("leetcode", 16) }), "Submit on LeetCode too") : null,
       ),
       h("button", { class: "icon-btn x", "aria-label": "Dismiss (Esc)", html: icon("x"), onclick: () => closeResult(true) }),
@@ -1147,7 +1147,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
         ? "This is a LeetCode Premium problem, so its statement can't be shown here. The tests and the editor work as usual"
         : res.kind === "none"
           ? "LeetCode has no statement for this problem. The tests and the editor work as usual"
-          : "Couldn't load the statement (it comes from LeetCode through our server). The editor and tests still work";
+          : "We couldn't load the statement, which comes from LeetCode through our server. The editor and tests still work, so you can keep going";
     const retry = h("button", { class: "btn btn-ghost btn-sm", onclick: () => (stmt.replaceChildren(h("div", { class: "stmt-skel", role: "status", "aria-label": "Loading the statement" }, h("span", { class: "skel" }), h("span", { class: "skel" }))), void loadStatement()) }, "Retry");
     stmt.replaceChildren(h("div", { class: "stmt-note" }, msg, h("div", { class: "row" }, lc, res.kind === "premium" || res.kind === "none" ? null : retry)));
   }
@@ -1188,13 +1188,13 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
             h(
               "div",
               { class: "hint-confirm", role: "alertdialog", "aria-label": "Open a hint?" },
-              h("span", {}, "Open it? This attempt then counts as assisted and goes back to level 1"),
+              h("span", {}, "Open it? This attempt then counts as assisted and goes back to level 1, which is fine while an idea is new"),
               h("div", { class: "acts" }, cancel, h("button", { class: "btn btn-primary btn-sm", "data-hint-ok": "", onclick: () => revealHint(true) }, `Show ${it.label.toLowerCase()}`)),
             ),
           );
         }
       });
-      if (!hintItems.length) nodes.push(h("p", { class: "cost" }, "No hints for this problem"));
+      if (!hintItems.length) nodes.push(h("p", { class: "cost" }, "This problem doesn't have hints yet"));
       box.replaceChildren(...nodes);
     }
   }
@@ -1384,7 +1384,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       );
     });
     if (!items.length) {
-      histPanel.replaceChildren(h("p", { class: "empty-hist" }, "No attempts yet. Submit records one; Run never does. Each attempt keeps its code here so you can diff it later"));
+      histPanel.replaceChildren(h("p", { class: "empty-hist" }, "No attempts yet. Each time you Submit, the attempt and its code land here so you can compare them later. Run never records one"));
       return;
     }
     histPanel.replaceChildren(h("ol", { class: "hist", "aria-label": "Attempts" }, items));
@@ -1546,7 +1546,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       );
       if (mine?.line) editor.setFailures([{ line: mine.line, chip: mine.error ?? "error" }]);
     } catch {
-      out.replaceChildren(h("p", { class: "empty-note wide" }, "Couldn't run the input. Python restarted; try again"));
+      out.replaceChildren(h("p", { class: "empty-note wide" }, "Couldn't run that input, so Python restarted. Try it again"));
     } finally {
       setRunning(false);
     }
@@ -1629,7 +1629,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     // The last run graded the other language's code, so its results no longer apply.
     lastRun = null;
     lastFails = [];
-    $(root, "[data-console]").textContent = "Nothing printed yet";
+    $(root, "[data-console]").textContent = "Anything your code prints shows up here";
     testsPanel.replaceChildren();
     customOut?.replaceChildren(customHint());
     renderTestsStatus();
@@ -1752,7 +1752,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     await addToHistory(codeKey(), code).catch(() => {});
     unlocked = true;
     showSolution(files?.solution ? "diff" : "ref");
-    announce("Gave up. It goes back to level 1; the reference solution is open");
+    announce("It goes back to level 1, and the reference solution is open so you can study it");
   }
 
   function toggleFocusMode(force?: boolean) {
@@ -1899,7 +1899,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
 
   function cycleProblem(dir: 1 | -1) {
     if (!editor.cycleProblem(dir)) {
-      toast(toastSlot, "No lint problems or failing tests");
+      toast(toastSlot, "No lint problems and no failing tests, so you're all clear");
       return;
     }
     panes.showMobile("code");

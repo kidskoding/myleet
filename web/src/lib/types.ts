@@ -244,7 +244,6 @@ export interface Availability {
   end: string;
 }
 
-/** The account `settings` subset the planner reads; missing fields take defaults. */
 /** One interview: a date and, optionally, a company (a playlist slug). */
 export interface Interview {
   date: string;
@@ -255,6 +254,7 @@ export interface Interview {
   name?: string | null;
 }
 
+/** The account `settings` subset the planner reads; missing fields take defaults. */
 export interface PlanSettings {
   interview_date?: string | null;
   interviews?: Interview[];

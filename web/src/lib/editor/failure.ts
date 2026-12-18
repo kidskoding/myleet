@@ -166,7 +166,6 @@ export function failures(r: RunResult, code: string, foreign = false): Failure[]
   return r.tests.filter((t) => t.outcome === "failed" || t.outcome === "error").map((t) => parseFailure(t, r.output, code, foreign));
 }
 
-/** "Expected 0 / Got 1" row text for one test, or null when it is not a wrong answer. */
 export function isWrongAnswer(f: Failure): boolean {
   return f.got !== null && f.expected !== null;
 }

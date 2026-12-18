@@ -306,7 +306,7 @@ pub fn summary(c: &Catalog, i: &Import, marked: usize) -> String {
         .collect();
     ranked.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
     if i.total == 0 {
-        return "Your LeetCode profile is empty so far, so we'll start from the first topic and build up".into();
+        return "Your LeetCode profile is empty so far, so we'll start from the first topic and build up together".into();
     }
     let noun = if i.total == 1 { "problem" } else { "problems" };
     let top: Vec<String> = ranked
@@ -326,19 +326,19 @@ pub fn summary(c: &Catalog, i: &Import, marked: usize) -> String {
         .filter(|_| i.total >= MIN_TOTAL)
     {
         let only = if *n == 0 {
-            "haven't done any there".to_string()
+            "you haven't done any there yet".to_string()
         } else {
-            format!("only done {n} there")
+            format!("you've only done {n} there so far")
         };
         s += &format!(
-            ". {} {} where we'll start, since you've {only}",
+            ". {} {} where we'll start, since {only}",
             cap(&title(m)),
             if title(m).ends_with('s') { "are" } else { "is" }
         );
     }
     if marked > 0 {
         let p = if marked == 1 { "problem" } else { "problems" };
-        s += &format!(". {marked} recent {p} from there will come back as reviews");
+        s += &format!(". We'll bring back {marked} recent {p} from there as reviews");
     }
     s
 }

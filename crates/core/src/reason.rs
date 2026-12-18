@@ -75,13 +75,13 @@ fn last_clause(mark: Mark, cause: Option<Cause>, n: i64) -> String {
     let when = ago(n);
     match (mark, cause) {
         (Mark::Clean, _) => format!("you solved it cleanly {when}"),
-        (Mark::Hint, _) => format!("you needed a hint here {when}"),
-        (Mark::Over, _) => format!("you solved it {when} but ran past the time target"),
+        (Mark::Hint, _) => format!("you needed a hint on this one {when}"),
+        (Mark::Over, _) => format!("you solved it {when}, just a little past the time target"),
         (Mark::Missed, Some(Cause::EdgeCases)) => {
             format!("you got close {when} but missed an edge case")
         }
         (Mark::Missed, Some(Cause::WrongApproach)) => {
-            format!("you started down the wrong approach here {when}")
+            format!("you tried an approach that didn't fit this one {when}")
         }
         (Mark::Missed, Some(Cause::TooSlow)) => {
             format!("you ran out of time on this one {when}")
@@ -122,7 +122,7 @@ pub fn build(f: &Facts) -> String {
         && l <= Level::Building
     {
         format!(
-            "{} is your weakest technique right now. Solve this one cleanly and {next}",
+            "{} needs the most work of anything you've practiced, so it's next. Solve this one cleanly and {next}",
             f.tech
         )
     } else if f.first_in_tech {
@@ -139,9 +139,12 @@ pub fn build(f: &Facts) -> String {
             Level::Solid => "is in good shape",
             _ => "is strong",
         };
-        format!("your {} {how}, and this is the next problem in it", f.tech)
+        format!(
+            "your {} {how}, and this is the next problem to build on it",
+            f.tech
+        )
     } else {
-        format!("this is next up in {}", f.tech)
+        format!("this is the next {} problem on your path", f.tech)
     };
 
     let mut more: Vec<String> = Vec::new();
@@ -177,7 +180,7 @@ pub fn build(f: &Facts) -> String {
         _ => {}
     }
     if let Some(t) = &f.focus {
-        more.push(format!("you picked {t} as a focus topic"));
+        more.push(format!("you asked to focus on {t}, so it gets extra time"));
     }
     if let Some((diff, m)) = &f.pace {
         let time = match m {
@@ -283,7 +286,7 @@ mod tests {
         };
         assert_eq!(
             build(&f),
-            "You needed a hint here 6 days ago, so a clean pass now means you've mastered it"
+            "You needed a hint on this one 6 days ago, so a clean pass now means you've mastered it"
         );
     }
 
@@ -310,7 +313,7 @@ mod tests {
         };
         assert_eq!(
             build(&f),
-            "Sliding window is your weakest technique right now. Solve this one cleanly and you'll stop needing hints on sliding window"
+            "Sliding window needs the most work of anything you've practiced, so it's next. Solve this one cleanly and you'll stop needing hints on sliding window"
         );
     }
 
@@ -325,7 +328,7 @@ mod tests {
         };
         assert_eq!(
             build(&f),
-            "Your hashing is coming along, and this is the next problem in it. Your interview is 12 days away and hashing shows up in 3 of Meta's problems. Medium problems usually take you about 22 minutes"
+            "Your hashing is coming along, and this is the next problem to build on it. Your interview is 12 days away and hashing shows up in 3 of Meta's problems. Medium problems usually take you about 22 minutes"
         );
     }
 
@@ -341,7 +344,7 @@ mod tests {
         };
         assert_eq!(
             build(&f),
-            "This is your first graph traversal problem. Graph traversal shows up in your Stripe and Ramp sets. You picked graphs as a focus topic"
+            "This is your first graph traversal problem. Graph traversal shows up in your Stripe and Ramp sets. You asked to focus on graphs, so it gets extra time"
         );
         let f = Facts {
             sets: vec!["A".into(), "B".into(), "C".into(), "D".into()],
@@ -357,14 +360,17 @@ mod tests {
 
     #[test]
     fn missing_data_leaves_clauses_out() {
-        assert_eq!(build(&base()), "This is next up in hashing");
+        assert_eq!(
+            build(&base()),
+            "This is the next hashing problem on your path"
+        );
         let f = Facts {
             pace: Some(("medium".into(), 22)),
             ..base()
         };
         assert_eq!(
             build(&f),
-            "This is next up in hashing. Medium problems usually take you about 22 minutes"
+            "This is the next hashing problem on your path. Medium problems usually take you about 22 minutes"
         );
         let f = Facts {
             pace: Some(("easy".into(), 1)),
@@ -372,14 +378,14 @@ mod tests {
         };
         assert_eq!(
             build(&f),
-            "This is next up in hashing. Easy problems usually take you about a minute"
+            "This is the next hashing problem on your path. Easy problems usually take you about a minute"
         );
         // A far interview with no company says nothing.
         let f = Facts {
             days_left: Some(60),
             ..base()
         };
-        assert_eq!(build(&f), "This is next up in hashing");
+        assert_eq!(build(&f), "This is the next hashing problem on your path");
     }
 
     #[test]
@@ -393,7 +399,7 @@ mod tests {
         };
         assert_eq!(
             build(&f),
-            "This is next up in hashing. It tests an empty input, a case you missed in 2 problems this week. Hashing shows up in 3 of Stripe's problems"
+            "This is the next hashing problem on your path. It tests an empty input, a case you missed in 2 problems this week. Hashing shows up in 3 of Stripe's problems"
         );
     }
 }

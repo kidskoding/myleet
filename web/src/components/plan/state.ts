@@ -23,7 +23,7 @@ export interface Live {
 
 const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
 
-/** "Graphs is on track; dynamic programming is behind by 1." from the new forecast. */
+/** "Graphs is on track and dynamic programming is 1 problem short of its goal", from the new forecast. */
 function forecastLine(prev: Plan, next: Plan): string {
   if (!next.interview_date) {
     // No date, so nothing is behind: say how many topics four weeks now take to the plan's goal.
@@ -38,10 +38,10 @@ function forecastLine(prev: Plan, next: Plan): string {
   });
   const parts = (changed.length ? changed : next.forecast.filter((f) => f.behind_by > 0)).slice(0, 3).map((f, i) => {
     const name = i === 0 ? sentenceCase(f.title) : midSentence(f.title);
-    return f.behind_by ? `${name} is behind by ${f.behind_by}` : `${name} is on track`;
+    return f.behind_by ? `${name} is ${plural(f.behind_by, "problem")} short of its goal` : `${name} is on track`;
   });
-  if (!parts.length) return next.forecast.length ? "Every target is on track" : "";
-  return parts.join("; ");
+  if (!parts.length) return next.forecast.length ? "Every topic is on track" : "";
+  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : (parts[0] ?? "");
 }
 
 /** The next week's sessions, for reminders (lib/reminders.ts), and today's load for the kept-sessions record. */
@@ -404,7 +404,7 @@ export function createPlan() {
     const prev = readPrefs().plan.dayMinutes;
     const next = skipBudget(prev, d, s, c.plan.start);
     closePop();
-    withUndo(`Skipped. Its ${plural(s.items.length, "item")} moved to the next free windows`, { plan: { dayMinutes: next } }, { plan: { dayMinutes: prev } });
+    withUndo(`Session skipped. Its ${plural(s.items.length, "item")} moved to your next free windows`, { plan: { dayMinutes: next } }, { plan: { dayMinutes: prev } });
   }
 
   /** Moves a session and re-plans at once, then says where it landed and what that did to the day's reviews. */

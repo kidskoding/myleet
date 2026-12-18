@@ -1226,7 +1226,7 @@ mod tests {
         );
         assert_eq!(
             today[0]["why"],
-            "This review is due today, and you only just learned it"
+            "This review is due today, and you only just learned it, so this pass helps it stick"
         );
 
         assert_eq!(three["level"], "solid");

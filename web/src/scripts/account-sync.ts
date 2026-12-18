@@ -39,7 +39,7 @@ function syncFailed(retry: () => void): void {
   const b = showBanner("sync", {
     icon: "triangle-alert",
     tone: "error",
-    body: html`<strong>Couldn't sync your progress.</strong> It's safe on this device and will sync when the server answers`,
+    body: html`<strong>We couldn't sync your progress just now.</strong> It's safe on this device, and we'll sync it as soon as the server responds`,
     actions: html`<button class="btn btn-secondary btn-sm" type="button" data-retry>Retry</button>`,
   });
   b?.querySelector("[data-retry]")?.addEventListener("click", retry);
@@ -100,7 +100,7 @@ async function pullGoogle(): Promise<void> {
   const patch = mergeGoogle(state, trainer.plan(await readEvents(), planSettings(p)), p.plan);
   if (!patch) return;
   updatePrefs({ plan: patch });
-  if (state.moves?.length || state.skips?.length) toast("Updated from your changes in Google Calendar");
+  if (state.moves?.length || state.skips?.length) toast("Your plan now matches the changes you made in Google Calendar");
 }
 
 let pulling: Promise<void> = Promise.resolve();
@@ -166,8 +166,8 @@ export async function flushProgress(): Promise<boolean> {
 async function askAboutGuest(t: SyncTransport, user: string, local: string): Promise<void> {
   const n = trainer ? Object.values(trainer.states(local)).filter((s) => s.status !== "unseen").length : 0;
   const yes = await confirmDialog({
-    title: "Add this browser's practice to your account?",
-    body: `${n ? plural(n, "problem was", "problems were") : "Some problems were"} practiced on this browser while no one was signed in. Add that practice to your account, or leave it out and see only your own`,
+    title: "Add the practice from this browser to your account?",
+    body: `${n ? plural(n, "problem was", "problems were") : "Some problems were"} practiced on this browser while no one was signed in. If that was you, add it to your account. If it was someone else, leave it out and you'll see only your own`,
     confirm: "Add to my account",
     cancel: "Leave it out",
   });
@@ -277,7 +277,7 @@ export async function startAccountSync(me: Me): Promise<void> {
 async function syncLeetcode(): Promise<void> {
   try {
     const n = await (await import("../lib/leetcode")).refreshIfDue();
-    if (n > 0) toast(n === 1 ? "Picked up 1 new solve from LeetCode. It's in your reviews now" : `Picked up ${n} new solves from LeetCode. They're in your reviews now`);
+    if (n > 0) toast(n === 1 ? "We picked up 1 new solve from LeetCode and added it to your reviews" : `We picked up ${n} new solves from LeetCode and added them to your reviews`);
   } catch {
     // The next visit tries again.
   }

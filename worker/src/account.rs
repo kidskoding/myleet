@@ -423,7 +423,6 @@ pub struct Extra {
     /// Parts of "Finish setting up" the learner hid.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub setup_hidden: Option<Vec<SetupHide>>,
-    /// The language the learner solves in.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub language: Option<Language>,
 }

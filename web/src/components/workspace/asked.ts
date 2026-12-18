@@ -102,9 +102,9 @@ export function mountAsked(root: HTMLElement): void {
         state = await setReport({ problem, company: slug, season: month.value || null, reported });
         paint();
         draw();
-        toast($(root, "[data-toast]"), reported ? `Thanks. Your ${c.title} report is saved` : `Removed your ${c.title} report`);
+        toast($(root, "[data-toast]"), reported ? `Thanks! Your ${c.title} report is saved` : `Your ${c.title} report is removed`);
       } catch {
-        toast($(root, "[data-toast]"), "Could not save that. Try again in a moment");
+        toast($(root, "[data-toast]"), "That didn't save. Try again in a moment");
       } finally {
         busy = false;
       }

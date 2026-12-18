@@ -6,13 +6,13 @@ describe("retryResult", () => {
     const r = retryResult({ clock: "14:05", level: 1, back: "tomorrow" });
     expect(r.title).toBe("Passed on a retry in 14:05");
     expect(r.title).not.toMatch(/clean/i);
-    expect(r.body).toBe("You missed it earlier today, so it stays on level 1 and comes back tomorrow. A clean pass on a later day moves it up");
+    expect(r.body).toBe("Nice recovery! You missed it earlier today, so it stays on level 1 and comes back tomorrow. A clean pass on a later day moves it up");
     expect(r.body.endsWith(".")).toBe(false);
   });
 
   it("tells a guest what an account would schedule instead of a level", () => {
     const r = retryResult({ clock: "9:12", level: 1, back: "tomorrow", guest: true });
-    expect(r.body).toBe("You missed it earlier today, so this pass doesn't count as clean yet. With an account, it would come back for review tomorrow");
+    expect(r.body).toBe("Nice recovery! You missed it earlier today, so this pass doesn't count as clean yet. With an account, it would come back for review tomorrow");
   });
 
   it("never names a level below 1", () => {

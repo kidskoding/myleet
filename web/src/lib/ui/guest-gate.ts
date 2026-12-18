@@ -28,7 +28,7 @@ export function resultsLine(items: { topic: string; level: Level }[], name: (top
     ? `You're solid on ${list(strong)}`
     : spotted.length
       ? `You recognized ${list(spotted)} right away`
-      : "Nothing is locked in yet, which is a fine place to start";
+      : "Nothing is locked in yet, and that's a perfectly good place to start";
   if (!first) {
     if (!strong.length && spotted.length) return `${a}, so your plan starts by having you code ${spotted.length > 1 ? "them" : "it"}`;
     return `${a}, so your plan starts with the patterns asked most often in interviews`;
@@ -41,13 +41,13 @@ export const signupToToday = (): string => `${signinHref(ROUTES.today)}&mode=sig
 
 /** The diagnostic invitation, aimed at their target company when onboarding named one. */
 export function inviteCopy(company: string | null): SafeHtml {
-  return html`Start with a <strong>diagnostic test</strong> to see what you know and where to focus${company ? ` as you work toward ${company}` : ""}`;
+  return html`Let's start with a short <strong>diagnostic</strong>, so we can see what you already know and where to focus${company ? ` as you work toward ${company}` : ""}`;
 }
 
 const INVITE_STEPS: [string, string][] = [
-  ["About 15 minutes", "A few quick warm-up questions, then two or three real interview problems you code and run"],
-  ["Your map, topic by topic", "See what you already know and where you'll grow fastest"],
-  ["A plan built for you", "Practice builds on what you know and fits the time you have"],
+  ["About 15 minutes", "A few quick warm-up questions, then two or three real interview problems you code and run yourself"],
+  ["Your map, topic by topic", "You'll see what you already know and where you'll grow fastest"],
+  ["A plan built for you", "Each day builds on what you know and fits the time you have"],
 ];
 
 /** Numbered step cards: a title and a one-line description each. */
@@ -96,27 +96,27 @@ export function firstProblemCopy(f: Pick<GuestFirst, "title" | "started">): Safe
 export function todayResults(greet: string, line: string, first: GuestFirst | null = null): SafeHtml {
   return html`<section class="gate" aria-labelledby="greet"><h1 id="greet">${greet}</h1><p class="lede">${line}</p>
     ${first ? html`<div class="gate-first"><p>${firstProblemCopy(first)}</p><ol class="panel queue" aria-label="Your first problem">${first.row}</ol></div>` : ""}
-    <p>A free account turns this into a plan: what to practice each day, when to review, and a schedule that fits your week</p>
+    <p>Make a free account and we'll turn these results into your plan. You'll know what to practice each day and when each problem comes back for review, on a schedule that fits your week</p>
     <div class="gate-actions"><a class="btn btn-primary btn-lg" href="${signupToToday()}">Create your free account to start your plan</a><a class="link" href="${ROUTES.diagnostic}">See your full results</a></div></section>`;
 }
 
 const GIVES: Record<"plan" | "progress", { h: string; lede: SafeHtml; steps: [string, string][] }> = {
   plan: {
-    h: "Plan",
+    h: "Your plan",
     lede: html`Tell us what you're working toward and when you're free, and we'll plan out your days. With an interview coming up, we'll pace things so you're <strong>ready by the date</strong>. Aiming for a dream company? We'll help you build a <strong>steady routine</strong> you can keep up week after week`,
     steps: [
       ["Built for what you're working toward", "An interview on a date, a few dream companies, the topics you want to get better at, or all of them at once"],
       ["Fits your availability", "Practice lands in the hours you say you have each week"],
-      ["Starts where you're weakest", "What the diagnostic found decides what comes first"],
+      ["Starts where you're weakest", "Your diagnostic results decide what comes first"],
     ],
   },
   progress: {
-    h: "Progress",
-    lede: html`Everything you practice is <strong>saved to your account</strong>, so it follows you to every device`,
+    h: "Your progress",
+    lede: html`Everything you practice is <strong>saved to your account</strong>, so you can pick up on any device right where you left off`,
     steps: [
-      ["Your streak", "Days in a row you've practiced, right in the top bar"],
-      ["Topic by topic", "See which patterns are solid and which are still leveling up"],
-      ["Reviews coming due", "Each clean pass levels a problem up and brings it back a little later, until it's mastered"],
+      ["Your streak", "How many days in a row you've practiced, always in the top bar"],
+      ["Topic by topic", "See which patterns feel solid and which ones still need work"],
+      ["Reviews coming due", "Each clean solve moves a problem up a level and brings it back a little later, until you've mastered it"],
     ],
   },
 };

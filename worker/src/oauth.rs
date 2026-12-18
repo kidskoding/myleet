@@ -265,7 +265,7 @@ pub struct Providers {
     pub github: bool,
     pub google: bool,
     pub email: bool,
-    /// Local dev only: a one-click sign-in as the seeded demo learner.
+    /// Local dev and Previews only: a one-click sign-in as the seeded demo learner.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub demo: bool,
     /// "Find interviews in Google Calendar": local dev, or once FIND_INTERVIEWS is "on".
