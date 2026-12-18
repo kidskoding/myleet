@@ -79,4 +79,4 @@ jobs:
         run: uv run pytest
 
       - name: Check Markdown formatting
-        run: find . -path './.git' -prune -o -path './.venv' -prune -o -path './.pytest_cache' -prune -o -path './target' -prune -o -path '*/node_modules' -prune -o -path './worker/target' -prune -o -path './web/dist' -prune -o -path './web/src/wasm' -prune -o -path './web/public/data' -prune -o -name '*.md' -type f -print | xargs -r uv run mdformat --check
+        run: git ls-files -z --cached --others --exclude-standard '*.md' | xargs -0 -r uv run mdformat --check

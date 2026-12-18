@@ -16,6 +16,9 @@ in {
     uv.enable = true;
   };
 
+  # A global UV_NO_PROJECT=1 makes `uv run` skip pyproject.toml, so ruff, ty, pytest and mdformat go missing.
+  env.UV_NO_PROJECT = "0";
+
   # wasm-pack fetches the wasm-bindgen that matches Cargo.lock.
   packages = with pkgs; [
     bacon
