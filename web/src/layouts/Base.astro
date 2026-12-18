@@ -40,7 +40,7 @@ interface Props {
 
 const {
   title,
-  description = "Practice data structures and algorithms for your coding interviews. Run real tests in your browser, and we'll bring each problem back on the day you need it",
+  description = "Personalized practice for data structures and algorithms, with or without an interview coming up. Run real tests in your browser, and we'll bring each problem back on the day you need it",
   shell = "app",
   nav,
   noindex = false,
@@ -50,7 +50,7 @@ const {
 } = Astro.props;
 
 const site = Astro.site ?? new URL("https://myleet.dev");
-const fullTitle = title === "myleet" ? "myleet · Coding interview prep built around your interview" : `${title} · myleet`;
+const fullTitle = title === "myleet" ? "myleet · Personalized LeetCode prep" : `${title} · myleet`;
 const canonical = new URL(Astro.url.pathname, site).href;
 const image = new URL(ogImage, site).href;
 const night = flavorTokens(SITE_FLAVOR).ground;
