@@ -94,21 +94,22 @@ const ruleIcon = (s: string, cls: string) =>
           <div class="prose statement">
             <p>Given a list of integers <code>nums</code> and an integer <code>target</code>, return the indices of the two numbers that add up to <code>target</code></p>
             <p>Each input has at most one answer, and you may not use the same element twice. Return <code>[]</code> when no pair exists</p>
-            <pre><code>nums = [2, 7, 11, 15], target = 9
+            <pre><code>nums = [2, 7, 11, 15]
+target = 9
 answer: [0, 1]</code></pre>
           </div>
         </div>
         <div class="pane editor-pane editor" role="img" aria-label="Python editor with a Two Sum solution (demo, read only)">
           <ol aria-hidden="true">
-            <li><span><span class="kw">def</span> <span class="df">two_sum</span>(nums: <span class="bi">list</span>[<span class="bi">int</span>], target: <span class="bi">int</span>) <span class="op">-&gt;</span> <span class="bi">list</span>[<span class="bi">int</span>]:</span></li>
-            <li><span>    <span class="cm"># Time: O(n)   Space: O(n)</span></span></li>
-            <li><span>    seen: <span class="bi">dict</span>[<span class="bi">int</span>, <span class="bi">int</span>] <span class="op">=</span> {"{}"}</span></li>
-            <li><span>    <span class="kw">for</span> i, value <span class="kw">in</span> <span class="bi">enumerate</span>(nums):</span></li>
-            <li><span>        need <span class="op">=</span> target <span class="op">-</span> value</span></li>
-            <li><span>        <span class="kw">if</span> need <span class="kw">in</span> seen:</span></li>
-            <li><span>            <span class="kw">return</span> [seen[need], i]</span></li>
-            <li class="active"><span>        seen[value] <span class="op">=</span> i<span class="cursor"></span></span></li>
-            <li><span>    <span class="kw">return</span> []</span></li>
+            <li class="given" style="--lead: 0"><span><span class="kw">def</span> <span class="df">two_sum</span>(nums: <span class="bi">list</span>[<span class="bi">int</span>], target: <span class="bi">int</span>) <span class="op">-&gt;</span> <span class="bi">list</span>[<span class="bi">int</span>]:</span></li>
+            <li style="--lead: 4"><span>    <span class="cm"># Time: O(n)   Space: O(n)</span></span></li>
+            <li style="--lead: 4"><span>    seen: <span class="bi">dict</span>[<span class="bi">int</span>, <span class="bi">int</span>] <span class="op">=</span> {"{}"}</span></li>
+            <li style="--lead: 4"><span>    <span class="kw">for</span> i, value <span class="kw">in</span> <span class="bi">enumerate</span>(nums):</span></li>
+            <li style="--lead: 8"><span>        need <span class="op">=</span> target <span class="op">-</span> value</span></li>
+            <li style="--lead: 8"><span>        <span class="kw">if</span> need <span class="kw">in</span> seen:</span></li>
+            <li style="--lead: 12"><span>            <span class="kw">return</span> [seen[need], i]</span></li>
+            <li class="active" style="--lead: 8"><span>        seen[value] <span class="op">=</span> i<span class="cursor"></span></span></li>
+            <li style="--lead: 4"><span>    <span class="kw">return</span> []</span></li>
           </ol>
         </div>
         <div class="pane testpane">
@@ -320,12 +321,15 @@ answer: [0, 1]</code></pre>
   .landing .editor ol { list-style: none; padding: 0; counter-reset: ln; }
   .landing .editor li { counter-increment: ln; display: grid; grid-template-columns: 3.2em auto 1fr; white-space: pre; }
   /* Typing: each code line shows its first --n characters (monospace, so 1ch is one character) */
-  .landing .demo.typing .editor li { white-space: pre; }
-  .landing .demo.typing .editor li > span { display: inline-block; max-width: calc(var(--n, 999) * 1ch); overflow: hidden; vertical-align: top; }
+  .landing .demo.typing .editor li:not(.given) { white-space: pre; }
+  .landing .demo.typing .editor li:not(.given) > span { display: inline-block; max-width: calc(var(--n, 999) * 1ch); overflow: hidden; vertical-align: top; }
   .landing .demo.typing .editor li.active { background: none; }
   .landing .demo.typing .editor li.is-typing { background: var(--code-active-line); }
   .landing .demo.typing .cursor { display: none; }
   .landing .demo.typing .editor li.is-typing::after { content: ""; width: 2px; height: 1.2em; align-self: center; background: var(--code-cursor); }
+  /* Done typing, a long line wraps at any width and continues one indent past its own start, like the real editor */
+  .landing .demo:not(.typing) .editor li, .landing .editor li.given { white-space: pre-wrap; }
+  .landing :is(.demo:not(.typing) .editor li, .editor li.given) > span { padding-left: calc((var(--lead, 0) + 4) * 1ch); text-indent: calc((var(--lead, 0) + 4) * -1ch); }
   .landing .editor li::before { content: counter(ln); color: var(--code-gutter); text-align: right; padding-right: 1.2em; user-select: none; }
   .landing .editor li.active { background: var(--code-active-line); }
   .landing .kw { color: var(--syn-keyword); } .landing .df { color: var(--syn-def); font-weight: 600; } .landing .bi { color: var(--syn-builtin); }
@@ -453,7 +457,6 @@ answer: [0, 1]</code></pre>
     .landing .intro .actions .btn, .landing .close .actions .btn { flex: 1; }
     .landing .demo { grid-template-columns: minmax(0, 1fr); }
     .landing .demo-bar .tag, .landing .demo-bar .diff { display: none; }
-    .landing .demo:not(.typing) .editor li { white-space: pre-wrap; }
     .landing .demo .pane + .pane { border-left: 0; border-top: 1px solid var(--line); }
     /* The chart scales to the column; its labels grow in viewBox units so they stay about 10px on screen */
     .landing .topo :is(.ax, .ev) { font-size: 20px; }
