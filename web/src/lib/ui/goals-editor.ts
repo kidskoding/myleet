@@ -133,7 +133,7 @@ export function mountGoalsEditor(host: HTMLElement, o: GoalsEditorOpts): GoalsEd
   const roleBody = (): SafeHtml => {
     const cur = roleOf(o.role?.get() ?? null);
     const desc = ROLES.find((r) => r.id === cur)?.detail ?? "Pick the kind of job you're looking for";
-    return html`<div class="ge-head"><span><span class="ge-title" id="${id}-role">Role</span><span class="ge-desc">${desc}</span></span></div>
+    return html`<div class="ge-head"><span><span class="ge-title" id="${id}-role">Job search</span><span class="ge-desc">${desc}</span></span></div>
       <div class="ge-body"><div class="seg seg-block" role="group" aria-labelledby="${id}-role">${ROLES.map((r) => html`<button type="button" data-ge-role="${r.id}" aria-pressed="${r.id === cur ? "true" : "false"}">${r.label}</button>`)}</div></div>`;
   };
 
