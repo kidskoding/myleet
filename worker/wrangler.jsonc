@@ -5,8 +5,10 @@
   "compatibility_date": "2026-11-01",
 
   // myleet.dev is a Cloudflare zone in the same account; deploy attaches it to this Worker.
-  // workers.dev stays on for PR previews and for links and calendar feeds made before the move.
+  // workers.dev stays on for Previews and for links and calendar feeds made before the move.
   "workers_dev": true,
+  // Previews are served on workers.dev, which adds X-Robots-Tag: noindex to them.
+  "preview_urls": true,
   "routes": [{ "pattern": "myleet.dev", "custom_domain": true }],
   // Local dev otherwise rewrites the Origin header to https://myleet.dev, which fails the
   // same-site check against .dev.vars' SITE_ORIGIN and refuses every write with a 403.
@@ -58,5 +60,33 @@
     "GITHUB_CLIENT_ID": "Ov23lifOFJZIw2RR9RMi",
     "GOOGLE_CLIENT_ID": "733376621529-ciu4sa3ce1gf6ap54o8r2u9qb68vpfp6.apps.googleusercontent.com",
     "EMAIL_FROM": "myleet <login@myleet.dev>"
+  },
+
+  // Every branch but master gets a Preview of this Worker at <branch>-myleet.<subdomain>.workers.dev
+  // (Workers Builds runs `tools/deploy.sh preview`). Previews inherit nothing above, so bindings and
+  // vars are repeated here on preview-only resources; routes and crons stay production's. The
+  // Worker serves a Preview at its own address and offers the demo learner sign-in there.
+  "previews": {
+    // Shared by every Preview, reset to the demo learner on each push. Migrated with
+    // wrangler.preview-migrations.jsonc, which must name the same database.
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "myleet-preview",
+        "database_id": "fe700905-c0de-4ec1-a9ad-e9f3d141c54b",
+        "migrations_dir": "migrations"
+      }
+    ],
+    "kv_namespaces": [{ "binding": "STATEMENTS", "id": "091edfd0d36640b69a38dfbc1e66f4c5" }],
+    "vars": {
+      "LEETCODE_API_BASE": "https://alfa-leetcode-api.onrender.com",
+      "FIND_INTERVIEWS": "off",
+      "SITE_ORIGIN": "https://myleet.dev",
+      "LEGACY_ORIGIN": "https://myleet.anirudhkonidala.workers.dev",
+      "GITHUB_CLIENT_ID": "Ov23lifOFJZIw2RR9RMi",
+      "GOOGLE_CLIENT_ID": "733376621529-ciu4sa3ce1gf6ap54o8r2u9qb68vpfp6.apps.googleusercontent.com",
+      "EMAIL_FROM": "myleet <login@myleet.dev>",
+      "PREVIEW_DEMO": "on"
+    }
   }
 }

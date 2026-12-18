@@ -1,0 +1,13 @@
+// Migrates the database every Preview shares (wrangler.jsonc's previews.d1_databases, which
+// must name the same database): tools/deploy.sh preview runs
+//   bunx wrangler d1 migrations apply DB --remote --config wrangler.preview-migrations.jsonc
+{
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "myleet-preview",
+      "database_id": "fe700905-c0de-4ec1-a9ad-e9f3d141c54b",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

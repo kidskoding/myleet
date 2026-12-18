@@ -38,18 +38,34 @@ pub fn new_learner_email(id: &str) -> String {
     format!("new-{id}@myleet.test")
 }
 
-/// A PR preview's own address, `https://pr-<number>.myleet.dev` (tools/preview/wrangler_config.py).
-/// Production's addresses (myleet.dev and the workers.dev one) never match.
-pub fn is_preview(site: &str) -> bool {
-    site.strip_prefix("https://pr-")
-        .and_then(|rest| rest.strip_suffix(".myleet.dev"))
-        .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+/// A Worker Preview's address: `https://<name>-<host>`, where `<host>` is production's
+/// workers.dev host (`LEGACY_ORIGIN`). Production's own addresses never match.
+pub fn is_preview(site: &str, workers_dev: &str) -> bool {
+    let (Some(site), Some(host)) = (
+        site.strip_prefix("https://"),
+        workers_dev.strip_prefix("https://"),
+    ) else {
+        return false;
+    };
+    site.strip_suffix(host)
+        .and_then(|name| name.strip_suffix('-'))
+        .is_some_and(|name| {
+            !name.is_empty()
+                && name
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        })
 }
 
-/// One-click demo sign-in: local dev without email, or a PR preview whose upload turned on
-/// `PREVIEW_DEMO` (only the Preview workflow's config does; wrangler.jsonc never may).
-pub fn demo_allowed(site: &str, email_configured: bool, preview_demo: bool) -> bool {
-    print_link_instead(site, email_configured) || (preview_demo && is_preview(site))
+/// One-click demo sign-in: local dev without email, or a Preview, whose config alone sets
+/// `PREVIEW_DEMO` (wrangler.jsonc's `previews` block; its top-level vars never may).
+pub fn demo_allowed(
+    site: &str,
+    email_configured: bool,
+    preview_demo: bool,
+    workers_dev: &str,
+) -> bool {
+    print_link_instead(site, email_configured) || (preview_demo && is_preview(site, workers_dev))
 }
 
 pub fn link(site: &str, token: &str) -> String {
@@ -146,32 +162,47 @@ mod tests {
 
     #[test]
     fn demo_sign_in_is_local_or_preview_only() {
-        let preview = "https://pr-68.myleet.dev";
-        assert!(demo_allowed("http://localhost:8787", false, false));
-        assert!(demo_allowed(preview, true, true));
-        assert!(!demo_allowed(preview, true, false));
+        let dev = "https://myleet.anirudhkonidala.workers.dev";
+        let preview = "https://feat-login-myleet.anirudhkonidala.workers.dev";
+        assert!(demo_allowed("http://localhost:8787", false, false, dev));
+        assert!(demo_allowed(preview, true, true, dev));
+        assert!(demo_allowed(
+            "https://0f3a9c21-myleet.anirudhkonidala.workers.dev",
+            true,
+            true,
+            dev
+        ));
+        assert!(!demo_allowed(preview, true, false, dev));
         for prod in [
             "https://myleet.dev",
-            "https://myleet.anirudhkonidala.workers.dev",
-            "https://pr-68-myleet.anirudhkonidala.workers.dev",
-            "https://pr-68.myleet.dev.evil.com",
-            "https://pr-68.evil.myleet.dev",
-            "https://evil.pr-68.myleet.dev",
-            "https://pr-.myleet.dev",
-            "https://pr-6a.myleet.dev",
-            "http://pr-68.myleet.dev",
-            "https://pr-68.myleet.dev/",
-            "https://pr-68xmyleet.dev",
+            dev,
+            "https://-myleet.anirudhkonidala.workers.dev",
+            "https://evil.com-myleet.anirudhkonidala.workers.dev",
+            "https://a.b-myleet.anirudhkonidala.workers.dev",
+            "https://Feat-myleet.anirudhkonidala.workers.dev",
+            "http://feat-myleet.anirudhkonidala.workers.dev",
+            "https://feat-myleet.anirudhkonidala.workers.dev/",
+            "https://feat-myleet.anirudhkonidala.workers.dev.evil.com",
+            "https://featmyleet.anirudhkonidala.workers.dev",
         ] {
-            assert!(!demo_allowed(prod, false, true), "{prod}");
+            assert!(!demo_allowed(prod, false, true, dev), "{prod}");
         }
+        assert!(!demo_allowed(preview, false, true, ""));
     }
 
     #[test]
     fn production_config_never_turns_on_the_preview_demo() {
         let config = include_str!("../wrangler.jsonc");
-        assert!(!config.contains("PREVIEW_DEMO"));
-        assert!(config.contains("\"SITE_ORIGIN\": \"https://myleet.dev\""));
+        let (production, previews) = config
+            .split_once("\"previews\"")
+            .expect("wrangler.jsonc has a previews block");
+        assert!(!production.contains("PREVIEW_DEMO"));
+        assert!(production.contains("\"SITE_ORIGIN\": \"https://myleet.dev\""));
+        assert!(previews.contains("\"PREVIEW_DEMO\": \"on\""));
+        assert!(
+            !previews.contains("5e69beb7-e7d8-466f-b2e9-90140c5b8aa8"),
+            "previews must not use production's database"
+        );
     }
 
     #[test]
