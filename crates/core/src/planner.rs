@@ -1997,13 +1997,13 @@ fn build_with(
                     let step_of = |t: &TopicQ, techs: &[TechQ]| -> Option<Step> {
                         let fresh =
                             |pi: &usize| !sim.contains_key(pi) && !today_problems.contains(pi);
-                        if t.ramp
-                            && !t.note_done
-                            && c.modules[t.module].techniques
-                                [report.techniques[techs[t.ti].skill].technique]
-                                .note
-                                .is_some()
-                        {
+                        // A first look starts with the note, and so does a pending re-read
+                        // (a missed pattern check, or attempts that never got started).
+                        let has_note = c.modules[t.module].techniques
+                            [report.techniques[techs[t.ti].skill].technique]
+                            .note
+                            .is_some();
+                        if !t.note_done && ((t.ramp && has_note) || techs[t.ti].note.is_some()) {
                             return Some(Step::Note);
                         }
                         if t.ramp && !t.warm_done {
@@ -2087,8 +2087,19 @@ fn build_with(
                                 mods[at].first.get_or_insert(day);
                             }
                             prep_undo.push((chosen.len(), Undo::Note(i)));
-                            chosen.push(Chosen {
-                                item: PlanItem {
+                            let item = match techs[ti].note.clone().filter(|_| !t.ramp) {
+                                Some((path, reason)) => PlanItem {
+                                    kind: ItemKind::Note,
+                                    tag: Tag::Progress,
+                                    problem: None,
+                                    title: format!("Re-read: {}", tech.title),
+                                    technique: Some(tech.title.clone()),
+                                    minutes: NOTE_MINUTES,
+                                    reason,
+                                    note: Some(path),
+                                    chips: vec![chip("book-open", "Re-read the note first".into())],
+                                },
+                                None => PlanItem {
                                     kind: ItemKind::Note,
                                     tag: Tag::New,
                                     problem: None,
@@ -2105,6 +2116,9 @@ fn build_with(
                                         .map(|n| n.to_string_lossy().replace('\\', "/")),
                                     chips: vec![chip("book-open", "Read the note first".into())],
                                 },
+                            };
+                            chosen.push(Chosen {
+                                item,
                                 effect: Effect::Note(ti),
                             });
                             continue;
@@ -3882,6 +3896,33 @@ mod tests {
     }
 
     #[test]
+    fn a_missed_pattern_check_brings_the_note_back_before_the_next_problem() {
+        let mut events = pass("p-one", "a", at(10, 1, 19), 5);
+        events.push(ev(
+            at(10, 2, 19),
+            kind::PATTERN_CHECK,
+            "p-two",
+            "",
+            &[("result", "missed"), ("picked", "Sliding Window")],
+        ));
+        let p = run(&events, &settings("{}"), at(10, 3, 8));
+        let items = all_items(&p);
+        let at_note = items
+            .iter()
+            .position(|(_, i)| i.kind == ItemKind::Note)
+            .expect("a re-read note");
+        let note = items[at_note].1;
+        assert!(note.title.starts_with("Re-read: "), "{}", note.title);
+        assert!(
+            note.reason.starts_with("In a pattern check you picked"),
+            "{}",
+            note.reason
+        );
+        let next = items[at_note + 1].1;
+        assert_eq!(next.technique, note.technique);
+    }
+
+    #[test]
     fn missed_days_roll_forward_capped_at_budget() {
         // Four problems all due long ago and a 15-minute budget: no day is overloaded.
         let events = [
@@ -3915,6 +3956,43 @@ mod tests {
             .filter_map(|(_, i)| i.problem.as_deref())
             .collect();
         assert_eq!(reviewed.len(), 4, "every overdue review eventually lands");
+    }
+
+    #[test]
+    fn interview_prep_also_brings_back_a_missed_pattern_note() {
+        let mut events = pass("p-one", "a", at(11, 1, 19), 5);
+        events.push(ev(
+            at(11, 2, 19),
+            kind::PATTERN_CHECK,
+            "p-two",
+            "",
+            &[("result", "missed"), ("picked", "Sliding Window")],
+        ));
+        let s = settings(r#"{"interviews":[{"date":"2026-11-25","company":"meta"}]}"#);
+        let p = run(&events, &s, at(11, 14, 8));
+        assert!(p.prep.is_some(), "an interview prep plan");
+        let items = all_items(&p);
+        let reread = items
+            .iter()
+            .find(|(_, i)| i.title.starts_with("Re-read: "))
+            .unwrap_or_else(|| {
+                panic!(
+                    "{:#?}",
+                    items.iter().map(|(d, i)| (d, &i.title)).collect::<Vec<_>>()
+                )
+            });
+        assert!(
+            reread.1.reason.starts_with("In a pattern check"),
+            "{}",
+            reread.1.reason
+        );
+        assert_eq!(
+            items
+                .iter()
+                .filter(|(_, i)| i.title.starts_with("Re-read: "))
+                .count(),
+            1
+        );
     }
 
     #[test]

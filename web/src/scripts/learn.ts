@@ -7,10 +7,11 @@ import { loadCatalog, type LoadedCatalog } from "../lib/catalog";
 import { sentenceCase } from "../lib/display";
 import { keep, pstatus, statusTag, tally, textHit, touched, type FilterMode, type Tally } from "../lib/learn";
 import { planSettings, readPrefs } from "../lib/prefs";
-import { readEvents } from "../lib/progress";
+import { hasCheck, checkEvent, type CheckQuestion } from "../lib/pattern-check";
+import { appendEvent, readEvents } from "../lib/progress";
 import { moduleHref, noteHref, problemHref } from "../lib/routes";
 import { recordStats } from "../lib/streak";
-import { loadTrainer } from "../lib/trainer";
+import { loadTrainer, type TrainerApi } from "../lib/trainer";
 import type { Module, Plan, State, Technique } from "../lib/types";
 import { upNext } from "../lib/up-next";
 import { bar, diff, queueRow, tag } from "../lib/ui/bits";
@@ -29,6 +30,8 @@ interface Ctx {
   now: number;
   reads: Record<string, ReadState>;
   minutes: Record<string, number>;
+  /** Techniques with a pattern-check miss nothing has fixed yet, by "module/technique". */
+  misses: Set<string>;
 }
 
 let ctx: Ctx | null = null;
@@ -115,6 +118,12 @@ function noteLine(c: Ctx, t: Technique): SafeHtml {
   return html`<div class="note">${icon("book-open")}<a href="${noteHref(t.note)}" data-tech-note>${title}</a>${c.minutes[t.note] ? `${c.minutes[t.note]} min` : ""}${read ? `, ${read}` : ""}</div>`;
 }
 
+/** Said under a technique whose latest pattern check was a miss. */
+function missLine(c: Ctx, m: Module, t: Technique): SafeHtml {
+  if (!c.misses.has(`${m.id}/${t.id}`)) return html``;
+  return html`<p class="tech-miss">${icon("rotate-ccw")}You missed this pattern in your last check, so the note is worth a second read</p>`;
+}
+
 function techBlock(c: Ctx, m: Module, t: Technique, open: boolean): SafeHtml {
   const all = idsOf(c, t);
   const ids = filtering() ? matching(c, m, t) : all;
@@ -129,7 +138,7 @@ function techBlock(c: Ctx, m: Module, t: Technique, open: boolean): SafeHtml {
   const hid = `t-${m.id}-${t.id}`;
   return html`<section class="tech" aria-labelledby="${hid}" data-tech-open="${t.id}">
     <div class="tech-head">
-      <div><h3 id="${hid}">${title}</h3>${noteLine(c, t)}</div>
+      <div><h3 id="${hid}">${title}</h3>${noteLine(c, t)}${missLine(c, m, t)}</div>
       <div class="tbar">${railBar(tl, railLabel(tl))}<div class="mini">${tl.mastered} mastered, ${tl.climbing} leveling up of ${tl.total}</div></div>
       <button class="btn btn-ghost btn-sm" type="button" data-tech="${t.id}" data-tech-mod="${m.id}" aria-expanded="true">Collapse</button>
     </div>
@@ -326,6 +335,40 @@ function nextPanel(c: Ctx, m: Module): SafeHtml {
 }
 
 let unmountUpNext: (() => void) | null = null;
+let unmountCheck: (() => void) | null = null;
+
+/** "Spot the pattern" under the module's techniques, mounted once per page so a progress reload can't reset a round. */
+async function showCheck(c: Ctx, t: TrainerApi): Promise<void> {
+  const el = $("[data-check]");
+  const m = c.cat.catalog.modules.find((x) => x.id === $("[data-learn='module']")?.dataset["module"]);
+  if (!el || !m || el.dataset["mounted"]) return;
+  if (!hasCheck(m)) {
+    el.hidden = true;
+    return;
+  }
+  el.dataset["mounted"] = "1";
+  const { mountPatternCheck } = await import("../components/learn/PatternCheck");
+  const focus = new URLSearchParams(location.search).get("check");
+  const signed = signedIn();
+  unmountCheck?.();
+  unmountCheck = mountPatternCheck(el, {
+    catalog: c.cat.catalog,
+    module: m,
+    problems: c.cat.byId,
+    started: (id) => pstatus(c.states[id]) !== "unseen",
+    focus,
+    signedIn: signed,
+    record: async (q: CheckQuestion, picked: string) => {
+      // Signed out, Learn keeps no progress, so the answer only shows on screen.
+      if (signed) await appendEvent(checkEvent(t, q, picked));
+    },
+  });
+}
+
+document.addEventListener("astro:before-swap", () => {
+  unmountCheck?.();
+  unmountCheck = null;
+});
 
 /** The lesson the plan needs next, at the top of the map. */
 async function showUpNext(c: Ctx, plan: Plan | null): Promise<void> {
@@ -365,10 +408,13 @@ async function load(): Promise<void> {
     const now = Date.now();
     const states = events.trim() ? t.states(events) : {};
     let weak = new Set<string>();
+    let misses = new Set<string>();
     let next: string | null = null;
     if (events.trim()) {
       try {
-        weak = new Set(t.skills(events, planSettings()).techniques.filter((s) => s.weak).map((s) => `${s.module}/${s.technique}`));
+        const skills = t.skills(events, planSettings()).techniques;
+        weak = new Set(skills.filter((s) => s.weak).map((s) => `${s.module}/${s.technique}`));
+        if (signedIn()) misses = new Set(skills.filter((s) => s.checks?.open_miss).map((s) => `${s.module}/${s.technique}`));
       } catch {
         // Weak spots need the skill model; without it the Weak filter is just empty.
       }
@@ -386,11 +432,14 @@ async function load(): Promise<void> {
       } catch {
         plan = null;
       }
-    ctx = { cat, states, weak, next, now, reads: signedIn() ? allReads() : {}, minutes };
+    ctx = { cat, states, weak, next, now, reads: signedIn() ? allReads() : {}, minutes, misses };
     if (root.dataset["learn"] === "map") void showUpNext(ctx, plan);
     $("[data-error]")?.setAttribute("hidden", "");
     if (root.dataset["learn"] === "map") renderMap(ctx);
-    else renderModulePage(ctx);
+    else {
+      renderModulePage(ctx);
+      void showCheck(ctx, t);
+    }
   } catch {
     $("[data-error]")?.removeAttribute("hidden");
     $("[data-upnext]")?.setAttribute("hidden", "");

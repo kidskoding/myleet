@@ -23,6 +23,8 @@ export interface UpNext {
   date: string | null;
   /** The plan's reason tag: weak for a weak spot, new for a first look. */
   tag: "new" | "weak" | "progress";
+  /** The plan sends the learner back to a note already read, after a miss. */
+  reread: boolean;
 }
 
 export interface UpNextInput {
@@ -64,10 +66,14 @@ function pickNote(i: UpNextInput): UpNext | null {
   // 1. The plan's next note, with what it schedules after it in the same session.
   for (const day of i.plan?.days ?? [])
     for (const s of day.sessions) {
-      const at = s.items.findIndex((it) => it.kind === "note" && it.note && !read(it.note));
+      // A re-read comes back after a miss even though the note was read before.
+      const at = s.items.findIndex((it) => it.kind === "note" && it.note && (!read(it.note) || it.title.startsWith("Re-read")));
       const item = s.items[at];
       const hit = item?.note ? findNote(i.catalog, item.note) : null;
-      if (item && hit) return { ...hit, reason: stop(item.reason), then: s.items.slice(at + 1).flatMap((x) => (x.problem ? [x.problem] : [])).slice(0, 3), pct: pct(hit.note.path), thenNotes: [], source: "plan", date: day.date, tag: item.tag === "weak" ? "weak" : item.tag === "new" ? "new" : "progress" };
+      if (item && hit) {
+        const reread = item.title.startsWith("Re-read") && read(hit.note.path);
+        return { ...hit, reason: stop(item.reason), then: s.items.slice(at + 1).flatMap((x) => (x.problem ? [x.problem] : [])).slice(0, 3), pct: reread ? 0 : pct(hit.note.path), thenNotes: [], source: "plan", date: day.date, tag: reread || item.tag === "weak" ? "weak" : item.tag === "new" ? "new" : "progress", reread };
+      }
     }
 
   // 2. The note behind today's first problem, when it isn't read yet.
@@ -77,7 +83,7 @@ function pickNote(i: UpNextInput): UpNext | null {
     const t = m?.techniques[p.technique];
     if (m && t?.note && !read(t.note)) {
       const hit = findNote(i.catalog, t.note);
-      if (hit) return { ...hit, reason: `Your next problem, ${p.title}, uses ${midSentence(t.title)}, and this note teaches it`, then: [], pct: pct(t.note), thenNotes: [], source: "next", date: null, tag: "new" };
+      if (hit) return { ...hit, reason: `Your next problem, ${p.title}, uses ${midSentence(t.title)}, and this note teaches it`, then: [], pct: pct(t.note), thenNotes: [], source: "next", date: null, tag: "new", reread: false };
     }
   }
 
@@ -98,11 +104,12 @@ function pickNote(i: UpNextInput): UpNext | null {
       source: "book",
       date: null,
       tag: "new",
+      reread: false,
     };
   for (const m of i.catalog.modules) {
     if (m.bank) continue;
     const note = m.notes.find((n) => !read(n.path));
-    if (note) return { note, module: m, technique: m.techniques.find((t) => t.note === note.path) ?? null, reason: `It's the next note in ${midSentence(m.title)} that you haven't read`, then: [], pct: pct(note.path), thenNotes: [], source: "book", date: null, tag: "new" };
+    if (note) return { note, module: m, technique: m.techniques.find((t) => t.note === note.path) ?? null, reason: `It's the next note in ${midSentence(m.title)} that you haven't read`, then: [], pct: pct(note.path), thenNotes: [], source: "book", date: null, tag: "new", reread: false };
   }
   return null;
 }

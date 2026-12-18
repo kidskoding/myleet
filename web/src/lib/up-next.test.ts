@@ -37,6 +37,17 @@ describe("upNext", () => {
     expect(up?.source).not.toBe("plan");
   });
 
+  it("brings back a read note when the plan says to re-read it", () => {
+    const reads = { [variable?.note ?? ""]: { pct: 1, read: true, at: 0 } };
+    const reason = "In a pattern check you picked fixed window for Fruit Into Baskets, but it's a variable window problem, so the note is worth a read before the next one";
+    const up = upNext({ catalog, plan: plan([item({ kind: "note", tag: "progress", title: "Re-read: Variable Window", note: variable?.note ?? "", reason })]), next: null, reads, signedIn: true });
+    expect(up?.source).toBe("plan");
+    expect(up?.reread).toBe(true);
+    expect(up?.tag).toBe("weak");
+    expect(up?.pct).toBe(0);
+    expect(up?.reason).toBe(reason);
+  });
+
   it("falls back to the note behind today's first problem, with the technique's unstarted problems", () => {
     const ids = (variable?.problems ?? []).map((n) => catalog.problems[n]?.id ?? "");
     const up = upNext({ catalog, plan: null, next: ids[1] ?? null, reads: {}, signedIn: true, started: (id) => id === ids[0] });

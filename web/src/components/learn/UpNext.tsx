@@ -5,7 +5,8 @@ import { createResource, createSignal, For, onCleanup, Show } from "solid-js";
 import { render } from "solid-js/web";
 import { sentenceCase } from "../../lib/display";
 import type { NoteExample } from "../../lib/note-example";
-import { noteHref, problemHref } from "../../lib/routes";
+import { hasCheck } from "../../lib/pattern-check";
+import { moduleHref, noteHref, problemHref } from "../../lib/routes";
 import { midSentence } from "../../lib/schedule";
 import type { ProblemMeta } from "../../lib/types";
 import { diff, modChip, tag } from "../../lib/ui/bits";
@@ -141,6 +142,18 @@ function Card(props: UpNextProps) {
             </ul>
           </div>
         </Show>
+        {/* A miss from a pattern check clears with a right answer, so offer the check again. */}
+        <Show when={!stepping() && up().reason.startsWith("In a pattern check") && up().module && up().technique && hasCheck(up().module as never) ? up() : null}>
+          {(u) => (
+            <p class="un-recheck">
+              <span innerHTML={icon("rotate-ccw").value} />
+              <span>
+                After reading,{" "}
+                <a href={`${moduleHref(u().module as never)}?check=${encodeURIComponent(u().technique?.id ?? "")}#check`}>check the pattern again</a>. A right answer takes this note off your plan
+              </span>
+            </p>
+          )}
+        </Show>
         <Show when={!stepping() && up().then.length}>
           <div class="un-then">
             <h3>Then you'll practice</h3>
@@ -210,7 +223,7 @@ function Card(props: UpNextProps) {
           </button>
         </Show>
         <a class="btn btn-primary btn-lg" href={noteHref(up().note.path)}>
-          {started() ? "Continue reading" : "Start reading"}
+          {up().reread ? "Read it again" : started() ? "Continue reading" : "Start reading"}
         </a>
       </div>
     </article>

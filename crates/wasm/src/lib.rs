@@ -269,6 +269,15 @@ impl Trainer {
                     "weak_spot": s.flagged(),
                     "watch": s.watch(),
                     "diagnosis": s.diagnosis,
+                    "checks": json!({
+                        "right": s.checks.right,
+                        "missed": s.checks.missed,
+                        "open_miss": s.checks.open_miss.as_ref().map(|m| json!({
+                            "problem": c.problems()[m.problem].id,
+                            "title": c.problems()[m.problem].title,
+                            "picked": m.picked,
+                        })),
+                    }),
                     "history": s.history.iter().map(|h| json!({
                         "problem": c.problems()[h.problem].id,
                         "title": c.problems()[h.problem].title,

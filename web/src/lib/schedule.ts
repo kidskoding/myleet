@@ -364,6 +364,6 @@ export function midSentence(title: string): string {
   const word = (w: string) => (w.length > 1 && /^[A-Z][^A-Z]*$/.test(w) && w !== "Kadane" ? w.toLowerCase() : w);
   return title
     .split(" ")
-    .map((w) => w.split("-").map(word).join("-"))
+    .map((w) => w.split("-").map((x) => x.split("/").map(word).join("/")).join("-"))
     .join(" ");
 }

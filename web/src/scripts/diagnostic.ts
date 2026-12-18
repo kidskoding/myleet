@@ -8,7 +8,6 @@ import { loadCatalog, type LoadedCatalog } from "../lib/catalog";
 import {
   CODING_MAX,
   codingLead,
-  excerpt,
   gradeAnswer,
   stepBack,
   topicOf,
@@ -41,7 +40,7 @@ import { diff, kbd, modChip, plural, tag } from "../lib/ui/bits";
 import { html, raw, render, type SafeHtml } from "../lib/ui/html";
 import { icon } from "../lib/ui/icons";
 import { placementTag } from "../lib/ui/personal";
-import { leetcodeSlug } from "../components/workspace/statement";
+import { statementExcerpt } from "../lib/statement-excerpt";
 import { mountTarget } from "../components/diagnostic/Target";
 import { localDay } from "../lib/streak";
 import { targetOf } from "../lib/target";
@@ -125,23 +124,7 @@ function readFindings(): Record<string, Finding> {
 async function loadStatement(id: string): Promise<void> {
   if (statements.has(id)) return;
   statements.set(id, null);
-  const slug = leetcodeSlug(cat?.byId.get(id)?.url ?? "");
-  const json = async (url: string): Promise<{ prompt?: string; markdown?: string }> => {
-    const res = await fetch(url, { credentials: "same-origin" });
-    return res.ok && (res.headers.get("content-type") ?? "").includes("json") ? await res.json() : {};
-  };
-  try {
-    // The problem's own prompt first, as the workspace does; LeetCode's only covers non-premium problems.
-    const own = (await json(`/data/problems/${encodeURIComponent(id)}.json`)).prompt?.trim();
-    const md = own || (slug ? (await json(`/api/statement?slug=${encodeURIComponent(slug)}`)).markdown : "");
-    const text = md ? excerpt(md) : "";
-    if (text) {
-      const { renderMarkdown } = await import("../components/workspace/markdown");
-      statements.set(id, renderMarkdown(text));
-    } else statements.set(id, "");
-  } catch {
-    statements.set(id, "");
-  }
+  statements.set(id, await statementExcerpt(id, cat?.byId.get(id)?.url ?? ""));
   const slot = root()?.querySelector<HTMLElement>(`[data-statement="${CSS.escape(id)}"]`);
   if (slot) render(slot, statementBody(id));
 }
