@@ -3,7 +3,7 @@
 import { fetchMe, fromServer, googleState, isDefaultServer, patchMe, pushGoogleSessions, putPlan, toServer, type Me, type ServerSettings } from "../lib/account";
 import { GCAL_KEY, GCAL_SENT, mergeGoogle, upcoming } from "../lib/google-calendar";
 import { DEFAULT_ACCENT, DEFAULT_NIGHT } from "../lib/flavors";
-import { adoptAppearance, onPrefsChange, planSettings, readAccent, readNight, readPrefs, readTheme, updatePrefs } from "../lib/prefs";
+import { adoptAppearance, onPrefsChange, planSettings, readPrefs, readTheme, resolvedTheme, updatePrefs } from "../lib/prefs";
 import { apiTransport, readEvents, readMeta, syncProgress, type SyncTransport } from "../lib/progress";
 import { publicSummary } from "../lib/summary";
 import { clearDevice, createSyncer, discardDeviceAndPull, firstSync, heldByOther, isLinked, mergeIntoAccount } from "../lib/sync";
@@ -14,18 +14,18 @@ import { confirmDialog, hideBanner, showBanner, toast } from "../lib/ui/overlay"
 import { plural } from "../lib/ui/bits";
 
 let started = false;
-/** The Worker stores night flavor and accent too (older Workers reject unknown fields). */
+/** The Worker stores night flavor and accent too; they no longer change, but it still expects them. */
 let appearanceSynced = false;
 
 function appearance(): Partial<ServerSettings> {
   const theme = readTheme();
-  if (appearanceSynced) return { theme, night_flavor: readNight(), accent: readAccent() };
-  return { theme: theme === "system" ? "system" : theme === "latte" ? "light" : "dark" };
+  if (appearanceSynced) return { theme, night_flavor: DEFAULT_NIGHT, accent: DEFAULT_ACCENT };
+  return { theme: resolvedTheme(theme) };
 }
 
 /** An account whose appearance was never chosen (the Worker's defaults) takes this device's. */
 function defaultAppearance(s: ServerSettings): boolean {
-  return s.theme === "system" && (s.night_flavor ?? DEFAULT_NIGHT) === DEFAULT_NIGHT && (s.accent ?? DEFAULT_ACCENT) === DEFAULT_ACCENT;
+  return s.theme === "system";
 }
 let trainer: TrainerApi | undefined;
 
@@ -197,7 +197,7 @@ export async function startAccountSync(me: Me): Promise<void> {
   appearanceSynced = "accent" in me.settings;
   if (isDefaultServer(me.settings)) void patchMe({ settings: { ...toServer(readPrefs()), ...appearance() } }).catch(() => undefined);
   else updatePrefs(fromServer(me.settings), { silent: true });
-  if (appearanceSynced && !defaultAppearance(me.settings)) adoptAppearance({ theme: me.settings.theme, night: me.settings.night_flavor, accent: me.settings.accent });
+  if (appearanceSynced && !defaultAppearance(me.settings)) adoptAppearance({ theme: me.settings.theme });
   else if (appearanceSynced && !isDefaultServer(me.settings)) void patchMe({ settings: appearance() }).catch(() => undefined);
 
   // Settings changes go to the account, debounced; the Settings page shows Saved / Couldn't save.

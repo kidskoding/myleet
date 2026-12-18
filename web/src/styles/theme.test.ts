@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { FLAVORS } from "../lib/flavors";
+import { FLAVORS, isLight } from "../lib/flavors";
 
 const SRC = join(import.meta.dirname, "..");
 const read = (p: string) => readFileSync(join(SRC, p), "utf8");
@@ -20,7 +20,7 @@ function files(dir = SRC): string[] {
 function hits(re: RegExp, allow: (file: string, line: string) => boolean): string[] {
   const out: string[] = [];
   for (const f of files()) {
-    if (f === "styles/flavors.css") continue; // generated from the palette
+    if (f === "styles/flavors.css" || f === "styles/themes.css") continue; // generated from the palettes
     read(f)
       .split("\n")
       .forEach((line, i) => {
@@ -31,10 +31,10 @@ function hits(re: RegExp, allow: (file: string, line: string) => boolean): strin
 }
 
 describe("flavors.css", () => {
-  const css = read("styles/flavors.css");
+  const css = read("styles/flavors.css") + read("styles/themes.css");
   it.each(FLAVORS)("%s sets its color-scheme", (f) => {
     const block = f === "latte" ? css.match(/:root, :root\[data-flavor="latte"\] \{ color-scheme: (\w+);/) : css.match(new RegExp(`:root\\[data-flavor="${f}"\\] \\{ color-scheme: (\\w+);`));
-    expect(block?.[1]).toBe(f === "latte" ? "light" : "dark");
+    expect(block?.[1]).toBe(isLight(f) ? "light" : "dark");
   });
 
   it("falls back to Mocha with a dark color-scheme when no flavor is set", () => {

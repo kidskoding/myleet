@@ -267,10 +267,13 @@ body as `GET /api/me`. Validation:
 - `username`: 3-30 characters of `a-z 0-9 - _`, starting with a letter or digit,
   not a reserved word (`admin`, `api`, `u`, ...). Taken is `409`.
 - `display_name`: up to 60 characters, no control characters; `null` or empty clears.
-- `theme`: `system`, `latte`, `frappe`, `macchiato` or `mocha` (Catppuccin; legacy
-  `light` and `dark` are accepted and read as `latte` and `mocha`). `night_flavor`, the
-  dark flavor `system` uses: `frappe`, `macchiato` or `mocha` (default). `accent`: one
-  of `rosewater flamingo pink mauve red maroon peach yellow green teal sky sapphire blue lavender` (default `mauve`). `editor_keymap`: `standard` or `vim`.
+- `theme`: `system` (the default, which the web app shows as Catppuccin Macchiato),
+  `latte`, `frappe`, `macchiato`, `mocha`, `gruvbox-dark`, `gruvbox-light`,
+  `solarized-dark`, `solarized-light`, `tokyo-night`, `dracula`, `nord`, `one-dark`,
+  `rose-pine`, `kanagawa` or `everforest`. Legacy `light` and `dark` are accepted and read
+  as `latte` and `mocha`. `night_flavor` (`frappe`, `macchiato` or `mocha`) and `accent`
+  (one of `rosewater flamingo pink mauve red maroon peach yellow green teal sky sapphire blue lavender`,
+  default `mauve`) are still stored, but the web app no longer changes them. `editor_keymap`: `standard` or `vim`.
   `editor_font_size`: 10-28. `new_per_day`: 0-20. `interview_date`: `YYYY-MM-DD`.
   `target_companies`: up to 40 company slugs (a playlist id without its `NNN_` prefix,
   so `a-z 0-9 - _`).

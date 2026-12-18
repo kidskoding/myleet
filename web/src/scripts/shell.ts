@@ -3,7 +3,7 @@
 import { navigate } from "astro:transitions/client";
 import { AUTH_ERRORS, cachedMe, fetchMe, initials, takeReturn, type Me } from "../lib/account";
 import { afterSignIn, needsSetup, signinHref } from "../lib/gate";
-import { applyFontPrefs, applyMotionPref, applyTheme, readPrefs, readTheme } from "../lib/prefs";
+import { applyFontPrefs, applyMotionPref, applyTheme, readPrefs } from "../lib/prefs";
 import { disablePush, enablePush, pushOn, pushSupported, syncPush } from "../lib/push";
 import { readRemindPlan, reminderSchedule, reminderSupport, showReminder } from "../lib/reminders";
 import { ROUTES } from "../lib/routes";
@@ -402,9 +402,6 @@ addEventListener("myleet:progress", () => {
   void Promise.all([import("../lib/trainer"), import("../lib/progress"), import("../lib/streak")]).then(
     async ([t, p, s]) => s.recordStats((await t.loadTrainer()).stats(await p.readEvents())),
   );
-});
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-  if (readTheme() === "system") applyTheme("system", true);
 });
 
 void bootAccount();

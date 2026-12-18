@@ -2,8 +2,8 @@
 import { navigate } from "astro:transitions/client";
 import { cachedMe } from "../lib/account";
 import { highlight, KIND_ORDER, search, type Hit, type PaletteItem, type PaletteKind } from "../lib/palette-search";
-import { ACCENT_NAMES, ACCENTS } from "../lib/flavors";
-import { setAccent, updatePrefs } from "../lib/prefs";
+import { FLAVOR_NAMES, FLAVORS, flavorTokens } from "../lib/flavors";
+import { setTheme, updatePrefs } from "../lib/prefs";
 import { companyLogo } from "../lib/company-logos";
 import { ROUTES } from "../lib/routes";
 import { kbd } from "../lib/ui/bits";
@@ -30,23 +30,23 @@ interface Command extends PaletteItem {
   run?: () => void | Promise<unknown>;
 }
 
-const APPEARANCE = "theme flavor catppuccin accent colour color";
+const APPEARANCE = "theme flavor catppuccin gruvbox solarized dark light colour color";
 const FONT = "font typeface monospace mono appearance";
 
 function appearanceCommands(): Command[] {
   return [
     { key: "cmd:font-mono", kind: "command", title: "Interface font: JetBrains Mono", hint: "appearance", keywords: FONT, icon: "settings", run: () => void updatePrefs({ font: "mono" }) },
     { key: "cmd:font-archivo", kind: "command", title: "Interface font: Archivo", hint: "appearance", keywords: FONT, icon: "settings", run: () => void updatePrefs({ font: "archivo" }) },
-    ...ACCENTS.map(
-      (a): Command => ({
-        key: `cmd:accent-${a}`,
+    ...FLAVORS.map(
+      (f): Command => ({
+        key: `cmd:theme-${f}`,
         kind: "command",
-        title: `Accent: ${ACCENT_NAMES[a]}`,
+        title: `Theme: ${FLAVOR_NAMES[f]}`,
         hint: "appearance",
         keywords: APPEARANCE,
         icon: "sun-moon",
-        swatch: `var(--ctp-${a})`,
-        run: () => setAccent(a),
+        swatch: flavorTokens(f)["accent-fill"] ?? "",
+        run: () => setTheme(f),
       }),
     ),
   ];

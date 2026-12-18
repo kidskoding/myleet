@@ -1,6 +1,6 @@
 // The 1200x630 progress card (profile/design.md), drawn on a canvas so the same pixels
 // back the preview, the downloaded PNG and the Web Share file.
-import { DEFAULT_ACCENT, flavorTokens, type Accent, type Flavor } from "./flavors";
+import { flavorTokens, type Flavor } from "./flavors";
 import { RUNG_DAYS } from "./ui/ladder";
 
 export interface CardData {
@@ -15,8 +15,8 @@ export interface CardData {
 }
 
 /** The card's colours: the canvas can't read CSS variables, so they come resolved from flavors.json. */
-function palette(flavor: Flavor, accent: Accent) {
-  const c = flavorTokens(flavor, accent);
+function palette(flavor: Flavor) {
+  const c = flavorTokens(flavor);
   const v = (k: string) => c[k] ?? "";
   return { ground: v("ground"), ink: v("ink"), ink3: v("ink-3"), accent: v("accent"), pass: v("pass-solid"), track: v("control-edge"), surface: v("ground") };
 }
@@ -45,8 +45,8 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, max: number): string[
   return lines;
 }
 
-export function drawCard(canvas: HTMLCanvasElement, d: CardData, flavor: Flavor, accent: Accent = DEFAULT_ACCENT): void {
-  const t = palette(flavor, accent);
+export function drawCard(canvas: HTMLCanvasElement, d: CardData, flavor: Flavor): void {
+  const t = palette(flavor);
   canvas.width = CARD_W;
   canvas.height = CARD_H;
   const ctx = canvas.getContext("2d");

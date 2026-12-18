@@ -1,6 +1,6 @@
 // The Worker's account API (worker/README.md). Every call is same-origin with the
 // session cookie. Without a Worker (astro preview, offline) the app is simply signed out.
-import type { Accent, Flavor, NightFlavor } from "./flavors";
+import type { Flavor, NightFlavor } from "./flavors";
 import { isLang, type Lang } from "./langs";
 import { DEFAULT_PREFS, mergeHistory, readPrefs, validWindows, type Aim, type Goal, type Prefs, type SetupHide } from "./prefs";
 import { mergeLedger, readLedger, writeLedger, type Ledger } from "./plan-progress";
@@ -9,11 +9,11 @@ import type { Availability, GoogleState, Interview, PlanSession } from "./types"
 export type Provider = "github" | "google" | "email";
 
 export interface ServerSettings {
-  /** `light`/`dark` from a Worker that predates the Catppuccin flavors. */
+  /** `light`/`dark` from a Worker that predates the Catppuccin flavors; `system` is the default (Macchiato). */
   theme: "system" | Flavor | "light" | "dark";
   /** Absent on a Worker that predates them; then only a light/dark theme can be sent. */
   night_flavor?: NightFlavor;
-  accent?: Accent;
+  accent?: string;
   editor_keymap: "standard" | "vim";
   editor_font_size: number;
   new_per_day: number;

@@ -4,15 +4,10 @@ import { memoryStorage } from "./memory-storage";
 import {
   adoptAppearance,
   DEFAULT_PREFS,
-  NIGHT_KEY,
   planSettings,
-  readAccent,
-  readNight,
   readPrefs,
   readTheme,
-  resolvedFlavor,
-  setAccent,
-  setNight,
+  resolvedTheme,
   setTheme,
   THEME_KEY,
   dropPastInterviews,
@@ -23,29 +18,30 @@ beforeEach(() => {
   globalThis.localStorage = memoryStorage();
 });
 
-describe("Macchiato appearance", () => {
-  it("always resolves to Macchiato, including legacy and system preferences", () => {
-    for (const pref of ["latte", "frappe", "macchiato", "mocha", "system"] as const) {
-      localStorage.setItem(THEME_KEY, pref);
+describe("theme", () => {
+  it("defaults to Macchiato, including old system and light/dark values", () => {
+    expect(readTheme()).toBe("macchiato");
+    for (const old of ["system", "dark", "light", "neon"]) {
+      localStorage.setItem(THEME_KEY, old);
       expect(readTheme()).toBe("macchiato");
-      expect(resolvedFlavor(pref)).toBe("macchiato");
-      setTheme(pref);
-      expect(localStorage.getItem(THEME_KEY)).toBe("macchiato");
     }
   });
-  it("does not restore a saved alternate night flavor", () => {
-    setNight("frappe");
-    expect(readNight()).toBe("macchiato");
-    expect(localStorage.getItem(NIGHT_KEY)).toBe("macchiato");
+  it("keeps a chosen theme and stores nothing for the default", () => {
+    setTheme("gruvbox-dark");
+    expect(readTheme()).toBe("gruvbox-dark");
+    expect(resolvedTheme()).toBe("dark");
+    setTheme("solarized-light");
+    expect(resolvedTheme()).toBe("light");
+    setTheme("macchiato");
+    expect(localStorage.getItem(THEME_KEY)).toBeNull();
   });
-  it("keeps personal accent choices within Macchiato", () => {
-    expect(readAccent()).toBe("mauve");
-    setAccent("teal");
-    expect(readAccent()).toBe("teal");
-    adoptAppearance({ theme: "latte", night: "frappe", accent: "peach" });
-    expect([readTheme(), readNight(), readAccent()]).toEqual(["macchiato", "macchiato", "peach"]);
-    adoptAppearance({ theme: "neon", accent: 3 });
-    expect([readTheme(), readAccent()]).toEqual(["macchiato", "peach"]);
+  it("adopts the account's theme and ignores anything unknown", () => {
+    adoptAppearance({ theme: "tokyo-night" });
+    expect(readTheme()).toBe("tokyo-night");
+    adoptAppearance({ theme: "system" });
+    expect(readTheme()).toBe("macchiato");
+    adoptAppearance({ theme: 3 });
+    expect(readTheme()).toBe("macchiato");
   });
 });
 

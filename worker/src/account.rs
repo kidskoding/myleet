@@ -141,10 +141,11 @@ pub fn resolve(identity_user: Option<String>, email_user: Option<String>) -> Res
     }
 }
 
-/// `system` follows the OS between `latte` and the night flavor. Rows written before
-/// the Catppuccin themes hold `light` and `dark`, read as `latte` and `mocha`.
+/// The site theme (web/src/lib/flavors.ts). `system` is the default, which the web app reads as
+/// Macchiato. Rows written before the Catppuccin themes hold `light` and `dark`, read as `latte`
+/// and `mocha`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
+#[serde(rename_all = "kebab-case")]
 pub enum Theme {
     System,
     #[serde(alias = "light")]
@@ -153,6 +154,17 @@ pub enum Theme {
     Macchiato,
     #[serde(alias = "dark")]
     Mocha,
+    GruvboxDark,
+    GruvboxLight,
+    SolarizedDark,
+    SolarizedLight,
+    TokyoNight,
+    Dracula,
+    Nord,
+    OneDark,
+    RosePine,
+    Kanagawa,
+    Everforest,
 }
 
 /// The dark flavor `system` uses at night.
@@ -796,6 +808,17 @@ impl Theme {
             Theme::Frappe => "frappe",
             Theme::Macchiato => "macchiato",
             Theme::Mocha => "mocha",
+            Theme::GruvboxDark => "gruvbox-dark",
+            Theme::GruvboxLight => "gruvbox-light",
+            Theme::SolarizedDark => "solarized-dark",
+            Theme::SolarizedLight => "solarized-light",
+            Theme::TokyoNight => "tokyo-night",
+            Theme::Dracula => "dracula",
+            Theme::Nord => "nord",
+            Theme::OneDark => "one-dark",
+            Theme::RosePine => "rose-pine",
+            Theme::Kanagawa => "kanagawa",
+            Theme::Everforest => "everforest",
         }
     }
 }
@@ -1093,7 +1116,16 @@ mod tests {
         let t = |j: &str| serde_json::from_str::<Theme>(j).unwrap();
         assert_eq!(t(r#""light""#), Theme::Latte);
         assert_eq!(t(r#""dark""#), Theme::Mocha);
-        for name in ["system", "latte", "frappe", "macchiato", "mocha"] {
+        for name in [
+            "system",
+            "latte",
+            "frappe",
+            "macchiato",
+            "mocha",
+            "gruvbox-dark",
+            "rose-pine",
+            "tokyo-night",
+        ] {
             assert_eq!(t(&format!("\"{name}\"")).as_str(), name);
         }
         let base = Settings::default();

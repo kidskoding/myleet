@@ -1,63 +1,69 @@
-// Catppuccin flavors and accents (https://catppuccin.com, MIT). The resolved colours in
-// flavors.json are generated with styles/flavors.css by .planning/design/system/catppuccin.py;
-// use them only where CSS variables can't reach (canvas, theme-color, the boot script).
+// Themes (Catppuccin, https://catppuccin.com, MIT, plus the other well-known editor themes). Each
+// theme fills the Catppuccin colour slots: flavors.css holds the four Catppuccin flavors and
+// themes.css the rest, generated with the resolved colours in flavors.json by
+// tools/themes/generate.py. Use flavors.json only where CSS variables can't reach (canvas,
+// theme-color, the boot script).
 import data from "./flavors.json";
 
-export const FLAVORS = ["latte", "frappe", "macchiato", "mocha"] as const;
-export type Flavor = (typeof FLAVORS)[number];
-export const NIGHT_FLAVORS = ["frappe", "macchiato", "mocha"] as const;
-export type NightFlavor = (typeof NIGHT_FLAVORS)[number];
-export const ACCENTS = [
-  "rosewater", "flamingo", "pink", "mauve", "red", "maroon", "peach",
-  "yellow", "green", "teal", "sky", "sapphire", "blue", "lavender",
+export const THEME_GROUPS = [
+  { name: "Catppuccin", themes: ["latte", "frappe", "macchiato", "mocha"] },
+  { name: "Gruvbox", themes: ["gruvbox-dark", "gruvbox-light"] },
+  { name: "Solarized", themes: ["solarized-dark", "solarized-light"] },
+  { name: "More dark themes", themes: ["tokyo-night", "dracula", "nord", "one-dark", "rose-pine", "kanagawa", "everforest"] },
 ] as const;
-export type Accent = (typeof ACCENTS)[number];
+export type Flavor = (typeof THEME_GROUPS)[number]["themes"][number];
+export const FLAVORS: readonly Flavor[] = THEME_GROUPS.flatMap((g) => g.themes);
+export const LIGHT_FLAVORS: readonly Flavor[] = ["latte", "gruvbox-light", "solarized-light"];
+/** Kept for the account's `night_flavor` field, which older Workers require. */
+export type NightFlavor = "frappe" | "macchiato" | "mocha";
 
-export const SITE_FLAVOR: NightFlavor = "macchiato";
+export const SITE_FLAVOR = "macchiato" satisfies Flavor;
 export const DEFAULT_NIGHT: NightFlavor = SITE_FLAVOR;
-export const DEFAULT_ACCENT: Accent = "mauve";
+/** Every theme draws its accent from its own palette; the account still stores this name. */
+export const DEFAULT_ACCENT = "mauve";
 
-export const FLAVOR_NAMES: Record<Flavor, string> = { latte: "Latte", frappe: "Frappé", macchiato: "Macchiato", mocha: "Mocha" };
-export const ACCENT_NAMES = Object.fromEntries(ACCENTS.map((a) => [a, a[0]?.toUpperCase() + a.slice(1)])) as Record<Accent, string>;
-
-/** Accents that share a hue with a meaning; the picker warns about them (never blocks). */
-export const ACCENT_MEANING: Partial<Record<Accent, string>> = {
-  green: "Passed",
-  red: "Failed",
-  maroon: "Failed",
-  yellow: "Review due",
-  peach: "Review due",
-  pink: "Weak spot",
-  teal: "Keep sharp",
+export const FLAVOR_NAMES: Record<Flavor, string> = {
+  latte: "Latte",
+  frappe: "Frappé",
+  macchiato: "Macchiato",
+  mocha: "Mocha",
+  "gruvbox-dark": "Gruvbox Dark",
+  "gruvbox-light": "Gruvbox Light",
+  "solarized-dark": "Solarized Dark",
+  "solarized-light": "Solarized Light",
+  "tokyo-night": "Tokyo Night",
+  dracula: "Dracula",
+  nord: "Nord",
+  "one-dark": "One Dark",
+  "rose-pine": "Rosé Pine",
+  kanagawa: "Kanagawa",
+  everforest: "Everforest",
 };
 
 export const isFlavor = (v: unknown): v is Flavor => FLAVORS.includes(v as Flavor);
-export const isNight = (v: unknown): v is NightFlavor => NIGHT_FLAVORS.includes(v as NightFlavor);
-export const isAccent = (v: unknown): v is Accent => ACCENTS.includes(v as Accent);
+export const isLight = (f: Flavor): boolean => LIGHT_FLAVORS.includes(f);
 
 type Tokens = Record<string, string>;
-const DATA = data as unknown as Record<Flavor, Tokens & { accents: Record<Accent, Tokens> }>;
+const DATA = data as Record<Flavor, Tokens>;
 
-/** Resolved hex per token name (as in CSS, without `--`) for one flavor and accent. */
-export function flavorTokens(flavor: Flavor, accent: Accent = DEFAULT_ACCENT): Tokens {
-  const { accents, ...base } = DATA[flavor];
-  return { ...base, ...accents[accent] };
+/** Resolved hex per token name (as in CSS, without `--`) for one theme. */
+export function flavorTokens(flavor: Flavor): Tokens {
+  return DATA[flavor];
 }
 
 /**
- * The blocking head script: sets data-flavor, data-accent, the derived data-theme and the
- * browser chrome colour before first paint. Storage keys and the legacy light/dark migration
- * match lib/prefs.ts.
+ * The blocking head script: sets data-flavor, the derived data-theme and the browser chrome
+ * colour before first paint. The storage key matches lib/prefs.ts.
  */
 export const THEME_BOOT = `(function () {
+  var GROUND = ${JSON.stringify(Object.fromEntries(FLAVORS.map((f) => [f, DATA[f].ground])))};
+  var LIGHT = ${JSON.stringify(LIGHT_FLAVORS)};
   function apply() {
     var r = document.documentElement;
-    r.dataset.flavor = "${SITE_FLAVOR}";
-    r.dataset.theme = "dark";
-    r.dataset.accent = "${DEFAULT_ACCENT}";
+    var f = "${SITE_FLAVOR}";
     try {
-      var a = localStorage.getItem("myleet-accent");
-      if (${JSON.stringify(ACCENTS)}.indexOf(a) >= 0) r.dataset.accent = a;
+      var t = localStorage.getItem("myleet-theme");
+      if (t && Object.prototype.hasOwnProperty.call(GROUND, t)) f = t;
       var p = JSON.parse(localStorage.getItem("myleet-prefs") || "{}");
       if (p.reduceMotion) r.dataset.motion = "reduce";
       if (p.font === "mono") r.dataset.font = "mono";
@@ -66,7 +72,9 @@ export const THEME_BOOT = `(function () {
       if (/[?&]signed_in\b/.test(location.search)) localStorage.removeItem("myleet:me");
       r.dataset.auth = localStorage.getItem("myleet:me") ? "in" : "out";
     } catch (e) { r.dataset.auth = "out"; }
-    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = ${JSON.stringify(DATA[SITE_FLAVOR].ground)}; });
+    r.dataset.flavor = f;
+    r.dataset.theme = LIGHT.indexOf(f) >= 0 ? "light" : "dark";
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = GROUND[f]; });
   }
   apply();
   document.addEventListener("astro:after-swap", apply);
