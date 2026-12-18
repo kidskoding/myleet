@@ -140,6 +140,126 @@ everforest-light light everforest-dark
   5c6a72 f57d26 df69ba 3a94c5 f85552 f85552 f57d26 dfa000 8da101 35a77c 3a94c5 3a94c5 3a94c5 df69ba
   text=5c6a72 subtext1=5c6a72 overlay2=829181 overlay1=939f91 overlay0=a6b0a0 surface2=bdc3af surface1=e0dcc7
   surface0=e6e2cc base=fdf6e3 mantle=f4f0d9 crust=efebd4
+gruvbox-dark-hard dark
+  ebdbb2 d65d0e d3869b fe8019 fb4934 cc241d fe8019 fabd2f b8bb26 8ec07c 83a598 689d6a 83a598 b16286
+  text=ebdbb2 subtext1=d5c4a1 subtext0=bdae93 overlay2=a89984 overlay1=928374 overlay0=7c6f64
+  surface2=665c54 surface1=504945 surface0=3c3836 base=1d2021 mantle=181a1b crust=141617
+gruvbox-dark-soft dark
+  ebdbb2 d65d0e d3869b fe8019 fb4934 cc241d fe8019 fabd2f b8bb26 8ec07c 83a598 689d6a 83a598 b16286
+  text=ebdbb2 subtext1=d5c4a1 subtext0=bdae93 overlay2=a89984 overlay1=928374 overlay0=7c6f64
+  surface2=665c54 surface1=504945 surface0=45403d base=32302f mantle=2c2a29 crust=282828
+gruvbox-light-hard light gruvbox-dark-hard
+  af3a03 af3a03 8f3f71 af3a03 9d0006 cc241d af3a03 b57614 79740e 427b58 076678 427b58 076678 8f3f71
+  text=282828 subtext1=3c3836 subtext0=504945 overlay2=665c54 overlay1=7c6f64 overlay0=928374
+  surface2=a89984 surface1=bdae93 surface0=ebdbb2 base=f9f5d7 mantle=fbf1c7 crust=f2e5bc
+gruvbox-light-soft light gruvbox-dark-soft
+  af3a03 af3a03 8f3f71 af3a03 9d0006 cc241d af3a03 b57614 79740e 427b58 076678 427b58 076678 8f3f71
+  text=282828 subtext1=3c3836 subtext0=504945 overlay2=665c54 overlay1=7c6f64 overlay0=928374
+  surface2=a89984 surface1=bdae93 surface0=d5c4a1 base=f2e5bc mantle=ebdbb2 crust=e5d5ad
+everforest-dark-hard dark
+  d3c6aa e69875 d699b6 7fbbb3 e67e80 e67e80 e69875 dbbc7f a7c080 83c092 7fbbb3 7fbbb3 7fbbb3 d699b6
+  text=d3c6aa overlay2=9da9a0 overlay1=859289 overlay0=7a8478
+  surface2=414b50 surface1=374145 surface0=2e383c base=272e33 mantle=22282c crust=1e2326
+everforest-dark-soft dark
+  d3c6aa e69875 d699b6 7fbbb3 e67e80 e67e80 e69875 dbbc7f a7c080 83c092 7fbbb3 7fbbb3 7fbbb3 d699b6
+  text=d3c6aa overlay2=9da9a0 overlay1=859289 overlay0=7a8478
+  surface2=4d5960 surface1=434f55 surface0=3a464c base=333c43 mantle=2d353b crust=293136
+everforest-light-hard light everforest-dark-hard
+  5c6a72 f57d26 df69ba 3a94c5 f85552 f85552 f57d26 dfa000 8da101 35a77c 3a94c5 3a94c5 3a94c5 df69ba
+  text=5c6a72 subtext1=5c6a72 overlay2=829181 overlay1=939f91 overlay0=a6b0a0
+  surface2=bdc3af surface1=e8e5d5 surface0=edeada base=fffbef mantle=f8f5e4 crust=f2efdf
+everforest-light-soft light everforest-dark-soft
+  5c6a72 f57d26 df69ba 3a94c5 f85552 f85552 f57d26 dfa000 8da101 35a77c 3a94c5 3a94c5 3a94c5 df69ba
+  text=5c6a72 subtext1=5c6a72 overlay2=829181 overlay1=939f91 overlay0=a6b0a0
+  overlay2=6f7e6f surface2=bdc3af surface1=d8d3ba surface0=ddd8be base=f3ead3 mantle=eae4ca crust=e5dfc5
+github-dark dark
+  ffdcd7 ffa198 f778ba 58a6ff ff7b72 f85149 ffa657 d29922 3fb950 39c5cf 79c0ff 56d4dd 58a6ff d2a8ff
+  text=e6edf3 subtext1=c9d1d9 subtext0=b1bac4 overlay2=8b949e overlay1=6e7681 overlay0=484f58
+  surface2=30363d surface1=21262d surface0=161b22 base=0d1117 mantle=090c10 crust=010409
+github-dark-dimmed dark
+  ffb8b0 ff938a fc8dc7 539bf5 f47067 e5534b f69d50 c69026 57ab5a 39c5cf 6cb6ff 56d4dd 539bf5 dcbdfb
+  text=adbac7 subtext1=a1adb9 subtext0=909dab overlay2=7d8a97 overlay1=6f7a87 overlay0=545d68
+  surface2=444c56 surface1=373e47 surface0=2d333b base=22272e mantle=1e2228 crust=1c2128
+github-light light github-dark
+  a40e26 d1242f bf3989 0969da cf222e a40e26 bc4c00 9a6700 1a7f37 1b7c83 0550ae 1b7c83 0969da 8250df
+  text=1f2328 subtext1=424a53 subtext0=57606a overlay2=656d76 overlay1=6e7781 overlay0=8c959f
+  surface2=afb8c1 surface1=d0d7de surface0=eaeef2 base=ffffff mantle=f6f8fa crust=eaeef2
+ayu-dark dark
+  e6b673 f29668 d2a6ff e6b450 f07178 d95757 ff8f40 ffb454 aad94c 95e6cb 39bae6 59c2ff 59c2ff d2a6ff
+  text=bfbdb6 subtext1=b3b1ad subtext0=a6a49f overlay2=8a8986 overlay1=6c7380 overlay0=565b66
+  surface2=3d424d surface1=2d3640 surface0=1c212b base=0b0e14 mantle=080a0f crust=05070a
+ayu-mirage dark
+  ffdfb3 f29e74 dfbfff ffcc66 f28779 ff6666 ffad66 ffd173 d5ff80 95e6cb 5ccfe6 73d0ff 73d0ff dfbfff
+  text=cccac2 subtext1=bfbdb6 subtext0=b0aea7 overlay2=8a9199 overlay1=707a8c overlay0=5c6773
+  surface2=4a5263 surface1=343b4c surface0=2a3140 base=1f2430 mantle=1c212b crust=171b24
+ayu-light light ayu-mirage
+  e6ba7e ed9366 a37acc ffaa33 f07171 e65050 fa8d3e f2ae49 86b300 4cbf99 55b4d4 399ee6 399ee6 a37acc
+  text=5c6166 subtext1=5c6166 subtext0=6b7075 overlay2=787b80 overlay1=8a9199 overlay0=adaeb1
+  surface2=cfd1d2 surface1=e1e2e3 surface0=eceff1 base=fcfcfc mantle=f3f4f5 crust=e7eaed
+nightfox dark
+  f6b079 d16983 d67ad2 719cd6 c94f6d d16983 f4a261 dbc074 81b29a 63cdcf 7ad5d6 86abdc 719cd6 9d79d6
+  text=cdcecf subtext1=aeafb0 overlay2=738091 overlay0=71839b
+  surface2=39506d surface1=29394f surface0=212e3f base=192330 crust=131a24
+duskfox dark
+  ea9a97 f083a2 eb98c3 c4a7e7 eb6f92 f083a2 ea9a97 f6c177 a3be8c 9ccfd8 a6dae3 65b1cd 569fba c4a7e7
+  text=e0def4 subtext1=cdcbe0 overlay2=817c9c overlay0=6e6a86
+  surface2=4b4673 surface1=373354 surface0=2d2a45 base=232136 crust=191726
+nordfox dark
+  d89079 d06f79 bf88bc 81a1c1 bf616a d06f79 c9826b ebcb8b a3be8c 88c0d0 93ccdc 8cafd2 81a1c1 b48ead
+  text=cdcecf subtext1=abb1bb overlay2=7e8188 overlay0=60728a
+  surface2=5a657d surface1=444c5e surface0=39404f base=2e3440 crust=232831
+terafox dark
+  fdb292 eb746b cb7985 a1cdd8 e85c51 eb746b ff8349 fda47f 7aa4a1 a1cdd8 afd4de 73a3b7 5a93aa ad5c7c
+  text=e6eaea subtext1=cbd9d8 overlay2=6d7f8b overlay0=587b7b
+  surface2=2d4f56 surface1=254147 surface0=1d3337 base=152528 crust=0f1c1e
+carbonfox dark
+  ff7eb6 f16da6 ff7eb6 78a9ff ee5396 f16da6 3ddbd9 08bdba 25be6a 3ddbd9 52bdff 33b1ff 78a9ff be95ff
+  text=f2f4f8 subtext1=b6b8bb overlay2=7b7c7e overlay0=6e6f70
+  surface2=535353 surface1=353535 surface0=252525 base=161616 crust=0c0c0c
+dayfox light nightfox
+  955f61 b3434e a440b5 2848a9 a5222f b3434e ac5402 b86e28 396847 287980 488d93 4863b6 2848a9 6e33ce
+  text=3d2b5a subtext1=643f61 subtext0=824d5b overlay2=837a72
+  surface2=aab0ad surface1=d3c7bb surface0=e4dcd4 base=f6f2ee mantle=efe9e3 crust=e4dcd4
+dawnfox light duskfox
+  d7827e c26d85 d685af 907aa9 b4637a c26d85 d7827e ea9d34 618774 56949f 5ca7b4 2d81a3 286983 907aa9
+  text=575279 subtext1=6e6a86 overlay2=7f7b93
+  surface2=bdbfc9 surface1=ebdfe4 surface0=ebe0df base=faf4ed crust=ebe5df
+material-oceanic dark
+  c17e70 ff5370 bb80b3 80cbc4 f07178 ff5370 f78c6c ffcb6b c3e88d 89ddff 89ddff b2ccd6 82aaff c792ea
+  text=eeffff subtext1=b0bec5 overlay0=546e7a surface2=37474f surface1=314549 surface0=2e3c43
+  base=263238 crust=192227
+material-darker dark
+  c17e70 ff5370 bb80b3 80cbc4 f07178 ff5370 f78c6c ffcb6b c3e88d 89ddff 89ddff b2ccd6 82aaff c792ea
+  text=eeffff subtext1=b0bec5 overlay0=545454 surface2=424242 surface1=2c2c2c surface0=292929
+  base=212121 crust=1a1a1a
+material-palenight dark
+  c17e70 ff5370 bb80b3 80cbc4 f07178 ff5370 f78c6c ffcb6b c3e88d 89ddff 89ddff b2ccd6 82aaff c792ea
+  text=a6accd subtext1=959dcb subtext0=9aa2c8 overlay1=7b82ad overlay0=676e95 surface2=444267 surface1=3a3f58 surface0=32374d
+  base=292d3e crust=1b1e2b
+material-deep-ocean dark
+  c17e70 ff5370 bb80b3 80cbc4 f07178 ff5370 f78c6c ffcb6b c3e88d 89ddff 89ddff b2ccd6 82aaff c792ea
+  text=a6accd subtext1=8f93a2 overlay0=464b5d surface2=3b3f51 surface1=2b2f40 surface0=1f2233
+  base=0f111a crust=090b10
+material-lighter light material-oceanic
+  8d6e63 e53935 ff5370 39adb5 e53935 e53935 f76d47 f6a434 91b859 39adb5 39adb5 6182b8 6182b8 7c4dff
+  text=546e7a subtext1=546e7a subtext0=607d8b overlay2=78909c surface2=cfd8dc surface1=e7eaec
+  surface0=eeeeee base=fafafa mantle=f4f4f4 crust=eeeeee
+flexoki-dark dark
+  da702c d14d41 ce5d97 3aa99f d14d41 af3029 da702c d0a215 879a39 3aa99f 3aa99f 4385be 4385be 8b7ec8
+  text=cecdc3 subtext1=b7b5ac subtext0=9f9d96 overlay2=878580 overlay1=6f6e69 overlay0=575653
+  surface2=343331 surface1=282726 surface0=1c1b1a base=100f0f mantle=0d0c0c crust=0b0a0a
+flexoki-light light flexoki-dark
+  bc5215 af3029 a02f6f 24837b af3029 af3029 bc5215 ad8301 66800b 24837b 24837b 205ea6 205ea6 5e409d
+  text=100f0f subtext1=403e3c subtext0=575653 overlay2=6f6e69 overlay1=878580 overlay0=b7b5ac
+  surface2=cecdc3 surface1=dad8ce surface0=e6e4d9 base=fffcf0 mantle=f2f0e5 crust=e6e4d9
+night-owl dark
+  ecc48d ff5874 c792ea 82aaff ef5350 ff5874 f78c6c ffcb8b addb67 7fdbca 7fdbca 21c7a8 82aaff c792ea
+  text=d6deeb subtext1=c5cfdd overlay2=7e97ac overlay1=5f7e97 overlay0=4b6479
+  surface2=1d3b53 surface1=0e293f surface0=0b2942 base=011627 crust=010e1a
+light-owl light night-owl
+  c96765 bc5454 aa0982 4876d6 de3d3b bc5454 c96765 daaa01 08916a 0c969b 2aa298 288ed7 4876d6 994cc3
+  text=403f53 subtext1=4f4f63 overlay2=7f869a surface2=d9d9d9 surface1=e0e7ea surface0=f0f0f0
+  base=fbfbfb mantle=f6f6f6 crust=f0f0f0
 """
 
 Theme = tuple[bool, str | None, list[str], dict[str, str]]

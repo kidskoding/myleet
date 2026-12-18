@@ -8,15 +8,21 @@ import data from "./flavors.json";
 /** Theme families, each with its dark and light variants (the first of each is the family default). */
 export const FAMILIES = [
   { id: "catppuccin", name: "Catppuccin", dark: ["macchiato", "frappe", "mocha"], light: ["latte"] },
-  { id: "gruvbox", name: "Gruvbox", dark: ["gruvbox-dark"], light: ["gruvbox-light"] },
+  { id: "gruvbox", name: "Gruvbox", dark: ["gruvbox-dark", "gruvbox-dark-hard", "gruvbox-dark-soft"], light: ["gruvbox-light", "gruvbox-light-hard", "gruvbox-light-soft"] },
   { id: "tokyo-night", name: "Tokyo Night", dark: ["tokyo-night", "tokyo-night-storm", "tokyo-night-moon"], light: ["tokyo-night-day"] },
   { id: "rose-pine", name: "Rosé Pine", dark: ["rose-pine", "rose-pine-moon"], light: ["rose-pine-dawn"] },
   { id: "kanagawa", name: "Kanagawa", dark: ["kanagawa-wave", "kanagawa-dragon"], light: ["kanagawa-lotus"] },
   { id: "nord", name: "Nord", dark: ["nord"], light: ["nord-light"] },
   { id: "dracula", name: "Dracula", dark: ["dracula"], light: ["dracula-alucard"] },
   { id: "one", name: "One", dark: ["one-dark"], light: ["one-light"] },
-  { id: "everforest", name: "Everforest", dark: ["everforest-dark"], light: ["everforest-light"] },
+  { id: "everforest", name: "Everforest", dark: ["everforest-dark", "everforest-dark-hard", "everforest-dark-soft"], light: ["everforest-light", "everforest-light-hard", "everforest-light-soft"] },
   { id: "solarized", name: "Solarized", dark: ["solarized-dark"], light: ["solarized-light"] },
+  { id: "github", name: "GitHub", dark: ["github-dark", "github-dark-dimmed"], light: ["github-light"] },
+  { id: "ayu", name: "Ayu", dark: ["ayu-dark", "ayu-mirage"], light: ["ayu-light"] },
+  { id: "nightfox", name: "Nightfox", dark: ["nightfox", "duskfox", "nordfox", "terafox", "carbonfox"], light: ["dayfox", "dawnfox"] },
+  { id: "material", name: "Material", dark: ["material-oceanic", "material-darker", "material-palenight", "material-deep-ocean"], light: ["material-lighter"] },
+  { id: "flexoki", name: "Flexoki", dark: ["flexoki-dark"], light: ["flexoki-light"] },
+  { id: "night-owl", name: "Night Owl", dark: ["night-owl"], light: ["light-owl"] },
 ] as const;
 export type Family = (typeof FAMILIES)[number];
 export type DarkFlavor = Family["dark"][number];
@@ -41,8 +47,12 @@ export const VARIANT_NAMES: Record<Flavor, string> = {
   frappe: "Frappé",
   macchiato: "Macchiato",
   mocha: "Mocha",
-  "gruvbox-dark": "Dark",
-  "gruvbox-light": "Light",
+  "gruvbox-dark": "Medium",
+  "gruvbox-dark-hard": "Hard",
+  "gruvbox-dark-soft": "Soft",
+  "gruvbox-light": "Medium",
+  "gruvbox-light-hard": "Hard",
+  "gruvbox-light-soft": "Soft",
   "tokyo-night": "Night",
   "tokyo-night-storm": "Storm",
   "tokyo-night-moon": "Moon",
@@ -59,19 +69,50 @@ export const VARIANT_NAMES: Record<Flavor, string> = {
   "dracula-alucard": "Alucard",
   "one-dark": "Dark",
   "one-light": "Light",
-  "everforest-dark": "Dark",
-  "everforest-light": "Light",
+  "everforest-dark": "Medium",
+  "everforest-dark-hard": "Hard",
+  "everforest-dark-soft": "Soft",
+  "everforest-light": "Medium",
+  "everforest-light-hard": "Hard",
+  "everforest-light-soft": "Soft",
   "solarized-dark": "Dark",
   "solarized-light": "Light",
+  "github-dark": "Dark",
+  "github-dark-dimmed": "Dimmed",
+  "github-light": "Light",
+  "ayu-dark": "Dark",
+  "ayu-mirage": "Mirage",
+  "ayu-light": "Light",
+  nightfox: "Night",
+  duskfox: "Dusk",
+  nordfox: "Nord",
+  terafox: "Tera",
+  carbonfox: "Carbon",
+  dayfox: "Day",
+  dawnfox: "Dawn",
+  "material-oceanic": "Oceanic",
+  "material-darker": "Darker",
+  "material-palenight": "Palenight",
+  "material-deep-ocean": "Deep Ocean",
+  "material-lighter": "Lighter",
+  "flexoki-dark": "Dark",
+  "flexoki-light": "Light",
+  "night-owl": "Dark",
+  "light-owl": "Light",
 };
 
 export const isFlavor = (v: unknown): v is Flavor => FLAVORS.includes(v as Flavor);
 export const isLight = (f: Flavor): f is LightFlavor => LIGHT_FLAVORS.includes(f as LightFlavor);
 export const familyOf = (f: Flavor): Family => FAMILIES.find((x) => (x.dark as readonly Flavor[]).includes(f) || (x.light as readonly Flavor[]).includes(f)) ?? FAMILIES[0];
-/** "Catppuccin Macchiato", "Tokyo Night Storm", "Nord Light"; a family's plain variant is just "Nord". */
+/**
+ * "Catppuccin Macchiato", "Tokyo Night Storm", "Nord Light"; a family's plain variant is just "Nord".
+ * A variant name both modes share gets the mode too: "Gruvbox Dark Hard", "Gruvbox Light".
+ */
 export function flavorName(f: Flavor): string {
+  const fam = familyOf(f);
   const v = VARIANT_NAMES[f];
-  return ["Dark", "Main", "Night"].includes(v) ? familyOf(f).name : `${familyOf(f).name} ${v}`;
+  const shared = ([...fam.dark, ...fam.light] as Flavor[]).filter((x) => VARIANT_NAMES[x] === v).length > 1;
+  return [fam.name, shared ? (isLight(f) ? "Light" : "Dark") : "", ["Dark", "Main", "Night", "Medium"].includes(v) ? "" : v].filter(Boolean).join(" ");
 }
 
 type Tokens = Record<string, string>;
