@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PREFS, type Prefs } from "./prefs";
-import { SETUP_SOLVES, setupCard, setupItems } from "./setup";
+import { ROLES, SETUP_SOLVES, setupCard, setupItems } from "./setup";
 
 const prefs = (p: { plan?: Partial<Prefs["plan"]>; leetcodeUsername?: string | null; setupHidden?: Prefs["setupHidden"] } = {}): Prefs => ({
   ...DEFAULT_PREFS,
@@ -31,6 +31,12 @@ describe("finish setting up", () => {
     const all = prefs({ plan: { goal: "newgrad", aims: ["sharp"] }, leetcodeUsername: "neetcode" });
     expect(setupItems(all, false).every((i) => i.done)).toBe(true);
     expect(setupCard(all, false)).toBeNull();
+  });
+
+  it("counts not looking for a job as an answered role", () => {
+    const card = setupCard(prefs({ plan: { goal: "notlooking" } }), true);
+    expect(ids(card)).not.toContain("role");
+    expect(ROLES.map((r) => r.id)).toEqual(["internship", "newgrad", "notlooking"]);
   });
 
   it("stays hidden for good once dismissed", () => {

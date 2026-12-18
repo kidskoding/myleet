@@ -17,8 +17,9 @@ export interface SetupItem {
 
 /** The roles onboarding and Settings offer, with the same words in both. */
 export const ROLES: { id: Goal; label: string; detail: string }[] = [
-  { id: "internship", label: "Internship or co-op", detail: "Mostly easy and medium problems, arrays to trees first" },
-  { id: "newgrad", label: "New grad", detail: "Medium and some hard problems, with more graphs and dynamic programming" },
+  { id: "internship", label: "Internship or co-op", detail: "An internship or co-op term, usually while you're in school" },
+  { id: "newgrad", label: "New grad", detail: "A full-time role that starts after you graduate" },
+  { id: "notlooking", label: "Not looking right now", detail: "You're practicing to get better, with no job search yet" },
 ];
 
 /** Co-op interviews match internship ones, so a saved "coop" shows as the shared option. */
