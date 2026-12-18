@@ -394,6 +394,13 @@ describe("a learner's own code, during one test", () => {
     expect(t.error).toMatchObject({ type: "IndexError", line: 2 });
   });
 
+  it("walks enumerate's index only when it lines up with the list", () => {
+    const use = codeUse("for i, x in enumerate(nums):\n    pass\nfor j, y in enumerate(nums, 1):\n    pass\nfor k, z in enumerate(rest[1:]):\n    pass");
+    expect([...(use.walk.get("nums") ?? [])]).toEqual(["i"]);
+    expect(use.walk.has("rest")).toBe(false);
+    expect(use.one.has("nums")).toBe(false);
+  });
+
   it("reports a test name that doesn't exist", () => {
     expect(traceTest(py, test, code, "test_nope").error?.type).toBe("LookupError");
   });

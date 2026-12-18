@@ -31,22 +31,32 @@ export function stepOrder(tests: TestResult[]): { failing: string[]; passing: st
   };
 }
 
+/** A value as a code chip, or as plain text when a backtick in it would break the chip. */
+const chip = (v: string) => (v.includes("`") ? v : `\`${v}\``);
+
 /** The last step's note: what came back against what the test wanted. */
 export function testEndNote(name: string, passed: boolean, f: Failure | undefined, t: Trace): EndNote {
-  if (passed) return { text: `That was the last step, and \`${name}\` passed` };
+  // The traced test ran alone on a fresh import; the full run shared one module across every test.
+  const ranClean = !t.error && !t.truncated;
+  if (passed && ranClean) return { text: `That was the last step, and ${chip(name)} passed` };
+  if (passed) return { text: `${chip(name)} passed in the full run but failed here on its own, so it depends on what an earlier test left behind`, bad: true };
+  if (ranClean) return { text: "This test passes on its own but failed in the full run. Your code keeps something between calls, such as a module-level dict or a list as a default argument, so an earlier test changed what this one saw", bad: true };
   if (f?.got !== null && f?.got !== undefined && f.expected !== null) return { text: "Your code returned a different answer than the test expected", bad: true, answer: { got: f.got, expected: f.expected } };
-  if (f?.error) return { text: `The test stopped with \`${f.error}\``, bad: true };
-  if (t.error) return { text: `The test failed with \`${t.error.type}\`${t.error.message ? `: ${t.error.message}` : ""}`, bad: true };
-  return { text: `\`${name}\` failed after this step`, bad: true };
+  if (f?.error) return { text: `The test stopped with ${chip(f.error)}`, bad: true };
+  if (t.error) return { text: `The test failed with \`${t.error.type}\`${t.error.message ? `: ${t.error.message.replaceAll("`", "'")}` : ""}`, bad: true };
+  return { text: `${chip(name)} failed after this step`, bad: true };
 }
 
 /** The dialog's subline: the call the test makes and, when it failed, what it wanted back. */
 export function testCall(f: Failure | undefined): string {
   if (!f?.input) return "";
-  return f.expected !== null ? `\`${f.input}\` should return \`${f.expected}\`` : `\`${f.input}\``;
+  return f.expected !== null ? `${chip(f.input)} should return ${chip(f.expected)}` : chip(f.input);
 }
 
 let open: { dialog: HTMLDialogElement; unmount: (() => void) | null } | null = null;
+/** Recordings run one at a time, and a test the learner has moved past is skipped. */
+let recording: Promise<unknown> = Promise.resolve();
+let wanted = 0;
 
 export async function openStepSheet(o: StepSheetInput): Promise<void> {
   close();
@@ -89,9 +99,15 @@ export async function openStepSheet(o: StepSheetInput): Promise<void> {
       { code: o.code, lines },
       {
         onClose: close,
-        record: () => o.trace({ code: o.code, test: { src: o.test, name } }),
+        record: () => {
+          const ticket = ++wanted;
+          const run = recording.then(() => (ticket === wanted && open === me ? o.trace({ code: o.code, test: { src: o.test, name } }) : null));
+          recording = run.catch(() => null);
+          return run;
+        },
         endNote: (t) => testEndNote(name, passed, fail, t),
         emptyNote: "This test never reached your code, so there's nothing to step through",
+        loadingNote: "Running the test and recording each line",
       },
     );
   };
@@ -109,5 +125,10 @@ export async function openStepSheet(o: StepSheetInput): Promise<void> {
 }
 
 function close(): void {
-  if (open) closeDialog(open.dialog);
+  if (!open) return;
+  wanted++;
+  // A dialog still waiting on the viewer's code was never opened, so it has no close event.
+  if (open.dialog.open) closeDialog(open.dialog);
+  else open.dialog.remove();
+  open = null;
 }

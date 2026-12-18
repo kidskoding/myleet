@@ -28,6 +28,8 @@ export interface StepOptions {
   endNote?: (trace: Trace) => EndNote | null;
   /** Shown when the run recorded no lines at all, in place of the default. */
   emptyNote?: string;
+  /** Shown while recording, in place of the first-load note about downloading Python. */
+  loadingNote?: string;
 }
 
 export interface EndNote {
@@ -53,7 +55,6 @@ export function hues(): (name: string) => string {
 
 const HueCtx = createContext(hues());
 
-/** Caption text with `code` in backticks, as nodes. */
 /** Backticks become code chips. Punctuation right after a chip stays on its line. */
 function rich(text: string): JSX.Element {
   const parts = text.split("`");
@@ -158,20 +159,22 @@ function GridView(props: { s: Extract<Struct, { kind: "grid" }> }) {
   return (
     <div class="stp-grid-wrap">
       <div class="stp-grid" style={{ "--cols": props.s.cols, "--pitch": pitch() }} role="table" aria-label={props.s.label}>
-        <span class="stp-gh corner" aria-hidden="true" />
-        <Index each={Array.from({ length: props.s.cols })}>
-          {(_, c) => (
-            <span class="stp-gh" classList={{ on: props.s.col?.at === c }} aria-hidden="true">
-              <Show when={props.s.col?.at === c}>
-                <b>{props.s.col?.name}</b>
-              </Show>
-              {c}
-            </span>
-          )}
-        </Index>
+        <div class="stp-grid-row" role="row" aria-hidden="true">
+          <span class="stp-gh corner" />
+          <Index each={Array.from({ length: props.s.cols })}>
+            {(_, c) => (
+              <span class="stp-gh" classList={{ on: props.s.col?.at === c }}>
+                <Show when={props.s.col?.at === c}>
+                  <b>{props.s.col?.name}</b>
+                </Show>
+                {c}
+              </span>
+            )}
+          </Index>
+        </div>
         <Index each={props.s.rows}>
           {(row, r) => (
-            <>
+            <div class="stp-grid-row" role="row">
               <span class="stp-gh" classList={{ on: props.s.row?.at === r }} aria-hidden="true">
                 <Show when={props.s.row?.at === r}>
                   <b>{props.s.row?.name}</b>
@@ -198,7 +201,7 @@ function GridView(props: { s: Extract<Struct, { kind: "grid" }> }) {
                   );
                 }}
               </Index>
-            </>
+            </div>
           )}
         </Index>
       </div>
@@ -513,7 +516,7 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
       }
       if (!t.steps.length) {
         setTrace(t);
-        setStatus(t.error && !props.opts.emptyNote ? "ready" : "empty");
+        setStatus(t.error ? "ready" : "empty");
         return;
       }
       params = paramsOf(t);
@@ -628,7 +631,7 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
           <Match when={status() === "loading"}>
             <div class="stp-status" role="status">
               <Fragment html={icon("loader", { cls: "spin" })} />
-              <p>Getting Python ready. It downloads once, about 10 MB, and stays saved for later visits</p>
+              <p>{props.opts.loadingNote ?? "Getting Python ready. It downloads once, about 10 MB, and stays saved for later visits"}</p>
             </div>
           </Match>
           <Match when={status() === "slow"}>

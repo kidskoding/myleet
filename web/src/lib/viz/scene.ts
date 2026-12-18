@@ -205,6 +205,8 @@ export interface CodeUse {
   one: Map<string, Set<string>>;
   two: Map<string, [Set<string>, Set<string>]>;
   heaps: Set<string>;
+  /** `for i, x in enumerate(nums)`: nums -> {i}. Kept apart, so it doesn't count as indexing. */
+  walk: Map<string, Set<string>>;
 }
 
 const IDENT = /[A-Za-z_]\w*/g;
@@ -213,6 +215,7 @@ export function codeUse(code: string): CodeUse {
   const one = new Map<string, Set<string>>();
   const two = new Map<string, [Set<string>, Set<string>]>();
   const heaps = new Set<string>();
+  const walk = new Map<string, Set<string>>();
   const add = (m: Map<string, Set<string>>, k: string, inner: string) => {
     const s = m.get(k) ?? new Set<string>();
     for (const id of inner.match(IDENT) ?? []) s.add(id);
@@ -227,9 +230,10 @@ export function codeUse(code: string): CodeUse {
   }
   for (const m of code.matchAll(/([A-Za-z_]\w*)\s*\[([^[\]]*)\]/g)) add(one, m[1] as string, m[2] as string);
   for (const m of code.matchAll(/heapq\.\w+\(\s*(?:self\.)?([A-Za-z_]\w*)/g)) heaps.add(m[1] as string);
-  // `for i, x in enumerate(nums)` walks `i` along `nums`.
-  for (const m of code.matchAll(/for\s+([A-Za-z_]\w*)\s*,\s*[A-Za-z_]\w*\s+in\s+enumerate\(\s*([A-Za-z_]\w*)/g)) add(one, m[2] as string, m[1] as string);
-  return { one, two, heaps };
+  // `for i, x in enumerate(nums)` walks `i` along `nums`. Not with a start or a slice, where `i`
+  // would sit off by some cells.
+  for (const m of code.matchAll(/for\s+([A-Za-z_]\w*)\s*,\s*[A-Za-z_]\w*\s+in\s+enumerate\(\s*([A-Za-z_]\w*)\s*\)/g)) add(walk, m[2] as string, m[1] as string);
+  return { one, two, heaps, walk };
 }
 
 /** One step's objects by id. */
@@ -356,6 +360,7 @@ function pointersFor(ctx: Ctx, names: string[], length: number): Pointer[] {
   // Binary search reads only nums[mid], but left and right bound it: once the code indexes
   // this list, the usual bound names count too.
   if (idx.size) for (const pair of WINDOW_PAIRS) for (const x of pair) if (ctx.ints.has(x)) idx.add(x);
+  for (const n of names) for (const x of ctx.use.walk.get(n) ?? []) idx.add(x);
   const out: Pointer[] = [];
   for (const name of idx) {
     const at = ctx.ints.get(name);
@@ -436,7 +441,7 @@ function gridStruct(ctx: Ctx, n: Named, o: Obj & { t: "seq" }): GridStruct | nul
       u[0].forEach((x) => r.add(x));
       u[1].forEach((x) => c.add(x));
     }
-    for (const name of n.names) for (const x of ctx.use.one.get(name) ?? []) r.add(x);
+    for (const name of n.names) for (const x of [...(ctx.use.one.get(name) ?? []), ...(ctx.use.walk.get(name) ?? [])]) r.add(x);
     row = pick(r, rows.length);
     col = pick(c, cols);
   }
