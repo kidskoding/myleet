@@ -363,6 +363,15 @@ async function showCheck(c: Ctx, t: TrainerApi): Promise<void> {
       if (signed) await appendEvent(checkEvent(t, q, picked));
     },
   });
+  // The section mounts after the page arrives, so a #check link has nothing to land on until now.
+  if (location.hash === "#check") {
+    requestAnimationFrame(() => {
+      const sec = el.querySelector<HTMLElement>("#check:not([hidden])");
+      if (!sec) return;
+      sec.scrollIntoView({ block: "start" });
+      sec.querySelector<HTMLElement>("h3")?.focus({ preventScroll: true });
+    });
+  }
 }
 
 document.addEventListener("astro:before-swap", () => {
@@ -512,6 +521,8 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && a.matches("[data-filter]")) a.blur();
     return;
   }
+  // The pattern check and the Up next viewer own their keys (1 to 4, k, arrows).
+  if ((e.target as Element | null)?.closest?.("[data-check], [data-upnext]")) return;
   const el = focused();
   const modId = el?.closest<HTMLElement>("[data-module]")?.dataset["module"];
   const map = !!$("[data-learn='map']");

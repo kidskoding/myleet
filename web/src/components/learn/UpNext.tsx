@@ -114,7 +114,7 @@ function Card(props: UpNextProps) {
         <h2 id="un-title">
           <a href={noteHref(up().note.path)}>{up().note.title}</a>
         </h2>
-        <Show when={!stepping() && ex()?.lede}>{(l) => <p class="un-lede">{l()}</p>}</Show>
+        <Show when={!stepping() && ex()?.lede}>{(l) => <p class="un-lede">{l().replace(/\.$/, "")}</p>}</Show>
         <p class="un-meta">
           <span innerHTML={icon("book-open").value} />
           <span>

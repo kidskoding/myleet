@@ -555,9 +555,11 @@ pub fn assess(
         for (ti, t) in m.techniques.iter().enumerate() {
             let scored = by_tech.remove(&(mi, ti)).unwrap_or_default();
             let mut r = checks.remove(&(mi, ti)).unwrap_or_default();
-            // A clean pass after the miss shows the pattern landed.
+            // Solving one of its problems after the miss shows the pattern landed, even with a hint.
             if let Some(m) = &r.open_miss
-                && scored.iter().any(|x| x.a.clean && x.a.end > Some(m.at))
+                && scored
+                    .iter()
+                    .any(|x| x.a.outcome == Outcome::Pass && x.a.end > Some(m.at))
             {
                 r.open_miss = None;
             }
@@ -1350,7 +1352,7 @@ mod tests {
             "You spotted this pattern in 1 of your 2 pattern checks"
         );
 
-        // So does a clean pass of one of its problems.
+        // So does a pass of one of its problems, even one that took a hint.
         let events = [
             vec![check(at(1, 10), "p-one", "missed")],
             att(
@@ -1371,6 +1373,22 @@ mod tests {
             "{}",
             s.diagnosis
         );
+        let events = [
+            vec![check(at(1, 10), "p-one", "missed")],
+            att(
+                "p-one",
+                "a1",
+                at(1, 11),
+                &[
+                    (2, kind::HINT_REVEALED, &[]),
+                    (5, kind::TEST_RUN, RUN8),
+                    (6, kind::PASSED, &[]),
+                ],
+            ),
+        ]
+        .concat();
+        let (_, r) = report(&events, at(2, 12));
+        assert_eq!(one(&r).checks.open_miss, None);
     }
 
     #[test]
