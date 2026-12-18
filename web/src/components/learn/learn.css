@@ -167,6 +167,8 @@
 .learn .pcheck .pc-unsaved { color: var(--ink-3); }
 .learn .pcheck .pc-statement { margin-top: var(--space-2); color: var(--ink-2); font-size: var(--text-sm); line-height: 1.6; max-height: 16rem; overflow: auto; overflow-wrap: break-word; }
 .learn .pcheck .pc-statement .prose { font-size: inherit; }
+/* Like the workspace statement: LeetCode's emphasis reads as weight, never italics. */
+.learn .pcheck .pc-statement :is(em, i) { font-style: normal; font-weight: 600; }
 .learn .pcheck .pc-statement pre { white-space: pre-wrap; }
 .learn .pcheck .pc-nostatement { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
 .learn .pcheck .pc-nostatement a { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); }
