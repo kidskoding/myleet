@@ -47,6 +47,7 @@ import { editorTheme } from "./theme";
 import { loadHighlighter, readyHighlighter } from "./treesitter/load";
 import type { TreeSitterHighlighter } from "./treesitter/highlighter";
 import { treeSitterHighlighting } from "./treesitter/plugin";
+import { wrapIndent } from "./wrap-indent";
 
 export interface EditorOptions {
   parent: HTMLElement;
@@ -200,7 +201,7 @@ export function createEditor(o: EditorOptions): CodeEditor {
       langC.of([syntax(lang), label(lang)]),
       completeC.of(completion(settings.autocomplete)),
       tabC.of(tabs(settings.tabSize)),
-      wrapC.of(settings.wrap ? EditorView.lineWrapping : []),
+      wrapC.of(settings.wrap ? [EditorView.lineWrapping, wrapIndent] : []),
       miniC.of([]),
       roC.of([]),
       Prec.high(
@@ -289,7 +290,7 @@ export function createEditor(o: EditorOptions): CodeEditor {
       settings = s;
       const effects = [
         tabC.reconfigure(tabs(s.tabSize)),
-        wrapC.reconfigure(s.wrap ? EditorView.lineWrapping : []),
+        wrapC.reconfigure(s.wrap ? [EditorView.lineWrapping, wrapIndent] : []),
         completeC.reconfigure(completion(s.autocomplete)),
       ];
       if (s.vim !== vimOn) {

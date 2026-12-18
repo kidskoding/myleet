@@ -6,7 +6,7 @@ import { batch, createContext, createEffect, createMemo, createSignal, createUni
 import { createStore, reconcile } from "solid-js/store";
 import { render } from "solid-js/web";
 import type { Trace } from "../../lib/runner/types";
-import { highlightLines } from "../../lib/editor/highlight";
+import { highlightLines, keepOps } from "../../lib/editor/highlight";
 import { argsProblem, MAX_ARGS, ownPlan, ownProgram, type OwnPlan } from "../../lib/viz/own-input";
 import { buildScene, codeUse, paramsOf, type Cell, type Scene, type Struct } from "../../lib/viz/scene";
 import { icon } from "../../lib/ui/icons";
@@ -739,7 +739,7 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
                   <span class="stp-gut" aria-hidden="true">
                     {i + 1}
                   </span>
-                  <span class="stp-src" innerHTML={html() || " "} />
+                  <span class="stp-src" innerHTML={keepOps(html()) || " "} />
                 </span>
               )}
             </Index>

@@ -97,3 +97,6 @@ export function highlightLines(code: string, spans: Span[] = lezerSpans(code)): 
   if (lines.length > 1 && lines[lines.length - 1] === "") lines.pop();
   return lines;
 }
+
+/** A line may break after any hyphen, which splits `->` and `-=` when the step-through code wraps. */
+export const keepOps = (html: string): string => html.replace(/-(&gt;|=)/g, '<span class="stp-op">-$1</span>');
