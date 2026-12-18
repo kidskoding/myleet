@@ -591,7 +591,8 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
   };
 
   const runMine = (a = args()) => {
-    const why = argsProblem(a);
+    const params = fnInfo()?.params ?? [];
+    const why = !a.trim() && params.length ? `\`${fn()}\` takes ${params.map((x) => `\`${x}\``).join(", ")}` : argsProblem(a);
     setProblem(why);
     if (why || !plan) {
       argsInput?.focus();
@@ -601,23 +602,33 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
     setMine({ fn: fn(), args: a.trim() });
     own?.onChange?.(`${fn()}(${a.trim()})`);
     setSrc({ code, lines: highlightLines(code), ...(props.src.before ? { before: props.src.before } : {}) });
+    // On a phone the open form and the keyboard leave little room for the run, so both go away.
+    if (matchMedia("(pointer: coarse)").matches) {
+      argsInput?.blur();
+      setTrying(false);
+    }
     void load();
   };
   const openTry = () => {
     setTrying(true);
-    const end = args().length;
-    argsInput?.focus();
-    argsInput?.setSelectionRange(end, end);
+    queueMicrotask(() => {
+      const end = args().length;
+      argsInput?.focus();
+      argsInput?.setSelectionRange(end, end);
+    });
   };
   const closeTry = () => {
     setTrying(false);
     setProblem(null);
-    if (mine()) {
-      setMine(null);
-      own?.onChange?.(null);
-      setSrc(props.src);
-      void load();
-    }
+    tryBtn?.focus();
+  };
+  const backToOriginal = () => {
+    setTrying(false);
+    setProblem(null);
+    setMine(null);
+    own?.onChange?.(null);
+    setSrc(props.src);
+    void load();
     tryBtn?.focus();
   };
   const pickFn = (name: string) => {
@@ -736,6 +747,19 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
       </div>
 
       <div class="stp-state">
+        <Show when={mine()}>
+          {(m) => (
+            <div class="stp-mine">
+              <p>
+                Your input: <code>{`${m().fn}(${m().args})`}</code>
+              </p>
+              <button class="btn btn-ghost btn-sm" type="button" onClick={backToOriginal}>
+                <Fragment html={icon("arrow-left")} />
+                Back to the {own?.name ?? "example"}
+              </button>
+            </div>
+          )}
+        </Show>
         <Switch>
           <Match when={status() === "loading"}>
             <div class="stp-status" role="status">
@@ -844,7 +868,7 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
                 class="stp-try-args"
                 type="text"
                 value={args()}
-                style={{ width: `${Math.max(args().length, args() ? 1 : fnInfo()?.params.join(", ").length ?? 1) + 1}ch` }}
+                style={{ width: `calc(${Math.max(1, args().length || (fnInfo()?.params.join(", ").length ?? 1))}ch + 4px)` }}
                 placeholder={fnInfo()?.params.join(", ")}
                 maxLength={MAX_ARGS}
                 spellcheck={false}
@@ -864,35 +888,46 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
                 )
               </span>
             </div>
-            <button class="btn btn-primary btn-sm stp-try-run" type="submit" disabled={status() === "loading"}>
+            <button class="btn btn-secondary btn-sm stp-try-run" type="submit" disabled={status() === "loading"}>
               Run
             </button>
           </div>
           <div class="stp-try-help" id={`${tryId}-help`}>
-            <Show
-              when={problem()}
-              fallback={
-                <Show when={fnInfo()?.examples.filter((x) => x).length} fallback={<Show when={fnInfo()?.params.length}><p class="stp-try-note">{rich(`\`${fn()}\` takes ${fnInfo()?.params.map((x) => `\`${x}\``).join(", ")}`)}</p></Show>}>
-                  <div class="stp-try-note">
-                    <span>{own?.examplesLabel ?? "From the note"}</span>
-                    <For each={fnInfo()?.examples.filter((x) => x)}>
-                      {(ex) => (
-                        <button class="stp-try-ex" type="button" title={ex} aria-pressed={mine()?.fn === fn() && mine()?.args === ex} onClick={() => {
-                          setArgs(ex);
-                          runMine(ex);
-                        }}>
-                          <code>{ex}</code>
-                        </button>
-                      )}
-                    </For>
-                  </div>
-                </Show>
-              }
-            >
+            <Show when={problem()}>
               <p class="stp-try-err" role="alert">
                 {rich(problem() ?? "")}
               </p>
             </Show>
+            <Switch>
+              <Match when={fnInfo()?.examples.filter((x) => x).length}>
+                <div class="stp-try-note">
+                  <span>{own?.examplesLabel ?? "From the note"}</span>
+                  <For each={fnInfo()?.examples.filter((x) => x)}>
+                    {(ex) => (
+                      <button
+                        class="stp-try-ex"
+                        type="button"
+                        title={ex}
+                        disabled={status() === "loading"}
+                        aria-pressed={mine()?.fn === fn() && mine()?.args === ex}
+                        onClick={() => {
+                          setArgs(ex);
+                          runMine(ex);
+                        }}
+                      >
+                        <code>{ex}</code>
+                      </button>
+                    )}
+                  </For>
+                </div>
+              </Match>
+              <Match when={!problem() && !fnInfo()?.params.length}>
+                <p class="stp-try-note">{rich(`\`${fn()}\` takes no arguments, so press Run`)}</p>
+              </Match>
+              <Match when={!problem()}>
+                <p class="stp-try-note">{rich(`\`${fn()}\` takes ${fnInfo()?.params.map((x) => `\`${x}\``).join(", ")}`)}</p>
+              </Match>
+            </Switch>
           </div>
         </form>
       </Show>
@@ -936,11 +971,11 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
             type="button"
             aria-expanded={trying()}
             aria-controls={trying() ? `${tryId}-form` : undefined}
-            aria-label={mine() ? `Back to the ${own?.name ?? "example"}` : "Try your input"}
+            aria-label={mine() ? "Edit your input" : "Try your own input"}
             onClick={() => (trying() ? closeTry() : openTry())}
           >
-            <Fragment html={icon(mine() ? "x" : "pencil-line")} />
-            <span aria-hidden="true">{mine() ? `Back to the ${own?.name ?? "example"}` : "Try your input"}</span>
+            <Fragment html={icon("pencil-line")} />
+            <span aria-hidden="true">{mine() ? "Edit your input" : "Try your own input"}</span>
           </button>
         </Show>
       </div>
