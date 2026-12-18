@@ -1,2 +1,3 @@
 title = "Kadane"
 note = "notes/04_kadanes_algorithm.md"
+gloss = "the running-best trick for the largest subarray sum"

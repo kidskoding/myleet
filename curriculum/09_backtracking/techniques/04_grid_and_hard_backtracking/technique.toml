@@ -1,2 +1,3 @@
 title = "Grid And Hard Backtracking"
 note = "notes/04_grid_backtracking.md"
+gloss = "trying choices on a board or puzzle and undoing each one that fails"

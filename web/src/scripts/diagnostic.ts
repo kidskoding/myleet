@@ -175,7 +175,7 @@ function intro(): SafeHtml {
     ${gateSteps([
       [`${QUESTIONS} quick warm-up questions`, "Each one shows a real problem and asks which pattern fits. Your answers only pick which problems you get"],
       ["Then two or three real problems", "You code them in the editor and run the tests, the way you would in an interview. This is what sets your starting point"],
-      ["Your starting point", "Nothing goes on a review schedule; it only decides what you study first"],
+      ["Your starting point", "None of it goes on your review schedule. It only decides what you study first"],
     ])}
     <div class="gate-actions"><button class="btn btn-primary btn-lg" type="button" data-start>Start ${kbd("enter")}</button><a class="link" href="${ROUTES.howItWorks}">How myleet works</a></div>
   </section>`;
@@ -236,8 +236,10 @@ function resultsView(t: TrainerApi, events: string): SafeHtml {
   const c = cat as LoadedCatalog;
   const pl = t.placement(events);
   const fmap = readFindings();
-  // Coded rows lead; the order inside each group stays the topic order.
-  const items = [...(pl.result?.items ?? [])].sort((a, b) => Number(fmap[b.problem]?.source === "coded") - Number(fmap[a.problem]?.source === "coded"));
+  // Grouped by verdict, "Start here" first, then by module so the numbered chips read in order.
+  const modIdx = (topic: string) => c.catalog.modules.findIndex((m) => m.id === topicOf(topic)?.module);
+  const byLevel: Level[] = ["start here", "shaky", "spotted", "strong"];
+  const items = [...(pl.result?.items ?? [])].sort((a, b) => byLevel.indexOf(a.level) - byLevel.indexOf(b.level) || modIdx(a.topic) - modIdx(b.topic));
   const count = (l: Level) => items.filter((i) => i.level === l).length;
   const rec = pl.recommend ? c.catalog.modules.find((m) => m.id === pl.recommend) : undefined;
   const plan = t.plan(events, planSettings());
@@ -283,7 +285,7 @@ function resultsView(t: TrainerApi, events: string): SafeHtml {
       ${week ? html`<p>Your first week has ${plural(week.problems, "problem")}, planned around ${plural(readPrefs().plan.dailyMinutes ?? 60, "minute")} a day. You can change the time after you sign up. Each new pattern opens with a note that teaches it, so you never have to solve one cold</p><div class="tech">${week.techniques.slice(0, 5).map((x) => tag("new", sentenceCase(x)))}</div>` : ""}
       ${firstNew.length ? html`<ol>${firstNew.map((x) => html`<li>${x.title}</li>`)}</ol>` : ""}
     </section>
-    <div class="next"><button class="btn btn-ghost btn-flush" type="button" data-retake>Take it again</button>${me ? html`<a class="link" href="${ROUTES.skills}">See it on Skills</a>` : ""}</div>
+    <div class="next"><button class="btn btn-secondary" type="button" data-retake>${icon("rotate-ccw")}Take it again</button>${me ? html`<a class="link" href="${ROUTES.skills}">See it on Skills</a>` : ""}</div>
     <aside class="l2 save" aria-labelledby="dr-save">
         <h2 id="dr-save">${me ? "Your plan is ready" : "Save this plan"}</h2>
         <p>${me ? "It starts with the patterns you missed" : "A free account keeps this plan and your progress on every device"}</p>

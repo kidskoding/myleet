@@ -66,6 +66,34 @@ impl Cause {
         }
     }
 
+    /// What happened, said to the learner: "got stuck before a test passed".
+    pub fn you(self) -> &'static str {
+        match self {
+            Cause::CantStart => "got stuck before a test passed",
+            Cause::WrongApproach => "reached for an approach that doesn't fit",
+            Cause::EdgeCases => "had the idea but missed edge cases",
+            Cause::TooSlow => "got it right but ran past the time target",
+            Cause::Forgetting => "had solved it cleanly before and then lost it",
+        }
+    }
+
+    /// The cause as the part of `tech` that is still hardest, as a full sentence.
+    pub fn still(self, tech: &str) -> String {
+        match self {
+            Cause::CantStart => {
+                format!("Getting started is still the hardest part of {tech} for you.")
+            }
+            Cause::WrongApproach => {
+                format!("Picking the right approach is still the hardest part of {tech} for you.")
+            }
+            Cause::EdgeCases => format!("Edge cases are still what trip you up most on {tech}."),
+            Cause::TooSlow => format!("Speed is still what holds {tech} back for you."),
+            Cause::Forgetting => {
+                format!("{} still tends to fade for you between reviews.", cap(tech))
+            }
+        }
+    }
+
     pub fn as_str(self) -> &'static str {
         match self {
             Cause::CantStart => "stuck at the start",
@@ -762,13 +790,13 @@ fn mid_sentence_keeps_acronyms_and_names() {
     }
 }
 
-/// "2 of your 3 attempts are clean passes", worded right for one attempt or all of them.
+/// "2 of your 3 tries so far were clean", worded right for one attempt or all of them.
 fn clean_share(clean: u32, attempts: u32) -> String {
     match (clean, attempts) {
-        (1, 1) => "your one attempt is a clean pass".to_string(),
-        (k, n) if k == n => format!("all {n} of your attempts are clean passes"),
-        (1, n) => format!("1 of your {n} attempts is a clean pass"),
-        (k, n) => format!("{k} of your {n} attempts are clean passes"),
+        (1, 1) => "your one try so far was clean".to_string(),
+        (k, n) if k == n => format!("all {n} of your tries so far were clean"),
+        (1, n) => format!("1 of your {n} tries so far was clean"),
+        (k, n) => format!("{k} of your {n} tries so far were clean"),
     }
 }
 
@@ -778,40 +806,46 @@ pub fn diagnosis(c: &Catalog, s: &Skill) -> String {
     if e.attempts == 0 {
         return String::new();
     }
-    let tech = mid_sentence(&c.modules[s.module].techniques[s.technique].title);
+    // The technique's name heads the card this sits under, so the sentences say "this".
     let n = e.attempts;
+    let tried = match n {
+        1 => "once".to_string(),
+        2 => "twice".to_string(),
+        n => format!("{n} times"),
+    };
     let mut out = match e.clean {
-        0 => format!("None of your {n} {tech} attempts was a clean pass yet."),
-        k if k == n => format!("All {n} of your {tech} attempts were clean passes."),
-        k => format!("You passed {k} of {n} {tech} attempts cleanly."),
+        0 => format!("You've tried this {tried} and haven't had a clean pass yet."),
+        1 if n == 1 => "Your one try at this was a clean pass.".to_string(),
+        k if k == n => format!("All {n} of your tries at this were clean passes."),
+        k => format!("You've tried this {tried}, and {k} went cleanly."),
     };
     let missed = n - e.clean;
     if let Some(cause) = s.cause.filter(|_| missed > 0) {
         let k = s.cause_count(cause).min(missed);
-        out += &if missed == 1 {
-            format!(" The one that wasn't clean {}.", cause.happened())
-        } else if k == missed {
-            let h = cause.happened();
-            match (e.clean, missed) {
-                (0, 2) => format!(" Both {h}."),
-                (0, _) => format!(" All of them {h}."),
-                (_, 2) => format!(" The 2 that weren't clean both {h}."),
-                _ => format!(" All {missed} that weren't clean {h}."),
-            }
-        } else {
-            format!(" Of the {missed} that weren't clean, {}.", cause.counted(k))
+        let you = cause.you();
+        // With clean passes beside them, the misses are "the other" tries.
+        let other = e.clean > 0;
+        out += &match (other, missed, k == missed) {
+            (false, 1, _) => format!(" That time, you {you}."),
+            (true, 1, _) => format!(" In the other one, you {you}."),
+            (false, 2, true) => format!(" Both times, you {you}."),
+            (false, _, true) => format!(" Each time, you {you}."),
+            (true, 2, true) => format!(" In the other two, you {you}."),
+            (true, _, true) => format!(" In the other {missed}, you {you}."),
+            (false, _, false) => format!(" In {k} of them, you {you}."),
+            (true, _, false) => format!(" In {k} of the other {missed}, you {you}."),
         };
         if let Some(h) = s.history.iter().rev().find(|h| h.cause == Some(cause)) {
             out += &format!(
-                " The most recent was {} ({}).",
+                " The latest was {} ({}).",
                 c.problems()[h.problem].title,
                 h.detail
             );
         }
         out += match cause {
-            Cause::EdgeCases => " Most tests passed each time, so the approach held.",
-            Cause::TooSlow => " Each one passed, so the idea has landed; speed is what is left.",
-            Cause::Forgetting => " The idea landed once and then faded.",
+            Cause::EdgeCases => " Most tests passed each time, so your approach is right.",
+            Cause::TooSlow => " Each one passed, so you have the idea, and speed is what's left.",
+            Cause::Forgetting => " You had it once, and it faded.",
             Cause::CantStart | Cause::WrongApproach => "",
         };
     } else {
@@ -824,7 +858,7 @@ pub fn diagnosis(c: &Catalog, s: &Skill) -> String {
     if s.recent > 0 && s.recent < SURE_ATTEMPTS {
         let a = if s.recent == 1 { "attempt" } else { "attempts" };
         out += &format!(
-            " With {} {a}, this is a first read and could still change.",
+            " After {} {a}, this is an early read and could still change.",
             s.recent
         );
     }
@@ -858,12 +892,12 @@ fn actions(
             if let Some(path) = note {
                 let why = if cause == Cause::CantStart {
                     format!(
-                        "{} of {} attempts stalled before a test passed",
+                        "You got stuck before a test passed in {} of your {} attempts, so the note is worth a second read",
                         e.cant_start, e.attempts
                     )
                 } else {
                     format!(
-                        "{} of {} attempts missed the intended approach",
+                        "In {} of your {} attempts you reached for a different approach than this one calls for",
                         e.wrong_approach, e.attempts
                     )
                 };
@@ -884,7 +918,7 @@ fn actions(
                     x.p,
                     format!("Edge-case drill: {}", x.p.title),
                     format!(
-                        "{} passed {} of {} tests; list the edge cases first",
+                        "Last time {} passed {} of {} tests, so list its edge cases before you code",
                         x.p.title, x.runs.best_passed, x.runs.best_total
                     ),
                 ));
@@ -897,7 +931,7 @@ fn actions(
                     x.p,
                     format!("Timed rep: {}", x.p.title),
                     format!(
-                        "{} took {} min against a {} min target",
+                        "{} took you {} minutes against a {}-minute target",
                         x.p.title,
                         mins(x.a.elapsed),
                         mins(target_of(x.p))
@@ -911,7 +945,7 @@ fn actions(
                     ActionKind::SpacedRedo,
                     x.p,
                     format!("Spaced redo: {}", x.p.title),
-                    format!("{} slipped after an earlier clean pass", x.p.title),
+                    format!("{} slipped after you'd passed it cleanly before", x.p.title),
                 ));
             }
         }
@@ -943,6 +977,38 @@ fn actions(
         }
     }
     out
+}
+
+fn cap(s: &str) -> String {
+    crate::reason::cap(s)
+}
+
+/// The suggested next step as a sentence to the learner.
+fn next_step(a: &Action, tech: &str) -> String {
+    // Problem actions are titled "Warm-up: Two Sum"; the sentence wants just the problem.
+    let p = a
+        .title
+        .split_once(": ")
+        .map_or(a.title.as_str(), |(_, t)| t);
+    match a.kind {
+        ActionKind::ReadNote => {
+            format!("Rereading the {tech} note before your next try should help.")
+        }
+        // The sheet's button already says what's next, so these talk about this technique's next step.
+        ActionKind::Warmup => {
+            format!("When you come back to {tech}, {p} is the easiest one you haven't tried.")
+        }
+        ActionKind::EdgeCaseRedo => {
+            format!("Before you try {p} again, list its edge cases, then code.")
+        }
+        ActionKind::TimedRep => {
+            format!("When you come back to {tech}, redo {p} against the clock.")
+        }
+        ActionKind::SpacedRedo => format!(
+            "When you come back to {tech}, redo {p}, since it slipped after an earlier clean pass."
+        ),
+        ActionKind::Next => format!("When you come back to {tech}, {p} is the one to try."),
+    }
 }
 
 /// What one attempt changed for its technique, for the result sheet.
@@ -988,67 +1054,56 @@ pub fn feedback(
     let (r0, r1) = (model(&before_ev), model(events));
     let (s0, s1) = (r0.of(p)?, r1.of(p)?);
     let tech = mid_sentence(&c.technique_of(p).title);
-    let runs = runs_by_attempt(events).get(id).copied().unwrap_or_default();
     let (before, after) = (s0.level(), s1.level());
     let cleared = s0.flagged() && !s1.flagged();
     let e = &s1.evidence;
     let mut text = if a.clean {
         if cleared {
             format!(
-                "{} is no longer a weak spot: {} now.",
-                c.technique_of(p).title,
+                "{} is no longer a weak spot, since {}.",
+                cap(&tech),
                 clean_share(e.clean, e.attempts)
             )
         } else if after > before {
             format!(
-                "{} moved up to {}: {}.",
-                c.technique_of(p).title,
+                "{} moved up to {}, and {}.",
+                cap(&tech),
                 after.word().to_lowercase(),
                 clean_share(e.clean, e.attempts)
             )
         } else if s1.flagged() {
             format!(
-                "That was a clean pass on a weak spot, and {} of your {} {tech} attempts {} clean now. It stays a weak spot until more of the recent ones are.",
+                "That was a clean pass on a weak spot, and {} of your {} {tech} attempts {} clean now. It stays a weak spot until more of your recent attempts are clean too.",
                 e.clean,
                 e.attempts,
                 if e.clean == 1 { "is" } else { "are" }
             )
         } else {
             format!(
-                "That was a clean pass, and {tech} holds at {}.",
+                "That was a clean pass, and {tech} stays at {}.",
                 after.word().to_lowercase()
             )
         }
-    } else if a.outcome == Outcome::Pass {
-        let t = target_of(p);
-        if a.hints > 0 || a.peeks > 0 {
-            "It passed with help, so it counts toward the approach, not as a clean pass."
-                .to_string()
-        } else if a.slow {
-            "It passed, but its time grew faster than the problem expects, so it counts toward the approach, not as a clean pass."
-                .to_string()
-        } else {
-            format!(
-                "It passed in {} min against a {} min target, so the answer was right but slow.",
-                mins(a.elapsed),
-                mins(t)
-            )
-        }
-    } else if runs.best_total > 0 {
-        format!("{} of {} tests passed.", runs.best_passed, runs.best_total)
     } else {
-        "It stopped before any test passed.".to_string()
-    };
-    if !a.clean {
+        // The sheet's own note already says how the run went, so this says what it means for the technique.
+        let mut more = Vec::new();
         if let (Some(c0), Some(c1)) = (s0.cause, s1.cause)
             && c0 == c1
         {
-            text += &format!(" It's the same cause as before: {}.", c1.as_str());
+            more.push(c1.still(&tech));
         }
         if let Some(next) = s1.actions.iter().find(|x| x.kind != ActionKind::Next) {
-            text += &format!(" Next for {tech}: {}.", next.title);
+            more.push(next_step(next, &tech));
         }
-    }
+        if more.is_empty() {
+            more.push(if a.outcome == Outcome::Pass {
+                format!("It counts toward learning {tech}, just not as a clean pass yet.")
+            } else {
+                format!("It counts as a miss on {tech} for now, and the next clean pass makes up for it.")
+            });
+        }
+        more.join(" ")
+    };
     text.truncate(text.trim_end_matches('.').len());
     Some(Feedback {
         module: p.module,
@@ -1072,10 +1127,10 @@ mod tests {
 
     #[test]
     fn clean_share_reads_right_for_one_and_all() {
-        assert_eq!(clean_share(1, 1), "your one attempt is a clean pass");
-        assert_eq!(clean_share(3, 3), "all 3 of your attempts are clean passes");
-        assert_eq!(clean_share(1, 4), "1 of your 4 attempts is a clean pass");
-        assert_eq!(clean_share(2, 5), "2 of your 5 attempts are clean passes");
+        assert_eq!(clean_share(1, 1), "your one try so far was clean");
+        assert_eq!(clean_share(3, 3), "all 3 of your tries so far were clean");
+        assert_eq!(clean_share(1, 4), "1 of your 4 tries so far was clean");
+        assert_eq!(clean_share(2, 5), "2 of your 5 tries so far were clean");
     }
 
     fn at(day: i8, hour: i8) -> Timestamp {
@@ -1166,7 +1221,9 @@ mod tests {
         assert!(s.weak());
         assert_eq!(s.actions[0].kind, ActionKind::ReadNote);
         assert!(
-            s.actions[0].reason.contains("2 of 2 attempts stalled"),
+            s.actions[0]
+                .reason
+                .contains("stuck before a test passed in 2 of your 2 attempts"),
             "{}",
             s.actions[0].reason
         );
@@ -1242,7 +1299,8 @@ mod tests {
         assert_eq!(a.kind, ActionKind::TimedRep);
         assert_eq!(c.problems()[a.problem.unwrap()].id, "p-two");
         assert!(
-            a.reason.contains("took 40 min against a 20 min target"),
+            a.reason
+                .contains("took you 40 minutes against a 20-minute target"),
             "{}",
             a.reason
         );
@@ -1425,20 +1483,20 @@ mod tests {
         assert!(s.weak() && !s.flagged() && s.watch());
         assert!(
             s.diagnosis
-                .ends_with("With 2 attempts, this is a first read and could still change"),
+                .ends_with("After 2 attempts, this is an early read and could still change"),
             "{}",
             s.diagnosis
         );
         assert!(
             s.diagnosis.starts_with(
-                "None of your 2 one attempts was a clean pass yet. Both failed on edge cases."
+                "You've tried this twice and haven't had a clean pass yet. Both times, you had the idea but missed edge cases."
             ),
             "{}",
             s.diagnosis
         );
         assert!(
             s.diagnosis
-                .contains("The most recent was P Two (passed 7 of 8 tests)."),
+                .contains("The latest was P Two (passed 7 of 8 tests)."),
             "{}",
             s.diagnosis
         );
@@ -1522,12 +1580,13 @@ mod tests {
         let f = feedback(&c, &events, "miss", at(6, 12), &chicago()).unwrap();
         assert!(
             f.text
-                .starts_with("7 of 8 tests passed. It's the same cause as before: edge cases."),
+                .starts_with("Edge cases are still what trip you up most on one."),
             "{}",
             f.text
         );
         assert!(
-            f.text.ends_with("Next for one: Edge-case drill: P Two"),
+            f.text
+                .ends_with("Before you try P Two again, list its edge cases, then code"),
             "{}",
             f.text
         );
@@ -1535,7 +1594,7 @@ mod tests {
         events.extend(att("p-one", "win", at(6, 10), &[(5, kind::PASSED, &[])]));
         let f = feedback(&c, &events, "win", at(6, 12), &chicago()).unwrap();
         assert!(f.after >= f.before);
-        assert!(!f.text.contains("Next for"), "{}", f.text);
+        assert!(!f.text.contains("Next,"), "{}", f.text);
         assert!(feedback(&c, &events, "nope", at(6, 12), &chicago()).is_none());
     }
 

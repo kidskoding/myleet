@@ -1,2 +1,3 @@
 title = "Union Find"
 note = "notes/01_union_find.md"
+gloss = "merging items into groups and asking which group each one is in"

@@ -7,6 +7,7 @@ import { brandIcon } from "../lib/ui/brand";
 import { navigate } from "astro:transitions/client";
 import { companySlug, loadCatalog, type LoadedCatalog } from "../lib/catalog";
 import { daysUntil, planWeeks, shortDate, TIME_OPTIONS } from "../lib/plan";
+import { sentenceCase } from "../lib/display";
 import { aimsOf } from "../lib/goals";
 import { planSettings, readPrefs, updatePrefs, type Goal } from "../lib/prefs";
 import { DEFAULT_WINDOWS } from "../lib/schedule";
@@ -113,7 +114,7 @@ function whenStep(): SafeHtml {
   seedWindows();
   return html`${head("when")}<section class="q ob-when" aria-labelledby="q5w">
     <h1 id="q5w">When can you practice?</h1>
-    <p class="sub">Choose a schedule, then drag to adjust your available hours. Practice sessions stay within those hours. You can change them later</p>
+    <p class="sub">Pick a pattern below or drag across the grid to mark the hours you're usually free. Your sessions only go inside those hours, and you can change them any time</p>
     <div data-when-editor></div>
     <div class="next"><button class="btn btn-primary btn-lg" type="button" data-continue>Build my plan ${kbd("enter")}</button><span class="hint">You can add days off in Settings</span></div>
   </section>`;
@@ -129,6 +130,9 @@ function planStep(): SafeHtml {
   const weeks = planWeeks(plan);
   const title = p.interviewDate && daysUntil(p.interviewDate) > 0 ? `Your plan to ${shortDate(p.interviewDate)}` : "Your next 4 weeks";
   const later = plan.summary.behind.slice(0, 6);
+  const gloss = new Map(c.modules.flatMap((m) => m.techniques.flatMap((x) => (x.gloss ? [[x.title, x.gloss] as const] : []))));
+  // This is where most people first meet these names, so every one shown gets a visible line.
+  const glossed = [...new Set(weeks.flatMap((w) => (w.reviewsOnly ? [] : w.techniques.slice(0, 5))).filter((x) => gloss.has(x)))];
   return html`${head("plan", { skip: false })}<section class="q" aria-labelledby="q5">
     <h1 id="q5">${title}</h1>
     ${plan.prep?.topics.length
@@ -139,9 +143,10 @@ function planStep(): SafeHtml {
         html`<li class="week"><div class="when">${w.label}<small>${shortDate(w.from)}${w.from !== w.to ? ` to ${shortDate(w.to)}` : ""}</small></div><div class="tech">${
           w.reviewsOnly
             ? html`${tag("due", "Reviews only")}${w.mocks ? tag("outline", plural(w.mocks, "mock interview"), { dot: false }) : ""}`
-            : html`${w.techniques.slice(0, 5).map((x) => tag("new", x))}${w.techniques.length > 5 ? html`<span class="text-muted text-small">and ${w.techniques.length - 5} more</span>` : ""}${w.techniques.length === 0 ? html`<span class="text-muted text-small">Reviews and the techniques above</span>` : ""}`
+            : html`${w.techniques.slice(0, 5).map((x) => tag("new", sentenceCase(x), { title: gloss.get(x) }))}${w.techniques.length > 5 ? html`<span class="text-muted text-small">and ${w.techniques.length - 5} more</span>` : ""}${w.techniques.length === 0 ? html`<span class="text-muted text-small">Reviews and the techniques above</span>` : ""}`
         }</div><span class="n">${plural(w.problems, "problem")}</span></li>`,
     )}</ol>
+    ${glossed.length ? html`<div class="glossary"><h2>What these mean</h2><ul>${glossed.map((x) => html`<li><strong>${sentenceCase(x)}</strong> means ${gloss.get(x)}</li>`)}</ul></div>` : ""}
     ${later.length ? html`<p class="later-list">Short of the plan's goal at this pace: ${later.join(", ")}${plan.summary.behind.length > later.length ? ", and more" : ""}. More daily time, or an earlier start on them, closes the gap</p>` : ""}
     ${plan.prep?.topics.length ? "" : html`<div class="how">
       <p><strong>On track</strong> means a technique is projected to reach the plan's goal by the date</p>

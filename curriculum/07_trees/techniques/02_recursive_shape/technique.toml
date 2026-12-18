@@ -1,2 +1,3 @@
 title = "Recursive Shape"
 note = "notes/02_dfs.md"
+gloss = "solving a tree problem by recursing on each subtree"

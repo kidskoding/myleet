@@ -1,2 +1,3 @@
 title = "Trie Plus DFS"
 note = "notes/03_trie_plus_dfs.md"
+gloss = "searching a prefix tree while exploring a grid or word list"

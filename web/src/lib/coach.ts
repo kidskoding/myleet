@@ -55,6 +55,8 @@ export interface SummaryInput {
   focus?: Record<string, string> | undefined;
   /** The interview checklist, while new work prepares for one. */
   prep?: PrepCover | null | undefined;
+  /** Technique title to its plain-words gloss, said the first time the day names it. */
+  glosses?: Record<string, string> | undefined;
 }
 
 /**
@@ -66,7 +68,7 @@ export function todaySummary(input: SummaryInput): string | null {
   return summaryText(input)?.replace(/\.$/, "") ?? null;
 }
 
-function summaryText({ items, skills, daysLeft, now, leetcodeWeak, sets, focus, prep }: SummaryInput): string | null {
+function summaryText({ items, skills, daysLeft, now, leetcodeWeak, sets, focus, prep, glosses }: SummaryInput): string | null {
   const counts = new Map<string, number>();
   for (const i of items) if (i.technique && i.kind !== "review") counts.set(i.technique, (counts.get(i.technique) ?? 0) + 1);
   const [theme, nTheme = 0] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? [];
@@ -85,6 +87,12 @@ function summaryText({ items, skills, daysLeft, now, leetcodeWeak, sets, focus, 
       return `Today we'll ${first}work on ${midSentence(prep.today)}, which is ${left === 1 ? `the last ${co} topic you still need` : `one of the ${num(left)} ${co} topics you still need`}.${soon}${early}`;
     if (!left)
       return `Every topic ${co} leans on is ready, so today we'll ${first}work through ${num(nNew)} more ${nNew === 1 ? "problem" : "problems"} from ${co}'s list.${soon}`;
+  }
+  // A reviews-only day while interview topics wait: say how today's work serves that interview.
+  if (prep?.topics.some((t) => t.status !== "ready") && !nNew && reviews) {
+    // The countdown and pace live in the readiness block beside Today, so this only says what today does and why.
+    const co = prep.company;
+    return `Today we'll work through ${num(reviews)} of your oldest ${reviews === 1 ? "review" : "reviews"}, so what you've already learned stays fresh for ${co}. Once that pile is smaller, the plan moves on to new problems in the ${co} topics you're not ready for yet`;
   }
   // Before an interview, new work comes from that company's list: say so, plainly.
   const listed = items.flatMap((i) => (i.kind === "review" ? [] : (i.chips ?? []))).map((c) => /^On the (.+) list$/.exec(c.text)?.[1]).filter(Boolean);
@@ -113,7 +121,8 @@ function summaryText({ items, skills, daysLeft, now, leetcodeWeak, sets, focus, 
     .find(Boolean);
   const out: string[] = [];
 
-  out.push(`Today we're ${weak ? "focusing on" : "spending most of our time on"} ${tech}${weak ? ", your weakest spot right now" : ""}.`);
+  const gloss = glosses?.[theme];
+  out.push(`Today we're ${weak ? "focusing on" : "spending most of our time on"} ${tech}${gloss ? ` (${gloss})` : ""}${weak ? ", your weakest spot right now" : ""}.`);
 
   if (skill && leetcodeWeak?.includes(skill.module) && skill.seen === 0) out.push(`Your LeetCode history is light on ${tech}, so this is where we're starting.`);
 
@@ -214,11 +223,11 @@ export const milestoneLine = (n: number) => `That's your ${ORD(n)} clean pass`;
 /** "Friday" for a `YYYY-MM-DD`. */
 export const weekdayOf = (day: string): string => new Date(`${day}T12:00:00`).toLocaleDateString("en-US", { weekday: "long" });
 
-/** "3 days in a row", or "12 days, with your rest day on Sunday", from 2 days on; silent otherwise, never a warning. */
+/** "You've practiced 3 days in a row", or "You're on a 12-day streak, and Sunday is your rest day", from 2 days on; silent otherwise, never a warning. */
 export function momentum(streak: number, rests: string[] = []): string | null {
   if (streak < 2) return null;
-  if (!rests.length) return `${streak} days in a row`;
-  return rests.length === 1 ? `${streak} days, with your rest day on ${weekdayOf(rests[0] ?? "")}` : `${streak} days, with a rest day each week`;
+  if (!rests.length) return `You've practiced ${streak} days in a row`;
+  return rests.length === 1 ? `You're on a ${streak}-day streak, and ${weekdayOf(rests[0] ?? "")} is your rest day` : `You're on a ${streak}-day streak, with a rest day each week`;
 }
 
 /** The wrap-up when nothing is left today. */
@@ -277,7 +286,7 @@ export function whenFrom(now: Date, n: number): string {
 
 /** What a clean pass now does for a problem whose next review is `days` away, in mastery terms. */
 export function masteryAfter(days: number): string {
-  if (days <= 1) return "brings it back tomorrow";
+  if (days <= 1) return "brings it back tomorrow, which helps it stick";
   if (days <= 3) return "starts to lock it in";
   if (days <= 7) return "puts it one step from mastered";
   if (days <= 14) return "means you've mastered it";

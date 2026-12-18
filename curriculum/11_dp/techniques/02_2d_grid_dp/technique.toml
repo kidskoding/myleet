@@ -1,2 +1,3 @@
 title = "2D Grid DP"
 note = "notes/03_2d_grid_dp.md"
+gloss = "filling a table of smaller answers, cell by cell"

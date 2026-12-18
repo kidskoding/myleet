@@ -1,2 +1,3 @@
 title = "Search On Answer"
 note = "notes/04_search_on_answer.md"
+gloss = "binary searching over the possible answers instead of the input"

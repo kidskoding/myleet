@@ -3,6 +3,7 @@ import {
   addMove,
   bands,
   cellsFromWindows,
+  DEFAULT_WINDOWS,
   dropTarget,
   freeDrop,
   fmtM,
@@ -11,6 +12,7 @@ import {
   minuteAt,
   moveFor,
   presetOn,
+  pressedPresets,
   PRESETS,
   sittings,
   span,
@@ -136,6 +138,12 @@ describe("availability painter", () => {
     const on = cellsFromWindows(PRESETS[1]!.windows);
     expect(presetOn(on, PRESETS[1]!.windows)).toBe(true);
     expect(presetOn(on, PRESETS[0]!.windows)).toBe(false);
+  });
+  it("presses only the presets that make up the whole grid", () => {
+    expect([...pressedPresets(cellsFromWindows(DEFAULT_WINDOWS))].sort()).toEqual(["wkm", "wn"]);
+    const everyEvening = cellsFromWindows([{ days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], start: "18:00", end: "21:00" }]);
+    expect(presetOn(everyEvening, PRESETS[0]!.windows)).toBe(true);
+    expect(pressedPresets(everyEvening).size).toBe(0);
   });
 });
 

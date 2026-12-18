@@ -53,7 +53,7 @@ const SECTIONS: { aim: Aim | "time"; title: string; desc: string }[] = [
   { aim: "interview", title: "Interviews", desc: "Give each one a date and, if you know it, the company. In the 3 weeks before it, your new problems come from that company's list" },
   { aim: "companies", title: "Dream companies", desc: "The plan works through their practice sets. Curated sets, not actual interview questions" },
   { aim: "topics", title: "Focus topics", desc: "These get extra time, and the rest still gets covered" },
-  { aim: "time", title: "Time per day", desc: "Reviews come first, then new problems if time allows" },
+  { aim: "time", title: "Time per day", desc: "How much of your practice hours the plan fills each day. Reviews come first, then new problems if there's time" },
   { aim: "sharp", title: "Just staying sharp", desc: "A steady routine of new patterns and reviews, with no deadline" },
 ];
 
@@ -79,17 +79,22 @@ export interface GoalsEditor {
 }
 
 /** Techniques the chosen companies' sets lean on, by tracked problems in them. */
-function lean(c: GoalsEditorOpts["catalog"], slugs: string[]): { title: string; n: number }[] {
+function lean(c: GoalsEditorOpts["catalog"], slugs: string[]): { title: string; n: number; gloss: string | undefined }[] {
   const counts = new Map<string, number>();
+  const glosses = new Map<string, string | undefined>();
   for (const pl of c.playlists.filter((p) => slugs.includes(companySlug(p.id)))) {
     for (const e of pl.entries) {
       const p = e.problem !== null && e.problem !== undefined ? c.problems[e.problem] : undefined;
-      const t = p ? c.modules[p.module]?.techniques[p.technique]?.title : undefined;
-      if (t) counts.set(t, (counts.get(t) ?? 0) + 1);
+      const tech = p ? c.modules[p.module]?.techniques[p.technique] : undefined;
+      const t = tech?.title;
+      if (t) {
+        counts.set(t, (counts.get(t) ?? 0) + 1);
+        glosses.set(t, tech?.gloss || undefined);
+      }
     }
   }
   return [...counts.entries()]
-    .map(([title, n]) => ({ title, n }))
+    .map(([title, n]) => ({ title, n, gloss: glosses.get(title) }))
     .sort((a, b) => b.n - a.n || a.title.localeCompare(b.title))
     .slice(0, 5);
 }
@@ -109,7 +114,7 @@ export function mountGoalsEditor(host: HTMLElement, o: GoalsEditorOpts): GoalsEd
       const name = companyTitle(companies, s) ?? s;
       return html`<li class="chip ge-chip">${companyLogo(s)}<span>${name}</span><button type="button" data-ge-co-remove="${s}" aria-label="Remove ${name}">${icon("x")}</button></li>`;
     })}<li><button type="button" class="btn btn-ghost btn-sm" data-ge-co-add>${icon("plus")}Add a company</button></li></ul>
-    ${leans.length ? html`<div class="ge-lean" aria-label="Techniques your companies lean on, by problem count in their sets"><p>Their sets lean on</p>${leans.map((l) => html`<div><span>${sentenceCase(l.title)}</span><span class="bar" aria-hidden="true"><span style="width:${((l.n / max) * 100).toFixed(0)}%"></span></span><b>${l.n}</b></div>`)}</div>` : ""}`;
+    ${leans.length ? html`<div class="ge-lean" aria-label="Techniques your companies lean on, by problem count in their sets"><p>Their sets lean on</p>${leans.map((l) => html`<div><span>${sentenceCase(l.title)}</span><span class="bar" aria-hidden="true"><span style="width:${((l.n / max) * 100).toFixed(0)}%"></span></span><b>${l.n}</b>${l.gloss ? html`<small>${l.gloss.charAt(0).toUpperCase()}${l.gloss.slice(1)}</small>` : ""}</div>`)}</div>` : ""}`;
   };
 
   const stepper = (k: "weekday" | "weekend", v: number, steps: number[], label: string): SafeHtml =>

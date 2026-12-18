@@ -78,6 +78,10 @@
 .flow .week .tech { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .flow .week .n { font-size: var(--text-sm); color: var(--ink-3); font-variation-settings: "wdth" var(--wdth-tag); font-weight: 600; white-space: nowrap; }
 .flow .later-list { margin-top: var(--space-5); font-size: var(--text-sm); color: var(--ink-2); max-width: 62ch; }
+.flow .glossary { margin-top: var(--space-6); font-size: var(--text-sm); color: var(--ink-2); max-width: 62ch; }
+.flow .glossary h2 { font-size: var(--text-sm); color: var(--ink-3); margin-bottom: var(--space-2); font-variation-settings: "wdth" var(--wdth-ui); letter-spacing: 0; }
+.flow .glossary ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+.flow .glossary strong { color: var(--ink); font-weight: 600; }
 .flow .how { margin-top: var(--space-6); padding: var(--space-5) var(--space-6); background: var(--surface-sunk); border-radius: var(--radius-md); font-size: var(--text-sm); color: var(--ink-2); display: grid; gap: var(--space-2); }
 .flow .how strong { color: var(--ink); }
 

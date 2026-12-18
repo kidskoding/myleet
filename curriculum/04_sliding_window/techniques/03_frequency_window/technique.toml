@@ -1,2 +1,3 @@
 title = "Frequency Window"
 note = "notes/03_frequency_map_windows.md"
+gloss = "a sliding window that keeps counts of what's inside it"

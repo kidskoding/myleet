@@ -90,7 +90,7 @@ function attemptStrip(s: Skill): SafeHtml {
 function spotCard(c: Ctx, s: Skill, i: number, compact: boolean): SafeHtml {
   const first = !s.weak_spot && s.watch;
   const tags = html`${first ? html`<span class="tag watch">Early sign</span>` : tag("weak", "Weak spot")}${s.cause ? html`<span class="tag cause">${CAUSE_WORD[s.cause]}</span>` : ""}${trend(s.trend, s.recent, !!s.weak_spot)}${confidence(s)}`;
-  const title = html`<h3 id="sp-${i}"><button type="button" data-open="${keyOf(s)}">${sentenceCase(s.technique_title)}</button><small>${sentenceCase(s.module_title)}</small></h3>`;
+  const title = html`<h3 id="sp-${i}"><button type="button" data-open="${keyOf(s)}">${sentenceCase(s.technique_title)}</button><small>${sentenceCase(s.module_title)}</small></h3>${s.gloss ? html`<p class="gloss">${s.gloss.charAt(0).toUpperCase()}${s.gloss.slice(1)}</p>` : ""}`;
   if (compact) {
     return html`<li><article class="panel spot compact${first ? " lowconf" : ""}" aria-labelledby="sp-${i}" tabindex="-1" data-spot="${keyOf(s)}"><div><div class="spot-top">${tags}</div>${title}</div><button type="button" class="btn btn-ghost btn-sm" data-open="${keyOf(s)}">Details</button></article></li>`;
   }
@@ -184,7 +184,7 @@ function detail(c: Ctx, s: Skill): SafeHtml {
     d.setDate(start.getDate() + i * 7);
     return i === 0 || d.getDate() <= 7 ? d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) : String(d.getDate());
   };
-  return html`<div class="dr-head"><div><h2 id="dt-h">${sentenceCase(s.technique_title)}</h2><p>Technique ${s.technique_number} of ${s.techniques_in_module} in ${midSentence(s.module_title)}. You've started ${s.seen} of its ${s.total} problems</p></div><button type="button" class="icon-btn" data-close aria-label="Close (Esc)">${icon("x")}</button></div>
+  return html`<div class="dr-head"><div><h2 id="dt-h">${sentenceCase(s.technique_title)}</h2><p>${s.gloss ? `${s.gloss.charAt(0).toUpperCase()}${s.gloss.slice(1)}. ` : ""}Technique ${s.technique_number} of ${s.techniques_in_module} in ${midSentence(s.module_title)}. You've started ${s.seen} of its ${s.total} problems</p></div><button type="button" class="icon-btn" data-close aria-label="Close (Esc)">${icon("x")}</button></div>
     <div class="lvlrow" aria-label="Level: ${LEVEL_WORD[s.level]}">${LEVELS.map((l, i) => html`<span class="${i === li ? "on" : ""}" style="--lvl:var(--lvl-${i})">${LEVEL_WORD[l]}</span>`)}</div>
     <div class="dmeta">${trend(s.trend, s.recent)}${confidence(s)}</div>
     ${diagnosticNote(readFor(c.read, s))}

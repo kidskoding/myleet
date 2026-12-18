@@ -27,6 +27,7 @@ struct ModuleFile {
 struct TechniqueFile {
     title: String,
     note: String,
+    gloss: String,
 }
 
 #[derive(Deserialize, Default)]
@@ -172,6 +173,7 @@ impl Loader<'_> {
             let mut tech = Technique {
                 id: td.id,
                 title: tf.title,
+                gloss: tf.gloss,
                 note: None,
                 number: td.number,
                 problems: Vec::new(),

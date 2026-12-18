@@ -1,2 +1,3 @@
 title = "Prefix & Suffix Sums"
 note = "notes/03_prefix_suffix_sums.md"
+gloss = "running totals that answer range questions in one step"

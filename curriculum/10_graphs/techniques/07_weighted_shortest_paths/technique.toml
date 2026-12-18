@@ -1,2 +1,3 @@
 title = "Weighted Shortest Paths"
 note = "notes/07_weighted_shortest_paths.md"
+gloss = "the cheapest route when edges have different costs"

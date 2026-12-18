@@ -830,10 +830,11 @@ details.overlap summary { cursor: pointer; color: var(--accent); font-weight: 60
 .ge-chip:hover { border-color: var(--line-strong); }
 .ge-chip button { width: 26px; height: 26px; display: grid; place-items: center; color: var(--ink-3); }
 .ge-chip .company-logo, .ge-chip img { width: 16px; height: 16px; }
-.ge-lean { display: grid; gap: 6px; margin-top: var(--space-4); max-width: 420px; font-size: var(--text-xs); color: var(--ink-2); }
+.ge-lean { display: grid; gap: var(--space-3); margin-top: var(--space-4); max-width: 420px; font-size: var(--text-xs); color: var(--ink-2); }
 .ge-lean p { color: var(--ink-3); }
 .ge-lean div { display: grid; grid-template-columns: minmax(0, 160px) 1fr 3ch; gap: var(--space-2); align-items: center; }
 .ge-lean .bar span { background: var(--ink-2); }
+.ge-lean small { grid-column: 1 / -1; margin-top: -4px; color: var(--ink-3); font-size: var(--text-xs); }
 .ge-lean b { font-family: var(--font-label); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
 .ge-time { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--text-sm); color: var(--ink-2); }
 .ge-time output { font-family: var(--font-label); width: 8ch; white-space: nowrap; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }

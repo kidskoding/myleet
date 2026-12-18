@@ -5,7 +5,7 @@ import { allAnnotations } from "../lib/annotations";
 import { attempts as toAttempts, finishOf, parseEvents, type Attempt } from "../lib/attempts";
 import { loadCatalog, type LoadedCatalog } from "../lib/catalog";
 import { sentenceCase } from "../lib/display";
-import { CAUSE_TEXT } from "../lib/plan";
+import { midSentence } from "../lib/schedule";
 import { planSettings, readPrefs, updatePrefs } from "../lib/prefs";
 import { apiTransport, clearEvents, exportEvents, readEvents } from "../lib/progress";
 import {
@@ -34,7 +34,7 @@ import { reminderSupport, requestReminderPermission } from "../lib/reminders";
 import { moduleHref, noteHref, problemHref, ROUTES } from "../lib/routes";
 import { addDays, localDay, recordStats, STREAK_MILESTONES } from "../lib/streak";
 import { loadTrainer, type TrainerApi } from "../lib/trainer";
-import type { Insight, ProblemMeta, Skill, State, Stats } from "../lib/types";
+import type { Insight, ProblemMeta, Skill, SkillCause, State, Stats } from "../lib/types";
 import { bar, formatDuration, formatMinutes, plural, tag } from "../lib/ui/bits";
 import { heatmap } from "../lib/ui/heatmap";
 import { signedIn } from "../lib/account";
@@ -82,7 +82,7 @@ function where(c: Ctx, p: ProblemMeta | undefined): string {
   const m = c.cat.catalog.modules[p.module];
   if (!m || m.bank) return "Practice set";
   const t = m.techniques[p.technique];
-  return [sentenceCase(m.title), t ? sentenceCase(t.title) : ""].filter(Boolean).join(", ");
+  return [sentenceCase(m.title), t ? midSentence(t.title) : ""].filter(Boolean).join(", ");
 }
 
 const targetSecs = (c: Ctx, id: string) => c.cat.byId.get(id)?.time_target_secs ?? 1500;
@@ -175,13 +175,13 @@ function dayList(c: Ctx, by: Map<string, DueItem[]>, day: string): SafeHtml {
   if (!items.length) return html`${head}<p>No reviews are due. You can work on new problems today</p>`;
   const more = items.length - DAY_LIST_MAX;
   // A backlog too long for one sitting is not today's workload, so it isn't priced in hours.
-  const lede = day === c.today && mins > LONG_DAY_MINS ? `${plural(items.length, "review")} are waiting, which is more than one sitting can hold. Today takes the ones that have waited longest, and the rest spread over the next few days` : `${plural(items.length, "review")}, about ${formatMinutes(mins)}. Most overdue first`;
+  const lede = day === c.today && mins > LONG_DAY_MINS ? `You have ${plural(items.length, "review")} waiting, which is more than one sitting can hold. Today takes the ones that have waited longest, and the rest spread over the next few days` : `${plural(items.length, "review")} ${items.length === 1 ? "is" : "are"} due, about ${formatMinutes(mins)} in all, and the most overdue come first`;
   return html`${head}<p>${lede}</p>
     <ol>${items.slice(0, DAY_LIST_MAX).map((x) => {
       const p = c.cat.byId.get(x.id);
       const late = x.overdue ? `, ${x.overdue === 1 ? "1 day" : `${x.overdue} days`} overdue` : "";
       return html`<li><a href="${problemHref(x.id)}"><span>${p?.title ?? x.id}<small>${where(c, p)}${late}</small></span>${ladder({ rung: displayRung(x.state.rung), due: day === c.today })}</a></li>`;
-    })}</ol>${more > 0 ? html`<p class="more">And ${more} more. <a class="link" href="${ROUTES.today}">Today</a> shows them in order</p>` : ""}`;
+    })}</ol>${more > 0 ? html`<p class="more">${more === 1 ? "One more is" : `${more} more are`} waiting, and <a class="link" href="${ROUTES.today}">Today</a> brings them up in order</p>` : ""}`;
 }
 
 function calendarSection(c: Ctx): SafeHtml {
@@ -288,6 +288,14 @@ const LEVELS: [SkillLevel, string, number][] = [
   ["new", "New", 0],
 ];
 
+const MISS_REASON: Record<SkillCause, string> = {
+  cant_start: "getting stuck before a test passed",
+  wrong_approach: "reaching for the wrong approach",
+  edge_cases: "missed edge cases",
+  too_slow: "running over the time target",
+  forgetting: "forgetting a problem you'd solved before",
+};
+
 function skillsSection(c: Ctx, skills: Skill[] | null): SafeHtml {
   // The same list the Plan page shows its top three of, so the two pages can't disagree.
   let notes: Insight[] = [];
@@ -310,8 +318,8 @@ function skillsSection(c: Ctx, skills: Skill[] | null): SafeHtml {
       <div class="panel spot">${spot
         ? html`<div class="spot-head">${tag("weak", "Weak spot")}<span class="text-muted text-small">${sentenceCase(spot.module_title)}</span></div>
           <h3>${sentenceCase(spot.technique_title)}</h3>
-          <p>${ev["attempts"] ?? 0} attempts, ${ev["clean"] ?? 0} clean${spot.cause ? html`. Most misses: <strong>${CAUSE_TEXT[spot.cause]}</strong>` : ""}</p>
-          ${act ? html`<p class="spot-act">${act.reason}</p>` : ""}
+          <p>${ev["clean"] ?? 0} of your ${plural(ev["attempts"] ?? 0, "attempt")} here were clean${spot.cause ? html`, and most misses came down to <strong>${MISS_REASON[spot.cause]}</strong>` : ""}</p>
+          ${act && act.kind !== "read_note" ? html`<p class="spot-act">${act.reason}</p>` : ""}
           ${actHref ? html`<a class="btn btn-secondary btn-sm" href="${actHref}">${act?.kind === "read_note" ? "Read the note" : "Do the next step"}</a>` : ""}`
         : html`<h3>No weak spots</h3><p>A technique becomes a weak spot after at least 4 attempts that mostly didn't pass cleanly</p>`}
       </div>
@@ -546,7 +554,7 @@ function momentBand(c: Ctx): SafeHtml {
   const days = rests.length ? `You've practiced ${n} of the ${n + rests.length} days since ${shortDay(since)}` : `You've practiced every day since ${shortDay(since)}`;
   return html`<section class="moment on-wall" aria-live="polite">
     <span class="num">${n}</span>
-    <div><h2>${rests.length ? `A ${n}-day streak` : `${n} days in a row`}</h2><p>${days}: ${plural(solves, "solve")} in that time</p></div>
+    <div><h2>${rests.length ? `A ${n}-day streak` : `${n} days in a row`}</h2><p>${days}, with ${plural(solves, "solve")} along the way</p></div>
     <button class="btn btn-secondary" type="button" data-share>Share progress card</button>
   </section>`;
 }
@@ -610,7 +618,7 @@ function renderAll(c: Ctx): void {
   render(
     root,
     html`<h1>Progress</h1>
-    <p class="lede">Since ${since}: ${started} problems started, ${k.mastered} mastered${mockProblems ? `, ${plural(mockProblems, "mock problem")}` : ""}</p>
+    <p class="lede">Since ${since} you've started ${plural(started, "problem")} and mastered ${k.mastered}${mockProblems ? `, and you've worked ${plural(mockProblems, "more problem")} in mock interviews` : ""}</p>
     ${momentBand(c)}
     <div class="top">${streakPanel(c, best)}${masteryPanel(c)}</div>
     <div data-remind>${remindPanel()}</div>

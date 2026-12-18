@@ -80,6 +80,9 @@ pub struct Module {
 pub struct Technique {
     pub id: String,
     pub title: String,
+    /// A plain-words clause for a name that means nothing to a beginner ("binary searching
+    /// over the possible answers"); empty when the title explains itself.
+    pub gloss: String,
     pub note: Option<PathBuf>,
     pub number: u64,
     /// Indices into `Catalog::problems`.

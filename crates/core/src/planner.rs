@@ -529,8 +529,8 @@ pub struct PrepTopic {
     pub practiced_by: Option<String>,
     /// Ready because of your LeetCode history rather than practice here.
     pub from_leetcode: bool,
-    /// What your results there show, for a topic that isn't ready: "2 of your attempts
-    /// failed on edge cases, and a review is due".
+    /// What your results there show, for a topic that isn't ready: "twice you had the idea but
+    /// missed edge cases, and 3 of its reviews are waiting".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub why: Option<String>,
 }
@@ -1045,6 +1045,7 @@ impl Ctx<'_> {
         });
         Facts {
             tech: self.tech(p),
+            gloss: self.c.technique_of(p).gloss.clone(),
             last,
             clean_days: RUNGS.get((rung + 1) as usize).copied(),
             on_ladder: rung >= 0,
@@ -2596,33 +2597,6 @@ fn build_with(
             cause: s.cause,
         });
     }
-    // A chip for items whose technique ends the plan short.
-    if let Some(date) = interview {
-        let short: HashMap<(&str, &str), &Coverage> = forecast
-            .iter()
-            .filter(|f| f.behind_by > 0)
-            .map(|f| ((f.module.as_str(), f.technique.as_str()), f))
-            .collect();
-        for it in days
-            .iter_mut()
-            .flat_map(|d| &mut d.sessions)
-            .flat_map(|s| &mut s.items)
-        {
-            let Some(p) = it.problem.as_deref().and_then(|id| c.problem(id)) else {
-                continue;
-            };
-            let key = (c.module_of(p).id.as_str(), c.technique_of(p).id.as_str());
-            if let Some(f) = short.get(&key) {
-                let text = format!(
-                    "{} behind by {} at {}",
-                    f.title,
-                    f.behind_by,
-                    date.strftime("%b %-d")
-                );
-                push_chip(&mut it.chips, Some(chip("flag", text)));
-            }
-        }
-    }
     // During interview prep the checklist measures readiness; the topic forecast would contradict it.
     let summary = summarize(
         &days,
@@ -2985,11 +2959,12 @@ fn topic_why(
     let cause = weakest.and_then(|s| {
         let k = s.cause?;
         let n = s.cause_count(k);
-        let what = k.happened();
+        let you = k.you();
         match n {
             0 => None,
-            1 => Some(format!("one attempt {what}")),
-            n => Some(format!("{n} of your attempts {what}")),
+            1 => Some(format!("once you {you}")),
+            2 => Some(format!("twice you {you}")),
+            n => Some(format!("{n} times you {you}")),
         }
     });
     let due = states
@@ -3000,8 +2975,8 @@ fn topic_why(
         .count();
     let due = match due {
         0 => None,
-        1 => Some("a review is due".to_string()),
-        n => Some(format!("{n} reviews are due")),
+        1 => Some("one of its reviews is waiting".to_string()),
+        n => Some(format!("{n} of its reviews are waiting")),
     };
     match (cause, due) {
         (Some(a), Some(b)) => Some(format!("{a}, and {b}")),
@@ -3290,9 +3265,9 @@ fn notes(
     {
         out.push(Note {
             kind: "backlog".into(),
-            title: format!("{} reviews are due.", due_now.len()),
+            title: format!("You have {} reviews waiting.", due_now.len()),
             body: format!(
-                "The plan spreads them over {} days at your daily time, most overdue first.",
+                "The plan works through them over the next {} days at your daily time, starting with the ones that have waited longest.",
                 days_between(today, *end) + 1
             ),
             actions: Vec::new(),
@@ -3404,7 +3379,11 @@ pub fn fixes(
                     skills::mid_sentence(&f.title)
                 };
                 if i == 0 {
-                    format!("{name} would end {} short", f.behind_by)
+                    let n = f.behind_by;
+                    format!(
+                        "{name} would end {n} problem{} short",
+                        if n == 1 { "" } else { "s" }
+                    )
                 } else {
                     format!("{name} {} short", f.behind_by)
                 }
@@ -3601,9 +3580,24 @@ fn summarize(all: &[Day], forecast: &[Coverage], today: Date, interview: Option<
         let names: Vec<String> = behind
             .iter()
             .take(3)
-            .map(|f| format!("{} (by {})", skills::mid_sentence(&f.title), f.behind_by))
+            .enumerate()
+            .map(|(i, f)| {
+                let n = f.behind_by;
+                let unit = if i > 0 {
+                    ""
+                } else if n == 1 {
+                    " problem"
+                } else {
+                    " problems"
+                };
+                if i == 0 {
+                    format!("{} ({n}{unit} short)", skills::mid_sentence(&f.title))
+                } else {
+                    format!("{} ({n})", skills::mid_sentence(&f.title))
+                }
+            })
             .collect();
-        format!(" You're behind on {}.", and_list(&names))
+        format!(" At this pace you'd end up short on {}.", and_list(&names))
     };
     let count_of =
         |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
@@ -3948,7 +3942,11 @@ mod tests {
         );
         assert_eq!(first_new.1.tag, Tag::New);
         if let Some((_, n)) = note {
-            assert!(n.reason.contains("stalled"), "{}", n.reason);
+            assert!(
+                n.reason.contains("stuck before a test passed"),
+                "{}",
+                n.reason
+            );
         }
         let cov = p.forecast.iter().find(|f| f.technique == "one").unwrap();
         assert_eq!(cov.cause, Some(Cause::CantStart));
@@ -4213,7 +4211,9 @@ mod tests {
         let p = run(&[], &s, at(11, 14, 8));
         assert!(!p.summary.on_track);
         assert!(
-            p.summary.headline.contains("behind on"),
+            p.summary
+                .headline
+                .contains("short on one (2 problems short), two (1)"),
             "{}",
             p.summary.headline
         );

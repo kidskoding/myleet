@@ -1,2 +1,3 @@
 title = "Knapsack"
 note = "notes/04_knapsack.md"
+gloss = "choosing items under a limit, one keep-or-skip decision at a time"

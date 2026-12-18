@@ -16,7 +16,7 @@ import { MOCK_LEAD_MIN, mockState } from "../lib/mock-today";
 import { mockHref, readHistory, syncHistory, type MockResult } from "../lib/mock";
 import { dayStart, eventsBefore, gains, lastSessionDay, sinceLine, snapshot } from "../lib/since";
 import { addMove, clock, fmtM, midSentence, minuteOf, moveFor } from "../lib/schedule";
-import { daysUntil, paceRows, shortDate } from "../lib/plan";
+import { daysUntil, shortDate } from "../lib/plan";
 import { dropPastInterviews, nextInterview, planSettings, readPrefs, updatePrefs } from "../lib/prefs";
 import { appendEvent, readEvents } from "../lib/progress";
 import { drillKey, drillLine, drillNextHref, drillNoteHref, isRunning, justStuck, startDrill, stopDrill, streakText } from "../lib/pattern-drill";
@@ -54,7 +54,7 @@ import { html, render, type SafeHtml } from "../lib/ui/html";
 import { icon } from "../lib/ui/icons";
 import { displayRung, ladder, RUNG_DAYS } from "../lib/ui/ladder";
 import { bannerDismissed, errorPanel, hideBanner, showBanner, toast } from "../lib/ui/overlay";
-import { dismissNote, forecastRows, noteDismissed, replanNote, restoreNote, trend, whyChips } from "../lib/ui/personal";
+import { dismissNote, noteDismissed, replanNote, restoreNote, trend, whyChips } from "../lib/ui/personal";
 
 const CHECKIN_KEY = "myleet:checkin";
 /** Above this many due reviews, Today shows only the most overdue ones. */
@@ -211,19 +211,18 @@ function planInfo(c: Ctx): { panel: SafeHtml; inline: string } {
       panel: html`<section class="panel" aria-labelledby="cd"><div class="section-head"><h2 id="cd">${markCompanies(title, marks(c))}</h2><a class="link text-small" href="${ROUTES.plan}">Open plan</a></div>
         <p class="plan-note">${markCompanies(`Good luck today!${then}`, marks(c))}</p>
         <div class="goal-actions">${editGoalsLink()}</div></section>`,
-      inline: `${title} today`,
+      inline: `Your ${who ? `${who} ` : ""}interview is today`,
     };
   }
-  const rows = c.plan ? paceRows(c.plan.forecast) : [];
-  const behind = rows.find((r) => r.status === "behind") ?? null;
-  const inline = `${title} in ${plural(left, "day")}.${behind ? ` ${sentenceCase(behind.title)} is behind by ${behind.behind_by}` : c.plan?.summary.on_track ? " On track" : ""}`;
+  // The pace is said once, in the readiness block; the phone's line under the greeting is only the countdown.
+  const inline = `Your ${who ? `${who} ` : ""}interview is ${left === 1 ? "tomorrow" : `${left} days away`}`;
+  const measured = !!c.plan?.readiness?.some((r) => r.date === p.interviewDate && r.topics.length) || !!c.plan?.forecast.length;
   return {
     panel: html`<section class="panel" aria-labelledby="cd">
       <div class="section-head"><h2 id="cd">${markCompanies(title, marks(c))}</h2><a class="link text-small" href="${ROUTES.plan}">Open plan</a></div>
       <p class="countdown"><span class="count-num">${left}</span><span class="text-secondary">${left === 1 ? "day" : "days"} left, ${shortDate(p.interviewDate)}</span></p>
       ${readiness(c, p.interviewDate)}
-      ${rows.length ? html`<div class="fc">${forecastRows(rows, { date: p.interviewDate })}</div>` : ""}
-      <p class="fineprint">${rows.length ? "This assumes you keep to the plan. Behind by N means you'd be N problems short on the date" : (c.plan?.summary.headline.replace(/\.$/, "") ?? "")}</p>
+      ${measured ? "" : html`<p class="fineprint">${c.plan?.summary.headline.replace(/\.$/, "") ?? ""}</p>`}
       <div class="goal-actions">${editGoalsLink()}</div>
     </section>`,
     inline,
@@ -235,47 +234,46 @@ const onPace = (t: PrepTopic) => t.status === "ready" || !!t.ready_by;
 
 /** "Graphs", "Graphs and Trees", "Graphs, Trees and Heaps" */
 const listOf = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
+const upFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
- * Whether the plan gets an interview's checklist ready by its date, as a pace sentence:
- * how many topics will be ready, which won't, and when prep for it starts.
+ * Whether the plan gets an interview's checklist ready by its date, as pace sentences:
+ * how many topics will be ready, which need more time, what today does about it, and when prep starts.
+ * This is the one place Today says the pace, so the greeting and weak-spot cards don't repeat it.
  */
 function paceLine(c: Ctx, pc: PrepCover): string {
   const n = pc.topics.length;
   const when = shortDate(pc.date);
   const ready = pc.topics.filter(onPace).length;
   const now = pc.topics.filter((t) => t.status === "ready").length;
-  const short = pc.topics.filter((t) => !onPace(t)).map((t) => sentenceCase(t.title));
+  const behind = pc.topics.filter((t) => !onPace(t));
+  const short = behind.map((t) => midSentence(t.title));
   const named = short.length > 3 ? [...short.slice(0, 2), plural(short.length - 2, "other")] : short;
-  const pace =
+  const sentences =
     now === n
-      ? `All ${n} of ${pc.company}'s topics are ready`
+      ? [`All ${n} of ${pc.company}'s topics are ready`]
       : ready === n
-        ? `At your pace, all ${n} of ${pc.company}'s topics will be ready by ${when}`
-        : ready === 0
-          ? `At your pace, none of ${pc.company}'s ${n} topics will be ready by ${when}`
-          : `At your pace, ${ready} of ${pc.company}'s ${n} topics will be ready by ${when}, but ${listOf(named)} won't be`;
-  const sentences = [pace];
+        ? [`At your pace, all ${n} of ${pc.company}'s topics will be ready by ${when}`]
+        : [
+            ready === 0 ? `At your pace, none of ${pc.company}'s ${n} topics will be ready by ${when}` : `At your pace, ${ready} of ${pc.company}'s ${n} topics will be ready by ${when}`,
+            ready === 0 ? "They all need more time than the plan has left" : `${upFirst(listOf(named))} ${short.length === 1 ? "needs" : "need"} more work`,
+          ];
+  const today = c.plan?.prep?.company === pc.company ? c.plan.prep.today : null;
+  // On a reviews-only day the topic's work is its note, so the line says that and not "new work".
+  const newToday = plannedToday(c.plan, localDay(c.now))?.some((i) => i.kind === "new") ?? false;
+  if (today && behind.some((t) => t.title === today)) sentences.push(newToday ? `Today's new work goes to ${midSentence(today)}` : `Today you'll read a note on ${midSentence(today)}`);
   if (pc.starts && pc.starts > localDay(c.now)) sentences.push(`New work turns to these topics on ${shortDate(pc.starts)}${pc.early ? ". That's earlier than usual, because three weeks at your pace wouldn't get them all ready" : ""}`);
   else if (pc.early && now < n) sentences.push("The plan started on them early because three weeks at your pace wouldn't get them all ready");
   return sentences.join(". ");
 }
 
-/** The first topic that isn't on pace and what your results there show, for the line under the meter. */
-function weakestWhy(pc: PrepCover): string | null {
-  const t = pc.topics.find((t) => !onPace(t) && t.why) ?? pc.topics.find((t) => t.status !== "ready" && t.why);
-  return t?.why ? `${sentenceCase(t.title)} needs the most work. ${sentenceCase(t.why)}` : null;
-}
-
-/** An interview's checklist on Today: the share of its topics ready by the date, the pace sentence and what holds the weakest back. */
+/** An interview's checklist on Today: the share of its topics ready by the date and the pace sentences. */
 function companyReadiness(c: Ctx, pc: PrepCover): SafeHtml {
   const n = pc.topics.length;
   const ready = pc.topics.filter(onPace).length;
-  const why = weakestWhy(pc);
   return html`<div class="ready"><div class="ready-head"><h3>Ready for ${markCompanies(pc.company, marks(c))}</h3><span class="ready-pct">${ready} of ${n}</span></div>
     <p class="ready-line">${paceLine(c, pc)}</p>
-    <div class="ready-bar" role="meter" aria-label="${pc.company} topics ready by ${shortDate(pc.date)}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${ready}"><span style="width:${((ready / n) * 100).toFixed(0)}%"></span></div>
-    ${why && ready < n ? html`<p class="fineprint">${why}</p>` : ""}</div>`;
+    <div class="ready-bar" role="meter" aria-label="${pc.company} topics ready by ${shortDate(pc.date)}" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${ready}"><span style="width:${((ready / n) * 100).toFixed(0)}%"></span></div></div>`;
 }
 
 /** Interviews after the nearest one, each with how many of its topics the plan gets ready by its date. */
@@ -339,10 +337,8 @@ function weakPanel(c: Ctx, skip: string | null, drill: PatternDrill | null): Saf
     .sort((a, b) => b.priority - a.priority)
     .slice(0, 2);
   if (!list.length) return html``;
-  const line = (s: Skill) => {
-    const parts = s.diagnosis.split(/(?<=\.) /);
-    return (parts[1] ?? parts[0] ?? "").replace(/\.$/, "");
-  };
+  // The diagnosis's first two sentences: how the tries went, then what went wrong in them.
+  const line = (s: Skill) => s.diagnosis.split(/(?<=\.) /).slice(0, 2).join(" ").replace(/\.$/, "");
   return html`<section class="panel" aria-labelledby="tws">
     <div class="section-head"><h2 id="tws">Weak spots</h2><a class="link text-small" href="${ROUTES.skills}">All skills</a></div>
     <ul class="wsmini">${list.map((s, i) => {
@@ -350,7 +346,7 @@ function weakPanel(c: Ctx, skip: string | null, drill: PatternDrill | null): Saf
       const planned = step && inPlanOn(c.plan ?? null, step.problem) === localDay(c.now);
       // One offer to drill, on the top weak spot, while no drill runs.
       const offer = i === 0 && !drill && !c.sample ? html`<button class="btn btn-ghost btn-sm" type="button" data-drill-start="${drillKey(s)}">Drill this pattern</button>` : "";
-      return html`<li><span class="t"><a href="${skillHref(s.module, s.technique)}">${sentenceCase(s.technique_title)}</a>${trend(s.trend, s.recent, true)}</span><p>${line(s)}</p>${
+      return html`<li><span class="t"><a href="${skillHref(s.module, s.technique)}">${sentenceCase(s.technique_title)}</a>${trend(s.trend, s.recent, true)}</span>${s.gloss ? html`<p class="tip gloss">${upFirst(s.gloss)}</p>` : ""}<p>${line(s)}</p>${
         planned
           ? html`<span class="text-muted text-small">The next step is in today's plan</span>${offer}`
           : step
@@ -413,7 +409,7 @@ function budgetPanel(b: Budget, planned: number, planMode: boolean, now: Date): 
     <p class="fineprint">${planMode ? "This changes today's plan only, and with less time new problems drop before reviews. Practicing any one problem keeps your streak going" : "Reducing your time removes new problems before reviews. Any one problem you practice counts toward your streak"}</p></section>`;
 }
 
-function nextUp(c: Ctx, e: TodayEntry): SafeHtml {
+function nextUp(c: Ctx, e: TodayEntry, day = ""): SafeHtml {
   const m = meta(c.cat, e.problem);
   const item = planItem(c, e.problem);
   const [k, label] = reasonTag(e, true);
@@ -426,7 +422,7 @@ function nextUp(c: Ctx, e: TodayEntry): SafeHtml {
         : "Not started";
   return html`<article class="l2 nextup" aria-labelledby="nu-title">
     <div>
-      <div class="tags">${tag(k, label)}</div>
+      ${day ? html`<p class="day">${day}</p>` : ""}<div class="tags">${tag(k, label)}</div>
       <h2 id="nu-title"><a href="${problemHref(e.problem, e.kind === "practice" ? "drill" : undefined)}" style="view-transition-name:p-${e.problem}">${m?.title ?? e.problem}</a></h2>
       <div class="meta"><span class="mod-name">${m ? html`${modChip(m.module)}${where(c.cat, m)}` : ""}</span>${m ? diff(m.difficulty) : ""}<span>${icon("timer")} <span class="fig">${targetMins(m)}:00</span> target</span></div>
       ${whyChips(item?.chips)}
@@ -817,6 +813,8 @@ function paint(c: Ctx): void {
     </section>`;
   } else {
     const [first, ...rest] = queue as [TodayEntry, ...TodayEntry[]];
+    // The paragraph and the session count already say how many reviews wait and what today does about them.
+    const queueNote = note?.kind === "backlog" ? html`` : noteHtml;
     const parts = listOf([
       nReview ? reviewCount(nReview, reviews.length) : "",
       nNew ? plural(nNew, "new problem") : "",
@@ -836,15 +834,17 @@ function paint(c: Ctx): void {
       sets: Object.fromEntries((c.plan?.forecast ?? []).map((f) => [f.title, f.companies])),
       focus: focusByTechnique(c),
       prep: c.plan?.prep,
+      glosses: Object.fromEntries(c.cat.catalog.modules.flatMap((m) => m.techniques.filter((t) => t.gloss).map((t) => [t.title, t.gloss ?? ""]))),
     });
     const since = c.sample ? null : sinceLast(c, evs, mocks);
     const cards = personalCards(work, c.skills ?? null, (id) => meta(c.cat, id)?.title ?? id, c.now, first.problem);
     const quiet = [onThisDay(work, c.skills ?? null, c.now), c.sample ? null : milestoneNote(states, c.now), c.sample ? null : momentum(streakNow(readStreak(), c.now).n, readStreak().rests)].filter(Boolean);
     body = html`<section aria-labelledby="greet">
-      <div class="greet"><h1 id="greet">${hello}</h1>${noteHtml}${statusHtml}${since ? html`<p>${emphasize(since.text, since.topics, marks(c))}</p>` : ""}${[backlogNote || summary || "", trackLine].filter(Boolean).join("\n\n").split("\n\n").filter(Boolean).map((para) => html`<p>${emphasize(para, [...companyNames(c), ...topicNames(c)], marks(c))}</p>`)}${quiet.length ? html`<p class="quiet">${quiet.join(" · ")}</p>` : ""}<p class="meta">${parts} · About ${formatMinutes(workMins)}${fromPlan ? sessionTimes(c, new Set(work.map((e) => e.problem))) : ""}</p><p class="countdown-inline">${plan.inline}</p></div>
+      <div class="greet"><h1 id="greet">${hello}</h1>${queueNote}${statusHtml}${[backlogNote || summary || "", trackLine].filter(Boolean).join("\n\n").split("\n\n").filter(Boolean).map((para) => html`<p>${emphasize(para, [...companyNames(c), ...topicNames(c)], marks(c))}</p>`)}${plan.inline && !summary?.includes(" away") ? html`<p class="countdown-inline">${plan.inline}</p>` : ""}</div>
       ${cardsRow(cards)}
       <div data-mock-card></div>
-      ${nextUp(c, first)}
+      ${nextUp(c, first, `Today takes about ${workMins >= 1 && workMins < 60 ? `${Math.round(workMins)} minutes` : formatMinutes(workMins)}${fromPlan ? sessionTimes(c, new Set(work.map((e) => e.problem))) : ""}, with ${parts}`)}
+      ${since || quiet.length ? html`<p class="today-quiet">${since ? emphasize(since.text, since.topics, marks(c)) : ""}${since && quiet.length ? ". " : ""}${quiet.join(". ")}</p>` : ""}
       ${setupPanel(setup, "main")}
       ${rest.length
         ? html`<div class="group"><div class="section-head"><h2>Also today</h2><span class="meta">${plural(rest.length, "problem")}, about ${formatMinutes(mins(rest))}</span></div>

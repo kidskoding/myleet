@@ -12,7 +12,7 @@ import {
   isoDay,
   PAINT_FROM,
   PAINT_ROWS,
-  presetOn,
+  pressedPresets,
   PRESETS,
   SESSION_LENGTHS,
   windowsByDay,
@@ -104,10 +104,17 @@ export function mountAvailability(el: HTMLElement, opts: AvailabilityOpts = {}):
     const ws = windowsFromCells(on);
     const byDay = windowsByDay(ws);
     const total = weeklyMinutes(ws);
-    const len = readPrefs().plan.sessionMinutes;
-    const n = Math.floor(total / (len + 10));
+    const p = readPrefs().plan;
+    const len = p.sessionMinutes;
+    const weekday = p.dailyMinutes ?? 60;
+    const weekend = p.weekendMinutes ?? weekday;
+    const used = weekday * 5 + weekend * 2;
+    const per = weekend === weekday ? `${fmtM(weekday)} a day` : `${fmtM(weekday)} on weekdays and ${fmtM(weekend)} on weekends`;
+    const fits = total >= used
+      ? `Your plan uses ${fmtM(used)} of that, the ${per} you said you have, in sessions of up to ${fmtM(len)}`
+      : `That's less than the ${fmtM(used)} a week your time per day asks for, so the plan fits what it can into these hours`;
     return html`<ul class="winlist" aria-label="Windows as a list">${DAY_SHORT.map((d, i) => html`<li><b>${d}</b><span>${byDay[i] || "No windows"}</span></li>`)}</ul>
-      <p class="fits" data-fits>${total ? html`${fmtM(total)} a week <span>fits about ${n} ${n === 1 ? "session" : "sessions"} at ${fmtM(len)} each</span>` : html`No windows yet. <span>Without any, the plan uses the hour you usually practice</span>`}</p>`;
+      <p class="fits" data-fits>${total ? html`You've marked ${fmtM(total)} a week. <span>${fits}</span>` : html`No hours marked yet. <span>Until you add some, the plan uses the hour you usually practice</span>`}</p>`;
   }
 
   function daysOff(): SafeHtml {
@@ -133,7 +140,7 @@ export function mountAvailability(el: HTMLElement, opts: AvailabilityOpts = {}):
         : ""}
       ${sections.includes("presets")
         ? html`<div class="av-sec">${head("Quick patterns")}<div class="presets" role="group" aria-label="Quick patterns">${PRESETS.map(
-            (pr) => html`<button type="button" class="chipbtn" data-preset="${pr.id}" aria-pressed="${presetOn(on, pr.windows) ? "true" : "false"}">${pr.label}</button>`,
+            (pr) => html`<button type="button" class="chipbtn" data-preset="${pr.id}" aria-pressed="${pressedPresets(on).has(pr.id) ? "true" : "false"}">${pr.label}</button>`,
           )}</div></div>`
         : ""}
       ${sections.includes("paint")
@@ -145,7 +152,7 @@ export function mountAvailability(el: HTMLElement, opts: AvailabilityOpts = {}):
       ${sections.includes("session")
         ? html`<div class="av-sec">${head("Each session")}<div class="seg" role="group" aria-label="Session length">${SESSION_LENGTHS.map(
             (m) => html`<button type="button" data-session="${m}" aria-pressed="${p.sessionMinutes === m ? "true" : "false"}">${fmtM(m)}</button>`,
-          )}</div><p class="help" style="margin-top:var(--space-2)">The longest single sitting. Longer days split into two</p></div>`
+          )}</div><p class="help" style="margin-top:var(--space-2)">This is your longest single sitting, so a longer day splits into two sessions</p></div>`
         : ""}
       ${sections.includes("daysoff") ? html`<div class="av-sec">${head("Days off")}${opts.headings === false ? "" : html`<p class="help">Nothing is planned on these days, and nothing piles up after them</p>`}<div data-off-host>${daysOff()}</div></div>` : ""}`,
     );
@@ -158,19 +165,15 @@ export function mountAvailability(el: HTMLElement, opts: AvailabilityOpts = {}):
       c.classList.toggle("on", lit);
       c.setAttribute("aria-selected", lit ? "true" : "false");
     }
-    for (const b of el.querySelectorAll<HTMLElement>("[data-preset]")) {
-      const pr = PRESETS.find((x) => x.id === b.dataset.preset);
-      if (pr) b.setAttribute("aria-pressed", presetOn(on, pr.windows) ? "true" : "false");
-    }
+    const pressed = pressedPresets(on);
+    for (const b of el.querySelectorAll<HTMLElement>("[data-preset]")) b.setAttribute("aria-pressed", pressed.has(b.dataset.preset ?? "") ? "true" : "false");
     syncSide();
   }
 
   /** The presets' pressed state and the windows list, which follow the cells. */
   function syncSide(): void {
-    for (const b of el.querySelectorAll<HTMLElement>("[data-preset]")) {
-      const pr = PRESETS.find((x) => x.id === b.dataset.preset);
-      if (pr) b.setAttribute("aria-pressed", presetOn(on, pr.windows) ? "true" : "false");
-    }
+    const pressed = pressedPresets(on);
+    for (const b of el.querySelectorAll<HTMLElement>("[data-preset]")) b.setAttribute("aria-pressed", pressed.has(b.dataset.preset ?? "") ? "true" : "false");
     const list = el.querySelector("[data-list-host]");
     if (list) render(list, listAndFits());
   }
@@ -450,7 +453,10 @@ export function mountAvailability(el: HTMLElement, opts: AvailabilityOpts = {}):
     if (preset) {
       const pr = PRESETS.find((x) => x.id === preset.dataset.preset);
       if (!pr) return;
-      const lit = !presetOn(on, pr.windows);
+      const pressed = pressedPresets(on);
+      const lit = !pressed.has(pr.id);
+      // Over a hand-painted grid no chip is pressed, so picking one starts from that pattern alone.
+      if (lit && !pressed.size) on = new Set();
       for (const k of cellsFromWindows(pr.windows)) setCell(k, lit);
       sync();
       save();

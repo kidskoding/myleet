@@ -1,2 +1,3 @@
 title = "Bitmask DP"
 note = "notes/07_bitmask_dp.md"
+gloss = "dynamic programming where an integer's bits stand for a subset"

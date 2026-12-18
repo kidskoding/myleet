@@ -1,2 +1,3 @@
 title = "BFS Levels"
 note = "notes/03_bfs.md"
+gloss = "walking a tree one level at a time"

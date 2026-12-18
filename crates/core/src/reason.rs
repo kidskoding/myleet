@@ -8,6 +8,8 @@ use crate::skills::{Cause, Level, Mark};
 pub struct Facts {
     /// The technique, mid-sentence ("sliding window").
     pub tech: String,
+    /// What the technique means in plain words, said on its first problem; empty when the name explains itself.
+    pub gloss: String,
     /// The last attempt on this problem: how it went and how many days ago.
     pub last: Option<(Mark, Option<Cause>, i64)>,
     /// Days until the next review after a clean pass now; `None` on the top rung.
@@ -91,7 +93,7 @@ fn last_clause(mark: Mark, cause: Option<Cause>, n: i64) -> String {
 /// What a clean pass now does for the problem, in mastery terms rather than review intervals.
 fn mastery_after(days_to_next: i64) -> &'static str {
     match days_to_next {
-        i64::MIN..=1 => "brings it back tomorrow",
+        i64::MIN..=1 => "brings it back tomorrow, which helps it stick",
         2..=3 => "starts to lock it in",
         4..=7 => "puts it one step from mastered",
         8..=14 => "means you've mastered it",
@@ -142,7 +144,11 @@ pub fn build(f: &Facts) -> String {
         format!("this is next up in {}", f.tech)
     };
 
-    let mut more: Vec<String> = f.habit.iter().cloned().collect();
+    let mut more: Vec<String> = Vec::new();
+    if f.first_in_tech && f.last.is_none() && !f.gloss.is_empty() {
+        more.push(format!("{} means {}", f.tech, f.gloss));
+    }
+    more.extend(f.habit.iter().cloned());
     let shows_up = |co: &str, n: usize| {
         let n = if n == 1 {
             "one".to_string()
@@ -254,6 +260,20 @@ mod tests {
     }
 
     #[test]
+    fn a_first_problem_says_what_an_unfamiliar_name_means() {
+        let f = Facts {
+            tech: "search on answer".into(),
+            gloss: "binary searching over the possible answers".into(),
+            first_in_tech: true,
+            ..base()
+        };
+        assert_eq!(
+            build(&f),
+            "This is your first search on answer problem. Search on answer means binary searching over the possible answers"
+        );
+    }
+
+    #[test]
     fn a_hint_names_what_a_clean_pass_does() {
         let f = Facts {
             last: Some((Mark::Hint, None, 6)),
@@ -276,7 +296,7 @@ mod tests {
         };
         assert_eq!(
             build(&f),
-            "You got close yesterday but missed an edge case, so a clean pass now brings it back tomorrow"
+            "You got close yesterday but missed an edge case, so a clean pass now brings it back tomorrow, which helps it stick"
         );
     }
 

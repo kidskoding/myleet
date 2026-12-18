@@ -276,7 +276,7 @@ export function topWeakSpot(skills: Skill[]): Skill | null {
 
 /** The line under the streak: the next milestone and how the rest day works. */
 export function streakNext(n: number, next: number | null | undefined, rests: string[]): string {
-  if (n === 0) return "No streak yet. Practice one problem today to start one. After that, one rest day a week won't break it";
+  if (n === 0) return "You don't have a streak going yet. Practice one problem today to start one, and after that one rest day a week won't break it";
   const rest = rests[0] ? `${weekdayOf(rests[0])} was your rest day` : "one rest day a week won't break it";
-  return `${next ? `Next milestone: ${next} days, ${next - n} to go. ` : ""}Any practice counts, and ${rest}`;
+  return `${next ? `Your next milestone is a ${next}-day streak, ${next - n === 1 ? "one more day" : `${next - n} more days`} away. ` : ""}Any practice counts, and ${rest}`;
 }

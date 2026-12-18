@@ -42,7 +42,7 @@ export function markCompanies(text: string, marks: Marks): SafeHtml {
  */
 export function emphasize(text: string, companies: string[] = [], marks: Marks = {}): SafeHtml {
   let s = esc(text);
-  s = s.replace(/\b(focusing on|time on|starting with) ([^,.!;]+)/, "$1 <strong>$2</strong>");
+  s = s.replace(/\b(focusing on|time on|starting with) ([^,.!;(]*[^,.!;(\s])/, "$1 <strong>$2</strong>");
   s = s.replace(/\b(\d+ (?:days?|reviews?))\b/g, "<strong>$1</strong>");
   return raw(boldTerms(s, companies, marks));
 }

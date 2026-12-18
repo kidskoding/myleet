@@ -1,2 +1,3 @@
 title = "Grid BFS"
 note = "notes/03_grid_bfs.md"
+gloss = "spreading through a grid one step at a time"

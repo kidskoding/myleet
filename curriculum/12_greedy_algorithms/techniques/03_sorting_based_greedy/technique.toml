@@ -1,2 +1,3 @@
 title = "Sorting-Based Greedy"
 note = "notes/01_greedy_fundamentals.md"
+gloss = "sorting first, then taking the best choice at each step"
