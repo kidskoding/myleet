@@ -149,7 +149,7 @@ describe("availability painter", () => {
 
 describe("mid-sentence titles", () => {
   it("lowercases title-case words and keeps acronyms", () => {
-    expect(["Merge And Split", "Grid DFS", "Top-K", "Kadane"].map(midSentence)).toEqual(["merge and split", "grid DFS", "top-K", "Kadane"]);
+    expect(["Merge And Split", "Grid DFS", "Top-K", "Kadane", "Window Max/Min"].map(midSentence)).toEqual(["merge and split", "grid DFS", "top-K", "Kadane", "window max/min"]);
   });
 });
 

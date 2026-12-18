@@ -121,7 +121,7 @@ function ArrayView(props: { s: Extract<Struct, { kind: "array" }> }) {
         <For each={props.s.pointers}>
           {(p, i) => (
             <span class={`stp-ptr hue-${hue(p.name)}`} classList={{ moved: p.changed }} style={{ "--at": p.at, "--lane": lanes()[i()] ?? 0 }}>
-              {p.name}
+              {p.label ?? p.name}
             </span>
           )}
         </For>
@@ -146,7 +146,7 @@ function ArrayView(props: { s: Extract<Struct, { kind: "array" }> }) {
         <Index each={props.s.cells}>{(_, i) => <span>{i}</span>}</Index>
       </div>
       <Show when={props.s.pointers.length}>
-        <p class="visually-hidden">{props.s.pointers.map((p) => `${p.name} at index ${p.at}`).join(", ")}</p>
+        <p class="visually-hidden">{props.s.pointers.map((p) => `${p.label ?? p.name} at index ${p.at}`).join(", ")}</p>
       </Show>
     </div>
   );

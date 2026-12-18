@@ -3,7 +3,7 @@
 import type { Module } from "./types";
 
 // Proper names in technique titles stay capitalised.
-const NAMES = new Set(["Kadane", "Dijkstra", "Kruskal", "Prim", "Kahn", "Tarjan", "Manacher", "Fenwick"]);
+const NAMES = new Set(["Kadane", "Dijkstra", "Kruskal", "Prim", "Kahn", "Tarjan", "Manacher", "Fenwick", "Python"]);
 
 const keep = (w: string): boolean => NAMES.has(w) || (/^[A-Z0-9]+$/.test(w) && (w.length > 1 || /[A-Z]/.test(w)));
 

@@ -49,8 +49,11 @@ const lede = parts.length
     </div>
 
     <div class="detail-grid">
-      <div class="techs" data-techs aria-busy="true">
-        {m.techniques.map(() => <div class="skel" style="height:48px"></div>)}
+      <div class="detail-main">
+        <div class="techs" data-techs aria-busy="true">
+          {m.techniques.map(() => <div class="skel" style="height:48px"></div>)}
+        </div>
+        <div class="pcheck-slot" data-check></div>
       </div>
       <aside class="side-notes">
         <section class="panel" aria-labelledby="nl">
