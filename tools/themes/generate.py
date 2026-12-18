@@ -75,19 +75,19 @@ solarized-light light solarized-dark
   cb4b16 cb4b16 d33682 268bd2 dc322f dc322f cb4b16 b58900 859900 2aa198 2aa198 268bd2 268bd2 6c71c4
   text=073642 subtext1=586e75 subtext0=657b83 base=fdf6e3 mantle=eee8d5 crust=e6dfca
 tokyo-night dark
-  c0caf5 ff9e64 bb9af7 7aa2f7 f7768e db4b4b ff9e64 e0af68 9ece6a 73daca 7dcfff 2ac3de 7aa2f7 9d7cd8
+  c0caf5 ff9e64 bb9af7 7aa2f7 f7768e db4b4b ff9e64 e0af68 9ece6a 1abc9c 7dcfff 2ac3de 7aa2f7 9d7cd8
   text=c0caf5 subtext1=a9b1d6 subtext0=9aa5ce overlay2=787c99 overlay1=737aa2 overlay0=565f89
-  surface2=414868 surface1=3b4261 surface0=292e42 base=1a1b26 mantle=16161e crust=121218
+  surface2=414868 surface1=3b4261 surface0=292e42 base=1a1b26 mantle=16161e crust=0c0e14
 tokyo-night-storm dark
-  c0caf5 ff9e64 bb9af7 7aa2f7 f7768e db4b4b ff9e64 e0af68 9ece6a 73daca 7dcfff 2ac3de 7aa2f7 9d7cd8
+  c0caf5 ff9e64 bb9af7 7aa2f7 f7768e db4b4b ff9e64 e0af68 9ece6a 1abc9c 7dcfff 2ac3de 7aa2f7 9d7cd8
   text=c0caf5 subtext1=a9b1d6 subtext0=9aa5ce overlay2=787c99 overlay1=737aa2 overlay0=565f89
-  surface2=414868 surface1=3b4261 surface0=2f344d base=24283b mantle=1f2335 crust=1b1e2d
+  surface2=414868 surface1=3b4261 surface0=292e42 base=24283b mantle=1f2335 crust=1b1e2d
 tokyo-night-moon dark
   c8d3f5 ff966c fca7ea 82aaff ff757f c53b53 ff966c ffc777 c3e88d 4fd6be 86e1fc 65bcff 82aaff c099ff
   text=c8d3f5 overlay2=828bb8 overlay1=737aa2 overlay0=636da6
   surface2=444a73 surface1=3b4261 surface0=2f334d base=222436 mantle=1e2030 crust=191a2a
 tokyo-night-day light tokyo-night
-  3760bf b15c00 9854f1 2e7de9 f52a65 c64343 b15c00 8c6c3e 587539 118c74 007197 006a83 2e7de9 7847bd
+  3760bf b15c00 9854f1 2e7de9 f52a65 c64343 b15c00 8c6c3e 587539 118c74 007197 188092 2e7de9 7847bd
   text=3760bf subtext1=4c5a96 overlay2=737ba3 overlay0=a8aecb surface0=c4c8da base=e1e2e7 mantle=d6d8df crust=d0d5e3
 dracula dark
   f8f8f2 ffb86c ff79c6 bd93f9 ff5555 ff6e6e ffb86c f1fa8c 50fa7b 8be9fd 8be9fd 8be9fd 6272a4 bd93f9
@@ -107,10 +107,10 @@ one-dark dark
   d7dae0 d19a66 c678dd 61afef e06c75 be5046 d19a66 e5c07b 98c379 56b6c2 56b6c2 61afef 61afef c678dd
   text=d7dae0 subtext1=abb2bf overlay0=5c6370 surface0=3e4451 base=282c34 mantle=21252b crust=181a1f
 one-light light one-dark
-  383a42 986801 a626a4 4078f2 e45649 ca1243 986801 c18401 50a14f 0184bc 0184bc 4078f2 4078f2 a626a4
+  383a42 b76b01 a626a4 4078f2 e45649 ca1243 b76b01 cb7701 50a14f 0184bc 0184bc 4078f2 4078f2 a626a4
   text=383a42 overlay0=a0a1a7 surface0=e5e5e6 base=fafafa mantle=f0f0f1 crust=eaeaeb
 rose-pine dark
-  ebbcba ebbcba ebbcba c4a7e7 eb6f92 eb6f92 f6c177 f6c177 9ccfd8 3e8fb0 9ccfd8 3e8fb0 9ccfd8 c4a7e7
+  ebbcba ebbcba ebbcba c4a7e7 eb6f92 eb6f92 f6c177 f6c177 9ccfd8 31748f 9ccfd8 31748f 9ccfd8 c4a7e7
   text=e0def4 subtext0=908caa overlay0=6e6a86 surface2=524f67 surface1=403d52 surface0=26233a
   base=1f1d2e crust=191724
 rose-pine-moon dark
@@ -119,7 +119,7 @@ rose-pine-moon dark
   base=2a273f crust=232136
 rose-pine-dawn light rose-pine
   d7827e d7827e d7827e 907aa9 b4637a b4637a ea9d34 ea9d34 56949f 286983 56949f 286983 56949f 907aa9
-  text=575279 subtext1=6e6a86 overlay0=9893a5 surface1=cecacd surface0=dfdad9
+  text=464261 subtext1=6e6a86 overlay0=9893a5 surface1=cecacd surface0=dfdad9
   base=fffaf3 mantle=faf4ed crust=f2e9e1
 kanagawa-wave dark
   c8c093 ffa066 d27e99 7e9cd8 e46876 c34043 ffa066 e6c384 98bb6c 7aa89f 7fb4ca 7fb4ca 7e9cd8 957fb8
@@ -170,7 +170,7 @@ everforest-light-hard light everforest-dark-hard
   surface2=bdc3af surface1=e8e5d5 surface0=edeada base=fffbef mantle=f8f5e4 crust=f2efdf
 everforest-light-soft light everforest-dark-soft
   5c6a72 f57d26 df69ba 3a94c5 f85552 f85552 f57d26 dfa000 8da101 35a77c 3a94c5 3a94c5 3a94c5 df69ba
-  text=5c6a72 subtext1=5c6a72 overlay2=829181 overlay1=939f91 overlay0=a6b0a0
+  text=5c6a72 subtext1=5c6a72 overlay1=939f91 overlay0=a6b0a0
   overlay2=6f7e6f surface2=bdc3af surface1=d8d3ba surface0=ddd8be base=f3ead3 mantle=eae4ca crust=e5dfc5
 github-dark dark
   ffdcd7 ffa198 f778ba 58a6ff ff7b72 f85149 ffa657 d29922 3fb950 39c5cf 79c0ff 56d4dd 58a6ff d2a8ff
@@ -185,7 +185,7 @@ github-light light github-dark
   text=1f2328 subtext1=424a53 subtext0=57606a overlay2=656d76 overlay1=6e7781 overlay0=8c959f
   surface2=afb8c1 surface1=d0d7de surface0=eaeef2 base=ffffff mantle=f6f8fa crust=eaeef2
 dracula-soft dark
-  f6f6f4 f7c67f f286c4 bf9eee ee6666 f28c8c f7c67f e7ee98 62e884 97e1f1 97e1f1 97e1f1 7b7f8b bf9eee
+  f6f6f4 ffb86c f286c4 bf9eee ee6666 f07d7d ffb86c e7ee98 62e884 97e1f1 97e1f1 97e1f1 7b7f8b bf9eee
   text=f6f6f4 overlay0=7b7f8b surface1=44475a base=282a36 mantle=21222c crust=191a21
 one-dark-darker dark
   d7dae0 d19a66 c678dd 61afef e06c75 be5046 d19a66 e5c07b 98c379 56b6c2 56b6c2 61afef 61afef c678dd
@@ -195,11 +195,11 @@ github-dark-high-contrast dark
   text=f0f3f6 subtext1=d9dee3 subtext0=c4ccd4 overlay2=9ea7b3 overlay1=8b949e overlay0=7a828e
   surface2=525964 surface1=272b33 surface0=151b23 base=0a0c10 mantle=05070a crust=010409
 github-dark-colorblind dark
-  ffdfb6 fdac54 f778ba 58a6ff ec8e2c d47616 ffa657 d29922 58a6ff 39c5cf 79c0ff 56d4dd 58a6ff d2a8ff
+  ffdfb6 fdac54 f778ba 58a6ff ec8e2c d47616 fdac54 d29922 58a6ff 39c5cf 79c0ff 56d4dd 58a6ff d2a8ff
   text=e6edf3 subtext1=c9d1d9 subtext0=b1bac4 overlay2=8b949e overlay1=6e7681 overlay0=484f58
   surface2=30363d surface1=21262d surface0=161b22 base=0d1117 mantle=090c10 crust=010409
 github-dark-tritanopia dark
-  ffdcd7 ffa198 f778ba 58a6ff ff7b72 f85149 ffa657 d29922 58a6ff 39c5cf 79c0ff 56d4dd 58a6ff d2a8ff
+  ffdcd7 ffa198 f778ba 58a6ff ff7b72 f85149 ffa198 d29922 58a6ff 39c5cf 79c0ff 56d4dd 58a6ff d2a8ff
   text=e6edf3 subtext1=c9d1d9 subtext0=b1bac4 overlay2=8b949e overlay1=6e7681 overlay0=484f58
   surface2=30363d surface1=21262d surface0=161b22 base=0d1117 mantle=090c10 crust=010409
 github-light-high-contrast light github-dark-high-contrast
@@ -207,11 +207,11 @@ github-light-high-contrast light github-dark-high-contrast
   text=0e1116 subtext1=1f2328 subtext0=343b43 overlay2=4b535d overlay1=66707b overlay0=88929d
   surface2=acb6c0 surface1=ced5dc surface0=e7ecf0 base=ffffff mantle=f6f8fa crust=e7ecf0
 github-light-colorblind light github-dark-colorblind
-  953800 bc4c00 bf3989 0969da bc4c00 953800 bc4c00 9a6700 0969da 1b7c83 0550ae 1b7c83 0969da 8250df
+  8a4600 b35900 bf3989 0969da b35900 8a4600 b35900 9a6700 0969da 1b7c83 0550ae 1b7c83 0969da 8250df
   text=1f2328 subtext1=424a53 subtext0=57606a overlay2=656d76 overlay1=6e7781 overlay0=8c959f
   surface2=afb8c1 surface1=d0d7de surface0=eaeef2 base=ffffff mantle=f6f8fa crust=eaeef2
 github-light-tritanopia light github-dark-tritanopia
-  a40e26 d1242f bf3989 0969da cf222e a40e26 bc4c00 9a6700 0969da 1b7c83 0550ae 1b7c83 0969da 8250df
+  a40e26 d1242f bf3989 0969da cf222e a40e26 cf222e 9a6700 0969da 1b7c83 0550ae 1b7c83 0969da 8250df
   text=1f2328 subtext1=424a53 subtext0=57606a overlay2=656d76 overlay1=6e7781 overlay0=8c959f
   surface2=afb8c1 surface1=d0d7de surface0=eaeef2 base=ffffff mantle=f6f8fa crust=eaeef2
 ayu-dark dark
@@ -225,7 +225,7 @@ ayu-mirage dark
 ayu-light light ayu-mirage
   e6ba7e ed9366 a37acc ffaa33 f07171 e65050 fa8d3e f2ae49 86b300 4cbf99 55b4d4 399ee6 399ee6 a37acc
   text=5c6166 subtext1=5c6166 subtext0=6b7075 overlay2=787b80 overlay1=8a9199 overlay0=adaeb1
-  surface2=cfd1d2 surface1=e1e2e3 surface0=eceff1 base=fcfcfc mantle=f3f4f5 crust=e7eaed
+  surface2=cfd1d2 surface1=e1e2e3 surface0=eceff1 base=f8f9fa mantle=f3f4f5 crust=e7eaed
 nightfox dark
   f6b079 d16983 d67ad2 719cd6 c94f6d d16983 f4a261 dbc074 81b29a 63cdcf 7ad5d6 86abdc 719cd6 9d79d6
   text=cdcecf subtext1=aeafb0 overlay2=738091 overlay0=71839b
@@ -283,7 +283,7 @@ flexoki-light light flexoki-dark
   text=100f0f subtext1=403e3c subtext0=575653 overlay2=6f6e69 overlay1=878580 overlay0=b7b5ac
   surface2=cecdc3 surface1=dad8ce surface0=e6e4d9 base=fffcf0 mantle=f2f0e5 crust=e6e4d9
 night-owl dark
-  ecc48d ff5874 c792ea 82aaff ef5350 ff5874 f78c6c ffcb8b addb67 7fdbca 7fdbca 21c7a8 82aaff c792ea
+  ecc48d ff5874 c792ea 82aaff ef5350 ff5874 f78c6c ffcb8b c5e478 7fdbca 7fdbca 21c7a8 82aaff c792ea
   text=d6deeb subtext1=c5cfdd overlay2=7e97ac overlay1=5f7e97 overlay0=4b6479
   surface2=1d3b53 surface1=0e293f surface0=0b2942 base=011627 crust=010e1a
 light-owl light night-owl
