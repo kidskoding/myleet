@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkEvent, checkQuestions, giveaway, hasCheck, patternTechniques, roundLine } from "./pattern-check";
+import { checkEvent, checkQuestions, giveaway, hasCheck, hasMixed, MIXED_QUESTIONS, mixedModules, mixedQuestions, patternTechniques, roundLine } from "./pattern-check";
 import { ROOT } from "./test-util";
 import type { TrainerApi } from "./trainer";
 import type { Catalog } from "./types";
@@ -67,7 +67,7 @@ describe("pattern checks", () => {
   });
 
   it("says how a round went", () => {
-    const a = (picked: string) => ({ problem: "p", answer: "A", picked });
+    const a = (picked: string) => ({ problem: "p", module: "m", answer: "A", picked });
     expect(roundLine([a("A"), a("A"), a("A")])).toBe("You spotted all 3 patterns");
     expect(roundLine([a("A"), a("B"), a("A")])).toBe("You spotted 2 of 3");
     expect(roundLine([a("B"), a("B"), a("B")])).toBe("You missed all 3 this time");
@@ -76,10 +76,60 @@ describe("pattern checks", () => {
   it("writes a right or missed line with the technique picked", () => {
     let seen: unknown = null;
     const t = { eventLine: (e: unknown) => ((seen = e), "line") } as unknown as TrainerApi;
-    const q = { problem: "two-sum", technique: "hashing", answer: "Hashing", options: ["Hashing", "Kadane", "Array Manipulation"] };
+    const q = { problem: "two-sum", module: "arrays_and_hashing", technique: "hashing", answer: "Hashing", options: ["Hashing", "Kadane", "Array Manipulation"] };
     expect(checkEvent(t, q, "Kadane", 5)).toBe("line");
     expect(seen).toEqual({ kind: "pattern_check", problem: "two-sum", attempt: "", mode: "practice", data: { result: "missed", picked: "Kadane" }, now: 5 });
     checkEvent(t, q, "Hashing");
     expect((seen as { data: { result: string } }).data.result).toBe("right");
+  });
+});
+
+describe("mixed pattern checks", () => {
+  const started = ["arrays_and_hashing", "two_pointers", "sliding_window", "binary_search"];
+
+  it("needs two modules, and leaves out bank and mixed practice modules", () => {
+    expect(hasMixed(catalog, ["arrays_and_hashing"])).toBe(false);
+    expect(hasMixed(catalog, ["arrays_and_hashing", "two_pointers"])).toBe(true);
+    expect(mixedModules(catalog, ["mixed_interview_practice", "two_pointers"]).map((m) => m.id)).toEqual(["two_pointers"]);
+    expect(mixedQuestions(catalog, { seed: 1, modules: ["heaps"] })).toEqual([]);
+  });
+
+  it("asks across the started modules, each answer among options from several modules", () => {
+    const qs = mixedQuestions(catalog, { seed: 3, modules: started });
+    expect(qs).toHaveLength(MIXED_QUESTIONS);
+    // Four modules for five questions: every module comes up before one repeats.
+    expect(new Set(qs.map((q) => q.module)).size).toBe(4);
+    expect(new Set(qs.map((q) => q.problem)).size).toBe(qs.length);
+    for (const q of qs) {
+      expect(started).toContain(q.module);
+      expect(q.options).toHaveLength(4);
+      expect(q.options).toContain(q.answer);
+      expect(q.where?.[q.options.indexOf(q.answer)]).toBe(q.module);
+      expect(new Set(q.where).size).toBeGreaterThan(1);
+      for (const [i, o] of q.options.entries()) {
+        const m = mod(q.where?.[i] ?? "");
+        expect(started).toContain(m?.id);
+        expect(m?.techniques.some((t) => t.title === o)).toBe(true);
+      }
+      const t = mod(q.module)?.techniques.find((x) => x.id === q.technique);
+      expect(t?.title).toBe(q.answer);
+      expect(t?.problems.map((i) => catalog.problems[i]?.id)).toContain(q.problem);
+    }
+    expect(mixedQuestions(catalog, { seed: 3, modules: started })).toEqual(qs);
+  });
+
+  it("never offers two options a learner can't tell apart", () => {
+    for (let seed = 0; seed < 40; seed++) {
+      for (const q of mixedQuestions(catalog, { seed, modules: ["linked_lists", "trees", "greedy_algorithms"] })) {
+        const keys = q.options.map((o) => o.toLowerCase().replace(/s$/, ""));
+        expect(new Set(keys).size).toBe(keys.length);
+      }
+    }
+  });
+
+  it("still fills four options with only two small modules started", () => {
+    const qs = mixedQuestions(catalog, { seed: 5, modules: ["two_pointers", "intervals"] });
+    expect(qs.length).toBeGreaterThan(0);
+    for (const q of qs) expect(q.options).toHaveLength(4);
   });
 });

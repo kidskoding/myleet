@@ -208,6 +208,14 @@
 .learn .pcheck .pc-list a:hover { text-decoration: underline; }
 .learn .pcheck .pc-list .pc-what { grid-column: 2; color: var(--ink-3); font-size: var(--text-sm); }
 .learn .pcheck .pc-list .pc-note { grid-column: 3; grid-row: 1 / span 2; color: var(--accent); font-size: var(--text-sm); font-weight: 600; }
+/* The mixed round on the Learn map. Until it starts it is one line and a button. */
+.learn .mixed-slot { margin-top: var(--space-6); }
+.learn .pcheck.mixed { scroll-margin-top: calc(var(--topbar-h) + var(--space-6)); }
+/* Idle, it is a flat row like Start here, not a second card under Up next. */
+.learn .pcheck.mixed.idle { padding: 0 0 var(--space-6); border-bottom: 1px solid var(--line); }
+.learn .pcheck.mixed.idle .pc-head { align-items: center; }
+.learn .pcheck .pc-start { flex: none; }
+.learn .pcheck .pc-where { display: block; margin-top: 1px; color: var(--ink-3); font-size: var(--text-xs); }
 /* A technique as a lesson: connected steps, the current one marked in the accent. */
 .learn .lpath { --node: 22px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); margin: var(--space-2) 0 var(--space-4) calc(-1 * var(--space-2)); padding: 0; list-style: none; }
 .learn .lp-step { position: relative; min-width: 0; }
@@ -242,6 +250,11 @@
 @media (max-width: 760px) {
   .learn .pcheck { padding: var(--space-5); }
   .learn .pcheck .pc-head { flex-direction: column; gap: var(--space-3); }
+  .learn .pcheck.mixed.idle { padding: 0 0 var(--space-5); }
+  .learn .pcheck.mixed.idle .pc-head { align-items: stretch; }
+  .learn .pcheck .pc-list li { grid-template-columns: 18px minmax(0, 1fr); }
+  .learn .pcheck .pc-list .pc-note { grid-column: 2; grid-row: auto; }
+  .learn .pcheck .pc-start { justify-content: center; }
   .learn .pcheck .pc-problem { padding: var(--space-4); }
   .learn .pcheck .pc-statement { max-height: none; overflow: visible; }
   .learn .pcheck .pc-actions .btn { flex: 1 1 auto; justify-content: center; }
