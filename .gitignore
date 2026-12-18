@@ -54,3 +54,7 @@ devenv.local.nix
 
 # per-user Claude Code settings
 .claude/settings.local.json
+
+# Astro/Vite output from running astro at the repo root (web/ has its own ignores)
+/.astro/
+/node_modules/
