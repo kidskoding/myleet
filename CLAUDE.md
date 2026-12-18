@@ -43,7 +43,7 @@ myleet/
 │                            Solid only when that screen is next worked on, with the full design pass (see Designing UI).
 │                            `bun run dev` re-exports on content edits and proxies /api/statement to production.
 │                            `just dev` serves the built site and the Worker API on localhost:8787 with a local D1,
-│                            signed in as the demo learner (tools/demo/seed.py, reset each run; localhost and PR previews only).
+│                            signed in as the demo learner (tools/demo/seed.py, reset each run; localhost and Previews only).
 │                            Personal copy lives in lib/coach.ts (Today), lib/plan-copy.ts (Plan), lib/sheet-note.ts
 │                            (result sheet) and crates/core/src/reason.rs ("Why this one"); guest vs account rules in lib/access.ts
 ├── worker/                  workers-rs backend on Cloudflare (D1, KV): auth, sync, statements, interview reports,
@@ -64,8 +64,8 @@ myleet/
 ├── playlists/               company sets as TOML; the NNN_ prefix is display order, the slug after it is permanent
 ├── mock-interviews/
 ├── tools/evidence/          collects candidate-reported problems from public posts (see its README)
-├── tools/demo/              seed.py: the demo learner `just dev` and PR previews sign in as (or ?as=new, a fresh one)
-├── tools/preview/           wrangler_config.py: the config of a PR's own preview Worker at pr-<n>.myleet.dev, on the myleet-preview database
+├── tools/demo/              seed.py: the demo learner `just dev` and Previews sign in as (or ?as=new, a fresh one)
+├── tools/deploy.sh          what Workers Builds runs: production on master, a Preview (on the myleet-preview database) on other branches
 ├── tools/playlists/         audit.py lists sets whose focus names topics they lack; rebuild.py <slug> refits a set to its focus
 └── tools/migrate/           one-time migration from the old multi-problem files
 ```
