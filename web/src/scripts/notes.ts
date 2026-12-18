@@ -454,6 +454,66 @@ function openTry(block: HTMLElement): void {
   ta.focus();
 }
 
+// Step through: the viewer stands in for the block's code until it's closed. One open at a time.
+let closeStep: (() => void) | null = null;
+
+async function openStep(block: HTMLElement, btn: HTMLButtonElement): Promise<void> {
+  const wasOpen = block.classList.contains("is-stepping");
+  closeStep?.();
+  if (wasOpen) return;
+  const pre = $("pre", block);
+  if (!pre) return;
+  const code = pre.textContent ?? "";
+  const lines = ($("code", pre)?.innerHTML ?? "").split("\n");
+  // Later examples build on earlier ones in the same note, so those run first.
+  const blocks = $$(".codeblock[data-lang='python']");
+  const before = blocks.slice(0, blocks.indexOf(block)).map((b) => $("pre", b)?.textContent ?? "");
+  const slot = document.createElement("div");
+  slot.className = "step-slot";
+  pre.hidden = true;
+  pre.after(slot);
+  block.classList.add("is-stepping");
+  bleed(block);
+  btn.setAttribute("aria-expanded", "true");
+  btn.textContent = "Close";
+  const label = $(".code-tools span", block);
+  const was = label?.textContent ?? "";
+  if (label) label.textContent = "Stepping through";
+  const { mountStepThrough } = await import("../components/viz/StepThrough");
+  const unmount = mountStepThrough(
+    slot,
+    { code, before, lines },
+    {
+      record: async (src) => (await import("../lib/runner")).getRunner().trace({ code: src.code, before: src.before ?? [] }),
+      onClose: () => {
+        closeStep?.();
+        btn.focus();
+      },
+    },
+  );
+  closeStep = () => {
+    unmount();
+    slot.replaceWith();
+    pre.hidden = false;
+    block.classList.toggle("is-stepping", false);
+    block.style.setProperty("--bleed", "0px");
+    btn.setAttribute("aria-expanded", "false");
+    btn.textContent = "Step through";
+    if (label) label.textContent = was;
+    closeStep = null;
+    renderMargin();
+  };
+  $<HTMLElement>(".stp", slot)?.focus({ preventScroll: true });
+  renderMargin();
+}
+
+/** On wide screens the open viewer takes the margin column too, so code and state sit side by side. */
+function bleed(block: HTMLElement): void {
+  const margin = $("[data-margin]");
+  const room = margin && marginVisible() ? margin.getBoundingClientRect().right - block.getBoundingClientRect().right : 0;
+  block.style.setProperty("--bleed", `${Math.max(0, Math.floor(room))}px`);
+}
+
 const TRY_TEST = "import importlib\n\n\ndef test_runs_as_written():\n    import solution\n\n    importlib.reload(solution)\n";
 
 async function runTry(): Promise<void> {
@@ -478,6 +538,7 @@ async function runTry(): Promise<void> {
 }
 
 function load(): void {
+  closeStep = null;
   if (!page()) return;
   openedAt = Date.now();
   composing = null;
@@ -586,7 +647,8 @@ document.addEventListener("click", (e) => {
       b.textContent = "Copied";
       setTimeout(() => (b.textContent = "Copy"), 1500);
     });
-  } else if (t.closest("[data-try]")) openTry(t.closest<HTMLElement>(".codeblock") as HTMLElement);
+  } else if (t.closest("[data-step]")) void openStep(t.closest<HTMLElement>(".codeblock") as HTMLElement, t.closest<HTMLButtonElement>("[data-step]") as HTMLButtonElement);
+  else if (t.closest("[data-try]")) openTry(t.closest<HTMLElement>(".codeblock") as HTMLElement);
   else if (t.closest("[data-try-run]")) void runTry();
   else if (t.closest("[data-try-close]")) closeDialog($<HTMLDialogElement>("[data-try-dlg]"));
   else if (!t.closest("[data-pop]")) {

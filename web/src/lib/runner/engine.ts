@@ -2,9 +2,10 @@
 import type { PyodideAPI } from "pyodide";
 import BRIDGE from "./bridge.py?raw";
 import SPEED from "./speed.py?raw";
+import TRACE from "./trace.py?raw";
 import type { SpeedRaw } from "./speed";
 import type { Target } from "./targets/target";
-import type { Completion, Position, RunResult, Signature, TestResult } from "./types";
+import type { Completion, Position, RunResult, Signature, TestResult, Trace } from "./types";
 
 export const LIB_DIR = "/lib";
 const RUN_DIR = "/run";
@@ -133,6 +134,7 @@ export async function bootPython(py: PyodideAPI, lib: Record<string, string>): P
   py.FS.mkdirTree(LIB_DIR);
   py.FS.writeFile(`${LIB_DIR}/_myleet_bridge.py`, BRIDGE);
   py.FS.writeFile(`${LIB_DIR}/_myleet_speed.py`, SPEED);
+  py.FS.writeFile(`${LIB_DIR}/_myleet_trace.py`, TRACE);
   for (const [name, src] of Object.entries(lib)) {
     if (!/^[\w.-]+\.py$/.test(name)) throw new Error(`bad lib file name: ${name}`);
     py.FS.writeFile(`${LIB_DIR}/${name}`, src);
@@ -246,6 +248,19 @@ export function speedCheck(py: PyodideAPI, test: string, code: string, foreign?:
     bridge.destroy();
   }
   return JSON.parse(call(py, "_myleet_speed_run", test, foreign ? SHIM : code)) as SpeedRaw;
+}
+
+/**
+ * Records `code` one line at a time (`trace.py`). The blocks in `before` run first, untraced,
+ * the way a note's later examples build on its earlier ones. The caller owns the clock.
+ */
+export function traceBlock(py: PyodideAPI, code: string, before: string[] = []): Trace {
+  const mod = py.pyimport("_myleet_trace") as unknown as { trace_block(code: string, before: string): string; destroy(): void };
+  try {
+    return JSON.parse(mod.trace_block(code, JSON.stringify(before))) as Trace;
+  } finally {
+    mod.destroy();
+  }
 }
 
 const jediLoaded = new WeakMap<PyodideAPI, Promise<unknown>>();

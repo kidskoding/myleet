@@ -1,7 +1,7 @@
 import type { Replies, Request, Response } from "./protocol";
 import { LANGS } from "../langs";
 import { speedSpec, speedVerdict, type SpeedVerdict } from "./speed";
-import type { BuildProgress, Completion, LoadProgress, Position, RunInput, RunResult, Signature } from "./types";
+import type { BuildProgress, Completion, LoadProgress, Position, RunInput, RunResult, Signature, Trace, TraceInput } from "./types";
 
 export * from "./types";
 export { speedSpec, speedVerdict, type SpeedRaw, type SpeedVerdict } from "./speed";
@@ -151,6 +151,28 @@ export class TestRunner {
     if (!raw || raw.error || !raw.spec) return null;
     if (input.foreign && !(raw.spec.growth >= 1)) return null;
     return speedVerdict(raw);
+  }
+
+  /**
+   * Records a run line by line for the step-through viewer. Null when it runs out of time,
+   * which restarts Python like a timed-out test run.
+   */
+  async trace(input: TraceInput): Promise<Trace | null> {
+    await this.load();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timedOut = new Promise<"timeout">((res) => (timer = setTimeout(() => res("timeout"), this.timeoutMs)));
+    let result: Trace | "timeout";
+    try {
+      result = await Promise.race([this.send({ type: "trace", input }), timedOut]);
+    } finally {
+      clearTimeout(timer);
+    }
+    if (result === "timeout") {
+      this.restart();
+      void this.load();
+      return null;
+    }
+    return result;
   }
 
   async complete(pos: Position): Promise<Completion[]> {
