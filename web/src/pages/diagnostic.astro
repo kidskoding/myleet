@@ -67,6 +67,10 @@ import "../components/flow.css";
   .flow .topics .mod-chip { grid-row: 1 / span 2; align-self: start; margin-top: 2px; }
   .flow .topics .name { font-weight: 600; }
   .flow .topics .src { grid-column: 2; font-size: var(--text-sm); color: var(--ink-3); }
+  .flow .topics .read { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-top: var(--space-1); color: var(--accent); font-size: var(--text-sm); font-weight: 600; text-decoration: none; }
+  .flow .topics .read:hover, .flow .topics .read:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+  @media (pointer: coarse) { .flow .topics .read { min-height: 44px; margin-top: 0; } }
+  .flow .topics .read .icon { width: 16px; height: 16px; flex: none; }
   .flow .topics .tag { grid-row: 1 / span 2; grid-column: 3; }
   .flow .start-at { padding-top: var(--space-2); }
   .flow .start-at h2 { font-size: var(--text-md); }

@@ -33,7 +33,8 @@ import { daysUntil, planWeeks } from "../lib/plan";
 import { companySlug } from "../lib/catalog";
 import { planSettings, readPrefs } from "../lib/prefs";
 import { appendEvent, readEvents } from "../lib/progress";
-import { moduleHref, problemHref, ROUTES } from "../lib/routes";
+import { moduleHref, noteHref, problemHref, ROUTES } from "../lib/routes";
+import { midSentence } from "../lib/schedule";
 import { loadTrainer, type TrainerApi } from "../lib/trainer";
 import type { Level } from "../lib/types";
 import { diff, kbd, modChip, plural, tag } from "../lib/ui/bits";
@@ -259,7 +260,11 @@ function resultsView(t: TrainerApi, events: string): SafeHtml {
         const f = fmap[it.problem];
         const how = f ? findingText(f, label(it.topic)) : ({ skipped: `you chose "I don't know this yet"`, failed: "missed", hinted: "right, but slow or with help", spotted: "spotted the pattern right away", clean: "" }[it.outcome] ?? "");
         const mi = c.catalog.modules.findIndex((m) => m.id === topicOf(it.topic)?.module);
-        return html`<li class="rise" style="--i:${i}">${mi >= 0 ? modChip(mi) : html`<span></span>`}<span class="name">${label(it.topic)}</span><span class="src">${title(it.problem)}${how ? (f ? `. ${how}` : `, ${how}`) : ""}</span>${placementTag(it.level)}</li>`;
+        // A topic to work on links straight to the note that teaches it.
+        const meta = cat?.byId.get(it.problem);
+        const tech = meta ? c.catalog.modules[meta.module]?.techniques[meta.technique] : undefined;
+        const read = (it.level === "shaky" || it.level === "start here") && tech?.note ? html`<a class="read" href="${noteHref(tech.note)}">${icon("book-open")}Read the ${midSentence(tech.title)} note</a>` : "";
+        return html`<li class="rise" style="--i:${i}">${mi >= 0 ? modChip(mi) : html`<span></span>`}<span class="name">${label(it.topic)}</span><span class="src">${title(it.problem)}${how ? (f ? `. ${how}` : `, ${how}`) : ""}</span>${read}${placementTag(it.level)}</li>`;
       })}</ul>
     </section>
     <section class="dres-sec start-at" aria-labelledby="dr-week">

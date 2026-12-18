@@ -5,6 +5,7 @@ import { allAnnotations } from "../lib/annotations";
 import { attempts as toAttempts, finishOf, parseEvents, type Attempt } from "../lib/attempts";
 import { loadCatalog, type LoadedCatalog } from "../lib/catalog";
 import { sentenceCase } from "../lib/display";
+import { missLink } from "../lib/learn-links";
 import { midSentence } from "../lib/schedule";
 import { planSettings, readPrefs, updatePrefs } from "../lib/prefs";
 import { apiTransport, clearEvents, exportEvents, readEvents } from "../lib/progress";
@@ -235,6 +236,8 @@ interface WeakRow {
   attempts: number;
   missed: number;
   drill: string | null;
+  /** The technique's note, for a link back to the reading. */
+  note: string | null;
 }
 
 function weakRows(c: Ctx): WeakRow[] {
@@ -245,7 +248,7 @@ function weakRows(c: Ctx): WeakRow[] {
     const tried = ids.filter((id) => c.states[id]?.attempts).sort((a, b) => (c.states[a]?.rung ?? 0) - (c.states[b]?.rung ?? 0) || (c.states[b]?.last_ms ?? 0) - (c.states[a]?.last_ms ?? 0));
     // shortcut: fails and hints can overlap on one attempt; capped at the attempt count.
     const missed = Math.min(w.attempts, Math.round((w.fail_rate + w.hint_rate) * w.attempts));
-    return { title: sentenceCase(w.technique_title), module: sentenceCase(w.module_title), attempts: w.attempts, missed, drill: tried[0] ?? ids[0] ?? null };
+    return { title: sentenceCase(w.technique_title), module: sentenceCase(w.module_title), attempts: w.attempts, missed, drill: tried[0] ?? ids[0] ?? null, note: tech?.note ?? null };
   });
 }
 
@@ -253,7 +256,7 @@ function weakSection(c: Ctx): SafeHtml {
   const rows = weakRows(c);
   const body = rows.length
     ? html`<p class="weak-lede">Where your attempts most often end with a hint, a peek, overtime or a give-up</p>
-      <ol>${rows.map((r) => html`<li><a href="${r.drill ? problemHref(r.drill, "drill") : ROUTES.learn}"><strong>${r.title}</strong><span>${r.module}, ${plural(r.attempts, "attempt")}</span><span class="rate">${r.missed} of ${r.attempts} missed</span></a></li>`)}</ol>
+      <ol>${rows.map((r) => html`<li><a class="weak-row" href="${r.drill ? problemHref(r.drill, "drill") : ROUTES.learn}"><strong>${r.title}</strong><span>${r.module}, ${plural(r.attempts, "attempt")}</span><span class="rate">${r.missed} of ${r.attempts} missed</span></a>${r.note ? html`<a class="weak-read" href="${noteHref(r.note)}">${icon("book-open")}Re-read the ${midSentence(r.title)} note</a>` : ""}</li>`)}</ol>
       ${rows[0]?.drill ? html`<a class="btn btn-secondary" href="${problemHref(rows[0].drill, "drill")}">${rows.length === 1 ? `Drill ${rows[0].title}` : `Drill these ${rows.length}, one problem each`}</a>` : ""}`
     : html`<p class="weak-lede">Nothing stands out yet. A technique shows here after 3 attempts with hints, peeks, overtime or give-ups</p>`;
   return html`<section aria-labelledby="wk"><div class="section-head"><h2 id="wk">Weakest techniques</h2></div><div class="panel weak">${body}</div></section>`;
@@ -312,6 +315,9 @@ function skillsSection(c: Ctx, skills: Skill[] | null): SafeHtml {
   const act = spot?.actions[0];
   const actHref = act?.problem ? problemHref(act.problem, act.kind === "timed_rep" || act.kind === "edge_case_redo" ? "drill" : undefined) : act?.note ? noteHref(act.note) : null;
   const ev = spot?.evidence ?? {};
+  // The reading for what the misses came down to, unless the next step is already reading.
+  const spotTech = spot ? c.cat.catalog.modules.find((m) => m.id === spot.module)?.techniques.find((t) => t.id === spot.technique) : undefined;
+  const spotRead = spot && act?.kind !== "read_note" ? missLink(spot.cause, spotTech?.note ? { path: spotTech.note, technique: spot.technique_title } : null) : null;
   return html`<section class="sec" aria-labelledby="sk">
     <div class="section-head"><h2 id="sk">Skills</h2><span class="links"><a class="link text-small" href="/plan">Your plan</a><a class="link text-small" href="/progress/skills">All skills</a></span></div>
     <div class="skills">
@@ -320,7 +326,7 @@ function skillsSection(c: Ctx, skills: Skill[] | null): SafeHtml {
           <h3>${sentenceCase(spot.technique_title)}</h3>
           <p>${ev["clean"] ?? 0} of your ${plural(ev["attempts"] ?? 0, "attempt")} here were clean${spot.cause ? html`, and most misses came down to <strong>${MISS_REASON[spot.cause]}</strong>` : ""}</p>
           ${act && act.kind !== "read_note" ? html`<p class="spot-act">${act.reason}</p>` : ""}
-          ${actHref ? html`<a class="btn btn-secondary btn-sm" href="${actHref}">${act?.kind === "read_note" ? "Read the note" : "Do the next step"}</a>` : ""}`
+          ${actHref || spotRead ? html`<div class="spot-acts">${actHref ? html`<a class="btn btn-secondary btn-sm" href="${actHref}">${act?.kind === "read_note" ? "Read the note" : "Do the next step"}</a>` : ""}${spotRead ? html`<a class="spot-read" href="${spotRead.href}">${icon("book-open")}${spotRead.text}</a>` : ""}</div>` : ""}`
         : html`<h3>No weak spots</h3><p>A technique becomes a weak spot after at least 4 attempts that mostly didn't pass cleanly</p>`}
       </div>
       <div class="panel lvls">
