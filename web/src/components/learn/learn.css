@@ -208,8 +208,30 @@
 .learn .pcheck .pc-list a:hover { text-decoration: underline; }
 .learn .pcheck .pc-list .pc-what { grid-column: 2; color: var(--ink-3); font-size: var(--text-sm); }
 .learn .pcheck .pc-list .pc-note { grid-column: 3; grid-row: 1 / span 2; color: var(--accent); font-size: var(--text-sm); font-weight: 600; }
-.learn .tech-head .tech-miss { display: flex; align-items: start; gap: 6px; margin-top: 4px; color: var(--ink-2); font-size: var(--text-sm); text-wrap: pretty; }
-.learn .tech-head .tech-miss .icon { width: 15px; height: 15px; flex: none; margin-top: 2px; color: var(--fail); }
+/* A technique as a lesson: connected steps, the current one marked in the accent. */
+.learn .lpath { --node: 22px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); margin: var(--space-2) 0 var(--space-4) calc(-1 * var(--space-2)); padding: 0; list-style: none; }
+.learn .lp-step { position: relative; min-width: 0; }
+.learn .lp-step:not(:last-child)::after { content: ""; position: absolute; top: calc(var(--space-2) + var(--node) / 2 - 1px); left: calc(var(--space-2) + var(--node) + var(--space-2)); right: calc(-1 * var(--space-2)); height: 2px; border-radius: 1px; background: var(--line); }
+.learn .lp-step.is-done:not(:last-child)::after { background: var(--pass); opacity: 0.55; }
+.learn .lp-step a { display: grid; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-sm); color: var(--ink); text-decoration: none; transition: background-color var(--dur-hover) var(--ease-out); }
+.learn .lp-step a:hover { background: var(--hover-wash); }
+.learn .lp-node { position: relative; z-index: 1; display: grid; place-items: center; width: var(--node); height: var(--node); border-radius: 50%; border: 1.5px solid var(--ink-3); background: var(--surface); color: var(--ink-3); }
+.learn .lp-node .icon { width: 13px; height: 13px; stroke-width: 2.5; }
+.learn .lp-step.is-done .lp-node { border-color: var(--pass); background: var(--pass-soft); color: var(--pass); }
+/* Current is carried by the ring and the dot, not the accent alone: the accent can be red or green. */
+.learn .lp-step.is-current .lp-node { border: 2px solid var(--ink); box-shadow: 0 0 0 4px var(--hover-wash); }
+.learn .lp-step.is-current:not(.is-missed) .lp-node::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.learn .lp-step.is-missed .lp-node { border-color: var(--fail); color: var(--fail); }
+.learn .lp-step.is-missed.is-current .lp-node { box-shadow: 0 0 0 4px var(--fail-soft); }
+.learn .lp-guest { margin: calc(-1 * var(--space-2)) 0 var(--space-4); font-size: var(--text-xs); color: var(--ink-3); }
+.learn .lp-txt { display: grid; gap: 2px; min-width: 0; }
+.learn .lp-label { font-size: var(--text-sm); font-weight: 550; color: var(--ink-2); }
+.learn .lp-step.is-current .lp-label { font-weight: 650; color: var(--ink); }
+.learn .lp-detail { font-size: var(--text-xs); color: var(--ink-3); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: break-word; }
+.learn .lp-step.is-current .lp-detail { color: var(--ink-2); }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduce"]) .learn .lp-node { transition: border-color var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
+}
 @keyframes pc-in { from { opacity: 0; transform: translateY(4px); } }
 @media (prefers-reduced-motion: reduce) { .learn .pcheck .pc-result { animation: none; } .learn .pcheck .pc-steps li { transition: none; } }
 @media (pointer: coarse) { .learn .pcheck .pc-key { display: none; } }
@@ -259,6 +281,11 @@
   .learn .mod-body { padding: var(--space-2) 0 var(--space-6); }
   .learn .tech-head, .learn .tech-collapsed { grid-template-columns: 1fr; gap: var(--space-2); }
   .learn .mini, .learn .tech-collapsed .k { text-align: left; }
+  /* On a phone the path runs down the page, the line joining the nodes on the left. */
+  .learn .lpath { grid-auto-flow: row; gap: 0; }
+  .learn .lp-step a { grid-template-columns: var(--node) minmax(0, 1fr); align-items: start; column-gap: var(--space-3); }
+  .learn .lp-step:not(:last-child)::after { top: calc(var(--space-2) + var(--node) + 2px); bottom: calc(-1 * var(--space-2) + 2px); left: calc(var(--space-2) + var(--node) / 2 - 1px); right: auto; width: 2px; height: auto; }
+  .learn .lp-detail { -webkit-line-clamp: 1; }
   .learn .stat-line { gap: var(--space-5); }
 }
 @media (prefers-reduced-motion: no-preference) {
