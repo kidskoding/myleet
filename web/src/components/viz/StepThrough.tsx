@@ -604,8 +604,9 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
     setSrc({ code, lines: highlightLines(code), ...(props.src.before ? { before: props.src.before } : {}) });
     // On a phone the open form and the keyboard leave little room for the run, so both go away.
     if (matchMedia("(pointer: coarse)").matches) {
-      argsInput?.blur();
       setTrying(false);
+      // Focus stays in the viewer, so the arrow keys and Escape still reach it inside a dialog.
+      root.focus({ preventScroll: true });
     }
     void load();
   };

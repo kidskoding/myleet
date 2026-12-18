@@ -36,6 +36,63 @@ function children(n: SyntaxNode): SyntaxNode[] {
   return out;
 }
 
+/** True for the `a` of a keyword argument `f(a=1)`: a parameter name, not a variable. */
+function isKeyword(n: { name: string; node: SyntaxNode }): boolean {
+  return n.name === "VariableName" && n.node.parent?.name === "ArgList" && n.node.nextSibling?.name === "AssignOp";
+}
+
+/** Names a statement reads that it doesn't bind itself and `known` doesn't define. */
+function freeIn(code: string, n: SyntaxNode, known: Set<string>): string[] {
+  const reads = new Set<string>();
+  const binds = new Set<string>();
+  const walk = (c: SyntaxNode) => {
+    const kids = children(c);
+    const forAt = kids.findIndex((k) => k.name === "for");
+    if (forAt >= 0) {
+      for (const k of kids.slice(forAt + 1, kids.findIndex((x, i) => i > forAt && x.name === "in"))) {
+        if (k.name === "VariableName") binds.add(text(code, k));
+        if (k.name === "TupleExpression") for (const x of children(k)) if (x.name === "VariableName") binds.add(text(code, x));
+      }
+    }
+    if (c.name === "AssignStatement") for (const t of targets(code, c)) binds.add(t);
+    if (c.name === "LambdaExpression") for (const p of children(c.getChild("ParamList") ?? c)) if (p.name === "VariableName") binds.add(text(code, p));
+    if (c.name === "VariableName" && !isKeyword({ name: c.name, node: c })) reads.add(text(code, c));
+    for (const k of kids) walk(k);
+  };
+  walk(n);
+  return [...reads].filter((r) => !binds.has(r) && !known.has(r) && !BUILTINS.has(r) && !["True", "False", "None"].includes(r));
+}
+
+/** The variable at the root of `a.b[c]`, or null when it isn't one. */
+function ownerOf(m: SyntaxNode): SyntaxNode | null {
+  return m.name === "MemberExpression" && m.firstChild ? ownerOf(m.firstChild) : m.name === "VariableName" ? m : null;
+}
+
+/**
+ * Variables `n` changes in place or reassigns: `nums.append(3)`, `graph[u] = []`, `total += 1`.
+ * Reading `root.left` changes nothing.
+ */
+function changedIn(code: string, n: SyntaxNode): Set<string> {
+  const out = new Set<string>();
+  const walk = (c: SyntaxNode) => {
+    if (c.name === "FunctionDefinition" || c.name === "LambdaExpression") return;
+    if (c.name === "CallExpression" && c.firstChild?.name === "MemberExpression") {
+      const o = ownerOf(c.firstChild);
+      if (o) out.add(text(code, o));
+    }
+    if (c.name === "AssignStatement") {
+      for (const k of children(c)) {
+        if (k.name === "AssignOp" || k.name === "UpdateOp") break;
+        const o = ownerOf(k);
+        if (o) out.add(text(code, o));
+      }
+    }
+    for (const k of children(c)) walk(k);
+  };
+  walk(n);
+  return out;
+}
+
 function funcOf(n: SyntaxNode): SyntaxNode | null {
   if (n.name === "FunctionDefinition") return n;
   if (n.name === "DecoratedStatement") return n.getChild("FunctionDefinition");
@@ -108,7 +165,7 @@ function readByDefs(code: string, n: SyntaxNode, top: SyntaxNode[], fns: Map<str
 
 /** True when the function assigns one of `names` itself, so its reads are of a local. */
 function assignsLocally(code: string, def: SyntaxNode, names: string[]): boolean {
-  let local = false;
+  let local = paramsOf(code, def).some((p) => names.includes(p));
   const walk = (c: SyntaxNode) => {
     if (local || c.name === "FunctionDefinition" && c !== def) return;
     if (c.name === "AssignStatement" && targets(code, c).some((t) => names.includes(t))) local = true;
@@ -145,7 +202,7 @@ function freeNames(args: string, known: Set<string>): string[] {
   tree.iterate({
     enter: (c) => {
       if (c.name === "LambdaExpression" || c.name === "ArrayComprehensionExpression" || c.name === "DictionaryComprehensionExpression" || c.name === "SetComprehensionExpression" || c.name === "ComprehensionExpression") return false;
-      if (c.name !== "VariableName") return undefined;
+      if (c.name !== "VariableName" || isKeyword(c)) return undefined;
       const name = `_(${args})`.slice(c.from, c.to);
       if (name !== "_" && !known.has(name) && !BUILTINS.has(name) && !["True", "False", "None"].includes(name)) out.add(name);
       return undefined;
@@ -165,7 +222,7 @@ function inline(args: string, values: Map<string, string>): string | null {
     const spots: { from: number; to: number; v: string }[] = [];
     parser.parse(src).iterate({
       enter: (c) => {
-        if (c.name !== "VariableName") return;
+        if (c.name !== "VariableName" || isKeyword(c)) return;
         const parent = c.node.parent?.name;
         if (parent === "MemberExpression" && c.node.prevSibling?.name === ".") return;
         const v = values.get(src.slice(c.from, c.to));
@@ -230,6 +287,30 @@ export function ownPlan(code: string, opts: PlanOptions = {}): OwnPlan | null {
     }
   }
 
+  // A kept variable keeps what builds it: the names its value reads, and the top-level statements
+  // that fill it in, such as a loop that adds a graph's edges. Statements that call the example's
+  // functions are the example itself, so they stay out.
+  const fnNames = new Set(fnDefs.keys());
+  const vars = () => new Set(keep.filter((n) => n.name === "AssignStatement").flatMap((n) => targets(code, n)).filter((t) => !CONST.test(t)));
+  for (let grew = !opts.whole; grew; ) {
+    grew = false;
+    const free = new Set(keep.filter((n) => !funcOf(n) && n.name !== "ClassDefinition" && n.name !== "DecoratedStatement").flatMap((n) => freeIn(code, n, known)));
+    const kept = vars();
+    for (const n of top) {
+      if (keep.includes(n) || funcOf(n) || n.name === "Comment" || callsIn(code, n, fnNames).length) continue;
+      const builds = n.name === "AssignStatement" && targets(code, n).some((t) => free.has(t));
+      const fills = [...changedIn(code, n)].some((x) => kept.has(x)) && !(n.name === "AssignStatement" && targets(code, n).some((t) => kept.has(t)));
+      if (builds || fills) {
+        keep.push(n);
+        for (const d of defined(code, n)) known.add(d);
+        grew = true;
+      }
+    }
+  }
+  keep.sort((a, b) => a.from - b.from);
+  // A kept statement that still reads an undefined name would fail every run.
+  if (!opts.whole && keep.some((n) => !funcOf(n) && n.name !== "ClassDefinition" && n.name !== "DecoratedStatement" && freeIn(code, n, known).length)) return null;
+
   // Walk the example's other statements in order: what each assigns, and what each call passes.
   const values = new Map<string, string>();
   const found = new Map<string, string[]>();
@@ -255,6 +336,8 @@ export function ownPlan(code: string, opts: PlanOptions = {}): OwnPlan | null {
       const list = found.get(fn) ?? [];
       if (!list.includes(seed)) found.set(fn, [...list, seed]);
     }
+    // `nums.append(3)` or `nums[0] = 9` changes a value in place, so its recorded text is stale.
+    for (const x of changedIn(code, n)) if (n.name !== "AssignStatement" || !targets(code, n).includes(x)) values.delete(x);
     if (n.name === "AssignStatement") {
       const v = valueOf(code, n);
       const [t] = targets(code, n);
@@ -286,7 +369,10 @@ export function argsProblem(args: string): string | null {
   });
   const stmts = children(tree.topNode);
   const call = stmts[0]?.firstChild;
-  const whole = stmts.length === 1 && stmts[0]?.name === "ExpressionStatement" && call?.name === "CallExpression" && call.to === src.length;
+  // `1)(2` also parses as a call, of `_(1)`: the callee must be `_` itself.
+  const callee = call?.firstChild;
+  const list = call?.getChild("ArgList");
+  const whole = stmts.length === 1 && stmts[0]?.name === "ExpressionStatement" && call?.name === "CallExpression" && call.to === src.length && callee?.name === "VariableName" && callee.to === 1 && list?.from === 1 && list.to === src.length;
   if (bad || !whole) return unbalanced(args) ?? "That isn't valid Python yet. Check the commas between the values";
   return null;
 }

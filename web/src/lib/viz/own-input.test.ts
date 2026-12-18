@@ -83,6 +83,33 @@ describe("ownPlan", () => {
   });
 });
 
+describe("ownPlan edge cases", () => {
+  it("reads keyword arguments as parameter names", () => {
+    const plan = ownPlan("def f(a, b):\n    return a + b\n\nnums = [1, 2]\nprint(f(a=nums, b=2))\n");
+    expect(plan?.fns[0]?.examples).toEqual(["a=[1, 2], b=2"]);
+    expect(testCalls("def test_x():\n    assert f(a=[1, 2], b=1) == 3\n", "def f(a, b):\n    pass\n")).toEqual(["f(a=[1, 2], b=1)"]);
+  });
+
+  it("keeps the setup a kept variable is built from", () => {
+    const code = "edges = [(0, 1), (1, 2)]\ngraph = {u: [] for u, _ in edges}\nfor u, v in edges:\n    graph[u].append(v)\n\ndef dfs(u):\n    return [u] + [x for v in graph.get(u, []) for x in dfs(v)]\n\nprint(dfs(0))\n";
+    const defs = ownPlan(code)?.defs ?? "";
+    expect(defs).toContain("edges = [(0, 1), (1, 2)]");
+    expect(defs).toContain("graph[u].append(v)");
+    expect(defs).not.toContain("print(");
+  });
+
+  it("forgets a value once the example changes it in place", () => {
+    const plan = ownPlan("def f(xs):\n    return len(xs)\n\nnums = [1, 2]\nnums.append(3)\nprint(f(nums))\n");
+    expect(plan?.fns[0]?.examples ?? []).not.toContain("[1, 2]");
+  });
+
+  it("doesn't keep a test variable that shares a parameter's name", () => {
+    const plan = ownPlan("def f(nums):\n    return sum(nums)\n\nnums = [1, 2]\nprint(f(nums))\n");
+    expect(plan?.defs).not.toContain("nums = [1, 2]");
+    expect(plan?.fns[0]?.examples).toEqual(["[1, 2]"]);
+  });
+});
+
 describe("argsProblem", () => {
   it("accepts argument lists, including none", () => {
     for (const ok of ["[1, 2], 3", "", '"abc", k=2', "[[1, 0], [0, 1]]", "None", "{'a': 1}"]) expect(argsProblem(ok)).toBeNull();
@@ -95,6 +122,8 @@ describe("argsProblem", () => {
   });
 
   it("rejects text that isn't an argument list", () => {
+    expect(argsProblem("1)(2")).not.toBeNull();
+    expect(argsProblem("1).bit_length(")).not.toBeNull();
     expect(argsProblem("1 2")).toMatch(/isn't valid Python/);
     expect(argsProblem("1), print(2")).not.toBeNull();
     expect(argsProblem("x".repeat(MAX_ARGS + 1))).toMatch(/under 400 characters/);
