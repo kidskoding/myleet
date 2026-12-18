@@ -351,6 +351,7 @@ function stepCopy(c: Ctx, t: Technique, s: Step, steps: Step[]): { line: string;
     case "check":
       return { line: `Check that you can tell ${tech} problems apart from this module's other patterns`, button: "Spot the pattern" };
     case "warmup":
+      if (s.detail === "Due for review") return { line: `Your ${tech} warm-up, ${titleOf(s.href)}, is due for review`, button: `Review ${titleOf(s.href)}` };
       return { line: `Warm up on ${titleOf(s.href)}, the first ${tech} problem`, button: `Practice ${titleOf(s.href)}` };
     case "core":
       if (s.count?.due) return { line: `${s.count.due === 1 ? "A review" : `${s.count.due} reviews`} in ${tech} ${s.count.due === 1 ? "is" : "are"} due`, button: `Review ${titleOf(s.href)}` };
@@ -374,7 +375,7 @@ function nextPanel(c: Ctx, m: Module): SafeHtml {
     const { line, button } = stepCopy(c, t, s, steps);
     return html`${head}<p class="text-small text-secondary" style="margin-top:var(--space-2)">${line}</p>
       <a class="btn btn-primary btn-block" style="margin-top:var(--space-4)" href="${s.href}">${button}</a>
-      ${due ? html`<a class="btn btn-ghost btn-block" style="margin-top:var(--space-2)" href="${problemHref(due)}">Review ${dueTitle}</a>` : ""}`;
+      ${due && problemHref(due) !== s.href ? html`<a class="btn btn-ghost btn-block" style="margin-top:var(--space-2)" href="${problemHref(due)}">Review ${dueTitle}</a>` : ""}`;
   }
   if (due)
     return html`${head}<p class="text-small text-secondary" style="margin-top:var(--space-2)">Every lesson here is done, and a review is due</p>

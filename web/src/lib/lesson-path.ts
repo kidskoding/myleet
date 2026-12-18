@@ -84,14 +84,15 @@ export function lessonPath(i: LessonInput): Step[] {
   const first = ids[0];
   if (first) {
     const p = c.problems[t.problems[0] ?? -1];
-    const detail = p ? `${cap(p.difficulty)}, ${Math.round(p.time_target_secs / 60)} min` : "";
-    steps.push({ kind: "warmup", label: "Warm up", detail, href: problemHref(first), missed: false, done: passed(i.states[first]) });
+    const due = isDue(i.states[first], i.now);
+    const detail = due ? "Due for review" : p ? `${cap(p.difficulty)}, ${Math.round(p.time_target_secs / 60)} min` : "";
+    steps.push({ kind: "warmup", label: "Warm up", detail, href: problemHref(first), missed: false, done: passed(i.states[first]) && !due });
   }
 
   const rest = ids.slice(1);
   if (rest.length) {
     const ok = rest.filter((id) => passed(i.states[id])).length;
-    const due = ids.filter((id) => isDue(i.states[id], i.now));
+    const due = rest.filter((id) => isDue(i.states[id], i.now));
     const next = due[0] ?? rest.find((id) => !passed(i.states[id])) ?? (rest[0] as string);
     const detail = !ok ? plural(rest.length, "problem") : due.length ? `${ok} of ${rest.length} passed, ${due.length} due for review` : `${ok} of ${rest.length} passed`;
     steps.push({ kind: "core", label: "Core problems", detail, href: problemHref(next), missed: false, done: ok === rest.length && !due.length, count: { passed: ok, total: rest.length, due: due.length } });
@@ -113,5 +114,5 @@ export function pathLine(steps: Step[]): string {
   const cur = currentStep(steps);
   if (!steps.length) return "";
   if (cur) return `Next: ${cur.label.charAt(0).toLowerCase()}${cur.label.slice(1)}`;
-  return steps.every((s) => s.state === "done") ? "Every step done" : "Every problem passed";
+  return steps.every((s) => s.state === "done") ? "You've done every step" : "You've passed every problem";
 }

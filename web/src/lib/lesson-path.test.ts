@@ -55,6 +55,10 @@ describe("lesson path", () => {
     const due = { ...states(ids.length), [ids[2]!]: { ...st("reviewing", 2), due_ms: 500 } };
     const s = lessonPath(base({ reads: read, check: { right: 1, missed: 0, open: false }, states: due }));
     expect(s[3]).toMatchObject({ state: "current", detail: `${ids.length - 1} of ${ids.length - 1} passed, 1 due for review`, href: `/p/${ids[2]}` });
+    // A due warm-up is the warm-up's review, not one of the core problems'.
+    const warm = lessonPath(base({ reads: read, check: { right: 1, missed: 0, open: false }, states: { ...states(ids.length), [ids[0]!]: { ...st("reviewing", 2), due_ms: 500 } } }));
+    expect(warm[2]).toMatchObject({ state: "current", detail: "Due for review" });
+    expect(warm[3]).toMatchObject({ state: "done", detail: `${ids.length - 1} of ${ids.length - 1} passed` });
     // With the note unread, the due review still comes before it.
     const unread = lessonPath(base({ check: { right: 1, missed: 0, open: false }, states: due }));
     expect(currentStep(unread)?.kind).toBe("core");
@@ -64,7 +68,7 @@ describe("lesson path", () => {
     const s = lessonPath(base({ check: { right: 1, missed: 0, open: false }, states: states(ids.length) }));
     expect(s.map((x) => x.state)).toEqual(["todo", "done", "done", "done"]);
     expect(currentStep(s)).toBeNull();
-    expect(pathLine(s)).toBe("Every problem passed");
+    expect(pathLine(s)).toBe("You've passed every problem");
     // A missed check still sends them back.
     const back = lessonPath(base({ check: { right: 1, missed: 1, open: true }, states: states(ids.length) }));
     expect(currentStep(back)?.kind).toBe("note");
@@ -78,7 +82,7 @@ describe("lesson path", () => {
   it("is done when every step is", () => {
     const s = lessonPath(base({ reads: read, check: { right: 1, missed: 0, open: false }, states: states(ids.length) }));
     expect(currentStep(s)).toBeNull();
-    expect(pathLine(s)).toBe("Every step done");
+    expect(pathLine(s)).toBe("You've done every step");
   });
 
   it("leaves out a check the module can't ask and a note the technique doesn't have", () => {
