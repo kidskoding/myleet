@@ -274,6 +274,78 @@ assert top([5, 1, 9, 3], 2) == [5, 9]`),
     expect(t.nodes.length).toBe((kind(s, "array", "heap")?.cells.length ?? 0));
   });
 
+  it("never lets a value the tracer can't read break the program", () => {
+    const r = run(`class Bad:
+    def __lt__(self, other):
+        raise RuntimeError("no order")
+    def __repr__(self):
+        raise RuntimeError("no repr")
+
+class Loud(Exception):
+    def __str__(self):
+        raise RuntimeError("no str")
+
+big = 2**20000
+items = {Bad(), Bad()}
+odd = Bad()
+try:
+    raise Loud()
+except Loud:
+    pass
+assert big > 0`);
+    expect(r.trace.error).toBeNull();
+    expect(scenes(r).at(-1)?.vars.find((v) => v.name === "big")?.text).toBe("an int of 20001 bits");
+  });
+
+  it("captions a generator's yields and a function an exception passes through", () => {
+    const all = scenes(
+      run(`def gen():
+    yield 1
+    yield 2
+
+def inner():
+    return [][0]
+
+def outer():
+    return inner()
+
+assert list(gen()) == [1, 2]
+try:
+    outer()
+except IndexError:
+    pass`),
+    );
+    const caps = all.map((s) => s.caption);
+    expect(caps).toContain("`gen` yields `1` and pauses");
+    expect(caps).toContain("`outer` stops early, because `IndexError` passes up through it");
+    expect(caps.some((x) => x.includes("returns `None`"))).toBe(false);
+  });
+
+  it("notes every exception, even when a freed one's address is reused", () => {
+    const r = run(`def lookups(d, keys):
+    misses = 0
+    for k in keys:
+        try:
+            d[k]
+        except KeyError:
+            misses += 1
+    return misses
+
+assert lookups({}, [1, 2, 3, 4]) == 4`);
+    expect(r.trace.steps.filter((s) => s.e === "exception")).toHaveLength(4);
+  });
+
+  it("reads __slots__ given as one string", () => {
+    const all = scenes(run(`class Box:
+    __slots__ = "val"
+    def __init__(self, val):
+        self.val = val
+
+b = Box(3)
+assert b.val == 3`));
+    expect(all.at(-1)?.vars.find((v) => v.name === "b")?.text).toBe("Box(3)");
+  });
+
   it("runs earlier blocks first, untraced", () => {
     const r = run("assert double(4) == 8", ["def double(x):\n    return x * 2"]);
     expect(r.trace.error).toBeNull();

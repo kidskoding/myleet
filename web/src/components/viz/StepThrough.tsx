@@ -135,20 +135,22 @@ function GridView(props: { s: Extract<Struct, { kind: "grid" }> }) {
   return (
     <div class="stp-grid-wrap">
       <div class="stp-grid" style={{ "--cols": props.s.cols, "--pitch": pitch() }} role="table" aria-label={props.s.label}>
-        <span class="stp-gh corner" aria-hidden="true" />
-        <Index each={Array.from({ length: props.s.cols })}>
-          {(_, c) => (
-            <span class="stp-gh" classList={{ on: props.s.col?.at === c }} aria-hidden="true">
-              <Show when={props.s.col?.at === c}>
-                <b>{props.s.col?.name}</b>
-              </Show>
-              {c}
-            </span>
-          )}
-        </Index>
+        <div class="stp-grid-row" role="row" aria-hidden="true">
+          <span class="stp-gh corner" />
+          <Index each={Array.from({ length: props.s.cols })}>
+            {(_, c) => (
+              <span class="stp-gh" classList={{ on: props.s.col?.at === c }}>
+                <Show when={props.s.col?.at === c}>
+                  <b>{props.s.col?.name}</b>
+                </Show>
+                {c}
+              </span>
+            )}
+          </Index>
+        </div>
         <Index each={props.s.rows}>
           {(row, r) => (
-            <>
+            <div class="stp-grid-row" role="row">
               <span class="stp-gh" classList={{ on: props.s.row?.at === r }} aria-hidden="true">
                 <Show when={props.s.row?.at === r}>
                   <b>{props.s.row?.name}</b>
@@ -175,7 +177,7 @@ function GridView(props: { s: Extract<Struct, { kind: "grid" }> }) {
                   );
                 }}
               </Index>
-            </>
+            </div>
           )}
         </Index>
       </div>
@@ -465,7 +467,7 @@ function Vars(props: { scene: Scene }) {
 
 function Viewer(props: { src: StepSource; opts: StepOptions }) {
   const [trace, setTrace] = createSignal<Trace | null>(null);
-  const [status, setStatus] = createSignal<"loading" | "ready" | "slow" | "error">("loading");
+  const [status, setStatus] = createSignal<"loading" | "ready" | "slow" | "error" | "empty">("loading");
   const [index, setIndex] = createSignal(0);
   const [playing, setPlaying] = createSignal(false);
   const [wide, setWide] = createSignal(false);
@@ -490,7 +492,7 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
       }
       if (!t.steps.length) {
         setTrace(t);
-        setStatus(t.error ? "ready" : "error");
+        setStatus(t.error ? "ready" : "empty");
         return;
       }
       params = paramsOf(t);
@@ -621,6 +623,11 @@ function Viewer(props: { src: StepSource; opts: StepOptions }) {
               <button class="btn btn-secondary btn-sm" type="button" onClick={() => void load()}>
                 Try again
               </button>
+            </div>
+          </Match>
+          <Match when={status() === "empty"}>
+            <div class="stp-status" role="status">
+              <p>This code ran no lines, so there's nothing to step through</p>
             </div>
           </Match>
           <Match when={status() === "ready" && !trace()?.steps.length && trace()?.error}>

@@ -250,6 +250,13 @@ export function speedCheck(py: PyodideAPI, test: string, code: string, foreign?:
   return JSON.parse(call(py, "_myleet_speed_run", test, foreign ? SHIM : code)) as SpeedRaw;
 }
 
+type RawTrace = Omit<Trace, "steps"> & { steps: (Omit<Trace["steps"][number], "f"> & { f: number[] })[] };
+
+/** trace.py interns each frame in the object table; steps name them by index. */
+export function expandFrames(t: RawTrace): Trace {
+  return { ...t, steps: t.steps.map((s) => ({ ...s, f: s.f.map((i) => t.objects[i] as Trace["steps"][number]["f"][number]) })) };
+}
+
 /**
  * Records `code` one line at a time (`trace.py`). The blocks in `before` run first, untraced,
  * the way a note's later examples build on its earlier ones. The caller owns the clock.
@@ -257,7 +264,7 @@ export function speedCheck(py: PyodideAPI, test: string, code: string, foreign?:
 export function traceBlock(py: PyodideAPI, code: string, before: string[] = []): Trace {
   const mod = py.pyimport("_myleet_trace") as unknown as { trace_block(code: string, before: string): string; destroy(): void };
   try {
-    return JSON.parse(mod.trace_block(code, JSON.stringify(before))) as Trace;
+    return expandFrames(JSON.parse(mod.trace_block(code, JSON.stringify(before))) as RawTrace);
   } finally {
     mod.destroy();
   }

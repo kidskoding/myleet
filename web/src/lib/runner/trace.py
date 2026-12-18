@@ -1,14 +1,19 @@
 """Records a run of Python code one line at a time, for the step-through viewer.
 
 `trace_block` runs a note's code block: the blocks before it in the same note run first,
-untraced, since later blocks use the classes and inputs earlier ones defined. `trace_test`
-runs one test from a problem's tests and records only the learner's solution.
+untraced, since later blocks use the classes and inputs earlier ones defined. `trace_call`
+records only the given files while a callable runs, such as one test of a problem calling
+the learner's solution.
 
 Each step holds the line, the call stack with every frame's variables, and the objects
 those variables reach. Objects are encoded once and interned in a table, so a step names
 each object by a small id and a table index: two steps that share an index for an id saw
 the same contents, which is how the viewer knows what changed. A frame's variables are
-interned in the same table.
+interned in the same table, and so is each frame, so a deep call stack isn't repeated in
+full on every step.
+
+Nothing the tracer does may raise into the traced program: values whose `repr`, `str`,
+ordering or attributes raise are shown as `…` instead.
 """
 
 import collections
@@ -25,6 +30,7 @@ MAX_ITEMS = 64
 MAX_OBJECTS = 300
 MAX_TEXT = 80
 CO_NEWLOCALS = 0x02
+CO_GENERATOR = 0x20
 SKIP_LINE = ("def ", "async def ", "class ", "@", "import ", "from ")
 HIDDEN = (types.FunctionType, types.BuiltinFunctionType, types.MethodType, types.ModuleType, type)
 
@@ -48,7 +54,9 @@ class Recorder:
         self.frame_ids = {}
         self.error = None
         self.truncated = False
-        self.raised = set()
+        self.raised = []
+        # Frames an exception is passing through: (frame id) -> exception type name.
+        self.unwinding = {}
         self.module_names: set[str] = set()
 
     # Values -----------------------------------------------------------------
@@ -67,7 +75,7 @@ class Recorder:
         if v is None or isinstance(v, bool):
             return v
         if isinstance(v, int):
-            return v if abs(v) < 2**53 else ["s", str(v), "int"]
+            return v if abs(v) < 2**53 else ["s", _short(_int_text(v)), "int"]
         if isinstance(v, float):
             if math.isfinite(v):
                 return v
@@ -75,11 +83,20 @@ class Recorder:
         if isinstance(v, str):
             return ["s", v if len(v) <= MAX_TEXT else v[: MAX_TEXT - 1] + "…"]
         if isinstance(v, HIDDEN):
-            return ["s", getattr(v, "__name__", type(v).__name__), "fn"]
+            return ["s", str(getattr(v, "__name__", None) or type(v).__name__), "fn"]
         todo.append(v)
         return ["r", self.ref(v)]
 
     def encode(self, obj, todo):
+        mark = len(todo)
+        try:
+            return self._encode(obj, todo)
+        except Exception:
+            # The object's own methods raised: show it without its contents.
+            del todo[mark:]
+            return {"t": "repr", "c": type(obj).__name__, "v": "…"}
+
+    def _encode(self, obj, todo):
         cls = type(obj).__name__
         if isinstance(obj, (list, tuple, collections.deque)):
             kind = "deque" if isinstance(obj, collections.deque) else ("tuple" if isinstance(obj, tuple) else "list")
@@ -87,7 +104,7 @@ class Recorder:
             return {"t": "seq", "c": kind, "n": len(obj), "v": [self.value(x, todo) for x in items]}
         if isinstance(obj, (set, frozenset)):
             items = list(obj)
-            with contextlib.suppress(TypeError):
+            with contextlib.suppress(Exception):
                 items.sort()
             return {"t": "set", "c": cls, "n": len(obj), "v": [self.value(x, todo) for x in items[:MAX_ITEMS]]}
         if isinstance(obj, dict):
@@ -97,15 +114,14 @@ class Recorder:
         if hasattr(obj, "__dict__") and isinstance(getattr(obj, "__dict__", None), dict):
             fields = list(vars(obj).items())
         elif hasattr(type(obj), "__slots__"):
-            fields = [(s, getattr(obj, s)) for s in type(obj).__slots__ if hasattr(obj, s)]
+            fields = [(s, getattr(obj, s)) for s in _slots(type(obj)) if hasattr(obj, s)]
         if fields is not None:
             return {
                 "t": "obj",
                 "c": cls,
                 "v": [[k, self.value(v, todo)] for k, v in fields[:MAX_ITEMS] if not k.startswith("__")],
             }
-        text = repr(obj)
-        return {"t": "repr", "c": cls, "v": text if len(text) <= MAX_TEXT else text[: MAX_TEXT - 1] + "…"}
+        return {"t": "repr", "c": cls, "v": _short(repr(obj))}
 
     def intern(self, enc):
         s = json.dumps(enc, separators=(",", ":"))
@@ -168,12 +184,14 @@ class Recorder:
                 c = f.f_code
                 count = c.co_argcount + c.co_kwonlyargcount + bool(c.co_flags & 0x04) + bool(c.co_flags & 0x08)
                 entry["p"] = self.intern(list(c.co_varnames[:count]))
-            frames.append(entry)
+            frames.append(self.intern(entry))
         step = {"l": frame.f_lineno, "e": event, "f": frames, "o": self.out.tell()}
-        if event == "return":
+        if event in ("return", "yield"):
             step["r"] = self.value(arg, todo)
         elif event == "exception":
-            step["x"] = [arg[0].__name__, str(arg[1])[:200]]
+            step["x"] = [arg[0].__name__, _short(_safe_str(arg[1]), 200)]
+        elif event == "unwind":
+            step["x"] = [arg, ""]
         heap = []
         seen = set()
         while todo and len(seen) < MAX_OBJECTS:
@@ -202,16 +220,31 @@ class Recorder:
 
     def local(self, frame, event, arg):
         if event == "line":
+            # A line after an exception means this frame caught it.
+            self.unwinding.pop(id(frame), None)
             if not self.quiet_line(frame):
                 self.snapshot(frame, "line", None)
         elif event == "return":
-            if frame.f_code.co_name != "<module>":
+            unwound = self.unwinding.pop(id(frame), None)
+            if frame.f_code.co_name == "<module>":
+                pass
+            elif unwound is not None:
+                # The frame ends because an exception passes through it, not with a value.
+                self.snapshot(frame, "unwind", unwound)
+            elif frame.f_code.co_flags & CO_GENERATOR:
+                # A generator's return event fires at each yield.
+                self.snapshot(frame, "yield", arg)
+            else:
                 self.snapshot(frame, "return", arg)
         elif event == "exception":
             exc = arg[1]
-            # Note an exception once, where it started; StopIteration ends loops and isn't news.
-            if id(exc) not in self.raised and not isinstance(exc, (StopIteration, GeneratorExit, TooManySteps)):
-                self.raised.add(id(exc))
+            if isinstance(exc, (StopIteration, GeneratorExit, TooManySteps)):
+                return self.local
+            self.unwinding[id(frame)] = arg[0].__name__
+            # Note an exception once, where it started. The exception is kept alive so its
+            # id can't be reused by a later one.
+            if not any(e is exc for e in self.raised):
+                self.raised.append(exc)
                 self.snapshot(frame, "exception", arg)
         return self.local
 
@@ -233,6 +266,36 @@ class Recorder:
             },
             separators=(",", ":"),
         )
+
+
+def _short(text, limit=MAX_TEXT):
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+def _safe_str(x):
+    try:
+        return str(x)
+    except Exception:
+        return ""
+
+
+def _int_text(v):
+    try:
+        return str(v)
+    except ValueError:
+        # Past Python's digit limit for str(int).
+        return f"an int of {v.bit_length()} bits"
+
+
+def _slots(cls):
+    """Every slot name on `cls` and its bases. `__slots__ = "val"` names one slot."""
+    out = []
+    for c in cls.__mro__:
+        s = c.__dict__.get("__slots__", ())
+        for name in (s,) if isinstance(s, str) else s:
+            if name not in out and name not in ("__dict__", "__weakref__"):
+                out.append(name)
+    return out
 
 
 def _module_names(code):

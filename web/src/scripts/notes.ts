@@ -479,20 +479,12 @@ async function openStep(block: HTMLElement, btn: HTMLButtonElement): Promise<voi
   const label = $(".code-tools span", block);
   const was = label?.textContent ?? "";
   if (label) label.textContent = "Stepping through";
-  const { mountStepThrough } = await import("../components/viz/StepThrough");
-  const unmount = mountStepThrough(
-    slot,
-    { code, before, lines },
-    {
-      record: async (src) => (await import("../lib/runner")).getRunner().trace({ code: src.code, before: src.before ?? [] }),
-      onClose: () => {
-        closeStep?.();
-        btn.focus();
-      },
-    },
-  );
+  // Set before the viewer's code loads, so a second click or a page change can close this one.
+  let unmount: (() => void) | null = null;
+  let closed = false;
   closeStep = () => {
-    unmount();
+    closed = true;
+    unmount?.();
     slot.replaceWith();
     pre.hidden = false;
     block.classList.toggle("is-stepping", false);
@@ -503,6 +495,19 @@ async function openStep(block: HTMLElement, btn: HTMLButtonElement): Promise<voi
     closeStep = null;
     renderMargin();
   };
+  const { mountStepThrough } = await import("../components/viz/StepThrough");
+  if (closed || !slot.isConnected) return;
+  unmount = mountStepThrough(
+    slot,
+    { code, before, lines },
+    {
+      record: async (src) => (await import("../lib/runner")).getRunner().trace({ code: src.code, before: src.before ?? [] }),
+      onClose: () => {
+        closeStep?.();
+        btn.focus();
+      },
+    },
+  );
   $<HTMLElement>(".stp", slot)?.focus({ preventScroll: true });
   renderMargin();
 }
@@ -538,7 +543,7 @@ async function runTry(): Promise<void> {
 }
 
 function load(): void {
-  closeStep = null;
+  closeStep?.();
   if (!page()) return;
   openedAt = Date.now();
   composing = null;
@@ -553,8 +558,15 @@ function load(): void {
 }
 
 document.addEventListener("astro:page-load", load);
+// Close an open viewer before the page is swapped, so its timers and observers stop with it.
+document.addEventListener("astro:before-swap", () => closeStep?.());
 window.addEventListener("scroll", () => page() && onScroll(), { passive: true });
-window.addEventListener("resize", () => page() && renderMargin());
+window.addEventListener("resize", () => {
+  if (!page()) return;
+  const open = $<HTMLElement>(".codeblock.is-stepping");
+  if (open) bleed(open);
+  renderMargin();
+});
 window.addEventListener("myleet:notes", () => {
   if (page() && !composing) anns = annotationsFor(path());
 });

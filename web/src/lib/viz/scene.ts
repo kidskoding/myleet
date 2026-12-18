@@ -919,9 +919,15 @@ export function buildScene({ trace, index, code, use = codeUse(code), params = p
     parts.push(`${c(cur.n)} is called${args.length ? ` with ${args.map(([k, v]) => c(`${k} = ${v}`)).join(", ")}` : ""}`);
   } else if (step.e === "return") {
     parts.push(`${c(cur.n)} returns ${c(returns ?? "None")}`);
+  } else if (step.e === "yield") {
+    parts.push(step.r === null || step.r === undefined ? `${c(cur.n)} finishes` : `${c(cur.n)} yields ${c(show(step.r, heap))} and pauses`);
+  } else if (step.e === "unwind") {
+    parts.push(`${c(cur.n)} stops early, because ${c(step.x?.[0] ?? "an exception")} passes up through it`);
   } else if (raised) {
     parts.push(raised.type === "AssertionError" ? `This assert failed${raised.message ? `: ${raised.message}` : ""}` : `${c(raised.type)} was raised${raised.message ? `: ${raised.message}` : ""}`);
-  } else if (prevStep && !sameFrame && prevStep.e === "return" && prevStep.f.at(-1)) {
+  } else if (prevStep && !sameFrame && prevStep.e === "unwind" && prevStep.f.at(-1)) {
+    parts.push(`Back in ${cur.n === "<module>" ? "the top level" : c(cur.n)}, which catches the ${c(prevStep.x?.[0] ?? "exception")} from ${c((prevStep.f.at(-1) as TraceFrame).n)}`);
+  } else if (prevStep && !sameFrame && (prevStep.e === "return" || prevStep.e === "yield") && prevStep.f.at(-1)) {
     const back = prevStep.f.at(-1) as TraceFrame;
     parts.push(`Back in ${cur.n === "<module>" ? "the top level" : c(cur.n)} after ${c(back.n)} returned ${c(prevStep.r !== undefined ? show(prevStep.r, prev) : "None")}`);
   } else {

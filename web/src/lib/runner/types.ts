@@ -122,8 +122,12 @@ export interface TraceFrame {
 
 export interface TraceStep {
   l: number;
-  /** "call" enters a function, "return" leaves it with `r`, "exception" raised `x`. */
-  e: "line" | "call" | "return" | "exception";
+  /**
+   * "call" enters a function, "return" leaves it with `r`, "yield" is a generator handing back
+   * `r`, "exception" raised `x`, and "unwind" leaves a function because the exception named in
+   * `x[0]` passes through it.
+   */
+  e: "line" | "call" | "return" | "yield" | "exception" | "unwind";
   /** The call stack, outermost first. */
   f: TraceFrame[];
   /** Each object reached this step: `[id, index into Trace.objects]`. */
