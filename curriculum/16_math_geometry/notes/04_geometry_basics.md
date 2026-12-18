@@ -650,8 +650,8 @@ ask
   second is vertical, which is the opposite convention to the `(row, column)` pairs
   used for matrices. Interview inputs give points as `[x, y]` lists with integer
   coordinates, and that integrality is the property worth protecting
-  - Every core geometry question — how far apart, which way does it turn, does this box
-    fit — can be answered without producing a single non-integer
+  - Every core geometry question (how far apart, which way does it turn, does this box
+    fit) can be answered without producing a single non-integer
 - **Squared Euclidean distance** is `dx² + dy²`, and it should be used instead of the
   real distance whenever the problem only compares, sorts, or tests equality of
   distances. Squaring is increasing on non-negative numbers, so `d1 < d2` holds exactly

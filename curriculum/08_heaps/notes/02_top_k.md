@@ -382,7 +382,7 @@ between two values with equal counts is ever needed. The output holds the values
 themselves, not their counts and not their indices
 
 The phrase "k most frequent" is the top-k signal, and the follow-up on the problem
-page — do better than `O(n log n)` — rules out the sort. Counting is unavoidable
+page (do better than `O(n log n)`) rules out the sort. Counting is unavoidable
 since frequency cannot be known without one pass, but sorting the `d` distinct
 counts to pick `k` of them is the part that does more than asked, so replace it
 with a size-`k` heap over the counts

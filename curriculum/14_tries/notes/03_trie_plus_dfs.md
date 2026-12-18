@@ -30,8 +30,8 @@ a set of strings given up front**. Three parts show up together:
 
 - A list of target words or values is handed to you before the search starts, so
   the whole target set is known and can be preprocessed
-- The candidate is assembled step by step by something other than the word list —
-  a grid path, a split position, a bit choice — so you cannot simply look each
+- The candidate is assembled step by step by something other than the word list
+  (a grid path, a split position, a bit choice), so you cannot simply look each
   target up
 - The target list is big, so testing one target at a time repeats work, because
   targets that share a prefix would have their shared part re-explored once per
@@ -238,7 +238,7 @@ starting cells never look at it again. The `a` branch survives, because its chil
 `h` still holds the uncollected word `ah`
 
 The remaining starts finish quickly. From `(0, 1)` the search enters the `a` node
-and both neighbours, `t` and `o`, are missing children, so `ah` is never found —
+and both neighbours, `t` and `o`, are missing children, so `ah` is never found:
 the only `h` on the board is not adjacent to the `a`. Starting at `(1, 0)` and
 `(1, 1)` fails at the root, since no word begins with `h` or `t`. The answer is
 `['oat', 'oath']`
@@ -310,7 +310,7 @@ assert find_all_concatenated_words([]) == []
 - `break` on the missing child, rather than skipping that character and reading
   on, is what keeps the scan from each start linear in the remaining length. Once
   the prefix is dead, extending it cannot revive it, so there is nothing left to
-  try from this start — and a literal `continue` here would not even run, since
+  try from this start, and a literal `continue` here would not even run, since
   `node` is already `None` and the next iteration crashes on `node.children`
 
 ## Candidates that fit the columns

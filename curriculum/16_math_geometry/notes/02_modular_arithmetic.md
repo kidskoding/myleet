@@ -23,8 +23,8 @@ value % 5  0   1   2   3   4   0   1   2   3   4   0   1   2
 A clock is the version everybody already owns. A clock face has modulus 12, so
 adding five hours to ten o'clock gives three rather than fifteen, because 15 and 3
 have the same remainder when divided by 12. Nothing was lost that the clock cared
-about, since the clock only tracks the residue and lets the quotient — how many
-times round you went — fall on the floor
+about, since the clock only tracks the residue and lets the quotient (how many
+times round you went) fall on the floor
 
 That single move, keeping the remainder and discarding the quotient, is doing
 three different jobs in interview problems. It **wraps** an index back into range,
@@ -268,8 +268,8 @@ means `(result * k) % modulus`
 **The one operation that does not distribute is division.** Taking remainders first
 and then dividing gives a different answer, as `(10 // 5) % 3` is `2` while
 `((10 % 3) // (5 % 3)) % 3` is `0`. Dividing under a modulus means multiplying by
-a **modular inverse** instead, and when `m` is prime — which is why `10^9 + 7` was
-chosen — the inverse of `b` is `pow(b, m - 2, m)`. That is a follow-up rather than
+a **modular inverse** instead, and when `m` is prime (which is why `10^9 + 7` was
+chosen) the inverse of `b` is `pow(b, m - 2, m)`. That is a follow-up rather than
 a core skill, but knowing the phrase and that one-liner is worth more than it costs
 
 ## Where negative remainders bite

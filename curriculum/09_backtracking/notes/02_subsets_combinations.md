@@ -19,7 +19,7 @@ group" as the same family: **order does not matter, so each group must be
 produced exactly once**. When order *does* matter you are in permutation
 territory, which the [next topic](03_permutations.md) covers
 
-That single requirement — each group exactly once — is what this whole topic is
+That single requirement, each group exactly once, is what this whole topic is
 about, and it turns out to cost one integer parameter
 
 ## Why letting every position pick any element dies
@@ -446,7 +446,7 @@ answers. `i == start` is the first choice this node offers, so it is the first
 copy and must be taken. Any `i > start` is a second or later copy *at the same
 node*, and that is the duplicate branch. When the recursion goes deeper it calls
 `backtrack(i + 1)`, so the next level has `start == i + 1`, and picking a second
-`2` there satisfies `i == start` and is allowed — which is how `[2, 2]` survives
+`2` there satisfies `i == start` and is allowed, which is how `[2, 2]` survives
 
 Swap in `i > 0` and the two cases collapse into one, killing every subset that
 legitimately contains a repeated value:

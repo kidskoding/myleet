@@ -15,7 +15,7 @@ are exactly the interval endpoints. Each one is an **event**
 
 An event is a pair: a position, and the **delta**, meaning the amount the running
 value changes there. An interval `[s, e)` that contributes `v` becomes `+v` at `s`
-and `-v` at `e`, because that pair of deltas is true at every point on the line —
+and `-v` at `e`, because that pair of deltas is true at every point on the line:
 before `s` the interval contributes nothing, from `s` onward it contributes `v`, and
 from `e` onward it contributes nothing again. Add up the deltas at or before any
 position and you get the value there, which is a
@@ -582,7 +582,7 @@ other, and the list may be empty
 **Output**: a `list[list[int]]` of entries `[start, end, mixed_color]`, where
 `mixed_color` is the **sum** of the labels of every segment covering that stretch.
 The pieces must be non-overlapping, must cover exactly the painted parts of the wall,
-and adjacent pieces must have different color sums — except that two pieces are still
+and adjacent pieces must have different color sums, except that two pieces are still
 separate when equal sums come from genuinely different segments, since the problem
 compares the mixtures and not only their totals. Unpainted stretches produce no entry
 at all, so the output can have gaps

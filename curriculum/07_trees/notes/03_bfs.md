@@ -20,7 +20,7 @@ graph TD
 ```
 
 DFS on this tree finishes `9` and then descends the bold edge into `20`, `15`,
-and `7`, so it reaches depth 2 before it has finished looking at depth 1 — except
+and `7`, so it reaches depth 2 before it has finished looking at depth 1, except
 here it happens to have. Change `9` into a subtree ten levels deep and DFS spends
 all ten levels there before it ever sees `20`. BFS visits `3`, then `9` and `20`,
 then `15` and `7`, and never touches a node at depth `d + 1` until every node at
