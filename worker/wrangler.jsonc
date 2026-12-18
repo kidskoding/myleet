@@ -67,6 +67,9 @@
   // vars are repeated here on preview-only resources; routes and crons stay production's. The
   // Worker serves a Preview at its own address and offers the demo learner sign-in there.
   "previews": {
+    // Keeps each Preview's logs and exceptions in the dashboard (Workers > myleet > Logs), so a
+    // Preview that answers "Worker threw exception" shows the stack that threw.
+    "observability": { "enabled": true },
     // Shared by every Preview, reset to the demo learner on each push. Migrated with
     // wrangler.preview-migrations.jsonc, which must name the same database.
     "d1_databases": [
