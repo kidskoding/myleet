@@ -12,7 +12,7 @@ import { pacingInterview, planSettings, readPrefs, updatePrefs } from "../lib/pr
 import { requireAccount } from "../lib/access";
 import { readEvents } from "../lib/progress";
 import { companyProblemHref } from "../lib/practice-context";
-import { moduleHref, ROUTES } from "../lib/routes";
+import { moduleHref, ROUTES, sessionHref } from "../lib/routes";
 import { clock, minuteOf } from "../lib/schedule";
 import { addDays, localDay, recordStats } from "../lib/streak";
 import { loadTrainer, type TrainerApi } from "../lib/trainer";
@@ -264,7 +264,7 @@ function renderInPlan(c: Ctx, p: Playlist): void {
   const ids = new Set(p.entries.map((e) => (e.problem === null ? "" : (c.cat.catalog.problems[e.problem]?.id ?? ""))));
   const sessions = plan.days
     .flatMap((d) => d.sessions)
-    .map((s) => ({ s, picks: s.items.filter((it) => ids.has(it.problem ?? "")) }))
+    .map((s) => ({ s, picks: s.items.filter((it): it is typeof it & { problem: string } => !!it.problem && ids.has(it.problem)) }))
     .filter((x) => x.picks.length > 0)
     .slice(0, 4);
   const fc = plan.forecast.filter((f) => f.companies.includes(p.title)).slice(0, 4);
@@ -275,7 +275,7 @@ function renderInPlan(c: Ctx, p: Playlist): void {
         sessions.length
           ? html`<ol class="ses">${sessions.map(
               ({ s, picks }) =>
-                html`<li><span class="d">${sessionDay(s.start_ms)}<span class="tm">${sessionTime(s.start_ms)}</span></span><span>${picks.map((x) => x.title).join(", ")}<span class="why">${picks[0]?.reason.replace(/\.$/, "") ?? ""}</span></span></li>`,
+                html`<li><span class="d">${sessionDay(s.start_ms)}<span class="tm">${sessionTime(s.start_ms)}</span></span><span>${picks.map((x, i) => html`${i ? ", " : ""}<a class="ti" href="${sessionHref(x.problem, localDay(new Date(s.start_ms)))}">${x.title}</a>`)}<span class="why">${picks[0]?.reason.replace(/\.$/, "") ?? ""}</span></span></li>`,
             )}</ol>`
           : html`<p class="text-small text-secondary" style="margin-top:var(--space-2)">No ${p.title} problems in the next sessions: reviews and other techniques come first right now</p>`
       }
