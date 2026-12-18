@@ -208,6 +208,8 @@ and premium, 7 days for `none`), so LeetCode sees at most one request per proble
 | `GET /api/auth/github/callback`     | OAuth callback                                                    |
 | `GET /api/auth/google`              | Redirects to Google (scopes `openid email profile`)               |
 | `GET /api/auth/google/callback`     | OAuth callback                                                    |
+| `GET /api/auth/relay?token=&state=` | Preview only: finishes a GitHub or Google sign-in (see below)     |
+| `GET /api/auth/relay/<token>`       | Production only: hands a Preview the relayed profile, once        |
 | `POST /api/auth/email`              | Body `{"email": "..."}`. Sends a magic link: `202 {"sent": true}` |
 | `GET /api/auth/email/verify?token=` | The link in the email. Single use, expires in 15 minutes          |
 | `POST /api/auth/logout`             | Revokes this session and clears the cookie: `204`                 |
@@ -217,6 +219,16 @@ failed one redirects to `SITE_ORIGIN/?auth_error=<reason>`, where reason is `den
 (declined at the provider), `state` (stale or forged callback), `email` (the provider
 has no verified email), `link` (unknown, used or expired magic link) or `upstream`
 (provider failed).
+
+On a Preview, GitHub and Google sign-in borrow production's registered callback, since
+the providers only accept registered addresses and each Preview has its own. The
+Preview sends the browser to the provider with production's callback and a state that
+names the Preview. Production exchanges the code, keeps the profile in KV for 120
+seconds under a one-time token, and redirects to the Preview's `/api/auth/relay`. The
+Preview checks the state against its own cookie, fetches the profile from production
+once, and signs in against the Preview database. Production only redirects to an
+address of the form `https://<name>-myleet.anirudhkonidala.workers.dev`. Google
+Calendar sync still works on production only.
 
 Accounts link by verified email: signing in with GitHub, Google or a magic link for
 an address that already has an account adds that sign-in method to it. GitHub

@@ -19,6 +19,7 @@ use crate::magic;
 use crate::moved;
 use crate::oauth::{self, Failure, Profile, Provider};
 use crate::push;
+use crate::relay;
 use crate::reports::{self, CompanyCount, ProblemCount};
 use crate::session::{self, CAL_FIND_COOKIE, CAL_STATE_COOKIE, SESSION_COOKIE, STATE_COOKIE};
 use crate::statement::{self, Cached};
@@ -113,6 +114,12 @@ async fn route(req: &mut Request, app: &App, origin: Option<&str>) -> Result<Res
             return redirect(&to, &[]);
         }
     }
+    if let Some(token) = path.strip_prefix(relay::OUT_PREFIX) {
+        return match method {
+            Method::Get => take_relay(app, token).await,
+            _ => json_error("method not allowed", 405),
+        };
+    }
     if let Some(rest) = path.strip_prefix("/api/handoff/") {
         return match method {
             Method::Get => take_handoff(app, rest).await,
@@ -163,6 +170,7 @@ async fn route(req: &mut Request, app: &App, origin: Option<&str>) -> Result<Res
         (Method::Get, "/api/auth/google/callback") => {
             auth_callback(req, app, Provider::Google).await
         }
+        (Method::Get, relay::IN_PATH) => relay_in(req, app).await,
         (Method::Post, "/api/auth/email") => email_request(req, app).await,
         (Method::Get, "/api/auth/email/verify") => email_verify(req, app).await,
         (Method::Post, "/api/auth/logout") => logout(req, app).await,
@@ -672,10 +680,16 @@ fn email_configured(app: &App) -> bool {
 }
 
 fn auth_start(app: &App, provider: Provider) -> Result<Response> {
-    let state = random_hex(oauth::STATE_BYTES)?;
+    let random = random_hex(oauth::STATE_BYTES)?;
+    let workers_dev = app.var("LEGACY_ORIGIN").unwrap_or_default();
+    // A Preview borrows production's registered callback (see relay.rs).
+    let (state, callback_site) = match relay::preview_name(&app.site, &workers_dev) {
+        Some(name) => (relay::state(&random, name), app.var("SITE_ORIGIN")?),
+        None => (random, app.site.clone()),
+    };
     let url = provider.authorize_url(
         &client_id(app, provider)?,
-        &provider.redirect_uri(&app.site),
+        &provider.redirect_uri(&callback_site),
         &state,
     );
     redirect(
@@ -692,6 +706,23 @@ async fn auth_callback(req: &Request, app: &App, provider: Provider) -> Result<R
     let code = query_param(req, "code")?;
     let state = query_param(req, "state")?;
     let error = query_param(req, "error")?;
+    let workers_dev = app.var("LEGACY_ORIGIN").unwrap_or_default();
+    if relay::preview_name(&app.site, &workers_dev).is_none()
+        && let Some(preview) = state
+            .as_deref()
+            .and_then(|s| relay::origin_in_state(s, &workers_dev))
+    {
+        let state = state.unwrap_or_default();
+        return relay_out(
+            app,
+            provider,
+            &preview,
+            code.as_deref(),
+            &state,
+            error.is_some(),
+        )
+        .await;
+    }
     let state_cookie = cookie(req, STATE_COOKIE)?;
     let code = match oauth::check_callback(
         code.as_deref(),
@@ -714,6 +745,103 @@ async fn auth_callback(req: &Request, app: &App, provider: Provider) -> Result<R
         }
     };
     finish_sign_in(req, app, &profile).await
+}
+
+/// Production's half of a Preview sign-in: exchange the code, keep the profile for one
+/// fetch and send the browser back to the Preview, which checks the state itself.
+async fn relay_out(
+    app: &App,
+    provider: Provider,
+    preview: &str,
+    code: Option<&str>,
+    state: &str,
+    denied: bool,
+) -> Result<Response> {
+    let fail = |f: Failure| redirect(&format!("{preview}/?auth_error={}", f.as_str()), &[]);
+    let Some(code) = code.filter(|c| !c.is_empty() && !denied) else {
+        return fail(if denied {
+            Failure::Denied
+        } else {
+            Failure::State
+        });
+    };
+    let profile = match provider_profile(app, provider, code).await {
+        Ok(Ok(profile)) => profile,
+        Ok(Err(e)) => {
+            console_warn!("{} preview sign-in: {e}", provider.as_str());
+            return fail(Failure::Email);
+        }
+        Err(e) => {
+            console_warn!("{} preview sign-in: {e}", provider.as_str());
+            return fail(Failure::Upstream);
+        }
+    };
+    let token = random_hex(session::TOKEN_BYTES)?;
+    let body = serde_json::to_string(&relay::Wire::from_profile(&profile))
+        .map_err(|e| worker::Error::RustError(e.to_string()))?;
+    app.env
+        .kv("STATEMENTS")?
+        .put(&relay::key(&token), body)?
+        .expiration_ttl(relay::TTL_SECS)
+        .execute()
+        .await?;
+    redirect(
+        &format!(
+            "{preview}{}?token={token}&state={}",
+            relay::IN_PATH,
+            oauth::encode(state)
+        ),
+        &[],
+    )
+}
+
+/// `GET /api/auth/relay/<token>` on production: the relayed profile, once.
+async fn take_relay(app: &App, token: &str) -> Result<Response> {
+    if !session::valid_token(token) {
+        return json_error("not found", 404);
+    }
+    let kv = app.env.kv("STATEMENTS")?;
+    let key = relay::key(token);
+    let Some(body) = kv.get(&key).text().await? else {
+        return json_error("not found", 404);
+    };
+    kv.delete(&key).await?;
+    let mut res = Response::ok(body)?;
+    res.headers_mut().set("Content-Type", "application/json")?;
+    res.headers_mut().set("Cache-Control", "no-store")?;
+    Ok(res)
+}
+
+/// `GET /api/auth/relay` on a Preview: the browser is back from production's callback.
+async fn relay_in(req: &Request, app: &App) -> Result<Response> {
+    let workers_dev = app.var("LEGACY_ORIGIN").unwrap_or_default();
+    if relay::preview_name(&app.site, &workers_dev).is_none() {
+        return json_error("not found", 404);
+    }
+    let state = query_param(req, "state")?;
+    if !relay::state_matches(state.as_deref(), cookie(req, STATE_COOKIE)?.as_deref()) {
+        return auth_failed(app, Failure::State);
+    }
+    let Some(token) = query_param(req, "token")?.filter(|t| session::valid_token(t)) else {
+        return auth_failed(app, Failure::State);
+    };
+    let headers = Headers::new();
+    headers.set("Accept", "application/json")?;
+    headers.set("User-Agent", USER_AGENT)?;
+    let url = format!("{}{}{token}", app.var("SITE_ORIGIN")?, relay::OUT_PREFIX);
+    let profile = match send(&url, Method::Get, headers, None).await {
+        Ok(body) => serde_json::from_str::<relay::Wire>(&body)
+            .ok()
+            .and_then(relay::Wire::into_profile),
+        Err(e) => {
+            console_warn!("preview sign-in relay: {e}");
+            None
+        }
+    };
+    match profile {
+        Some(p) => finish_sign_in(req, app, &p).await,
+        None => auth_failed(app, Failure::Upstream),
+    }
 }
 
 fn bearer_headers(token: &str, accept: &str) -> Result<Headers> {
