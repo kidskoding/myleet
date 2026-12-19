@@ -629,7 +629,22 @@ async function init(): Promise<void> {
     paintProfile();
     void paintMethods();
     void paintSessions();
+    unsavedPasswordNote(me);
   }
+}
+
+/** A sign-up confirmed in another browser lands here: the email is proven, the password isn't saved. */
+function unsavedPasswordNote(account: Me): void {
+  const params = new URLSearchParams(location.search);
+  if (params.get("password") !== "unsaved") return;
+  params.delete("password");
+  history.replaceState(history.state, "", location.pathname + (params.size ? `?${params}` : "") + location.hash);
+  if (account.password) return;
+  document.getElementById("signin")?.scrollIntoView({ block: "start" });
+  toast("You're signed in! The link opened in a different browser from the one you signed up in, so we didn't save your password. Add one here", {
+    action: { label: "Add password", run: () => void passwordFlow() },
+    ms: 20_000,
+  });
 }
 
 document.addEventListener("change", onChange);

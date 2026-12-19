@@ -138,7 +138,7 @@ function sentView(h: Host, v: Extract<View, { kind: "sent" }>): SafeHtml {
     ${
       v.password
         ? html`<h2 id="si-h" tabindex="-1">Confirm your email</h2>
-    <p class="auth-sub">We sent a link to <strong>${v.email}</strong>. Open it within 15 minutes to finish creating your account, and it signs you in too. If this email already has an account, the link just signs you in and keeps the password you had</p>`
+    <p class="auth-sub">We sent a link to <strong>${v.email}</strong>. Open it within 15 minutes, in this browser, to finish creating your account with the password you chose. If this email already has an account, the link just signs you in and keeps the password you had</p>`
         : html`<h2 id="si-h" tabindex="-1">Check your email</h2>
     <p class="auth-sub">We sent a sign-in link to <strong>${v.email}</strong>. It works once and expires in 15 minutes. You can close this tab, since the link signs you in wherever you open it</p>`
     }

@@ -24,7 +24,9 @@ use crate::password::{self, Stored};
 use crate::push;
 use crate::relay;
 use crate::reports::{self, CompanyCount, ProblemCount};
-use crate::session::{self, CAL_FIND_COOKIE, CAL_STATE_COOKIE, SESSION_COOKIE, STATE_COOKIE};
+use crate::session::{
+    self, CAL_FIND_COOKIE, CAL_STATE_COOKIE, SESSION_COOKIE, SIGNUP_COOKIE, STATE_COOKIE,
+};
 use crate::statement::{self, Cached};
 use crate::sync::{self, Write};
 
@@ -673,7 +675,7 @@ async fn auth_demo(req: &Request, app: &App) -> Result<Response> {
         avatar_url: None,
         username_hint: hint.to_string(),
     };
-    finish_sign_in(req, app, &profile, None).await
+    finish_sign_in(req, app, &profile, None, HOME_LANDING).await
 }
 
 /// Email works when Resend and a sender are set; else, on localhost only, links print.
@@ -748,7 +750,7 @@ async fn auth_callback(req: &Request, app: &App, provider: Provider) -> Result<R
             return auth_failed(app, Failure::Upstream);
         }
     };
-    finish_sign_in(req, app, &profile, None).await
+    finish_sign_in(req, app, &profile, None, HOME_LANDING).await
 }
 
 /// Production's half of a Preview sign-in: exchange the code, keep the profile for one
@@ -840,7 +842,7 @@ async fn relay_in(req: &Request, app: &App) -> Result<Response> {
         }
     };
     match profile {
-        Some(p) => finish_sign_in(req, app, &p, None).await,
+        Some(p) => finish_sign_in(req, app, &p, None, HOME_LANDING).await,
         None => auth_failed(app, Failure::Upstream),
     }
 }
@@ -928,14 +930,20 @@ struct UserIdRow {
     user_id: String,
 }
 
-/// Links or creates the account, opens a session and redirects home (`/?signed_in`). Every write
-/// goes in one D1 batch, which runs as a transaction. `password_hash` is a confirmed sign-up's,
+/// Where a sign-in lands. `signed_in` tells the page not to paint whichever account it had cached.
+const HOME_LANDING: &str = "/?signed_in";
+/// A confirmed sign-up whose link opened in another browser, so its password wasn't saved.
+const UNSAVED_PASSWORD_LANDING: &str = "/settings/?signed_in&password=unsaved#signin";
+
+/// Links or creates the account, opens a session and redirects to `landing`. Every write goes
+/// in one D1 batch, which runs as a transaction. `password_hash` is a confirmed sign-up's,
 /// stored only when this creates the account, so it never replaces an existing password.
 async fn finish_sign_in(
     req: &Request,
     app: &App,
     p: &Profile,
     password_hash: Option<&str>,
+    landing: &str,
 ) -> Result<Response> {
     let db = app.db()?;
     let identity: Option<UserIdRow> = db
@@ -985,11 +993,11 @@ async fn finish_sign_in(
     };
     let token = open_session(req, &db, &user_id, now, &mut writes)?;
     db.batch(writes).await?;
-    // The marker tells the page not to paint whichever account it had cached.
     redirect(
-        &format!("{}/?signed_in", app.site),
+        &format!("{}{landing}", app.site),
         &[
             session::clear_cookie(STATE_COOKIE),
+            session::clear_cookie(SIGNUP_COOKIE),
             session::set_cookie(SESSION_COOKIE, &token, session::SESSION_TTL_SECS),
         ],
     )
@@ -1158,8 +1166,9 @@ fn length_error(e: &password::LengthError) -> Result<Response> {
     )
 }
 
-/// `POST /api/auth/signup`: emails a confirmation link. The account, with this password, is made
-/// only when the link is opened (`email_verify`); until then the hash waits in KV.
+/// `POST /api/auth/signup`: emails a confirmation link. The account is made only when the link
+/// is opened (`email_verify`), with this password only if it opens in this browser; until then
+/// the hash waits in KV beside the hash of this browser's `SIGNUP_COOKIE`.
 async fn signup_request(req: &mut Request, app: &App) -> Result<Response> {
     let body: PasswordBody = match read_json(req, SMALL_BODY_BYTES).await? {
         Ok(b) => b,
@@ -1177,13 +1186,26 @@ async fn signup_request(req: &mut Request, app: &App) -> Result<Response> {
     }
     let hash = hash_password(&body.password).await?;
     let token = issue_link(app, &email, now).await?;
+    // Reusing this browser's cookie keeps an earlier sign-up's link working here too.
+    let browser = match cookie(req, SIGNUP_COOKIE)?.filter(|t| session::valid_token(t)) {
+        Some(t) => t,
+        None => random_hex(session::TOKEN_BYTES)?,
+    };
     app.env
         .kv("STATEMENTS")?
-        .put(&password::pending_key(&session::token_hash(&token)), hash)?
+        .put(
+            &password::pending_key(&session::token_hash(&token)),
+            password::pending_value(&session::token_hash(&browser), &hash),
+        )?
         .expiration_ttl(magic::LINK_TTL_SECS)
         .execute()
         .await?;
-    deliver_link(app, &email, &token, Mail::SignUp).await
+    let mut res = deliver_link(app, &email, &token, Mail::SignUp).await?;
+    res.headers_mut().append(
+        "Set-Cookie",
+        &session::set_cookie(SIGNUP_COOKIE, &browser, magic::LINK_TTL_SECS),
+    )?;
+    Ok(res)
 }
 
 /// PBKDF2-HMAC-SHA256 through the runtime's WebCrypto, which runs natively; the same loop
@@ -1406,7 +1428,15 @@ async fn email_verify(req: &Request, app: &App) -> Result<Response> {
     if pending.is_some() {
         kv.delete(&key).await?;
     }
-    let pending = pending.filter(|h| password::parse(h).is_some());
+    let browser = cookie(req, SIGNUP_COOKIE)?;
+    let attach = pending
+        .as_deref()
+        .and_then(|v| password::pending_password(v, browser.as_deref()));
+    let landing = if pending.is_some() && attach.is_none() {
+        UNSAVED_PASSWORD_LANDING
+    } else {
+        HOME_LANDING
+    };
     let hint = email.split('@').next().unwrap_or_default().to_string();
     let profile = Profile {
         provider: "email",
@@ -1416,7 +1446,7 @@ async fn email_verify(req: &Request, app: &App) -> Result<Response> {
         avatar_url: None,
         username_hint: hint,
     };
-    finish_sign_in(req, app, &profile, pending.as_deref()).await
+    finish_sign_in(req, app, &profile, attach, landing).await
 }
 
 struct Current {

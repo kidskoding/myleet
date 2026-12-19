@@ -285,11 +285,18 @@ Passwords are optional; GitHub, Google and emailed links never need one. Every r
 
 - `POST /api/auth/signup` checks the password (10 to 128 characters, no other rules),
   hashes it, and keeps the hash in KV for the link's 15 minutes, keyed by the SHA-256 of
-  the link token. It shares `POST /api/auth/email`'s limits and answers the same `202`
-  whether or not the address has an account.
-- Opening the link creates the account with that password. If the address already has
-  an account, the link only signs in: an existing password is never replaced, and an
-  account without one stays without until it is set in Settings.
+  the link token. It also sets `__Host-myleet_signup`, an HttpOnly cookie holding a
+  random token, and stores that token's SHA-256 beside the hash. It shares
+  `POST /api/auth/email`'s limits and answers the same `202` whether or not the address
+  has an account.
+- Opening the link in the browser that signed up creates the account with that
+  password. Opened anywhere else, or with a missing or wrong cookie, it creates the
+  account without a password and lands on `/settings/?password=unsaved#signin`, which
+  says the password wasn't saved and offers to add one. Without this, anyone could sign
+  up with someone else's email and hold a working password the moment its owner clicked
+  the link. If the address already has an account, the link only signs in: an existing
+  password is never replaced, and an account without one stays without until it is set
+  in Settings. Every sign-in clears the cookie.
 - `POST /api/auth/password` answers `401 {"error": "wrong email or password"}` for an
   unknown email, an account with no password and a wrong password alike, and hashes in
   every case so the timing doesn't tell them apart. It allows 10 tries per address and

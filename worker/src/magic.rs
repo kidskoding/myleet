@@ -88,9 +88,9 @@ pub fn resend_body(from: &str, to: &str, link: &str, mail: Mail) -> String {
             "Confirm your email for myleet",
             "Confirm your email to finish creating your myleet account:",
             "Confirm and sign in",
-            "If this address already has an account, the link signs you in and keeps its \
-             current password. If you did not ask for it, ignore this email and no account \
-             is made.",
+            "Open it in the browser where you signed up to keep the password you chose. If \
+             this address already has an account, the link signs you in and keeps its current \
+             password. If you did not ask for it, ignore this email and no account is made.",
         ),
     };
     let text = format!(
