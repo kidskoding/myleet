@@ -57,16 +57,17 @@ function appearanceCommands(): Command[] {
 function commands(): Command[] {
   const me = cachedMe();
   const cmds: Command[] = [
-    { key: "cmd:today", kind: "command", title: "Go to Today", icon: "sunrise", href: ROUTES.today, keys: ["g", "t"] },
-    { key: "cmd:learn", kind: "command", title: "Go to Learn", icon: "map", href: ROUTES.learn, keys: ["g", "l"] },
-    { key: "cmd:companies", kind: "command", title: "Go to Companies", icon: "building-2", href: ROUTES.companies, keys: ["g", "c"] },
-    { key: "cmd:mock", kind: "command", title: "Start a mock interview", icon: "timer", href: ROUTES.mock, keys: ["g", "m"] },
-    { key: "cmd:progress", kind: "command", title: "Go to Progress", icon: "calendar-check", href: ROUTES.progress, keys: ["g", "p"] },
+    { key: "cmd:today", kind: "command", aliases: ["today"], title: "Go to Today", icon: "sunrise", href: ROUTES.today, keys: ["g", "t"] },
+    { key: "cmd:plan-page", kind: "command", aliases: ["plan"], title: "Go to Plan", icon: "calendar-days", href: ROUTES.plan, keys: ["g", "s"] },
+    { key: "cmd:learn", kind: "command", aliases: ["learn"], title: "Go to Learn", icon: "map", href: ROUTES.learn, keys: ["g", "l"] },
+    { key: "cmd:companies", kind: "command", aliases: ["companies"], title: "Go to Companies", icon: "building-2", href: ROUTES.companies, keys: ["g", "c"] },
+    { key: "cmd:mock", kind: "command", aliases: ["mock"], title: "Start a mock interview", keywords: "go to mock", icon: "timer", href: ROUTES.mock, keys: ["g", "m"] },
+    { key: "cmd:progress", kind: "command", aliases: ["progress"], title: "Go to Progress", icon: "calendar-check", href: ROUTES.progress, keys: ["g", "p"] },
     { key: "cmd:review", kind: "command", title: "Review calendar", icon: "calendar-check", href: ROUTES.calendar },
-    { key: "cmd:settings", kind: "command", title: "Settings", icon: "settings", href: ROUTES.settings, keys: ["g", ","] },
+    { key: "cmd:settings", kind: "command", title: "Settings", keywords: "go to settings account", icon: "settings", href: ROUTES.settings, keys: ["g", ","] },
     ...appearanceCommands(),
     { key: "cmd:shortcuts", kind: "command", title: "Keyboard shortcuts", icon: "keyboard", keys: ["?"], run: () => import("./shortcuts").then((m) => m.openShortcuts()) },
-    { key: "cmd:plan", kind: "command", title: "Edit my plan", hint: "interview date, companies, daily time", icon: "flag", href: ROUTES.onboarding },
+    { key: "cmd:plan", kind: "command", title: "Edit goals", hint: "interviews, dream companies, focus topics, and daily time", keywords: "edit my plan", icon: "target", href: ROUTES.goals },
     { key: "cmd:warmup", kind: "command", title: "Take the diagnostic", hint: "find your level", icon: "flag", href: ROUTES.diagnostic },
   ];
   if (me) {

@@ -60,6 +60,11 @@ async function runFind(taken: () => Interview[]): Promise<void> {
   try {
     const r = await findInterviews();
     if (!r.connected || r.access === false) {
+      window.addEventListener("pageshow", (e) => {
+        if (!e.persisted) return;
+        search.finding = false;
+        dispatchEvent(new Event(SEARCHED));
+      }, { once: true });
       location.href = CONNECT_FIND;
       return;
     }

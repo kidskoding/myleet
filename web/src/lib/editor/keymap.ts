@@ -123,7 +123,7 @@ export const SHORTCUTS: Shortcut[] = [
   { action: "comment", label: "Toggle comment", keys: "⌘/" },
   { action: "multi", label: "Add next occurrence / all", keys: "⌘D / ⌘⇧L" },
   { action: "leave", label: "Leave the editor", keys: "Esc then Tab" },
-  { action: "back", label: "Back to Today", keys: "g t" },
+  { action: "back", label: "Go back", keys: "g t" },
 ];
 
 /** `⌘⇧↵` on a Mac, `Ctrl+Shift+Enter` elsewhere. */

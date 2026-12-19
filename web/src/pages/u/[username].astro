@@ -96,7 +96,7 @@ export function getStaticPaths() {
     const mine = cachedMe()?.user.username === name;
     try {
       const p = await fetchProfile(name);
-      document.title = `${p.display_name || p.username} on myleet`;
+      document.title = `${p.display_name || p.username} · myleet`;
       render(el, profileView(p));
       const wrap = el.querySelector<HTMLElement>("[data-heatwrap]");
       if (wrap) wrap.scrollLeft = wrap.scrollWidth;

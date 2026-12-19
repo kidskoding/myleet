@@ -139,14 +139,14 @@ function statementBody(id: string): SafeHtml {
 }
 
 /** The whole run as one bar: the warm-up questions, then the problems, the last of which only comes after a clean pass. */
-function steps(text: string, answered: number, coded: number, stop: boolean, maybe = 1, back = false): SafeHtml {
+function steps(text: string, answered: number, coded: number, stop: boolean, maybe = 1, back = ""): SafeHtml {
   const inProblems = answered >= qs.length;
   const phase = (label: string, n: number, done: number, now: boolean, maybe = 0) =>
     html`<div class="phase ${now ? "now" : ""}" style="--n:${n}"><div class="segs">${Array.from(
       { length: n },
       (_, i) => html`<i class="${i < done ? "on" : now && i === done ? "cur" : i >= n - maybe ? "maybe" : ""}"></i>`,
     )}</div><span class="lbl">${label}</span></div>`;
-  return html`<div class="steps">${back ? html`<button class="icon-btn back" type="button" data-prev aria-label="Back to the previous question">${icon("arrow-left")}</button>` : ""}<span class="count">${text}</span>${
+  return html`<div class="steps">${back ? html`<button class="icon-btn back" type="button" data-prev aria-label="${back}">${icon("arrow-left")}</button>` : ""}<span class="count">${text}</span>${
     stop ? html`<button class="btn btn-ghost btn-sm skip" type="button" data-finish>Stop and see results</button>` : ""
   }</div><div class="track phases" aria-hidden="true">${phase("Warm-up", qs.length, answered, !inProblems)}${phase("Problems", CODING_MAX, coded, inProblems, maybe)}</div>`;
 }
@@ -167,7 +167,7 @@ function intro(): SafeHtml {
 
 function questionView(s: DiagnosticState, q: Question, i: number): SafeHtml {
   const p = cat?.byId.get(q.problem);
-  return html`${steps(`Question ${i + 1} of ${qs.length}`, i, 0, s.answers.length > 0, 1, i > 0)}
+  return html`${steps(`Question ${i + 1} of ${qs.length}`, i, 0, s.answers.length > 0, 1, i > 0 ? "Back to the previous question" : "Back to the intro")}
     <section class="q" aria-labelledby="dq-h">
       <h1 id="dq-h" tabindex="-1">Which pattern fits this problem?</h1>
       <div class="dq-problem">
@@ -358,6 +358,12 @@ function answer(choice: string | null): void {
 
 function back(): void {
   const s = state();
+  if (s && !s.answers.length && !s.coding.length) {
+    saveState(null);
+    ahead = [];
+    picked = null;
+    return void paint();
+  }
   const step = s ? stepBack(s) : null;
   if (!step) return;
   // The time spent on the question being left counts toward it when it comes back.

@@ -471,7 +471,19 @@ async function showMixed(c: Ctx, t: TrainerApi): Promise<void> {
   el.hidden = false;
 }
 
-document.addEventListener("astro:before-swap", () => {
+// Back restores scroll before the map renders, so the place is kept as the top module row and its offset.
+type Place = { module: string; top: number };
+const places = new Map<number, Place>();
+let here: number | null = null;
+let restore: Place | undefined;
+
+document.addEventListener("astro:before-preparation", () => {
+  const row = $$("[data-learn='map'] [data-module]").find((el) => el.getBoundingClientRect().bottom > 0);
+  if (row && here !== null) places.set(here, { module: row.dataset["module"] ?? "", top: row.getBoundingClientRect().top });
+});
+
+document.addEventListener("astro:before-swap", (e) => {
+  restore = e.navigationType === "traverse" ? places.get(history.state?.index) : undefined;
   unmountCheck?.();
   unmountCheck = null;
   unmountMixed?.();
@@ -564,6 +576,10 @@ async function load(): Promise<void> {
       renderModulePage(ctx);
       void showCheck(ctx, t);
     }
+    const place = restore;
+    restore = undefined;
+    const row = place && $(`[data-module="${place.module}"]`);
+    if (place && row) scrollBy({ top: row.getBoundingClientRect().top - place.top, behavior: "instant" });
   } catch {
     if (run !== loads) return;
     $("[data-error]")?.removeAttribute("hidden");
@@ -578,6 +594,7 @@ function rerender(): void {
 }
 
 document.addEventListener("astro:page-load", () => {
+  here = history.state?.index ?? null;
   ctx = null;
   mode = "all";
   query = "";
