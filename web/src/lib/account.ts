@@ -89,6 +89,8 @@ export class ApiError extends Error {
     message: string,
     /** Machine-readable reason some endpoints add, such as `wrong_password`. */
     readonly code?: string,
+    /** A wrong email code's remaining tries; 0 means only a new code will do. */
+    readonly triesLeft?: number,
   ) {
     super(message);
   }
@@ -103,8 +105,8 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(path, { credentials: "include", ...init, headers });
   const json = res.headers.get("content-type")?.includes("application/json");
   if (!res.ok) {
-    const body = json ? ((await res.json().catch(() => ({}))) as { error?: string; code?: string }) : {};
-    throw new ApiError(res.status, body.error ?? res.statusText, body.code);
+    const body = json ? ((await res.json().catch(() => ({}))) as { error?: string; code?: string; tries_left?: number }) : {};
+    throw new ApiError(res.status, body.error ?? res.statusText, body.code, body.tries_left);
   }
   if (res.status === 204) return undefined as T;
   if (!json) throw new ApiError(404, "no account API here");
@@ -181,12 +183,19 @@ export async function signOut(): Promise<void> {
   }
 }
 
-export const sendMagicLink = (email: string): Promise<{ sent: boolean }> =>
+export type CodePurpose = "signin" | "signup";
+
+/** Emails a 6-digit sign-in code, replacing any earlier one. */
+export const sendCode = (email: string): Promise<{ sent: boolean }> =>
   api("/api/auth/email", { method: "POST", body: JSON.stringify({ email }) });
 
-/** Emails a confirmation link; the account and its password are made when it's opened. */
+/** Emails a 6-digit code; the account and its password are made when the code is entered. */
 export const signUpWithPassword = (email: string, password: string): Promise<{ sent: boolean }> =>
   api("/api/auth/signup", { method: "POST", body: JSON.stringify({ email, password }) });
+
+/** Sets the session cookie. A wrong code throws an ApiError carrying `triesLeft`. */
+export const verifyCode = (email: string, code: string, purpose: CodePurpose): Promise<{ signed_in: boolean }> =>
+  api("/api/auth/code", { method: "POST", body: JSON.stringify({ email, code, purpose }) });
 
 /** Sets the session cookie; the caller then loads `/?signed_in` like the other sign-ins. */
 export const signInWithPassword = (email: string, password: string): Promise<{ signed_in: boolean }> =>
@@ -310,7 +319,6 @@ export const AUTH_ERRORS: Record<string, string> = {
   denied: "Sign-in was canceled before it finished. You can try again or choose another way to sign in",
   state: "That sign-in took too long or was opened in two tabs. Please start it again from here",
   email: "That account doesn't have a verified email address yet. Verify one with the provider, or choose another way to sign in",
-  link: "That sign-in link has expired or was already used. Each link works once, for 15 minutes, so ask for a new one",
   upstream: "The sign-in provider didn't respond. Try again in a minute, or choose another way to sign in",
 };
 

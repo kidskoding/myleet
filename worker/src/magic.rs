@@ -1,10 +1,9 @@
-//! Email links: magic-link sign-in and sign-up confirmation. Links are single use,
-//! expire quickly and are rate limited. Passwords are optional (password.rs).
+//! Sign-in and sign-up emails, which carry a one-time code (code.rs), and the rate-limit
+//! counters. Passwords are optional (password.rs).
 
+use crate::code::{self, Purpose};
 use crate::session::sha256_hex;
 
-pub const LINK_TTL_SECS: u64 = 15 * 60;
-pub const VERIFY_PATH: &str = "/api/auth/email/verify";
 pub const RESEND_URL: &str = "https://api.resend.com/emails";
 
 /// Fixed one-hour windows. KV counters are eventually consistent, so the limits are
@@ -13,10 +12,10 @@ pub const RATE_WINDOW_SECS: u64 = 3600;
 pub const PER_EMAIL_LIMIT: u32 = 5;
 pub const PER_IP_LIMIT: u32 = 20;
 
-/// Local dev without email set up: the sign-in link is printed in the `wrangler dev`
-/// terminal instead of emailed. Only for an `http://localhost` or `http://127.0.0.1`
-/// site, which production's `https://` origin can never be.
-pub fn print_link_instead(site: &str, email_configured: bool) -> bool {
+/// Local dev without email set up: the code is printed in the `wrangler dev` terminal
+/// instead of emailed. Only for an `http://localhost` or `http://127.0.0.1` site, which
+/// production's `https://` origin can never be.
+pub fn print_code_instead(site: &str, email_configured: bool) -> bool {
     is_local(site) && !email_configured
 }
 
@@ -60,62 +59,42 @@ pub fn is_preview(site: &str, workers_dev: &str) -> bool {
 /// One-click demo sign-in: local dev without email only. Previews sign in with GitHub or Google
 /// through production's callback (see relay.rs).
 pub fn demo_allowed(site: &str, email_configured: bool) -> bool {
-    print_link_instead(site, email_configured)
+    print_code_instead(site, email_configured)
 }
 
-pub fn link(site: &str, token: &str) -> String {
-    format!("{site}{VERIFY_PATH}?token={token}")
-}
-
-/// What an emailed link does: sign in, or confirm a new account's email.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Mail {
-    SignIn,
-    SignUp,
-}
-
-/// The Resend `POST /emails` body.
-pub fn resend_body(from: &str, to: &str, link: &str, mail: Mail) -> String {
-    let minutes = LINK_TTL_SECS / 60;
-    let (subject, intro, button, ignore) = match mail {
-        Mail::SignIn => (
-            "Your myleet sign-in link",
-            "Sign in to myleet:",
-            "Sign in",
-            "If you did not ask for it, ignore this email.",
+/// The Resend `POST /emails` body. The code leads the subject, so it shows in the inbox list.
+pub fn resend_body(from: &str, to: &str, code: &str, purpose: Purpose) -> String {
+    let minutes = code::TTL_SECS / 60;
+    let (intro, ignore) = match purpose {
+        Purpose::SignIn => (
+            "Here is your myleet sign-in code:",
+            "If you didn't ask for it, ignore this email.",
         ),
-        Mail::SignUp => (
-            "Confirm your email for myleet",
-            "Confirm your email to finish creating your myleet account:",
-            "Confirm and sign in",
-            "Open it in the browser where you signed up to keep the password you chose. If \
-             this address already has an account, the link signs you in and keeps its current \
-             password. If you did not ask for it, ignore this email and no account is made.",
+        Purpose::SignUp => (
+            "Here is the code that finishes creating your myleet account:",
+            "If this address already has an account, the code signs you in and keeps its \
+             current password. If you didn't ask for it, ignore this email and no account \
+             is made.",
         ),
     };
-    let text = format!(
-        "{intro}\n\n{link}\n\nThe link works once and expires in {minutes} minutes. {ignore}"
+    let lasts = format!(
+        "Enter it on the page where you asked for it. It works once and expires in {minutes} \
+         minutes."
     );
-    let href = html_escape(link);
+    let text = format!("{intro}\n\n{code}\n\n{lasts} {ignore}");
     let html = format!(
-        "<p>{intro}</p><p><a href=\"{href}\">{button}</a></p>\
-         <p>The link works once and expires in {minutes} minutes. {ignore}</p>"
+        "<p>{intro}</p>\
+         <p style=\"font-size:32px;font-weight:700;letter-spacing:6px;font-family:monospace\">\
+         {code}</p><p>{lasts} {ignore}</p>"
     );
     serde_json::json!({
         "from": from,
         "to": [to],
-        "subject": subject,
+        "subject": format!("{code} is your myleet code"),
         "text": text,
         "html": html,
     })
     .to_string()
-}
-
-fn html_escape(s: &str) -> String {
-    s.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
 }
 
 /// KV key for one subject's counter in the current hour. Subjects are hashed so
@@ -145,30 +124,24 @@ mod tests {
     use super::*;
 
     #[test]
-    fn link_and_email() {
-        let token = "ab".repeat(32);
-        let link = link("https://myleet.example", &token);
-        assert_eq!(
-            link,
-            format!("https://myleet.example/api/auth/email/verify?token={token}")
-        );
-        for mail in [Mail::SignIn, Mail::SignUp] {
+    fn code_emails() {
+        for purpose in [Purpose::SignIn, Purpose::SignUp] {
             let body: serde_json::Value = serde_json::from_str(&resend_body(
                 "myleet <login@myleet.example>",
                 "a@b.co",
-                &link,
-                mail,
+                "042917",
+                purpose,
             ))
             .unwrap();
             assert_eq!(body["to"][0], "a@b.co");
-            assert!(body["text"].as_str().unwrap().contains(&link));
-            assert!(body["html"].as_str().unwrap().contains(&link));
+            assert_eq!(body["subject"], "042917 is your myleet code");
+            let text = body["text"].as_str().unwrap();
+            assert!(text.contains("\n\n042917\n\n") && text.contains("expires in 10 minutes"));
+            assert!(text.contains("ignore this email") && !text.contains("http"));
+            assert!(body["html"].as_str().unwrap().contains("042917</p>"));
         }
-        let signup = resend_body("f", "a@b.co", &link, Mail::SignUp);
-        assert!(
-            signup.contains("Confirm your email") && signup.contains("keeps its current password")
-        );
-        assert_eq!(html_escape("a&b<\"c\">"), "a&amp;b&lt;&quot;c&quot;&gt;");
+        let signup = resend_body("f", "a@b.co", "042917", Purpose::SignUp);
+        assert!(signup.contains("keeps its current password"));
     }
 
     #[test]
@@ -239,13 +212,13 @@ mod tests {
     }
 
     #[test]
-    fn printed_links_are_local_dev_only() {
-        assert!(print_link_instead("http://localhost:8787", false));
-        assert!(print_link_instead("http://127.0.0.1:8787", false));
-        assert!(!print_link_instead("http://localhost:8787", true));
-        assert!(!print_link_instead("https://myleet.dev", false));
-        assert!(!print_link_instead("https://localhost:8787", false));
-        assert!(!print_link_instead("http://localhost.evil.com", false));
-        assert!(!print_link_instead("http://127.0.0.10:8787", false));
+    fn printed_codes_are_local_dev_only() {
+        assert!(print_code_instead("http://localhost:8787", false));
+        assert!(print_code_instead("http://127.0.0.1:8787", false));
+        assert!(!print_code_instead("http://localhost:8787", true));
+        assert!(!print_code_instead("https://myleet.dev", false));
+        assert!(!print_code_instead("https://localhost:8787", false));
+        assert!(!print_code_instead("http://localhost.evil.com", false));
+        assert!(!print_code_instead("http://127.0.0.10:8787", false));
     }
 }

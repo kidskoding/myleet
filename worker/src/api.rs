@@ -15,18 +15,17 @@ use worker::{
 use crate::account::{self, MePatch, PublicSummary, Resolution, Settings, SettingsRow};
 use crate::calendar;
 use crate::calsync::{self, EventMap, Op, Remote};
+use crate::code::{self, Purpose};
 use crate::gcal;
 use crate::leetcode::{self, Outcome};
-use crate::magic::{self, Mail};
+use crate::magic;
 use crate::moved;
 use crate::oauth::{self, Failure, Profile, Provider};
 use crate::password::{self, Stored};
 use crate::push;
 use crate::relay;
 use crate::reports::{self, CompanyCount, ProblemCount};
-use crate::session::{
-    self, CAL_FIND_COOKIE, CAL_STATE_COOKIE, SESSION_COOKIE, SIGNUP_COOKIE, STATE_COOKIE,
-};
+use crate::session::{self, CAL_FIND_COOKIE, CAL_STATE_COOKIE, SESSION_COOKIE, STATE_COOKIE};
 use crate::statement::{self, Cached};
 use crate::sync::{self, Write};
 
@@ -179,7 +178,7 @@ async fn route(req: &mut Request, app: &App, origin: Option<&str>) -> Result<Res
         (Method::Post, "/api/auth/email") => email_request(req, app).await,
         (Method::Post, "/api/auth/signup") => signup_request(req, app).await,
         (Method::Post, "/api/auth/password") => password_sign_in(req, app).await,
-        (Method::Get, "/api/auth/email/verify") => email_verify(req, app).await,
+        (Method::Post, "/api/auth/code") => code_verify(req, app).await,
         (Method::Post, "/api/auth/logout") => logout(req, app).await,
         (Method::Get, "/api/me") => get_me(req, app).await,
         (Method::Patch, "/api/me") => patch_me(req, app).await,
@@ -638,7 +637,7 @@ fn auth_providers(app: &App) -> Result<Response> {
         secret.as_deref(),
         var("EMAIL_FROM").as_deref(),
     );
-    p.email = p.email || magic::print_link_instead(&app.site, false);
+    p.email = p.email || magic::print_code_instead(&app.site, false);
     p.demo = demo_allowed(app);
     p.find_interviews = find_interviews_on(app);
     json(&p, 200)
@@ -675,7 +674,7 @@ async fn auth_demo(req: &Request, app: &App) -> Result<Response> {
         avatar_url: None,
         username_hint: hint.to_string(),
     };
-    finish_sign_in(req, app, &profile, None, HOME_LANDING).await
+    finish_sign_in(req, app, &profile).await
 }
 
 /// Email works when Resend and a sender are set; else, on localhost only, links print.
@@ -750,7 +749,7 @@ async fn auth_callback(req: &Request, app: &App, provider: Provider) -> Result<R
             return auth_failed(app, Failure::Upstream);
         }
     };
-    finish_sign_in(req, app, &profile, None, HOME_LANDING).await
+    finish_sign_in(req, app, &profile).await
 }
 
 /// Production's half of a Preview sign-in: exchange the code, keep the profile for one
@@ -842,7 +841,7 @@ async fn relay_in(req: &Request, app: &App) -> Result<Response> {
         }
     };
     match profile {
-        Some(p) => finish_sign_in(req, app, &p, None, HOME_LANDING).await,
+        Some(p) => finish_sign_in(req, app, &p).await,
         None => auth_failed(app, Failure::Upstream),
     }
 }
@@ -930,21 +929,28 @@ struct UserIdRow {
     user_id: String,
 }
 
-/// Where a sign-in lands. `signed_in` tells the page not to paint whichever account it had cached.
-const HOME_LANDING: &str = "/?signed_in";
-/// A confirmed sign-up whose link opened in another browser, so its password wasn't saved.
-const UNSAVED_PASSWORD_LANDING: &str = "/settings/?signed_in&password=unsaved#signin";
+/// The provider sign-ins' end: signs in and redirects home (`/?signed_in`).
+async fn finish_sign_in(req: &Request, app: &App, p: &Profile) -> Result<Response> {
+    let token = sign_in(req, app, p, None).await?;
+    // The marker tells the page not to paint whichever account it had cached.
+    redirect(
+        &format!("{}/?signed_in", app.site),
+        &[
+            session::clear_cookie(STATE_COOKIE),
+            session::set_cookie(SESSION_COOKIE, &token, session::SESSION_TTL_SECS),
+        ],
+    )
+}
 
-/// Links or creates the account, opens a session and redirects to `landing`. Every write goes
-/// in one D1 batch, which runs as a transaction. `password_hash` is a confirmed sign-up's,
-/// stored only when this creates the account, so it never replaces an existing password.
-async fn finish_sign_in(
+/// Links or creates the account and opens a session, returning its cookie token. Every write
+/// goes in one D1 batch, which runs as a transaction. `password_hash` is a sign-up's, stored
+/// only when this creates the account, so it never replaces an existing password.
+async fn sign_in(
     req: &Request,
     app: &App,
     p: &Profile,
     password_hash: Option<&str>,
-    landing: &str,
-) -> Result<Response> {
+) -> Result<String> {
     let db = app.db()?;
     let identity: Option<UserIdRow> = db
         .prepare("SELECT user_id FROM identities WHERE provider = ?1 AND provider_user_id = ?2")
@@ -993,14 +999,7 @@ async fn finish_sign_in(
     };
     let token = open_session(req, &db, &user_id, now, &mut writes)?;
     db.batch(writes).await?;
-    redirect(
-        &format!("{}{landing}", app.site),
-        &[
-            session::clear_cookie(STATE_COOKIE),
-            session::clear_cookie(SIGNUP_COOKIE),
-            session::set_cookie(SESSION_COOKIE, &token, session::SESSION_TTL_SECS),
-        ],
-    )
+    Ok(token)
 }
 
 /// Adds a new session's writes to `writes` and returns its cookie token.
@@ -1073,8 +1072,8 @@ fn client_ip(req: &Request) -> Result<String> {
         .unwrap_or_else(|| "unknown".to_string()))
 }
 
-/// Counts one emailed link against this address and IP; `false` means over the hourly limit.
-async fn link_allowed(req: &Request, app: &App, email: &str, now: u64) -> Result<bool> {
+/// Counts one email against this address and IP; `false` means over the hourly limit.
+async fn send_allowed(req: &Request, app: &App, email: &str, now: u64) -> Result<bool> {
     let ip = client_ip(req)?;
     let limits = [
         (
@@ -1086,38 +1085,59 @@ async fn link_allowed(req: &Request, app: &App, email: &str, now: u64) -> Result
     rate_limit(app, &limits).await
 }
 
-/// Stores a single-use link for `email` and returns its token.
-async fn issue_link(app: &App, email: &str, now: u64) -> Result<String> {
-    let token = random_hex(session::TOKEN_BYTES)?;
+/// Stores a new code for `email`, replacing any earlier one, and returns it.
+async fn issue_code(
+    app: &App,
+    email: &str,
+    purpose: Purpose,
+    password_hash: Option<&str>,
+    now: u64,
+) -> Result<String> {
+    let mut err = None;
+    let code = code::generate(|| {
+        let mut b = [0u8; 4];
+        if let Err(e) = getrandom::fill(&mut b) {
+            err = Some(e);
+        }
+        u32::from_le_bytes(b)
+    });
+    if let Some(e) = err {
+        return Err(worker::Error::RustError(e.to_string()));
+    }
     let db = app.db()?;
     db.batch(vec![
-        db.prepare("DELETE FROM magic_link_tokens WHERE expires_at <= ?1")
+        db.prepare("DELETE FROM email_codes WHERE expires_at <= ?1")
             .bind(&[num(now)])?,
         db.prepare(
-            "INSERT INTO magic_link_tokens (token_hash, email, created_at, expires_at) \
-             VALUES (?1, ?2, ?3, ?4)",
+            "INSERT INTO email_codes \
+             (email_hash, code_hash, purpose, password_hash, attempts, created_at, expires_at) \
+             VALUES (?1, ?2, ?3, ?4, 0, ?5, ?6) \
+             ON CONFLICT (email_hash) DO UPDATE SET code_hash = excluded.code_hash, \
+             purpose = excluded.purpose, password_hash = excluded.password_hash, attempts = 0, \
+             created_at = excluded.created_at, expires_at = excluded.expires_at",
         )
         .bind(&[
-            text(&session::token_hash(&token)),
-            text(email),
+            text(&code::email_hash(email)),
+            text(&code::hash(email, &code)),
+            text(purpose.as_str()),
+            opt_text(password_hash),
             num(now),
-            num(now + magic::LINK_TTL_SECS * 1000),
+            num(now + code::TTL_SECS * 1000),
         ])?,
     ])
     .await?;
-    Ok(token)
+    Ok(code)
 }
 
-/// Emails the link, or prints it in local dev, then answers `202 {"sent": true}` whether or
-/// not an account exists, so neither endpoint can probe emails.
-async fn deliver_link(app: &App, email: &str, token: &str, mail: Mail) -> Result<Response> {
-    let link = magic::link(&app.site, token);
-    if magic::print_link_instead(&app.site, email_configured(app)) {
-        let what = match mail {
-            Mail::SignIn => "Sign-in",
-            Mail::SignUp => "Sign-up confirmation",
+/// Emails the code, or prints it in local dev, then answers `202 {"sent": true}` whether or
+/// not an account exists, so neither request endpoint can probe emails.
+async fn deliver_code(app: &App, email: &str, code: &str, purpose: Purpose) -> Result<Response> {
+    if magic::print_code_instead(&app.site, email_configured(app)) {
+        let what = match purpose {
+            Purpose::SignIn => "Sign-in",
+            Purpose::SignUp => "Sign-up",
         };
-        console_log!("{what} link for {email}: {link}");
+        console_log!("{what} code for {email}: {code}");
         return json(&serde_json::json!({ "sent": true }), 202);
     }
     let headers = Headers::new();
@@ -1126,14 +1146,15 @@ async fn deliver_link(app: &App, email: &str, token: &str, mail: Mail) -> Result
         &format!("Bearer {}", app.secret("RESEND_API_KEY")?),
     )?;
     headers.set("Content-Type", "application/json")?;
-    let body = magic::resend_body(&app.var("EMAIL_FROM")?, email, &link, mail);
+    let body = magic::resend_body(&app.var("EMAIL_FROM")?, email, code, purpose);
     if let Err(e) = send(magic::RESEND_URL, Method::Post, headers, Some(body)).await {
-        console_warn!("link email failed: {e}");
+        console_warn!("code email failed: {e}");
         return json_error("could not send the email; try again later", 502);
     }
     json(&serde_json::json!({ "sent": true }), 202)
 }
 
+/// `POST /api/auth/email`: emails a sign-in code.
 async fn email_request(req: &mut Request, app: &App) -> Result<Response> {
     let body: EmailRequest = match read_json(req, SMALL_BODY_BYTES).await? {
         Ok(b) => b,
@@ -1143,11 +1164,11 @@ async fn email_request(req: &mut Request, app: &App) -> Result<Response> {
         return json_error("invalid email address", 400);
     };
     let now = now_ms();
-    if !link_allowed(req, app, &email, now).await? {
+    if !send_allowed(req, app, &email, now).await? {
         return json_error("too many sign-in emails; try again later", 429);
     }
-    let token = issue_link(app, &email, now).await?;
-    deliver_link(app, &email, &token, Mail::SignIn).await
+    let code = issue_code(app, &email, Purpose::SignIn, None, now).await?;
+    deliver_code(app, &email, &code, Purpose::SignIn).await
 }
 
 #[derive(Deserialize)]
@@ -1166,9 +1187,8 @@ fn length_error(e: &password::LengthError) -> Result<Response> {
     )
 }
 
-/// `POST /api/auth/signup`: emails a confirmation link. The account is made only when the link
-/// is opened (`email_verify`), with this password only if it opens in this browser; until then
-/// the hash waits in KV beside the hash of this browser's `SIGNUP_COOKIE`.
+/// `POST /api/auth/signup`: emails a code. The account, with this password, is made only when
+/// the code is entered (`code_verify`); until then the hash waits with the code.
 async fn signup_request(req: &mut Request, app: &App) -> Result<Response> {
     let body: PasswordBody = match read_json(req, SMALL_BODY_BYTES).await? {
         Ok(b) => b,
@@ -1181,31 +1201,12 @@ async fn signup_request(req: &mut Request, app: &App) -> Result<Response> {
         return length_error(&e);
     }
     let now = now_ms();
-    if !link_allowed(req, app, &email, now).await? {
+    if !send_allowed(req, app, &email, now).await? {
         return json_error("too many sign-in emails; try again later", 429);
     }
     let hash = hash_password(&body.password).await?;
-    let token = issue_link(app, &email, now).await?;
-    // Reusing this browser's cookie keeps an earlier sign-up's link working here too.
-    let browser = match cookie(req, SIGNUP_COOKIE)?.filter(|t| session::valid_token(t)) {
-        Some(t) => t,
-        None => random_hex(session::TOKEN_BYTES)?,
-    };
-    app.env
-        .kv("STATEMENTS")?
-        .put(
-            &password::pending_key(&session::token_hash(&token)),
-            password::pending_value(&session::token_hash(&browser), &hash),
-        )?
-        .expiration_ttl(magic::LINK_TTL_SECS)
-        .execute()
-        .await?;
-    let mut res = deliver_link(app, &email, &token, Mail::SignUp).await?;
-    res.headers_mut().append(
-        "Set-Cookie",
-        &session::set_cookie(SIGNUP_COOKIE, &browser, magic::LINK_TTL_SECS),
-    )?;
-    Ok(res)
+    let code = issue_code(app, &email, Purpose::SignUp, Some(&hash), now).await?;
+    deliver_code(app, &email, &code, Purpose::SignUp).await
 }
 
 /// PBKDF2-HMAC-SHA256 through the runtime's WebCrypto, which runs natively; the same loop
@@ -1400,53 +1401,115 @@ async fn rate_limit(app: &App, limits: &[(String, u32)]) -> Result<bool> {
 }
 
 #[derive(Deserialize)]
-struct EmailRow {
+struct CodeBody {
     email: String,
+    code: String,
+    purpose: String,
 }
 
-async fn email_verify(req: &Request, app: &App) -> Result<Response> {
-    let Some(token) = query_param(req, "token")?.filter(|t| session::valid_token(t)) else {
-        return auth_failed(app, Failure::Link);
+#[derive(Deserialize)]
+struct CodeRow {
+    code_hash: String,
+    purpose: String,
+    attempts: u32,
+    expires_at: u64,
+}
+
+#[derive(Deserialize)]
+struct PendingPassword {
+    password_hash: Option<String>,
+}
+
+/// One answer for a wrong, expired, used-up or unknown code. `tries_left` is 0 once only a new
+/// code will do, which is all it says; anyone can ask for a code for any email.
+fn wrong_code(tries_left: u32) -> Result<Response> {
+    json(
+        &serde_json::json!({ "error": code::WRONG, "tries_left": tries_left }),
+        400,
+    )
+}
+
+/// `POST /api/auth/code {email, code, purpose}`: the right code signs in, or finishes a sign-up
+/// with the password it was requested with (never replacing an existing account's password).
+async fn code_verify(req: &mut Request, app: &App) -> Result<Response> {
+    let body: CodeBody = match read_json(req, SMALL_BODY_BYTES).await? {
+        Ok(b) => b,
+        Err(res) => return Ok(res),
+    };
+    let (Some(email), Some(typed), Some(purpose)) = (
+        account::normalize_email(&body.email),
+        code::parse_input(&body.code),
+        code::Purpose::parse(&body.purpose),
+    ) else {
+        return json_error("enter the email and the 6-digit code", 400);
     };
     let now = now_ms();
-    // One statement marks the link used, so a link can never sign in twice.
-    let row: Option<EmailRow> = app
-        .db()?
+    let key = code::email_hash(&email);
+    let db = app.db()?;
+    // Counting the try in the same statement that reads the row keeps the limit exact even
+    // when guesses arrive in parallel.
+    let row: Option<CodeRow> = db
         .prepare(
-            "UPDATE magic_link_tokens SET used_at = ?1 \
-             WHERE token_hash = ?2 AND used_at IS NULL AND expires_at > ?1 RETURNING email",
+            "UPDATE email_codes SET attempts = attempts + 1 \
+             WHERE email_hash = ?1 AND expires_at > ?2 AND attempts < ?3 \
+             RETURNING code_hash, purpose, attempts, expires_at",
         )
-        .bind(&[num(now), text(&session::token_hash(&token))])?
+        .bind(&[text(&key), num(now), num(u64::from(code::MAX_TRIES))])?
         .first(None)
         .await?;
-    let Some(EmailRow { email }) = row else {
-        return auth_failed(app, Failure::Link);
+    let Some(row) = row else {
+        return wrong_code(0);
     };
-    let kv = app.env.kv("STATEMENTS")?;
-    let key = password::pending_key(&session::token_hash(&token));
-    let pending = kv.get(&key).text().await?;
-    if pending.is_some() {
-        kv.delete(&key).await?;
+    let pending = code::Pending {
+        code_hash: &row.code_hash,
+        purpose: code::Purpose::parse(&row.purpose),
+        attempts: row.attempts,
+        expires_at_ms: row.expires_at,
+    };
+    match code::check(&pending, &email, &typed, purpose, now) {
+        code::Check::Wrong { tries_left } => wrong_code(tries_left),
+        code::Check::Gone => {
+            db.prepare("DELETE FROM email_codes WHERE email_hash = ?1")
+                .bind(&[text(&key)])?
+                .run()
+                .await?;
+            wrong_code(0)
+        }
+        code::Check::Accept => {
+            // Only the request that deletes the row signs in, so a code works once.
+            let used: Option<PendingPassword> = db
+                .prepare(
+                    "DELETE FROM email_codes WHERE email_hash = ?1 AND code_hash = ?2 \
+                     RETURNING password_hash",
+                )
+                .bind(&[text(&key), text(&row.code_hash)])?
+                .first(None)
+                .await?;
+            let Some(used) = used else {
+                return wrong_code(0);
+            };
+            let password = match purpose {
+                Purpose::SignUp => used.password_hash.filter(|h| password::parse(h).is_some()),
+                Purpose::SignIn => None,
+            };
+            let hint = email.split('@').next().unwrap_or_default().to_string();
+            let profile = Profile {
+                provider: "email",
+                provider_user_id: email.clone(),
+                email,
+                display_name: None,
+                avatar_url: None,
+                username_hint: hint,
+            };
+            let token = sign_in(req, app, &profile, password.as_deref()).await?;
+            let mut res = json(&serde_json::json!({ "signed_in": true }), 200)?;
+            res.headers_mut().append(
+                "Set-Cookie",
+                &session::set_cookie(SESSION_COOKIE, &token, session::SESSION_TTL_SECS),
+            )?;
+            Ok(res)
+        }
     }
-    let browser = cookie(req, SIGNUP_COOKIE)?;
-    let attach = pending
-        .as_deref()
-        .and_then(|v| password::pending_password(v, browser.as_deref()));
-    let landing = if pending.is_some() && attach.is_none() {
-        UNSAVED_PASSWORD_LANDING
-    } else {
-        HOME_LANDING
-    };
-    let hint = email.split('@').next().unwrap_or_default().to_string();
-    let profile = Profile {
-        provider: "email",
-        provider_user_id: email.clone(),
-        email,
-        display_name: None,
-        avatar_url: None,
-        username_hint: hint,
-    };
-    finish_sign_in(req, app, &profile, attach, landing).await
 }
 
 struct Current {
@@ -1768,8 +1831,8 @@ async fn delete_me(req: &Request, app: &App) -> Result<Response> {
         by_user("user_settings", "user_id")?,
         by_user("sessions", "user_id")?,
         by_user("identities", "user_id")?,
-        db.prepare("DELETE FROM magic_link_tokens WHERE email = ?1")
-            .bind(&[text(&user.email)])?,
+        db.prepare("DELETE FROM email_codes WHERE email_hash = ?1")
+            .bind(&[text(&code::email_hash(&user.email))])?,
         by_user("users", "id")?,
     ])
     .await?;

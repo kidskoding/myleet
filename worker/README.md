@@ -3,7 +3,7 @@
 The myleet backend: one Cloudflare Worker written in Rust ([workers-rs]). It serves
 the Astro site's static files from `../web/dist`, and handles `/api/*`:
 
-- accounts: sign in with GitHub, Google, an emailed magic link or an optional
+- accounts: sign in with GitHub, Google, a 6-digit code sent by email or an optional
   password, linked into one account by verified email
 - sessions you can list and revoke, settings, account export and deletion
 - LeetCode problem statements, fetched once and cached in KV
@@ -25,7 +25,8 @@ with native unit tests.
 | `src/api.rs`       | Routing, D1, KV and outbound fetches (wasm32 only)                  |
 | `src/account.rs`   | Email and username rules, settings, account linking, public summary |
 | `src/oauth.rs`     | GitHub and Google OAuth URLs, token exchange, profile parsing       |
-| `src/magic.rs`     | Magic-link and sign-up email, rate-limit counters                   |
+| `src/magic.rs`     | Sign-in and sign-up email, rate-limit counters                      |
+| `src/code.rs`      | One-time email codes: generation, hashing, tries and expiry         |
 | `src/password.rs`  | Password hash format, length rules, attempt limits                  |
 | `src/session.rs`   | Session tokens, cookies, CSRF origin check                          |
 | `src/statement.rs` | LeetCode GraphQL reply to markdown, premium detection               |
@@ -111,7 +112,7 @@ logged in (`bunx wrangler login`).
    sensitive scopes: until Google verifies the app, people connecting see an
    "unverified app" warning and the project is capped at 100 users.
 
-7. **Set up Resend** for magic-link email: add and verify your sending domain at
+7. **Set up Resend** for sign-in code email: add and verify your sending domain at
    [resend.com](https://resend.com), create an API key with sending access, and set
    `EMAIL_FROM` in `wrangler.jsonc` to an address on that domain, for example
    `myleet <login@myleet.dev>`.
@@ -137,7 +138,7 @@ logged in (`bunx wrangler login`).
 | `GITHUB_CLIENT_ID`     | var        | GitHub OAuth app client id                |
 | `LEETCODE_API_BASE`    | var        | alfa-leetcode-api base URL, tried first   |
 | `GOOGLE_CLIENT_ID`     | var        | Google OAuth client id                    |
-| `EMAIL_FROM`           | var        | Sender for magic-link email               |
+| `EMAIL_FROM`           | var        | Sender for sign-in code email             |
 | `GITHUB_CLIENT_SECRET` | secret     | GitHub OAuth app secret                   |
 | `GOOGLE_CLIENT_SECRET` | secret     | Google OAuth client secret                |
 | `RESEND_API_KEY`       | secret     | Resend API key                            |
@@ -241,26 +242,25 @@ and premium, 7 days for `none`), so LeetCode sees at most one request per proble
 
 ### Sign-in
 
-| Endpoint                            | What it does                                                      |
-| ----------------------------------- | ----------------------------------------------------------------- |
-| `GET /api/auth/providers`           | `{"github", "google", "email"}`: which sign-in methods are set up |
-| `GET /api/auth/github`              | Redirects to GitHub (scope `user:email`)                          |
-| `GET /api/auth/github/callback`     | OAuth callback                                                    |
-| `GET /api/auth/google`              | Redirects to Google (scopes `openid email profile`)               |
-| `GET /api/auth/google/callback`     | OAuth callback                                                    |
-| `GET /api/auth/relay?token=&state=` | Preview only: finishes a GitHub or Google sign-in (see below)     |
-| `GET /api/auth/relay/<token>`       | Production only: hands a Preview the relayed profile, once        |
-| `POST /api/auth/email`              | Body `{"email": "..."}`. Sends a magic link: `202 {"sent": true}` |
-| `POST /api/auth/signup`             | Body `{"email", "password"}`. Sends a confirmation link: `202`    |
-| `GET /api/auth/email/verify?token=` | The link in the email. Single use, expires in 15 minutes          |
-| `POST /api/auth/password`           | Body `{"email", "password"}`. Signs in: `200` and the cookie      |
-| `POST /api/auth/logout`             | Revokes this session and clears the cookie: `204`                 |
+| Endpoint                            | What it does                                                        |
+| ----------------------------------- | ------------------------------------------------------------------- |
+| `GET /api/auth/providers`           | `{"github", "google", "email"}`: which sign-in methods are set up   |
+| `GET /api/auth/github`              | Redirects to GitHub (scope `user:email`)                            |
+| `GET /api/auth/github/callback`     | OAuth callback                                                      |
+| `GET /api/auth/google`              | Redirects to Google (scopes `openid email profile`)                 |
+| `GET /api/auth/google/callback`     | OAuth callback                                                      |
+| `GET /api/auth/relay?token=&state=` | Preview only: finishes a GitHub or Google sign-in (see below)       |
+| `GET /api/auth/relay/<token>`       | Production only: hands a Preview the relayed profile, once          |
+| `POST /api/auth/email`              | Body `{"email": "..."}`. Sends a sign-in code: `202 {"sent": true}` |
+| `POST /api/auth/signup`             | Body `{"email", "password"}`. Sends a sign-up code: `202`           |
+| `POST /api/auth/code`               | Body `{"email", "code", "purpose"}`. Signs in: `200` and the cookie |
+| `POST /api/auth/password`           | Body `{"email", "password"}`. Signs in: `200` and the cookie        |
+| `POST /api/auth/logout`             | Revokes this session and clears the cookie: `204`                   |
 
 A successful sign-in redirects to `SITE_ORIGIN/` with the session cookie (30 days). A
 failed one redirects to `SITE_ORIGIN/?auth_error=<reason>`, where reason is `denied`
 (declined at the provider), `state` (stale or forged callback), `email` (the provider
-has no verified email), `link` (unknown, used or expired magic link) or `upstream`
-(provider failed).
+has no verified email) or `upstream` (provider failed).
 
 On a Preview, GitHub and Google sign-in borrow production's registered callback, since
 the providers only accept registered addresses and each Preview has its own. The
@@ -273,30 +273,43 @@ times out with Cloudflare error 522), and signs in against the Preview database.
 address of the form `https://<name>-myleet.anirudhkonidala.workers.dev`. Google
 Calendar sync still works on production only.
 
-Accounts link by verified email: signing in with GitHub, Google or a magic link for
+Accounts link by verified email: signing in with GitHub, Google or an email code for
 an address that already has an account adds that sign-in method to it. GitHub
 accounts with no verified email cannot sign in.
 
-`POST /api/auth/email` answers the same whether or not an account exists. It is
-limited to 5 emails per address and 20 per IP per hour (`429` beyond that).
+Email sign-in and sign-up use a 6-digit code that the learner types on the same page.
+Its email leads with the code in the subject ("042917 is your myleet code"). Local dev
+without Resend prints the code in the `wrangler dev` terminal instead.
 
-Passwords are optional; GitHub, Google and emailed links never need one. Every row in
-`users` keeps a verified email, so email sign-up waits for the link:
+- A code comes from `getrandom` by rejection sampling: 32-bit draws at or above
+  4,294,000,000 are redrawn, so `x % 1,000,000` has no modulo bias. D1's `email_codes`
+  keeps one row per email, keyed by the email's SHA-256, with the code's SHA-256 (bound
+  to the email), its purpose (`signin` or `signup`), a sign-up's password hash, a tries
+  count and the expiry. Nothing stores the code or a raw email there.
+- A code lasts 10 minutes and allows 5 tries. A new request replaces the row, so only
+  the latest code works. `POST /api/auth/code` counts the try in the same `UPDATE`
+  that reads the row, so parallel guesses can't exceed the limit, then compares in
+  constant time. The 5th wrong try deletes the code. A code only works for the purpose
+  it was sent for, and only the request that deletes the row signs in, so it works once.
+- Every failure (wrong, expired, used up, unknown or the other purpose) is the same
+  `400 {"error": "wrong or expired code", "tries_left": n}`. `tries_left` is 0 once only
+  a new code will do. It reveals nothing about accounts, since anyone can request a code
+  for any address.
+- `POST /api/auth/email` and `POST /api/auth/signup` answer the same `202` whether or not
+  an account exists. Together they allow 5 emails per address and 20 per IP per hour
+  (`429` beyond that).
+- The counters live in D1, not KV, because KV is eventually consistent and could let
+  guesses from different locations slip past the 5-try limit.
+
+Passwords are optional; GitHub, Google and email codes never need one. Every row in
+`users` keeps a verified email, so email sign-up waits for the code:
 
 - `POST /api/auth/signup` checks the password (10 to 128 characters, no other rules),
-  hashes it, and keeps the hash in KV for the link's 15 minutes, keyed by the SHA-256 of
-  the link token. It also sets `__Host-myleet_signup`, an HttpOnly cookie holding a
-  random token, and stores that token's SHA-256 beside the hash. It shares
-  `POST /api/auth/email`'s limits and answers the same `202` whether or not the address
-  has an account.
-- Opening the link in the browser that signed up creates the account with that
-  password. Opened anywhere else, or with a missing or wrong cookie, it creates the
-  account without a password and lands on `/settings/?password=unsaved#signin`, which
-  says the password wasn't saved and offers to add one. Without this, anyone could sign
-  up with someone else's email and hold a working password the moment its owner clicked
-  the link. If the address already has an account, the link only signs in: an existing
-  password is never replaced, and an account without one stays without until it is set
-  in Settings. Every sign-in clears the cookie.
+  hashes it and stores the hash with the code.
+- The right code creates the account with that password. Typing it proves the inbox
+  and the page that chose the password belong to the same person. If the address
+  already has an account, the code only signs in: an existing password is never
+  replaced, and an account without one stays without until it is set in Settings.
 - `POST /api/auth/password` answers `401 {"error": "wrong email or password"}` for an
   unknown email, an account with no password and a wrong password alike, and hashes in
   every case so the timing doesn't tell them apart. It allows 10 tries per address and
@@ -308,8 +321,8 @@ Passwords are optional; GitHub, Google and emailed links never need one. Every r
   `users.password_hash` as `pbkdf2-sha256$<iterations>$<salt>$<hash>` (base64), so the
   count can rise later. One hash costs real CPU, so measure sign-in on a Preview before
   relying on the Free plan's 10 ms limit.
-- There is no reset flow. A learner who forgets the password signs in by link and sets
-  a new one in Settings.
+- There is no reset flow. A learner who forgets the password signs in with an email code
+  and sets a new one in Settings.
 
 ### Account
 
@@ -586,8 +599,8 @@ Not implemented; this is the shape when it is:
   (same reasons as the feed, links to `/p/<id>`), and sends one Resend email each.
   The query reads `plans` and `user_settings` only; nothing is written except a
   `last_digest_day` column so a retried cron never double-sends.
-- Resend's free tier is 3,000 emails a month and 100 a day, shared with magic-link
-  sign-in email. That caps the digest at well under 100 daily users; beyond that it
+- Resend's free tier is 3,000 emails a month and 100 a day, shared with sign-in
+  code email. That caps the digest at well under 100 daily users; beyond that it
   needs the paid tier or a per-day budget that skips the digest before sign-in mail
   is starved. Phone and desktop reminders already come free through the feed's
   VALARMs.
@@ -598,9 +611,9 @@ Not implemented; this is the shape when it is:
   one row and an unchanged plan none. Feed reads write nothing. Sign-in writes one
   session row, plus a user and identity row the first time. Settings and profile
   writes skip unchanged rows. Expired sessions are swept at sign-in and expired
-  magic links when a new one is requested, so no cron job is needed.
+  email codes when a new one is requested, so no cron job is needed.
 - **KV writes (1,000 a day).** Each newly cached statement is one write and each
-  magic-link request is two (the rate-limit counters). Cached statements are read,
+  email code request is two (the rate-limit counters). Cached statements are read,
   not written.
 - **Cron.** Reminders run every 5 minutes and the LeetCode poll every 3 hours, as two
   expressions so each gets its own invocation and its own 50 subrequests. A reminder

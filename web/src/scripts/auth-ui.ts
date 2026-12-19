@@ -3,16 +3,19 @@
 import {
   fetchProviders,
   rememberReturn,
-  sendMagicLink,
+  sendCode,
   signInMethods,
   signInWithPassword,
   signOut,
   signUpWithPassword,
   startOAuth,
+  verifyCode,
   ApiError,
+  type CodePurpose,
   type Me,
   type Providers,
 } from "../lib/account";
+import { CODE_TTL_MS, codeDigits, cooldownLabel, parseCode, RESEND_COOLDOWN_S } from "../lib/code";
 import { passwordProblem } from "../lib/password";
 import { safeNext } from "../lib/gate";
 import { mergeEvents, readEvents, type RemoteProgress, type SyncTransport } from "../lib/progress";
@@ -30,9 +33,21 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type View =
   | { kind: "form"; error?: string; email?: string; waiting?: "github" | "google"; usePassword?: boolean }
-  /** `password` is a sign-up's, kept in memory only so "Resend" can ask again. */
-  | { kind: "sent"; email: string; password?: string }
-  | { kind: "link-expired"; email?: string };
+  | CodeView;
+
+/** The code step. `password` is a sign-up's, kept in memory only so "Send a new code" can ask again. */
+interface CodeView {
+  kind: "code";
+  email: string;
+  purpose: CodePurpose;
+  password?: string;
+  sentAt: number;
+  /** Wrong tries on this code so far, which tells "out of tries" from "expired". */
+  wrongs: number;
+  error?: string;
+  fieldError?: string;
+  gone?: "expired" | "tries";
+}
 
 type Mode = "signup" | "signin";
 
@@ -93,14 +108,14 @@ function formView(h: Host, v: Extract<View, { kind: "form" }>): SafeHtml {
     }${v.waiting === p ? html`<span class="spinner" aria-hidden="true"></span>` : ""}</button>`;
   const signup = h.mode === "signup";
   const withPassword = signup || !!v.usePassword;
-  const submit = signup ? "Create account" : v.usePassword ? "Sign in" : "Email me a sign-in link";
+  const submit = signup ? "Create account" : v.usePassword ? "Sign in" : "Email me a code";
   const pwField = html`<div class="field">
           <label for="si-pw">Password</label>
           <div class="pw-wrap">
             <input class="input" id="si-pw" name="password" type="password" autocomplete="${signup ? "new-password" : "current-password"}" ${busy ? "disabled" : ""} aria-describedby="si-pw-help si-pw-err" />
             <button class="icon-btn pw-eye" type="button" data-eye aria-label="Show password" aria-pressed="false" ${busy ? "disabled" : ""}>${icon("eye")}</button>
           </div>
-          <p class="help" id="si-pw-help">${signup ? "At least 10 characters. A long phrase is easy to remember and hard to guess" : "Forgot it? Use a sign-in link, then set a new password in Settings"}</p>
+          <p class="help" id="si-pw-help">${signup ? "At least 10 characters. A long phrase is easy to remember and hard to guess" : "Forgot it? Sign in with an emailed code, then set a new password in Settings"}</p>
           <p class="err" id="si-pw-err" hidden></p>
         </div>`;
   const email = html`<form class="auth-stack" novalidate data-email-form>
@@ -111,7 +126,7 @@ function formView(h: Host, v: Extract<View, { kind: "form" }>): SafeHtml {
         </div>
         ${withPassword ? pwField : ""}
         <button class="btn btn-primary btn-lg" type="submit" ${busy ? "disabled" : ""}>${submit}</button>
-        ${signup ? "" : html`<button class="btn btn-ghost btn-sm auth-alt" type="button" data-use-password ${busy ? "disabled" : ""}>${v.usePassword ? "Email me a sign-in link instead" : "Use my password instead"}</button>`}
+        ${signup ? "" : html`<button class="btn btn-ghost btn-sm auth-alt" type="button" data-use-password ${busy ? "disabled" : ""}>${v.usePassword ? "Email me a code instead" : "Use my password instead"}</button>`}
       </form>`;
   const none = !m.oauth.length && !m.email && !h.providers.demo;
   return html`${h.inline ? "" : html`<button class="icon-btn auth-close" type="button" data-close aria-label="Close">${icon("x")}</button>`}
@@ -132,35 +147,54 @@ function formView(h: Host, v: Extract<View, { kind: "form" }>): SafeHtml {
     <p class="auth-fine">${m.oauth.length ? "New or returning, you use the same buttons. " : ""}We keep only your email and your practice history${m.email ? ", and if you set a password, only a one-way hash of it" : ""}. <a class="link" href="${ROUTES.privacy}">Privacy</a></p>`;
 }
 
-function sentView(h: Host, v: Extract<View, { kind: "sent" }>): SafeHtml {
-  return html`${h.inline ? "" : html`<button class="icon-btn auth-close" type="button" data-close aria-label="Close">${icon("x")}</button>`}
+function codeView(h: Host, v: CodeView): SafeHtml {
+  const offline = !navigator.onLine;
+  const signup = v.purpose === "signup";
+  const left = Math.max(0, RESEND_COOLDOWN_S - Math.floor((Date.now() - v.sentAt) / 1000));
+  const close = h.inline ? "" : html`<button class="icon-btn auth-close" type="button" data-close aria-label="Close">${icon("x")}</button>`;
+  const resend = (primary: boolean) =>
+    html`<button class="btn ${primary ? "btn-primary" : "btn-secondary"}" type="button" data-resend ${left > 0 || offline ? "disabled" : ""}>${cooldownLabel(left)}</button>`;
+  const other = html`<button class="btn btn-ghost" type="button" data-other-email>Use a different email</button>`;
+  const alert = v.error ? html`<p class="auth-alert" role="alert">${icon("circle-alert")}<span>${v.error}</span></p>` : "";
+  if (v.gone) {
+    return html`${close}
+    <div class="big-icon bad">${icon(v.gone === "tries" ? "lock" : "clock-3")}</div>
+    <h2 id="si-h" tabindex="-1">That code no longer works</h2>
+    <p class="auth-sub" id="si-d">We'll send a fresh code to <strong>${v.email}</strong></p>
+    ${alert}
+    <div class="auth-row">${resend(true)}${other}</div>`;
+  }
+  return html`${close}
     <div class="big-icon">${icon("mail-check")}</div>
-    ${
-      v.password
-        ? html`<h2 id="si-h" tabindex="-1">Confirm your email</h2>
-    <p class="auth-sub">We sent a link to <strong>${v.email}</strong>. Open it within 15 minutes, in this browser, to finish creating your account with the password you chose. If this email already has an account, the link just signs you in and keeps the password you had</p>`
-        : html`<h2 id="si-h" tabindex="-1">Check your email</h2>
-    <p class="auth-sub">We sent a sign-in link to <strong>${v.email}</strong>. It works once and expires in 15 minutes. You can close this tab, since the link signs you in wherever you open it</p>`
-    }
-    <div class="auth-row"><button class="btn btn-secondary" type="button" data-resend disabled>Resend in 1:00</button><button class="btn btn-ghost" type="button" data-other-email>Use a different email</button></div>
-    <p class="auth-fine">Nothing after a minute? Check your spam or promotions folder, then resend</p>`;
+    <h2 id="si-h" tabindex="-1">${signup ? "Confirm your email" : "Check your email"}</h2>
+    <p class="auth-sub" id="si-d">We sent a 6-digit code to <strong>${v.email}</strong>. It works once and lasts 10 minutes</p>
+    ${alert}
+    ${offline ? html`<p class="auth-alert" role="status">${icon("wifi-off")}<span>Reconnect to enter your code</span></p>` : ""}
+    <form class="auth-stack code-form" novalidate data-code-form>
+      <div class="field">
+        <label for="si-code">Code</label>
+        <input class="input code-input" id="si-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" spellcheck="false" autocapitalize="off" placeholder="000000" ${offline ? "disabled" : ""} aria-invalid="${v.fieldError ? "true" : "false"}" aria-describedby="si-code-err" />
+        <p class="err" id="si-code-err" role="alert"></p>
+      </div>
+      <button class="btn btn-primary btn-lg" type="submit" ${offline ? "disabled" : ""}>${signup ? "Create account" : "Sign in"}</button>
+    </form>
+    <div class="auth-row">${resend(false)}${other}</div>
+    <p class="auth-fine">${
+      signup ? "If this email already has an account, the code signs you in and keeps the password you had. " : ""
+    }Nothing after a minute? Check your spam or promotions folder, then send a new code</p>`;
 }
 
-function expiredView(h: Host): SafeHtml {
-  return html`${h.inline ? "" : html`<button class="icon-btn auth-close" type="button" data-close aria-label="Close">${icon("x")}</button>`}
-    <div class="big-icon bad">${icon("link-off")}</div>
-    <h2 id="si-h" tabindex="-1">That sign-in link has expired</h2>
-    <p class="auth-sub" id="si-d">Each link works once and lasts 15 minutes. We can send you a fresh one, or you can sign in another way</p>
-    <div class="auth-row"><button class="btn btn-primary" type="button" data-new-link>Send a new link</button>${
-      signInMethods(h.providers).oauth.length ? html`<button class="btn btn-ghost" type="button" data-other-way>Sign in another way</button>` : ""
-    }</div>`;
+/** The friendly line for a failed send, shared by the first send and "Send a new code". */
+function sendError(e: unknown, signup: boolean): string {
+  if (e instanceof ApiError && e.status === 429) return "We've sent this address a lot of emails in the last hour. Try GitHub or Google, or wait a little and try again";
+  if (e instanceof ApiError && e.status === 404) return signup ? "Sign-up isn't available on this copy of myleet" : "Sign-in isn't available on this copy of myleet";
+  if (e instanceof ApiError && e.status === 400) return signup ? "Check your email and password, then try again" : "Check your email address, then try again";
+  return "We couldn't send the code. Check your connection and try again";
 }
 
 function mount(h: Host, view: View): void {
   const v = view;
-  render(h.el, v.kind === "form" ? formView(h, v) : v.kind === "sent" ? sentView(h, v) : expiredView(h));
-  const dlg = h.el.closest("dialog");
-  if (dlg) dlg.setAttribute("role", v.kind === "link-expired" ? "alertdialog" : "dialog");
+  render(h.el, v.kind === "form" ? formView(h, v) : codeView(h, v));
   h.el.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => h.close()));
   if (!h.inline || v.kind !== "form") h.el.querySelector<HTMLElement>("#si-h")?.focus();
 
@@ -242,26 +276,16 @@ function mount(h: Host, view: View): void {
       const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
       if (btn) {
         btn.setAttribute("aria-busy", "true");
-        btn.textContent = signup ? "Creating account" : pw ? "Signing in" : "Sending link";
+        btn.textContent = signup ? "Sending code" : pw ? "Signing in" : "Sending code";
       }
       rememberReturn(h.inline ? safeNext(h.next) : location.pathname + location.search);
       if (signup && pw) {
         const password = pw.value;
         try {
           await signUpWithPassword(email, password);
-          mount(h, { kind: "sent", email, password });
+          mount(h, { kind: "code", email, purpose: "signup", password, sentAt: Date.now(), wrongs: 0 });
         } catch (e2) {
-          again(
-            email,
-            e2 instanceof ApiError && e2.status === 429
-              ? "We've sent this address a lot of emails in the last hour. Try GitHub or Google, or wait a little and try again"
-              : e2 instanceof ApiError && e2.status === 404
-                ? "Sign-up isn't available on this copy of myleet"
-                : e2 instanceof ApiError && e2.status === 400
-                  ? "Check your email and password, then try again"
-                  : "We couldn't send the email. Check your connection and try again",
-            true,
-          );
+          again(email, sendError(e2, true), true);
         }
         return;
       }
@@ -274,9 +298,9 @@ function mount(h: Host, view: View): void {
           again(
             email,
             wrong
-              ? "That email and password don't match. Try again, or get a sign-in link by email instead"
+              ? "That email and password don't match. Try again, or sign in with an emailed code instead"
               : e2 instanceof ApiError && e2.status === 429
-                ? "That's a lot of password tries for this email. Wait 15 minutes, or get a sign-in link by email instead"
+                ? "That's a lot of password tries for this email. Wait 15 minutes, or sign in with an emailed code instead"
                 : e2 instanceof ApiError && e2.status === 404
                   ? "Sign-in isn't available on this copy of myleet"
                   : "We couldn't reach myleet. Check your connection and try again",
@@ -287,53 +311,128 @@ function mount(h: Host, view: View): void {
         return;
       }
       try {
-        await sendMagicLink(email);
-        mount(h, { kind: "sent", email });
+        await sendCode(email);
+        mount(h, { kind: "code", email, purpose: "signin", sentAt: Date.now(), wrongs: 0 });
       } catch (e2) {
-        const msg =
-          e2 instanceof ApiError && e2.status === 429
-            ? "We've sent this address a lot of links in the last hour. Try GitHub or Google, or wait a little and try again"
-            : e2 instanceof ApiError && e2.status === 404
-              ? "Sign-in isn't available on this copy of myleet"
-              : "We couldn't send the link. Check your connection and try again";
-        mount(h, { kind: "form", email, error: msg });
+        mount(h, { kind: "form", email, error: sendError(e2, false) });
       }
     });
-  } else if (v.kind === "sent") {
-    const resend = h.el.querySelector<HTMLButtonElement>("[data-resend]");
-    let left = 60;
-    const tick = setInterval(() => {
-      left -= 1;
-      if (!resend?.isConnected) return clearInterval(tick);
-      if (left <= 0) {
-        clearInterval(tick);
-        resend.disabled = false;
-        resend.textContent = "Resend link";
-      } else resend.textContent = `Resend in 0:${String(left).padStart(2, "0")}`;
-    }, 1000);
-    resend?.addEventListener("click", async () => {
-      resend.setAttribute("aria-busy", "true");
-      try {
-        await (v.password ? signUpWithPassword(v.email, v.password) : sendMagicLink(v.email));
-        toast(`Sent another link to ${v.email}`);
-        mount(h, v);
-      } catch {
-        mount(h, { kind: "form", email: v.email, error: "We couldn't send the link. Check your connection and try again" });
-      }
-    });
-    h.el.querySelector("[data-other-email]")?.addEventListener("click", () => mount(h, { kind: "form" }));
   } else {
-    h.el.querySelector("[data-new-link]")?.addEventListener("click", () => {
-      mount(h, v.email ? { kind: "form", email: v.email } : { kind: "form" });
-      h.el.querySelector<HTMLInputElement>("#si-email")?.focus();
-    });
-    h.el.querySelector("[data-other-way]")?.addEventListener("click", () => mount(h, { kind: "form" }));
+    wireCode(h, v);
   }
+}
+
+function wireCode(h: Host, v: CodeView): void {
+  const form = h.el.querySelector<HTMLFormElement>("[data-code-form]");
+  const input = h.el.querySelector<HTMLInputElement>("#si-code");
+  const resend = h.el.querySelector<HTMLButtonElement>("[data-resend]");
+  if (input && !input.disabled) input.focus();
+  else if (v.gone) h.el.querySelector<HTMLElement>("#si-h")?.focus();
+  // Live while this view is on screen; every render makes a new resend button.
+  const alive = () => !!resend?.isConnected;
+  // Filled after the paint so screen readers announce it as a change.
+  if (v.fieldError) {
+    requestAnimationFrame(() => {
+      const err = h.el.querySelector<HTMLElement>("#si-code-err");
+      if (err) err.textContent = v.fieldError ?? "";
+    });
+  }
+  const tick = setInterval(() => {
+    if (!resend || !alive()) return clearInterval(tick);
+    const left = Math.max(0, RESEND_COOLDOWN_S - Math.floor((Date.now() - v.sentAt) / 1000));
+    resend.textContent = cooldownLabel(left);
+    if (left === 0) {
+      clearInterval(tick);
+      resend.disabled = !navigator.onLine;
+    }
+  }, 1000);
+  if (!v.gone) {
+    setTimeout(() => {
+      if (alive()) mount(h, { ...v, gone: "expired", fieldError: "", error: "This code has expired. Send a new one to keep going" });
+    }, Math.max(0, v.sentAt + CODE_TTL_MS - Date.now()));
+  }
+  // Repaint when the connection drops or returns, keeping whatever was typed.
+  const repaint = () => {
+    if (!alive()) return;
+    const typed = input?.value ?? "";
+    mount(h, { ...v, fieldError: "" });
+    const next = h.el.querySelector<HTMLInputElement>("#si-code");
+    if (next) next.value = typed;
+  };
+  window.addEventListener(navigator.onLine ? "offline" : "online", repaint, { once: true });
+  input?.addEventListener("input", () => {
+    const digits = codeDigits(input.value);
+    if (digits !== input.value) input.value = digits;
+    input.setAttribute("aria-invalid", "false");
+    const err = h.el.querySelector<HTMLElement>("#si-code-err");
+    if (err) err.textContent = "";
+    if (digits.length === 6) form?.requestSubmit();
+  });
+  let checking = false;
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (checking || !input) return;
+    const code = parseCode(input.value);
+    if (!code) {
+      input.setAttribute("aria-invalid", "true");
+      const err = h.el.querySelector<HTMLElement>("#si-code-err");
+      if (err) err.textContent = "Enter the 6-digit code from the email";
+      return input.focus();
+    }
+    checking = true;
+    input.readOnly = true;
+    const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (btn) {
+      btn.setAttribute("aria-busy", "true");
+      btn.textContent = "Checking the code";
+    }
+    try {
+      await verifyCode(v.email, code, v.purpose);
+      location.assign("/?signed_in");
+    } catch (e2) {
+      // The learner may have moved on (a new code, another email) while this was in flight.
+      if (!alive()) return;
+      const tries = e2 instanceof ApiError && e2.status === 400 ? e2.triesLeft : undefined;
+      if (tries === 0) {
+        const outOfTries = v.wrongs > 0;
+        mount(h, {
+          ...v,
+          wrongs: v.wrongs + 1,
+          fieldError: "",
+          gone: outOfTries ? "tries" : "expired",
+          error: outOfTries
+            ? "Too many wrong tries, so this code no longer works. Send a new one to keep going"
+            : "This code has expired. Send a new one to keep going",
+        });
+      } else if (tries !== undefined) {
+        mount(h, { ...v, wrongs: v.wrongs + 1, error: "", fieldError: `That code isn't right. You have ${tries === 1 ? "1 try" : `${tries} tries`} left` });
+      } else {
+        mount(h, { ...v, error: "", fieldError: navigator.onLine ? "We couldn't reach myleet. Check your connection and try again" : "" });
+        const again = h.el.querySelector<HTMLInputElement>("#si-code");
+        if (again) again.value = code;
+      }
+    }
+  });
+  resend?.addEventListener("click", async () => {
+    resend.setAttribute("aria-busy", "true");
+    resend.disabled = true;
+    try {
+      await (v.purpose === "signup" && v.password ? signUpWithPassword(v.email, v.password) : sendCode(v.email));
+      mount(h, { kind: "code", email: v.email, purpose: v.purpose, ...(v.password ? { password: v.password } : {}), sentAt: Date.now(), wrongs: 0 });
+      toast(`Sent a new code to ${v.email}. The earlier one no longer works`);
+    } catch (e2) {
+      mount(h, { ...v, fieldError: "", error: sendError(e2, v.purpose === "signup") });
+    }
+  });
+  h.el.querySelector("[data-other-email]")?.addEventListener("click", () => {
+    mount(h, { kind: "form" });
+    h.el.querySelector<HTMLInputElement>("#si-email")?.focus();
+  });
 }
 
 let dlg: HTMLDialogElement | undefined;
 
-/** Opens the sign-in dialog; `error` is a provider or link failure from `?auth_error=`. */
+/** Opens the sign-in dialog; `error` is a provider failure from `?auth_error=`. */
 export async function openSignIn(opts: { error?: string } = {}): Promise<void> {
   const providers = await fetchProviders();
   if (!dlg?.isConnected) {
@@ -347,8 +446,7 @@ export async function openSignIn(opts: { error?: string } = {}): Promise<void> {
   const d = dlg;
   const el = d.querySelector<HTMLElement>(".auth-panel") as HTMLElement;
   const host: Host = { el, inline: false, mode: defaultMode(), providers, next: null, close: () => closeDialog(d) };
-  const link = opts.error?.startsWith("That sign-in link");
-  mount(host, link ? { kind: "link-expired" } : opts.error ? { kind: "form", error: opts.error } : { kind: "form" });
+  mount(host, opts.error ? { kind: "form", error: opts.error } : { kind: "form" });
   openDialog(d);
   d.querySelector<HTMLElement>("#si-h")?.focus();
 }
@@ -365,8 +463,7 @@ export async function mountSignInPage(el: HTMLElement, error?: string): Promise<
     next: q.get("next"),
     close: () => location.assign(safeNext(q.get("next"))),
   };
-  const link = error?.startsWith("That sign-in link");
-  mount(host, link ? { kind: "link-expired" } : error ? { kind: "form", error } : { kind: "form" });
+  mount(host, error ? { kind: "form", error } : { kind: "form" });
 }
 
 export async function signOutFlow(): Promise<void> {

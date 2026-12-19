@@ -26,7 +26,7 @@ import { ROUTES } from "../lib/routes";
   <p>To show you a problem, the app asks our server for its statement. Those requests carry nothing that identifies you.</p>
 
   <h2 id="account">With an account</h2>
-  <p>When you sign in with GitHub, Google, an email link, or a password, our server (a Cloudflare Worker with its database) stores:</p>
+  <p>When you sign in with GitHub, Google, an emailed code, or a password, our server (a Cloudflare Worker with its database) stores:</p>
   <ul>
     <li><strong>Profile:</strong> your email address, the id your sign-in provider gives your account, your username, and optionally a display name and avatar.</li>
     <li><strong>Password:</strong> only if you set one, and only as a one-way hash (PBKDF2 with a random salt). We never store the password itself, and the hash can't be turned back into it.</li>
@@ -53,7 +53,7 @@ import { ROUTES } from "../lib/routes";
   </ul>
 
   <h2 id="services">Services we use</h2>
-  <p>The site and its server run on Cloudflare. Sign-in emails are sent through Resend, which receives your email address and the sign-in link only. Reminders go through your browser's push service, which receives an empty message at each reminder time. GitHub and Google handle their own sign-in pages under their own privacy policies; we receive your email and account id from them and nothing else.</p>
+  <p>The site and its server run on Cloudflare. Sign-in emails are sent through Resend, which receives your email address and the one-time code only. Reminders go through your browser's push service, which receives an empty message at each reminder time. GitHub and Google handle their own sign-in pages under their own privacy policies; we receive your email and account id from them and nothing else.</p>
 
   <h2 id="control">Export and delete</h2>
   <p>In <a href={ROUTES.settings}>Settings</a> you can export everything we hold about you as a file, sign out other sessions, and delete your account. Deleting the account removes your profile, settings, history, plan, sessions, calendar feed, Google Calendar connection, and LeetCode data from our database. Progress on your own devices stays until you clear it there.</p>

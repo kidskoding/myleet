@@ -8,16 +8,17 @@ import {
   initials,
   listSessions,
   patchMe,
-  rememberReturn,
   revokeSession,
-  sendMagicLink,
+  sendCode,
   setPassword,
   signInMethods,
   startOAuth,
+  verifyCode,
   type Me,
   type Provider,
   type SessionInfo,
 } from "../lib/account";
+import { codeDigits, parseCode } from "../lib/code";
 import { passwordProblem, recentSignIn } from "../lib/password";
 import { FAMILIES, familyOf, flavorName, isFlavor, isLight } from "../lib/flavors";
 import { readPrefs, readTheme, setFamily, setMode, setTheme, updatePrefs, type Prefs } from "../lib/prefs";
@@ -102,13 +103,13 @@ function paintAppearance(): void {
 const PROVIDERS: { id: Provider; label: string; icon: IconName; add: string }[] = [
   { id: "github", label: "GitHub", icon: "github", add: "Connect GitHub" },
   { id: "google", label: "Google", icon: "google", add: "Connect Google" },
-  { id: "email", label: "Email link", icon: "mail", add: "" },
+  { id: "email", label: "Email code", icon: "mail", add: "" },
 ];
 
 async function paintMethods(): Promise<void> {
   const el = $("[data-methods]");
   if (!el || !me) return;
-  // Passwords sign in beside emailed links, so they show where email sign-in is set up.
+  // Passwords sign in beside emailed codes, so they show where email sign-in is set up.
   const passwords = signInMethods(await fetchProviders()).email;
   if (!me) return;
   const have = new Set(me.providers);
@@ -118,10 +119,10 @@ async function paintMethods(): Promise<void> {
       const on = have.has(p.id);
       const detail = on
         ? p.id === "email"
-          ? `${me?.user.email}, one-time sign-in links`
+          ? `${me?.user.email}, one-time sign-in codes`
           : `Connected, ${me?.user.email}`
         : p.id === "email"
-          ? "Sign in with a one-time link sent to your email, whether or not you have a password"
+          ? "Sign in with a one-time code sent to your email, whether or not you have a password"
           : `Uses ${me?.user.email}. Accounts link by verified email`;
       const action = on
         ? have.size + (passwords && me?.password ? 1 : 0) === 1
@@ -325,7 +326,7 @@ async function passwordFlow(): Promise<void> {
       <div class="dlg-body"><p id="pw-d">${note ?? "You signed in on this device more than 10 minutes ago. Sign in again so we know it's you, and then you can add a password here for the next 10 minutes"}</p></div>
       <div class="dlg-actions"><button class="btn btn-secondary" type="button" data-cancel>Cancel</button>${again.map(
         (p) => html`<button class="btn btn-primary" type="button" data-again="${p}">Sign in again with ${name[p]}</button>`,
-      )}${!again.length && providers.email ? html`<button class="btn btn-primary" type="button" data-link>Email me a sign-in link</button>` : ""}</div>`,
+      )}${!again.length && providers.email ? html`<button class="btn btn-primary" type="button" data-link>Email me a code</button>` : ""}</div>`,
     );
     d.querySelector("[data-cancel]")?.addEventListener("click", () => closeDialog(d));
     d.querySelectorAll<HTMLElement>("[data-again]").forEach((b) =>
@@ -335,15 +336,93 @@ async function passwordFlow(): Promise<void> {
       const b = e.currentTarget as HTMLButtonElement;
       b.setAttribute("aria-busy", "true");
       try {
-        rememberReturn(`${ROUTES.settings}#signin`);
-        await sendMagicLink(account.user.email);
-        reauth(`We sent a sign-in link to ${account.user.email}. Open it, then come back to Settings to add your password`);
-      } catch {
-        reauth("We couldn't send the link. Check your connection and try again");
+        await sendCode(account.user.email);
+        codeStep();
+      } catch (err) {
+        reauth(
+          err instanceof ApiError && err.status === 429
+            ? "We've sent this address a lot of emails in the last hour. Wait a little, then try again"
+            : "We couldn't send the code. Check your connection and try again",
+        );
       }
     });
     d.querySelector<HTMLElement>("[data-cancel]")?.focus();
   };
+
+  // Entering an emailed sign-in code opens a fresh session, which is all the 10-minute rule asks.
+  let wrongs = 0;
+  const codeStep = (fieldError?: string) => {
+    render(
+      d,
+      html`<div class="dlg-head"><h2 id="pw-h">Enter the code</h2></div>
+      <form novalidate><div class="dlg-body">
+        <p id="pw-d">We sent a 6-digit code to ${account.user.email}. It works once and lasts 10 minutes</p>
+        <div class="field"><label for="pw-code">Code</label><input class="input code-input" id="pw-code" type="text" inputmode="numeric" autocomplete="one-time-code" spellcheck="false" autocapitalize="off" placeholder="000000" aria-invalid="${fieldError ? "true" : "false"}" aria-describedby="pw-code-err" /><p class="err" id="pw-code-err" role="alert"></p></div>
+        <button class="btn btn-ghost" type="button" data-resend>Send a new code</button>
+      </div><div class="dlg-actions"><button class="btn btn-secondary" type="button" data-cancel>Cancel</button><button class="btn btn-primary" type="submit" data-confirm>Continue</button></div></form>`,
+    );
+    const input = d.querySelector<HTMLInputElement>("#pw-code");
+    const f = d.querySelector("form");
+    const confirm = d.querySelector<HTMLButtonElement>("[data-confirm]");
+    if (fieldError) {
+      requestAnimationFrame(() => {
+        const err = d.querySelector<HTMLElement>("#pw-code-err");
+        if (err) err.textContent = fieldError;
+      });
+    }
+    d.querySelector("[data-cancel]")?.addEventListener("click", () => closeDialog(d));
+    d.querySelector<HTMLButtonElement>("[data-resend]")?.addEventListener("click", async (e) => {
+      const b = e.currentTarget as HTMLButtonElement;
+      b.setAttribute("aria-busy", "true");
+      b.disabled = true;
+      try {
+        await sendCode(account.user.email);
+        wrongs = 0;
+        codeStep();
+        toast(`Sent a new code to ${account.user.email}. The earlier one no longer works`);
+      } catch {
+        codeStep("We couldn't send the code. Check your connection and try again");
+      }
+    });
+    input?.addEventListener("input", () => {
+      const digits = codeDigits(input.value);
+      if (digits !== input.value) input.value = digits;
+      if (digits.length === 6) f?.requestSubmit();
+    });
+    input?.focus();
+    let checking = false;
+    f?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = parseCode(input?.value ?? "");
+      if (checking) return;
+      if (!code) return codeStep("Enter the 6-digit code from the email");
+      checking = true;
+      if (input) input.readOnly = true;
+      if (confirm) {
+        confirm.setAttribute("aria-busy", "true");
+        confirm.textContent = "Checking the code";
+      }
+      try {
+        await verifyCode(account.user.email, code, "signin");
+        form(false);
+      } catch (err) {
+        const tries = err instanceof ApiError && err.status === 400 ? err.triesLeft : undefined;
+        if (tries === 0) {
+          reauth(
+            wrongs > 0
+              ? "Too many wrong tries, so this code no longer works. Send a new one to keep going"
+              : "This code has expired. Send a new one to keep going",
+          );
+        } else if (tries !== undefined) {
+          wrongs += 1;
+          codeStep(`That code isn't right. You have ${tries === 1 ? "1 try" : `${tries} tries`} left`);
+        } else {
+          codeStep("We couldn't reach myleet. Check your connection and try again");
+        }
+      }
+    });
+  };
+
 
   const form = (needCurrent: boolean, error?: string) => {
     render(
@@ -355,7 +434,7 @@ async function passwordFlow(): Promise<void> {
             ? needCurrent
               ? "Enter your current password, then choose a new one"
               : "Choose a new password. You signed in a few minutes ago, so you don't need the old one"
-            : `You'll sign in with ${account.user.email} and this password. Emailed links and your other sign-in methods keep working`
+            : `You'll sign in with ${account.user.email} and this password. Emailed codes and your other sign-in methods keep working`
         }</p>
         ${error ? html`<p class="auth-alert" role="alert">${icon("circle-alert")}<span>${error}</span></p>` : ""}
         ${needCurrent ? field("pw-cur", "Current password", "current-password") : ""}
@@ -629,22 +708,7 @@ async function init(): Promise<void> {
     paintProfile();
     void paintMethods();
     void paintSessions();
-    unsavedPasswordNote(me);
   }
-}
-
-/** A sign-up confirmed in another browser lands here: the email is proven, the password isn't saved. */
-function unsavedPasswordNote(account: Me): void {
-  const params = new URLSearchParams(location.search);
-  if (params.get("password") !== "unsaved") return;
-  params.delete("password");
-  history.replaceState(history.state, "", location.pathname + (params.size ? `?${params}` : "") + location.hash);
-  if (account.password) return;
-  document.getElementById("signin")?.scrollIntoView({ block: "start" });
-  toast("You're signed in! The link opened in a different browser from the one you signed up in, so we didn't save your password. Add one here", {
-    action: { label: "Add password", run: () => void passwordFlow() },
-    ms: 20_000,
-  });
 }
 
 document.addEventListener("change", onChange);

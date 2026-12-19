@@ -10,12 +10,9 @@ pub const STATE_COOKIE: &str = "__Host-myleet_oauth_state";
 pub const CAL_STATE_COOKIE: &str = "__Host-myleet_cal_state";
 /// Set while a "Find interviews" grant is in flight, so the callback keeps the calendar.
 pub const CAL_FIND_COOKIE: &str = "__Host-myleet_cal_find";
-/// Marks the browser that filled in the sign-up form, the only one whose confirmation click
-/// saves the password.
-pub const SIGNUP_COOKIE: &str = "__Host-myleet_signup";
 pub const SESSION_TTL_SECS: u64 = 30 * 86_400;
 pub const STATE_TTL_SECS: u64 = 600;
-/// Session and magic-link tokens are this many random bytes, sent as hex.
+/// Session tokens are this many random bytes, sent as hex.
 pub const TOKEN_BYTES: usize = 32;
 const MAX_USER_AGENT_CHARS: usize = 200;
 
@@ -23,7 +20,7 @@ pub fn sha256_hex(data: &[u8]) -> String {
     hex(&Sha256::digest(data))
 }
 
-/// The D1 key for a session or magic-link token.
+/// The D1 key for a session token.
 pub fn token_hash(token: &str) -> String {
     sha256_hex(token.as_bytes())
 }

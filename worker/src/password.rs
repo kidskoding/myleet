@@ -83,29 +83,6 @@ pub fn recent_sign_in(session_created_ms: u64, now_ms: u64) -> bool {
     now_ms.saturating_sub(session_created_ms) < RECENT_SIGN_IN_MS
 }
 
-/// KV key for a sign-up's password hash, waiting for its confirmation link. Keyed by the
-/// link's token hash, so KV never holds the token itself.
-/// The KV value of a pending sign-up: the SHA-256 of the signing-up browser's cookie token,
-/// then the stored password hash.
-pub fn pending_value(browser_hash: &str, stored: &str) -> String {
-    format!("{browser_hash} {stored}")
-}
-
-/// The password hash to save on confirmation, only when the link opens in the browser that
-/// signed up. Anyone can sign up with someone else's email, so a click elsewhere proves the
-/// email but must not hand the account a password its owner never chose.
-pub fn pending_password<'a>(value: &'a str, browser_token: Option<&str>) -> Option<&'a str> {
-    let (want, stored) = value.split_once(' ')?;
-    let token = browser_token.filter(|t| crate::session::valid_token(t))?;
-    let got = crate::session::token_hash(token);
-    (crate::session::ct_eq(got.as_bytes(), want.as_bytes()) && parse(stored).is_some())
-        .then_some(stored)
-}
-
-pub fn pending_key(token_hash: &str) -> String {
-    format!("signup:{token_hash}")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -213,31 +190,5 @@ mod tests {
         assert!(!recent_sign_in(t, t + RECENT_SIGN_IN_MS));
         // A session stamped ahead of the clock counts as recent rather than underflowing.
         assert!(recent_sign_in(t + 5_000, t));
-    }
-
-    #[test]
-    fn pending_sign_up_key() {
-        let k = pending_key(&"ab".repeat(32));
-        assert_eq!(k, format!("signup:{}", "ab".repeat(32)));
-    }
-
-    #[test]
-    fn password_attaches_only_in_the_signing_up_browser() {
-        let salt = [7u8; SALT_BYTES];
-        let stored = encode(
-            ITERATIONS,
-            &salt,
-            &derive("correct horse battery", &salt, ITERATIONS),
-        );
-        let mine = "ab".repeat(32);
-        let value = pending_value(&crate::session::token_hash(&mine), &stored);
-        assert_eq!(pending_password(&value, Some(&mine)), Some(stored.as_str()));
-        assert_eq!(pending_password(&value, None), None);
-        assert_eq!(pending_password(&value, Some(&"cd".repeat(32))), None);
-        assert_eq!(pending_password(&value, Some("not-a-token")), None);
-        // A value missing its browser hash, or with a broken password hash, never attaches.
-        assert_eq!(pending_password(&stored, Some(&mine)), None);
-        let broken = pending_value(&crate::session::token_hash(&mine), "pbkdf2-sha256$1$x$y");
-        assert_eq!(pending_password(&broken, Some(&mine)), None);
     }
 }

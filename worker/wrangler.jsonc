@@ -41,7 +41,7 @@
     }
   ],
 
-  // Statement cache and magic-link rate-limit counters.
+  // Statement cache and sign-in rate-limit counters.
   "kv_namespaces": [{ "binding": "STATEMENTS", "id": "39c7aef4210a474fa881da6d0cd499f3" }],
 
   // Public values only. Secrets are set with `bunx wrangler secret put <NAME>`:
