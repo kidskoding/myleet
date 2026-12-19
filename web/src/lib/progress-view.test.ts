@@ -9,6 +9,7 @@ import {
   monthGrid,
   monthLabels,
   orderMilestones,
+  recentModules,
   standing,
   streakReachedOn,
   stripDays,
@@ -16,7 +17,7 @@ import {
   weeklyTable,
   type MilestoneFacts,
 } from "./progress-view";
-import type { State } from "./types";
+import type { Catalog, State } from "./types";
 
 const st = (p: Partial<State>): State => ({
   status: "unseen",
@@ -135,5 +136,30 @@ describe("streakNext", () => {
     expect(streakNext(13, 30, ["2026-11-06"])).toBe("Your next milestone is a 30-day streak, 17 more days away. Any practice counts, and Friday was your rest day");
     expect(streakNext(3, 7, [])).toBe("Your next milestone is a 7-day streak, 4 more days away. Any practice counts, and one rest day a week won't break it");
     expect(streakNext(0, 7, [])).toContain("Practice one problem today to start one,");
+  });
+});
+
+describe("recentModules", () => {
+  const mod = (id: string, problems: number[], bank = false) => ({ id, title: id, bank, techniques: [{ problems }] });
+  const cat = {
+    modules: [mod("a", [0]), mod("b", [1]), mod("c", [2]), mod("d", [3]), mod("bank", [4], true)],
+    problems: ["p0", "p1", "p2", "p3", "p4"].map((id) => ({ id })),
+  } as unknown as Catalog;
+  const states = {
+    p0: st({ attempts: 1, last_ms: 100 }),
+    p1: st({ status: "mastered", rung: 4, attempts: 3, last_ms: 300 }),
+    p3: st({ status: "learning", rung: 1, attempts: 1, last_ms: 200 }),
+    p4: st({ attempts: 1, last_ms: 900 }),
+  };
+
+  it("lists touched curriculum modules, most recent first, and counts the rest", () => {
+    const { rows, hidden } = recentModules(cat, states, 2);
+    expect(rows.map((r) => r.module.id)).toEqual(["b", "d"]);
+    expect(hidden).toBe(1);
+  });
+
+  it("hides nothing when every touched module fits", () => {
+    expect(recentModules(cat, states, 5).hidden).toBe(0);
+    expect(recentModules(cat, {}, 5).rows).toEqual([]);
   });
 });

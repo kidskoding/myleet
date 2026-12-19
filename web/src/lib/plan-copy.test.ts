@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { memoryStorage } from "./memory-storage";
-import { catchUp, checkinDay, drawerLede, forecastLead, headCopy, onTrackLine, paceLine, proseMinutes, weekRecap, weeklyCheckin } from "./plan-copy";
+import { catchUp, checkinDay, drawerLede, forecastLead, headCopy, onTrackLine, paceLine, proseMinutes, weekRecap, weeklyCheckin, withHourAdvice } from "./plan-copy";
 import { recordPlanned, standing, unplannedDay } from "./plan-progress";
 import type { Availability, Forecast, Plan } from "./types";
 
@@ -189,5 +189,23 @@ describe("Plan copy", () => {
   it("checks in on Sunday unless you never practice then", () => {
     expect(checkinDay([])).toBe(0);
     expect(checkinDay([{ days: ["mon", "wed"], start: "19:00", end: "20:00" }])).toBe(1);
+  });
+});
+
+describe("withHourAdvice", () => {
+  const ins = { kind: "clean_hour", icon: "clock-3", text: "Your cleanest hour is **11 am to 12 pm**", hour: 11 };
+  const days = (start: string, end: string, off = false) => [{ off, windows: [{ start, end }] }] as unknown as Plan["days"];
+
+  it("recommends the hour against the windows the plan practices in", () => {
+    expect(withHourAdvice(ins, days("18:00", "21:00")).text).toBe(
+      "Your cleanest hour is **11 am to 12 pm**. 11 am isn't one of your practice times yet, so if your week has room, a session then is the best slot for new problems",
+    );
+    expect(withHourAdvice(ins, days("10:00", "12:00")).text).toContain("11 am is already one of your practice times");
+    expect(withHourAdvice(ins, days("10:00", "12:00", true)).text).toContain("isn't one of your practice times");
+  });
+
+  it("leaves other insights alone", () => {
+    const vol = { kind: "volume", icon: "calendar-check", text: "You made **38 attempts** this week" };
+    expect(withHourAdvice(vol, days("18:00", "21:00"))).toBe(vol);
   });
 });

@@ -220,7 +220,7 @@ function mount(h: Host, view: View): void {
 let dlg: HTMLDialogElement | undefined;
 
 /** Opens the sign-in dialog; `error` is a provider or link failure from `?auth_error=`. */
-export async function openSignIn(opts: { error?: string } = {}): Promise<void> {
+export async function openSignIn(opts: { error?: string; mode?: Mode } = {}): Promise<void> {
   const providers = await fetchProviders();
   if (!dlg?.isConnected) {
     dlg = document.createElement("dialog");
@@ -232,7 +232,7 @@ export async function openSignIn(opts: { error?: string } = {}): Promise<void> {
   }
   const d = dlg;
   const el = d.querySelector<HTMLElement>(".auth-panel") as HTMLElement;
-  const host: Host = { el, inline: false, mode: defaultMode(), providers, next: null, close: () => closeDialog(d) };
+  const host: Host = { el, inline: false, mode: opts.mode ?? defaultMode(), providers, next: null, close: () => closeDialog(d) };
   const link = opts.error?.startsWith("That sign-in link");
   mount(host, link ? { kind: "link-expired" } : opts.error ? { kind: "form", error: opts.error } : { kind: "form" });
   openDialog(d);

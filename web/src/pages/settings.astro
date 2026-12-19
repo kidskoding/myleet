@@ -333,7 +333,6 @@ const account = [
   .settings .seg-radio label:hover { color: var(--ink); }
   .settings .seg-radio label:has(input:checked) { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
   .settings .seg-radio label:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 1px; }
-  @media (pointer: coarse) { .settings .seg-radio label { height: 44px; } }
   :root[data-theme="light"] .settings .sw-dark, :root:not([data-theme="light"]) .settings .sw-light { display: none; }
   .settings .variants { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-4); }
   /* Hidden but still taking its height, so the preview below doesn't jump between families. */
@@ -389,6 +388,17 @@ const account = [
   .confirm-del ul { margin-top: var(--space-3); padding-left: 1.2em; font-size: var(--text-sm); color: var(--ink-2); display: grid; gap: 4px; }
   .confirm-del label { display: block; margin-top: var(--space-5); font-size: var(--text-sm); font-weight: 600; }
 
+  /* Phones and touch screens: every control is at least 44px tall; switches and chip buttons grow their hit area, not their drawing */
+  @media (max-width: 760px), (pointer: coarse) {
+    .settings .input { height: 44px; font-size: 16px; }
+    .settings .btn { --h: 44px; }
+    .settings .stepper button { width: 44px; height: 44px; }
+    .settings .seg button, .settings .seg-radio label { height: 44px; }
+    .settings .switch { min-height: 44px; }
+    .settings .iv-co { min-height: 44px; }
+    .settings .ge-chip button { position: relative; }
+    .settings .ge-chip button::before { content: ""; position: absolute; inset: -9px; }
+  }
   @media (max-width: 1100px) {
     .settings .set { grid-template-columns: 170px minmax(0, 1fr); gap: var(--space-8); }
     .settings .row { grid-template-columns: minmax(0, 1fr); }
@@ -397,7 +407,7 @@ const account = [
   @media (max-width: 760px) {
     .settings .set { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); margin-top: var(--space-5); }
     .settings .side { position: static; display: flex; overflow-x: auto; gap: var(--space-1); padding-bottom: var(--space-2); margin: 0 calc(-1 * var(--gutter)); padding-inline: var(--gutter); scrollbar-width: none; }
-    .settings .side a { white-space: nowrap; border: 1px solid var(--line); }
+    .settings .side a { white-space: nowrap; border: 1px solid var(--line); padding-block: 11px; }
     .settings .side .sep { display: none; }
     .settings .grp .panel { padding: 0 var(--space-4); }
     .settings .goals-panel { padding: var(--space-4) !important; }

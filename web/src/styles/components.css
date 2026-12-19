@@ -244,6 +244,8 @@ body:not([data-shell="focused"]) .exit-home { display: none; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-3); }
 .section-head h2 { font-size: var(--text-sec); font-weight: 650; letter-spacing: -0.01em; }
 .section-head .meta { font-size: var(--text-sm); color: var(--ink-3); }
+/* A long meta drops under the heading instead of squeezing it onto two lines */
+.section-head:has(> .meta) { flex-wrap: wrap; row-gap: var(--space-1); }
 
 .queue { list-style: none; padding: 0; }
 .panel.queue { padding: var(--space-1); }
@@ -270,7 +272,7 @@ body:not([data-shell="focused"]) .exit-home { display: none; }
 @media (max-width: 760px) {
   .qrow { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--space-2); gap: var(--space-3); }
   .qrow.has-mod { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .qrow .ladder-cell, .qrow .diff { display: none; }
+  .qrow .ladder-cell, .qrow .diff, .qrow > span:empty:not(.mins) { display: none; }
   .qrow .sub { flex-wrap: wrap; row-gap: 2px; }
 }
 
@@ -318,7 +320,7 @@ body:not([data-shell="focused"]) .exit-home { display: none; }
 dialog.palette { --dlg-w: 640px; overflow: hidden; display: none; }
 dialog.palette[open] { display: flex; flex-direction: column; }
 .palette-input { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-5); height: 56px; border-bottom: 1px solid var(--line); flex: none; }
-.palette-input input { flex: 1; min-width: 0; border: 0; background: none; font-size: var(--text-md); outline: none; }
+.palette-input input { flex: 1; min-width: 0; border: 0; background: none; font-size: var(--text-md); outline: none; box-shadow: none; }
 .palette-input .icon { color: var(--ink-3); }
 .palette-filter { font-size: var(--text-xs); }
 .palette-list { max-height: min(56vh, 460px); overflow: auto; padding: var(--space-2); list-style: none; overscroll-behavior: contain; }
@@ -914,8 +916,8 @@ details.overlap summary { cursor: pointer; color: var(--accent); font-weight: 60
 .gate-actions .btn { max-width: 100%; height: auto; min-height: var(--h); padding-block: var(--space-2); white-space: normal; line-height: 1.25; text-align: center; }
 @media (max-width: 560px) { .gate-actions .btn { flex: 1 1 100%; } }
 
-/* Touch screens: 44px targets for the small inline controls */
-@media (pointer: coarse) {
+/* Touch screens and phone widths: 44px targets for the small inline controls */
+@media (pointer: coarse), (max-width: 760px) {
   .brand { min-height: 44px; }
   details > summary { min-height: 44px; display: inline-flex; align-items: center; }
   .calgrid button[data-day] { min-height: 44px; }
@@ -953,10 +955,7 @@ details.overlap summary { cursor: pointer; color: var(--accent); font-weight: 60
 
 /* Section header actions ("Open plan", "All skills"): a quiet control, not an underlined hyperlink */
 .section-head a.link { color: var(--ink-2); text-decoration: none; font-weight: 550; display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; margin: -4px -8px; border-radius: var(--radius-sm); transition: color 0.15s, background-color 0.15s; }
-.section-head a.link::after { content: "→"; transition: transform 0.15s; }
 .section-head a.link:hover, .section-head a.link:focus-visible { color: var(--ink); background: var(--surface-sunk); }
-.section-head a.link:hover::after { transform: translateX(2px); }
-@media (prefers-reduced-motion: reduce) { .section-head a.link::after { transition: none; } }
 
 /* Problem statements: LeetCode italicizes for emphasis; we keep only its bold */
 .statement em, .statement i { font-style: normal; }
@@ -971,7 +970,7 @@ details.overlap summary { cursor: pointer; color: var(--accent); font-weight: 60
 .pg-count { margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .pg-count b { color: var(--ink); font-weight: 700; font-size: var(--text-lg, 1.125rem); margin-right: 2px; }
 .pg-bar { display: flex; height: 4px; border-radius: 999px; overflow: hidden; background: var(--surface-sunk); }
-.pg-bar span { background: var(--ctp-green); transition: width var(--dur-base) var(--ease-out); }
+.pg-bar span { background: var(--accent); transition: width var(--dur-base) var(--ease-out); }
 .pg-bar span.pg-soon { background: color-mix(in srgb, var(--accent) 60%, transparent); }
 .pg-bar span.pg-touched { background: color-mix(in srgb, var(--accent) 35%, transparent); }
 .pg-lead { margin: 0; font-size: var(--text-xs); line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }

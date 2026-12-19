@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { listedCompany } from "../lib/catalog";
 import { buildCatalog } from "../lib/build-catalog";
-import { sentenceCase } from "../lib/display";
+import { lowerLead, sentenceCase } from "../lib/display";
 import type { PaletteItem } from "../lib/palette-search";
 import { companyHref, moduleHref, noteHref, problemHref } from "../lib/routes";
 
@@ -17,7 +17,7 @@ export const GET: APIRoute = () => {
       key: `p:${p.id}`,
       kind: "problem",
       title: p.title,
-      hint: `${sentenceCase(m.title)}, ${t ? sentenceCase(t.title) : ""}`,
+      hint: `${sentenceCase(m.title)}, ${t ? lowerLead(sentenceCase(t.title)) : ""}`,
       aliases: p.leetcode ? [String(p.leetcode), `lc${p.leetcode}`] : [],
       href: problemHref(p.id),
       meta: { id: p.id, d: p.difficulty },

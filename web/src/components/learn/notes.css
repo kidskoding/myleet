@@ -35,8 +35,9 @@
 .notes-page .prose table { width: 100%; font-family: var(--font-ui); font-size: var(--text-sm); display: block; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 /* On phones a wide table scrolls with readable columns instead of squeezing every cell to a few words */
 @media (max-width: 600px) { .notes-page .prose :is(td, th) { min-width: 12em; } }
+/* Longhands on purpose: the minifier folds `animation` plus `animation-timeline` into one shorthand that Chrome drops */
 @supports (animation-timeline: scroll()) {
-  .notes-page .prose :is(table, pre) { animation: table-edge linear both; animation-timeline: scroll(self inline); }
+  .notes-page .prose :is(table, pre) { animation-name: table-edge; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(self inline); }
 }
 .notes-page .prose th, .notes-page .prose td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .notes-page .prose th { color: var(--ink-3); font-weight: 600; }
@@ -57,7 +58,7 @@
 .notes-page .diagram-svg { display: flex; padding: var(--space-4); overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 /* A diagram too wide to fit fades at the cut edge, so it reads as scrollable */
 @supports (animation-timeline: scroll()) {
-  .notes-page .diagram-svg { animation: diagram-edge linear both; animation-timeline: scroll(self inline); }
+  .notes-page .diagram-svg { animation-name: diagram-edge; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(self inline); }
   @keyframes diagram-edge { from { mask-image: linear-gradient(to right, var(--ink) calc(100% - 64px), transparent); } to { mask-image: none; } }
   @keyframes table-edge { from { mask-image: linear-gradient(to right, var(--ink) calc(100% - 32px), transparent); } to { mask-image: none; } }
 }

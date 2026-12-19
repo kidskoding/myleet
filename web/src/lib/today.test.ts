@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { doneToday, parseEvents, placementResults, runProgress } from "./attempts";
 import { addDays, localDay, streakNow } from "./streak";
 import type { Plan } from "./types";
-import { dueLabel, fitBudget, greeting, plannedToday, reasonTag, sessionExtras, weekStrip } from "./today";
+import { dueLabel, fitBudget, greeting, plannedNotes, plannedToday, reasonTag, sessionExtras, weekStrip } from "./today";
 import type { State } from "./types";
 
 const line = (t: string, kind: string, problem: string, attempt: string, mode = "practice", data?: Record<string, string>) =>
@@ -154,13 +154,20 @@ describe("sessionExtras", () => {
   const item = (problem: string | null, kind: string, minutes: number) => ({ problem, kind, minutes });
   const plan = (date: string, sessions: ReturnType<typeof item>[][]) => ({ days: [{ date, sessions: sessions.map((items) => ({ items })) }] }) as unknown as Plan;
 
-  it("counts the reading, mocks and check-ins in sessions that still hold a problem", () => {
+  it("counts the mocks and check-ins in sessions that still hold a problem, leaving notes to plannedNotes", () => {
     const p = plan("2026-12-14", [
       [item("a", "new", 25), item(null, "note", 10)],
       [item("b", "review", 15), item(null, "mock", 45), item(null, "checkpoint", 5)],
       [item("c", "review", 15), item(null, "note", 10)],
     ]);
-    expect(sessionExtras(p, "2026-12-14", new Set(["a", "b"]))).toEqual({ minutes: 60, notes: 1, mocks: 1, checkins: 1 });
+    expect(sessionExtras(p, "2026-12-14", new Set(["a", "b"]))).toEqual({ minutes: 50, mocks: 1, checkins: 1 });
+  });
+
+  it("keeps today's unread notes from every session, done problems or not", () => {
+    const note = (path: string) => ({ problem: null, kind: "note", minutes: 10, note: path });
+    const p = plan("2026-12-14", [[item("a", "new", 25), note("x.md")], [item("c", "review", 15), note("y.md")]]);
+    expect(plannedNotes(p, "2026-12-14", (i) => i.note === "y.md").map((i) => i.note)).toEqual(["x.md"]);
+    expect(plannedNotes(p, "2026-12-15", () => false)).toEqual([]);
   });
 
   it("is null when the plan's first day isn't today", () => {

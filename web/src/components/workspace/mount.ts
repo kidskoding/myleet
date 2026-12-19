@@ -380,10 +380,11 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   function renderTestsStatus() {
     const dot = $(root, "[data-tests-dot]");
     const text = $(root, "[data-tests-text]");
-    const count = lastRun && !lastRun.timedOut && lastRun.total ? `${lastRun.passed}/${lastRun.total}` : "";
+    const idle = !lastRun || lastRun.notStarted;
+    const count = lastRun && !idle && !lastRun.timedOut && lastRun.total ? `${lastRun.passed}/${lastRun.total}` : "";
     const ok = !!lastRun && lastRun.total > 0 && lastRun.passed === lastRun.total;
-    dot.style.background = !lastRun ? "var(--line-strong)" : ok ? "var(--pass-solid)" : "var(--fail-solid)";
-    text.textContent = !lastRun ? "Tests not run" : lastRun.timedOut ? "Tests stopped" : count ? `Tests ${count}` : "Tests not run";
+    dot.style.background = idle ? "var(--line-strong)" : ok ? "var(--pass-solid)" : "var(--fail-solid)";
+    text.textContent = !lastRun ? "Tests not run" : lastRun.notStarted ? "Not started yet" : lastRun.timedOut ? "Tests stopped" : count ? `Tests ${count}` : "Tests not run";
     $(root, "[data-tests-count]").textContent = count;
     $(root, "[data-mtests-count]").textContent = count;
     $(root, "[data-rail-count]").textContent = count;
@@ -677,7 +678,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     lastRun = r;
     ranAt = Date.now();
     lastFails = failures(r, code, lang !== "python");
-    editor.setFailures(lastFails.filter((f) => f.line !== null).map((f) => ({ line: f.line!, chip: chipText(f) })));
+    editor.setFailures(r.notStarted ? [] : lastFails.filter((f) => f.line !== null).map((f) => ({ line: f.line!, chip: chipText(f) })));
     const green = r.total > 0 && r.passed === r.total;
     testsPanel.replaceChildren(
       renderResults(r, lastFails, {
@@ -926,6 +927,9 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const elapsed = elapsedMs(timer, Date.now());
     const over = elapsed >= targetMs;
     const clock = formatClock(elapsed);
+    // A draft submitted before any keystroke never starts the clock, so there is no time to claim.
+    const timed = elapsed >= 1000;
+    const inClock = timed ? ` in ${clock}` : "";
     const dueText = after?.due_ms ? formatDay(after.due_ms) : null;
     const back = dueText ? `on ${dueText}` : "tomorrow";
     const days = [1, 3, 7, 14, 30][Math.max(0, to - 1)] ?? 1;
@@ -938,7 +942,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       title = "Not this time";
       body = `It goes back to level 1 and comes back ${back} for another try, and the reference solution is open in the Solution tab if you want to study it`;
     } else if (mode === "drill") {
-      title = attempt.assisted || over ? "Drill done" : `Still sharp, done in ${clock}`;
+      title = attempt.assisted || over ? "Drill done" : `Still sharp${timed ? `, done in ${clock}` : ""}`;
       body = "Drills keep a problem fresh without moving its review date";
     } else if (attempt.peeks > 0) {
       title = "Passed after a peek";
@@ -947,7 +951,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       title = "Passed with a hint";
       body = `It goes back to level 1 and comes back ${back} so you can try it without a hint`;
     } else if (attempt.restarts > 0) {
-      title = `Passed after a restart in ${clock}`;
+      title = `Passed after a restart${inClock}`;
       body = `A restart counts like a hint, so it goes back to level 1 and comes back ${back} for another go`;
     } else if (slowPass) {
       title = `Passed, but slower than ${slowPass.expected}`;
@@ -956,16 +960,16 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       title = `Passed, ${formatClock(elapsed - targetMs)} past the target`;
       body = `You got it right! Going over the ${Math.round(targetMs / 60_000)}-minute target counts like a hint, so it goes back to level 1 and comes back ${back}`;
     } else if (retried) {
-      ({ title, body } = retryResult({ clock, level: to, back, guest: !signedIn() }));
+      ({ title, body } = retryResult({ clock: timed ? clock : null, level: to, back, guest: !signedIn() }));
     } else if (from === 0) {
-      title = `First solve in ${clock}!`;
+      title = `First solve${inClock}!`;
       body = `It starts on level 1 and comes back ${back}. Each clean pass on a later day moves it one step up the 1, 3, 7, 14, and 30 day ladder`;
     } else if (to === from) {
-      title = `Clean pass in ${clock}`;
+      title = `Clean pass${inClock}`;
       body = `You already solved it once today, so it stays on ${levelName} and the next review is ${dueText ? `on ${dueText}` : "on schedule"}`;
     } else {
-      title = `Clean pass in ${clock}!`;
-      body = `You solved it with no hints in under ${Math.round(targetMs / 60_000)} minutes, so it climbs to ${levelName}. Your next review is ${dueText ? `on ${dueText}` : "on schedule"}`;
+      title = `Clean pass${inClock}!`;
+      body = `You solved it with no hints${timed ? ` in under ${Math.round(targetMs / 60_000)} minutes` : ""}, so it climbs to ${levelName}. Your next review is ${dueText ? `on ${dueText}` : "on schedule"}`;
       const spacing = spacingNote(after?.scale ?? 1, data.moduleTitle);
       if (spacing) body += `. ${spacing}`;
     }
@@ -1025,10 +1029,10 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
         extras?.note ? h("p", { html: markCompanies(extras.note, extras.marks).value }) : h("p", {}, body),
         extras?.change ? h("p", { class: "adapt", html: markCompanies(extras.change, extras.marks).value }) : null,
         pd && !drillNext ? h("p", { class: "adapt" }, drillLine(pd)) : null,
-        changes,
-        followUp,
         end ? h("p", { class: "endnote" }, end.text) : null,
       ),
+      // The topic change and the follow-up sit apart from the problem's own result.
+      h("div", { class: "side" }, changes, followUp),
       h(
         "div",
         { class: "acts" },
@@ -2038,6 +2042,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   window.addEventListener("online", renderRuntime);
   window.addEventListener("offline", renderRuntime);
 
+  if (location.hash === "#history") showLeftTab("history");
   void trainerP.then(() => {
     const st = trainer?.states(events)[id];
     setTag(st, review);

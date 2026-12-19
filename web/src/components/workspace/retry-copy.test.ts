@@ -15,6 +15,10 @@ describe("retryResult", () => {
     expect(r.body).toBe("Nice recovery! You missed it earlier today, so this pass doesn't count as clean yet. With an account, it would come back for review tomorrow");
   });
 
+  it("leaves the time out when the clock never started", () => {
+    expect(retryResult({ clock: null, level: 2, back: "tomorrow" }).title).toBe("Passed on a retry");
+  });
+
   it("never names a level below 1", () => {
     expect(retryResult({ clock: "3:00", level: 0, back: "tomorrow" }).body).toContain("level 1");
   });

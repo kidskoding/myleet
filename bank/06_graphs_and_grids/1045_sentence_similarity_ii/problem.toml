@@ -21,7 +21,7 @@ Two sentences are similar when they have the same number of words and, at every 
 ```
 Input: sentence1 = ["great","acting","skills"], sentence2 = ["fine","drama","talent"],
        similar_pairs = [["great","good"],["fine","good"],["drama","acting"],["skills","talent"]]
-Output: true
+Output: True
 ```
 
 `great` and `fine` are linked through `good`.
@@ -31,7 +31,7 @@ Output: true
 ```
 Input: sentence1 = ["I","love","leetcode"], sentence2 = ["I","love","onepiece"],
        similar_pairs = [["manga","onepiece"],["platform","anime"],["leetcode","platform"],["anime","manga"]]
-Output: true
+Output: True
 ```
 
 `leetcode -> platform -> anime -> manga -> onepiece`.
@@ -41,7 +41,7 @@ Output: true
 ```
 Input: sentence1 = ["I","love","leetcode"], sentence2 = ["I","love","onepiece"],
        similar_pairs = [["manga","hunterXhunter"],["platform","anime"],["leetcode","platform"],["anime","manga"]]
-Output: false
+Output: False
 ```
 
 **Constraints:**

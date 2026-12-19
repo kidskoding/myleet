@@ -89,9 +89,11 @@ pub fn interval_days(rung: i32, scale: f64) -> i64 {
 }
 
 /// How well a problem has stuck, by ladder rung, for review copy that talks mastery rather than intervals.
-pub fn mastery_stage(rung: i32) -> &'static str {
+/// `days_since` is the days since it was last solved, so a first-rung problem from weeks ago isn't "just learned".
+pub fn mastery_stage(rung: i32, days_since: i64) -> &'static str {
     match rung {
-        i32::MIN..=0 => "just learned",
+        i32::MIN..=0 if days_since <= 2 => "just learned",
+        i32::MIN..=0 => "not stuck yet",
         1 => "still settling in",
         2 => "getting solid",
         3 => "mastered",
@@ -523,6 +525,13 @@ mod tests {
 
     fn chicago() -> TimeZone {
         TimeZone::get("America/Chicago").unwrap()
+    }
+
+    #[test]
+    fn first_rung_is_just_learned_only_while_recent() {
+        assert_eq!(mastery_stage(0, 1), "just learned");
+        assert_eq!(mastery_stage(0, 19), "not stuck yet");
+        assert_eq!(mastery_stage(2, 19), "getting solid");
     }
 
     fn target(_: &str) -> SignedDuration {

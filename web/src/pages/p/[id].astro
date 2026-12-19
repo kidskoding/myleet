@@ -17,6 +17,7 @@ import "../../styles/overlay.css";
 import Workspace from "../../components/workspace/Workspace.astro";
 import { renderMarkdown } from "../../components/workspace/markdown";
 import { buildCatalog } from "../../lib/build-catalog";
+import { sentenceCase } from "../../lib/display";
 import { flavorTokens, SITE_FLAVOR, THEME_BOOT } from "../../lib/flavors";
 import { movedBootScript } from "../../lib/moved";
 import { ROUTES } from "../../lib/routes";
@@ -35,8 +36,7 @@ const catalog = buildCatalog();
 const mod = catalog.modules[problem.module];
 const technique = mod?.techniques[problem.technique];
 // Sentence case for the breadcrumb ("Arrays and hashing"), keeping acronyms such as DP or BFS.
-const sentence = (t: string) => t.split(" ").map((w, i) => (i === 0 || /^[A-Z0-9]{2,}$/.test(w) ? w : w.toLowerCase())).join(" ");
-const moduleTitle = mod?.bank ? "Extra practice" : sentence(mod?.title ?? "");
+const moduleTitle = mod?.bank ? "Extra practice" : sentenceCase(mod?.title ?? "");
 const files = JSON.parse(readFileSync(join(process.cwd(), "public/data/problems", `${problem.id}.json`), "utf8")) as ProblemFiles;
 const statementHtml = files.prompt.trim() ? renderMarkdown(files.prompt) : null;
 const title = `${problem.title} · myleet`;
@@ -74,7 +74,7 @@ const canonical = new URL(Astro.url.pathname, site).href;
     <Workspace
       problem={problem}
       moduleTitle={moduleTitle}
-      techniqueTitle={sentence(technique?.title ?? "")}
+      techniqueTitle={sentenceCase(technique?.title ?? "")}
       starter={files.starter}
       statementHtml={statementHtml}
       backHref={ROUTES.today}

@@ -185,7 +185,10 @@ pub fn why(
     let skill = report.of(it.problem);
     if it.kind == Kind::Review {
         let stage = match it.state.rung {
-            i32::MIN..=0 => "you only just learned it, so this pass helps it stick",
+            i32::MIN..=0 if it.overdue_days <= 1 => {
+                "you only just learned it, so this pass helps it stick"
+            }
+            i32::MIN..=0 => "it's still on the first level, so this pass helps it stick",
             1 => "it's still settling in, so a clean pass moves it up a level",
             2 => "it's getting solid, so a clean pass brings it close to mastered",
             3 => "you've mastered it, so a quick pass keeps it that way",

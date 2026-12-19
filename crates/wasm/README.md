@@ -85,7 +85,7 @@ refilled, so the moved block holds what is due on its new day).
 ```
 {version, generated_ms, tz, start, end, interview_date,
  pace: {median_secs: {easy?, medium?, hard?}, speed: {easy, medium, hard},
-        new_minutes: {easy, medium, hard}, best_hour, review_minutes, sample, habit},
+        new_minutes: {easy, medium, hard}, best_hour, review_minutes, sample},
  days: [{date, weekday, rest, minutes, cap, off, windows: [{start, end}],
          sessions: [{id, start_ms, end_ms, minutes, title, moved_from?,
                      items: [{kind, tag, problem, title, technique, minutes, reason, note?,

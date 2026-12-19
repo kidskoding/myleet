@@ -62,6 +62,30 @@ export function readiness(p: Playlist, c: Catalog, states: Record<string, State>
   return r;
 }
 
+/** LeetCode solves in a module that count it as known before any practice here (leetcode::MANY in crates/core). */
+const LEETCODE_STRONG = 25;
+
+/**
+ * The set's big topics and how many are ready, by the planner's checklist rule, so Companies
+ * says the same "2 of 11 topics ready" as Today and Plan. A topic is a module the set uses
+ * (mixed practice left out), counted from the catalog, so a learner with no history sees "0 of 11".
+ * It's ready once every technique the set uses there is solid or strong. A technique with no
+ * attempts here, or no skill reading yet, counts as ready when its module has plenty of LeetCode solves.
+ */
+export function topicReadiness(p: Playlist, c: Catalog, skills: Skill[], leetcode: Record<string, number> = {}): { ready: number; total: number } {
+  const skill = new Map(skills.map((s) => [`${s.module}/${s.technique}`, s]));
+  const ready = new Map<string, boolean>();
+  for (const e of p.entries) {
+    const meta = e.problem === null ? undefined : c.problems[e.problem];
+    const m = meta ? c.modules[meta.module] : undefined;
+    const s = m ? skill.get(`${m.id}/${m.techniques[meta?.technique ?? -1]?.id}`) : undefined;
+    if (!m || m.bank || m.id.includes("mixed")) continue;
+    const ok = (!s?.evidence["attempts"] && (leetcode[m.id] ?? 0) >= LEETCODE_STRONG) || s?.level === "solid" || s?.level === "strong";
+    ready.set(m.id, (ready.get(m.id) ?? true) && ok);
+  }
+  return { ready: [...ready.values()].filter(Boolean).length, total: ready.size };
+}
+
 export type LeanStatus = { kind: "ready" } | { kind: "building" } | { kind: "not-started"; n: number };
 
 export interface Lean {
@@ -138,6 +162,21 @@ export function focusNext(p: Playlist, c: Catalog, focus: Focus[], ready: (id: s
 }
 
 export const leanText = (s: LeanStatus): string => (s.kind === "ready" ? "Ready" : s.kind === "building" ? "Building" : `Not started on ${s.n}`);
+
+/**
+ * Each "why" line with the sentences it shares with another line dropped, plus any in `skip`,
+ * so a stack of them doesn't repeat "Medium problems usually take you about 19 minutes" on
+ * every entry. A line keeps its first sentence when every one of them would go.
+ */
+export function dropShared(reasons: string[], skip: (sentence: string) => boolean = () => false): string[] {
+  const parts = reasons.map((r) => r.replace(/\.$/, "").split(/(?<=\.)\s+/).map((s) => s.replace(/\.$/, "")));
+  const seen = new Map<string, number>();
+  for (const ps of parts) for (const s of new Set(ps)) seen.set(s, (seen.get(s) ?? 0) + 1);
+  return parts.map((ps) => {
+    const kept = ps.filter((s) => (seen.get(s) ?? 0) < 2 && !skip(s));
+    return (kept.length ? kept : ps.slice(0, 1)).join(". ");
+  });
+}
 
 /** Problems a day to make every tracked entry ready by the date; null without a future date. */
 export function perDay(notReady: number, daysLeft: number | null): number | null {

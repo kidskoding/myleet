@@ -135,7 +135,6 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 .wbar .crumbs .yourpace::before { content: "·"; margin-right: var(--space-2); }
 .wbar .crumbs .yourpace b { color: var(--ink); font-weight: 650; }
 .result .changes:empty { display: none; }
-.result .changes { margin-top: var(--space-3); }
 .wbar .right { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
 .wsx .only-m { display: none; }
 .wbar .sep { width: 1px; height: 22px; background: var(--line); margin: 0 var(--space-1); }
@@ -165,12 +164,24 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 .ed-pane { grid-template-rows: auto auto minmax(0, 1fr); }
 .ed-pane > .ed-head { grid-row: 1; } .ed-pane > .draft-bar { grid-row: 2; } .ed-pane > .ed-body { grid-row: 3; }
 .tests-pane > .pane-head { grid-row: 1; } .tests-pane > .pane-body { grid-row: 2; } .result-slot { grid-row: 2; position: absolute; inset: 0; pointer-events: none; }
+/* With a sheet open the pane scrolls as one column (summary, sheet, then failing rows), so the sheet never covers a row */
+.tests-pane:has(> .result-slot > .result) { grid-template-rows: auto; grid-auto-rows: auto; align-content: start; overflow-y: auto; overscroll-behavior: contain; }
+.tests-pane:has(> .result-slot > .result) > .pane-body, .tests-pane:has(> .result-slot > .result) #tp-tests:not([hidden]), .tests-pane:has(> .result-slot > .result) #tp-tests > div { display: contents; }
+.tests-pane:has(> .result-slot > .result) #tp-tests > div > * { margin-inline: var(--space-2); }
+.tests-pane:has(> .result-slot > .result) #tp-tests > div > :first-child { margin-top: var(--space-2); }
+.tests-pane:has(> .result-slot > .result) #tp-tests > div > :not(.tsum, .speed) { order: 2; margin-bottom: var(--space-2); }
+.tests-pane:has(> .result-slot > .result) > .pane-head { position: sticky; top: 0; z-index: 1; background: var(--l1-bg, var(--surface)); }
+@media (prefers-reduced-motion: reduce) { .tests-pane.all-pass:has(> .result-slot > .result) > .pane-head { background: var(--pass-soft); } }
+.tests-pane:has(> .result-slot > .result) > .result-slot { grid-row: auto; order: 1; position: relative; isolation: isolate; inset: auto; padding: 0 var(--space-2) var(--space-2); container-type: inline-size; }
+.tests-pane.all-pass:has(> .result-slot > .result) #tp-tests .tests { display: none; }
+.tests-pane:has(> .result-slot > .result) #tp-tests .tests > li:has(> .trow[data-s="pass"]), .tests-pane:has(> .result-slot > .result) #tp-tests .more-passed { display: none; }
 .pane-head { display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-2) 0 var(--space-3); min-height: 40px; border-bottom: 1px solid var(--line); position: relative; isolation: isolate; }
 .pane-head .tabs { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .pane-head .tabs button { height: 40px; flex-shrink: 0; }
 /* A narrow pane scrolls its tabs; fade the cut edge until the row is scrolled to the end (no overflow, no timeline, no fade) */
+/* Longhands on purpose: the minifier folds `animation` plus `animation-timeline` into one shorthand that Chrome drops */
 @supports (animation-timeline: scroll()) {
-  .pane-head .tabs { animation: wsx-tabs-edge linear both; animation-timeline: scroll(self inline); }
+  .pane-head .tabs { animation-name: wsx-tabs-edge; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(self inline); }
   @keyframes wsx-tabs-edge { from { mask-image: linear-gradient(to right, var(--ink) calc(100% - 32px), transparent); } to { mask-image: none; } }
 }
 .pane-body { overflow: auto; min-height: 0; overscroll-behavior: contain; }
@@ -186,8 +197,8 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 .wsx.is-resizing-v { cursor: col-resize; } .wsx.is-resizing-h { cursor: row-resize; }
 .ws.is-settling { transition: grid-template-columns var(--dur-base) var(--ease-spring); }
 .right-col.is-settling { transition: grid-template-rows var(--dur-base) var(--ease-spring); }
-/* The result sheet lives in the tests pane; while it is open the pane grows so the sheet and its actions fit without scrolling. */
-.wsx[data-sheet]:not([data-hide-tests]) .right-col { grid-template-rows: minmax(0, 1fr) 8px minmax(var(--tests), 62%); transition: grid-template-rows var(--dur-base) var(--ease-out); }
+/* While the sheet is open the tests pane grows to fit it; the editor keeps the rest, never less than its first lines */
+.wsx[data-sheet]:not([data-hide-tests]) .right-col { grid-template-rows: minmax(0, 1fr) 8px fit-content(calc(100% - 112px)); transition: grid-template-rows var(--dur-base) var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .wsx[data-sheet] .right-col { transition: none; } }
 
 .rail { display: none; align-items: center; gap: var(--space-2); color: var(--ink-2); font-size: var(--text-xs); font-weight: 600; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
@@ -220,7 +231,7 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 .statement .prose ul { color: var(--ink-2); font-size: 0.9375rem; }
 .statement .prose code { white-space: nowrap; }
 /* A long signature can be wider than a phone, so there it wraps */
-@media (max-width: 1100px) { .statement .prose code:not(.nw) { white-space: normal; overflow-wrap: anywhere; } }
+@media (max-width: 1100px) { .statement .prose :not(pre) > code:not(.nw) { white-space: normal; overflow-wrap: anywhere; } }
 .statement .prose pre code { white-space: inherit; }
 /* Every example is one card: its heading leads, small labels, values in mono, the explanation in UI sans */
 .statement .prose .stmt-example { display: grid; gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-4); background: var(--surface-sunk); border-radius: var(--radius-sm); font-family: var(--font-ui); font-size: var(--text-sm); line-height: 1.55; color: var(--ink-2); font-variant-numeric: normal; }
@@ -376,7 +387,7 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 .empty-note { padding: var(--space-3) var(--space-3); font-size: var(--text-sm); color: var(--ink-3); }
 .tsum { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-3); padding: var(--space-2) var(--space-3) var(--space-3); font-size: var(--text-sm); }
 .tsum .big { font-family: var(--font-label); font-weight: 650; font-variant-numeric: tabular-nums slashed-zero; letter-spacing: -0.03em; font-size: 1.25rem; line-height: 1.2; }
-.tsum.ok .big { color: var(--pass); } .tsum.bad .big { color: var(--fail); }
+.tsum.ok .big { color: var(--pass); } .tsum.bad .big { color: var(--fail); } .tsum.idle .big { color: var(--ink); }
 .tsum .muted { color: var(--ink-3); }
 .tsum .grow { margin-left: auto; }
 .speed { display: flex; align-items: flex-start; gap: var(--space-2); padding: 0 var(--space-3) var(--space-3); font-size: var(--text-xs); color: var(--ink-3); }
@@ -398,6 +409,7 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 .trow[data-s="pass"] .st { color: var(--pass); }
 .trow[data-s="fail"] .st { color: var(--fail); }
 .trow[data-s="fail"] .tname { color: var(--fail); }
+.trow[data-s="todo"] .st { color: var(--ink-3); }
 .trow[data-s="run"] .st::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line-strong); border-top-color: var(--accent); animation: wsx-spin 700ms linear infinite; }
 .trow[data-s="idle"] .st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--line-strong); }
 .tdetail { margin: 0 var(--space-3) var(--space-3) calc(20px + var(--space-6)); display: grid; gap: var(--space-2); }
@@ -451,19 +463,27 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 
 /* Result sheet: rises from the tests pane, never a modal */
 /* A featured surface with a green light pool from the bottom left: the clean pass is the moment */
-.result { position: absolute; left: var(--space-4); right: var(--space-4); bottom: var(--space-4);
+.result { position: relative;
   background: radial-gradient(80% 140% at 0% 100%, color-mix(in srgb, var(--pass-solid) 16%, transparent), transparent 60%), var(--surface-raised);
-  border: 1px solid var(--l2-line); border-radius: var(--radius-lg); box-shadow: var(--l2-shadow), var(--shadow-lg); padding: var(--space-5) var(--space-6); display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "l t" "l a"; gap: var(--space-3) var(--space-8); align-items: center; z-index: 5; }
-.result .ladder { grid-area: l; }
-.result .txt { grid-area: t; align-self: end; padding-right: var(--space-8); }
+  border: 1px solid var(--l2-line); border-radius: var(--radius-lg); box-shadow: var(--l2-shadow), var(--shadow-lg); padding: var(--space-5) var(--space-6); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "l" "t" "a" "s"; gap: var(--space-4); align-content: start; z-index: 5; }
+.result .ladder { grid-area: l; justify-self: start; }
+.result .txt { grid-area: t; }
+.result > .side { grid-area: s; display: grid; gap: var(--space-3); align-content: start; }
+.result > .side:not(:has(> .followup, > .changes:not(:empty))) { display: none; }
+.result .side .upd { margin-top: 0; }
 .result .acts { grid-area: a; align-self: start; display: flex; gap: var(--space-2); flex-wrap: wrap; }
+/* Wide enough for two columns: this problem's result and actions on the left, the topic change and follow-up on the right, so nothing is cut off */
+@container (min-width: 720px) {
+  .result:has(> .side > .followup, > .side > .changes:not(:empty)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "l s" "t s" "a s"; column-gap: var(--space-6); }
+  .result > .side { padding-top: var(--space-8); }
+}
 .result .x { position: absolute; top: var(--space-2); right: var(--space-2); }
 .result h2 { font-size: var(--text-xl); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; text-wrap: balance; }
 .result p { color: var(--ink-2); font-size: var(--text-sm); margin-top: 2px; }
 .result .txt > h2 + p { margin-top: var(--space-2); color: var(--ink); font-size: var(--text-base); max-width: 60ch; }
 .result p strong { color: var(--ink); font-weight: 650; }
 .result .mtag { margin-left: var(--space-2); vertical-align: 4px; }
-.result { max-height: calc(100% - var(--space-6)); overflow-y: auto; pointer-events: auto; }
+.result { pointer-events: auto; }
 /* "What this changes" (this page doesn't load components.css): one compact card */
 .result .upd { margin-top: var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunk); display: grid; gap: var(--space-2); }
 .result .upd h3 { font-size: var(--text-xs); font-weight: 650; display: flex; gap: var(--space-2); align-items: center; color: var(--ink-2); }
@@ -511,8 +531,8 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 .result .acts .reread .icon { flex: none; }
 .result .nx-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .result .txt > p, .result .txt > .followup, .result .acts > * { animation: wsx-fade-up var(--dur-base) var(--ease-out) both; animation-delay: calc(420ms + var(--n, 0) * 70ms); }
-  .result .txt > p:nth-of-type(2) { --n: 1; } .result .txt > .changes { --n: 2; } .result .txt > .followup { --n: 3; } .result .acts > :nth-child(2) { --n: 1; } .result .acts > :nth-child(3) { --n: 2; }
+  .result .txt > p, .result .side > *, .result .acts > * { animation: wsx-fade-up var(--dur-base) var(--ease-out) both; animation-delay: calc(420ms + var(--n, 0) * 70ms); }
+  .result .txt > p:nth-of-type(2) { --n: 1; } .result .side > .changes { --n: 2; } .result .side > .followup { --n: 3; } .result .acts > :nth-child(2) { --n: 1; } .result .acts > :nth-child(3) { --n: 2; }
   @keyframes wsx-fade-up { from { opacity: 0; transform: translateY(6px); } }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -571,7 +591,7 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
   .scrim .dialog { animation: wsx-drop var(--dur-base) var(--ease-out); }
 }
 .palette-input { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-5); height: 56px; border-bottom: 1px solid var(--line); color: var(--ink-3); }
-.palette-input input { flex: 1; border: 0; background: none; font-size: var(--text-md); outline: none; color: var(--ink); }
+.palette-input input { flex: 1; border: 0; background: none; font-size: var(--text-md); outline: none; box-shadow: none; color: var(--ink); }
 .palette-list { max-height: min(56vh, 460px); overflow: auto; padding: var(--space-2); list-style: none; }
 .palette-group { padding: var(--space-3) var(--space-3) var(--space-1); font-size: var(--text-xs); font-weight: 650; color: var(--ink-3); }
 .palette-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; padding: 9px var(--space-3); border-radius: var(--radius-sm); font-size: var(--text-sm); cursor: pointer; }
@@ -654,7 +674,7 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
   .mbar .btn { height: 40px; min-width: 60px; }
   .ws[data-mpane="problem"] ~ .mbar, .ws[data-mpane="tests"] ~ .mbar { display: none; }
   .result h2 { font-size: var(--text-lg); }
-  .result { grid-template-columns: minmax(0, 1fr); grid-template-areas: "l" "t" "a"; gap: var(--space-3); left: var(--space-2); right: var(--space-2); bottom: var(--space-2); padding: var(--space-5); }
+  .result { gap: var(--space-3); padding: var(--space-5); }
   .result .acts .btn { flex: 1; }
   .result .acts .reread { flex: 0 1 auto; justify-content: flex-start; }
   .popover.confirm, .popover.settings-pop, .popover.drafts-pop { left: var(--space-2) !important; right: var(--space-2) !important; width: auto; }
