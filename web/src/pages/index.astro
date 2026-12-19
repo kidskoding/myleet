@@ -65,14 +65,14 @@ const ruleIcon = (s: string, cls: string) =>
     <div class="lwrap">
       <section class="intro" aria-labelledby="l-h">
         <h1 id="l-h">Personalized LeetCode prep</h1>
-        <div>
+        <div class="copy">
           <p>A practice plan for LeetCode and data structures and algorithms, built from <strong>what you already know</strong>. Tell it about an upcoming interview, the companies you want to crack or the topics you want to improve, and it keeps adjusting to what you're strong and weak at</p>
           <p class="sub">You solve real problems right in your browser. Each one comes back the next day, then after about 3, 7, 14 and 30 days as you keep solving it cleanly. Topics you tend to forget come back sooner, and the ones that stick wait longer</p>
-          <div class="actions">
-            <a class="btn btn-primary btn-lg" href={ROUTES.diagnostic}>Find your level</a>
-            <a class="btn btn-secondary btn-lg when-out" href={ROUTES.signin}>Sign in</a><a class="btn btn-secondary btn-lg when-in" href={ROUTES.today}>Open Today</a>
-            <small>It's free, takes about 15 minutes and works without an account</small>
-          </div>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary btn-lg" href={ROUTES.diagnostic}>Find your level</a>
+          <a class="btn btn-secondary btn-lg when-out" href={ROUTES.signin}>Sign in</a><a class="btn btn-secondary btn-lg when-in" href={ROUTES.today}>Open Today</a>
+          <small>It's free, takes about 15 minutes and works without an account</small>
         </div>
       </section>
 
@@ -289,14 +289,16 @@ answer: [0, 1]</code></pre>
   .landing section { scroll-margin-top: var(--topbar-h); }
   .landing h2 { text-wrap: balance; }
 
-  .landing .intro { padding-top: var(--space-12); display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: var(--space-6) var(--space-12); align-items: start; }
+  .landing .intro { padding-top: var(--space-12); display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); grid-template-areas: "h copy" "act copy"; grid-template-rows: auto 1fr; gap: var(--space-8) var(--space-12); align-items: start; }
+  .landing .intro h1 { grid-area: h; }
+  .landing .intro .copy { grid-area: copy; padding-top: var(--space-4); }
+  /* Sits under the headline and ends level with the copy beside it */
+  .landing .intro .actions { grid-area: act; align-self: end; }
   .landing .intro h1 { font-size: var(--text-display); font-weight: 760; letter-spacing: var(--track-display); line-height: 0.98; font-variation-settings: "wdth" 82; max-width: 13ch; }
-  .landing .intro > div { padding-top: var(--space-4); }
   .landing .intro p { color: var(--ink-2); font-size: 1.1875rem; line-height: 1.5; max-width: 44ch; }
   .landing .intro p strong { color: var(--ink); font-weight: 650; }
   .landing .intro p.sub { margin-top: var(--space-3); color: var(--ink-3); font-size: var(--text-base); line-height: 1.55; }
   .landing .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-  .landing .intro .actions { margin-top: var(--space-5); }
   .landing .intro .actions small { color: var(--ink-3); width: 100%; }
 
   /* The product sits in the light: the mesh pools behind the demo window only */
@@ -444,7 +446,8 @@ answer: [0, 1]</code></pre>
 
   @media (max-width: 1100px) {
     .landing .intro, .landing .close { grid-template-columns: 1fr; align-items: start; }
-    .landing .intro > div { padding-top: 0; }
+    .landing .intro { grid-template-areas: "h" "copy" "act"; grid-template-rows: none; row-gap: var(--space-5); }
+    .landing .intro .copy { padding-top: 0; }
     .landing .demo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .landing .demo .statement-pane { display: none; }
     .landing .demo .editor-pane { border-left: 0; }
