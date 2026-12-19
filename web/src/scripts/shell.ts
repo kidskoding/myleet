@@ -175,6 +175,22 @@ function paintSigninLinks(): void {
   }
 }
 
+/** A focused page's way out: back to the page the learner came from when it's one of ours, else home. */
+function paintExit(): void {
+  const a = document.querySelector<HTMLAnchorElement>(".exit-home");
+  const label = a?.querySelector("[data-exit-label]");
+  if (!a || !label) return;
+  // shortcut: the Navigation API only lists same-origin entries; browsers without it get "Back to home"
+  const back = !!(window as { navigation?: { canGoBack?: boolean } }).navigation?.canGoBack;
+  label.textContent = back ? "Back" : "Back to home";
+  a.onclick = back
+    ? (e) => {
+        e.preventDefault();
+        history.back();
+      }
+    : null;
+}
+
 function paintNav(): void {
   const cur = document.body.dataset.nav;
   for (const a of document.querySelectorAll<HTMLAnchorElement>(".nav a, .tabbar a")) {
@@ -376,6 +392,7 @@ function onPage(): void {
   if (!cachedMe()) setTimeout(() => void keepNudge(), 2500);
   paintNav();
   paintSigninLinks();
+  paintExit();
   paintStreak();
   paintOnline();
   closeMenu();
