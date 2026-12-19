@@ -79,7 +79,7 @@ async fn fetch(mut req: Request, env: Env, _ctx: Context) -> Result<Response> {
 /// `SITE_ORIGIN`, except on a Preview, which serves at its own address.
 fn site_origin(req: &Request, env: &Env) -> Result<String> {
     let site = env.var("SITE_ORIGIN")?.to_string();
-    if env.var("PREVIEW_DEMO").is_ok_and(|v| v.to_string() == "on") {
+    if env.var("PREVIEW").is_ok_and(|v| v.to_string() == "on") {
         let here = req.url()?.origin().ascii_serialization();
         let workers_dev = env
             .var("LEGACY_ORIGIN")
@@ -643,13 +643,11 @@ fn find_interviews_on(app: &App) -> bool {
 }
 
 fn demo_allowed(app: &App) -> bool {
-    let preview = app.var("PREVIEW_DEMO").is_ok_and(|v| v == "on");
-    let workers_dev = app.var("LEGACY_ORIGIN").unwrap_or_default();
-    magic::demo_allowed(&app.site, email_configured(app), preview, &workers_dev)
+    magic::demo_allowed(&app.site, email_configured(app))
 }
 
 /// `GET /api/auth/demo`: signs in as the seeded demo learner, or with `?as=new` as a brand-new
-/// learner with no history. Local dev and Previews only (`magic::demo_allowed`).
+/// learner with no history. Local dev only (`magic::demo_allowed`).
 async fn auth_demo(req: &Request, app: &App) -> Result<Response> {
     if !demo_allowed(app) {
         return json_error("not found", 404);
@@ -825,11 +823,8 @@ async fn relay_in(req: &Request, app: &App) -> Result<Response> {
     let Some(token) = query_param(req, "token")?.filter(|t| session::valid_token(t)) else {
         return auth_failed(app, Failure::State);
     };
-    let headers = Headers::new();
-    headers.set("Accept", "application/json")?;
-    headers.set("User-Agent", USER_AGENT)?;
     let url = format!("{}{}{token}", app.var("SITE_ORIGIN")?, relay::OUT_PREFIX);
-    let profile = match send(&url, Method::Get, headers, None).await {
+    let profile = match take_from_production(app, &url).await {
         Ok(body) => serde_json::from_str::<relay::Wire>(&body)
             .ok()
             .and_then(relay::Wire::into_profile),
@@ -842,6 +837,17 @@ async fn relay_in(req: &Request, app: &App) -> Result<Response> {
         Some(p) => finish_sign_in(req, app, &p).await,
         None => auth_failed(app, Failure::Upstream),
     }
+}
+
+/// A Preview can't reach production's address with a plain fetch (Cloudflare times out
+/// Worker-to-Worker requests on one account), so it goes through the PRODUCTION binding.
+async fn take_from_production(app: &App, url: &str) -> Result<String> {
+    let mut res = app.env.service("PRODUCTION")?.fetch(url, None).await?;
+    let status = res.status_code();
+    if !(200..300).contains(&status) {
+        return Err(worker::Error::RustError(format!("{url} returned {status}")));
+    }
+    res.text().await
 }
 
 fn bearer_headers(token: &str, accept: &str) -> Result<Headers> {

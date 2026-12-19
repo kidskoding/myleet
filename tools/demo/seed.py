@@ -1,6 +1,6 @@
-"""The demo learner for `just dev` and Previews: about four weeks of made-up practice
+"""The demo learner for `just dev`: about four weeks of made-up practice
 ending yesterday, a Google mock round last week, a Google interview in 19 days, a Meta one
-after it, and evening practice hours. Writes SQL for a local or preview D1 database;
+after it, and evening practice hours. Writes SQL for the local D1 database;
 `GET /api/auth/demo` signs in as it, and `GET /api/auth/demo?as=new` as a brand-new learner.
 Every run also clears the throwaway new learners those sign-ins made.
 
