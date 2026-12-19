@@ -19,13 +19,13 @@ export function aimsOf(p: Pick<Plan, "aims" | "interviews" | "companies" | "focu
   return AIMS.filter((a) => on.has(a));
 }
 
-/** "Stripe", "Stripe and Ramp", "Stripe, Ramp and Meta", "Stripe, Ramp and 2 more". */
+/** "Stripe", "Stripe and Ramp", "Stripe, Ramp, and Meta", "Stripe, Ramp, and 2 more". */
 export function names(list: string[]): string {
   const [a = "", b, c] = list;
   if (!b) return a;
   if (list.length === 2) return `${a} and ${b}`;
-  if (list.length === 3) return `${a}, ${b} and ${c}`;
-  return `${a}, ${b} and ${list.length - 2} more`;
+  if (list.length === 3) return `${a}, ${b}, and ${c}`;
+  return `${a}, ${b}, and ${list.length - 2} more`;
 }
 
 /** Modules a learner can pick as a focus topic: the curriculum, not the bank or the mixed review. */

@@ -1,6 +1,6 @@
 title = "ElevenLabs"
 group = "AI & Startups"
-focus = "Live coding focuses on dynamic programming, greedy, graphs and trees"
+focus = "Live coding focuses on dynamic programming, greedy, graphs, and trees"
 review_modules = ["01_arrays_and_hashing", "07_trees", "08_heaps", "10_graphs", "16_math_geometry"]
 
 

@@ -1,6 +1,6 @@
 title = "Applied Intuition"
 group = "AI & Startups"
-focus = "Live coding focuses on graphs, intervals, simulation and parsing"
+focus = "Live coding focuses on graphs, intervals, simulation, and parsing"
 review_modules = ["03_stacks_and_queues", "10_graphs", "13_intervals", "16_math_geometry", "18_mixed_interview_practice"]
 
 

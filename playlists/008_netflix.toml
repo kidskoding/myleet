@@ -4,7 +4,7 @@
 # - AlgoMonster Netflix guide (2025): https://algo.monster/interview-guides/netflix
 title = "Netflix"
 group = "Big Tech"
-focus = "Live coding focuses on data-structure design, intervals and greedy"
+focus = "Live coding focuses on data-structure design, intervals, and greedy"
 review_modules = ["01_arrays_and_hashing", "06_linked_lists", "08_heaps", "10_graphs", "13_intervals", "17_advanced"]
 
 [[entries]]

@@ -19,7 +19,7 @@ export const ACCESS = {
   mock: { tier: "guest" },
   today: { tier: "account", reason: "Make a free account and we'll build you a daily plan from your diagnostic, so you always know what to practice next" },
   "build-plan": { tier: "account", reason: "Make a free account and we'll build a plan around your goals and the hours you have free" },
-  progress: { tier: "account", reason: "Make a free account to see your streak, what you've mastered and which reviews are coming up" },
+  progress: { tier: "account", reason: "Make a free account to see your streak, what you've mastered, and which reviews are coming up" },
   "save-plan": { tier: "account", reason: "Make a free account to save this plan and pick it up on any device" },
   "calendar-sync": { tier: "account", reason: "Make a free account to put your plan on your calendar. It stays up to date whenever the plan changes" },
   "save-mock": { tier: "account", reason: "Make a free account to save this score. We'll add the problems you missed to your plan so you can practice them again" },

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   addMove,
+  andList,
   bands,
   cellsFromWindows,
   DEFAULT_WINDOWS,
@@ -150,6 +151,12 @@ describe("availability painter", () => {
 describe("mid-sentence titles", () => {
   it("lowercases title-case words and keeps acronyms", () => {
     expect(["Merge And Split", "Grid DFS", "Top-K", "Kadane", "Window Max/Min"].map(midSentence)).toEqual(["merge and split", "grid DFS", "top-K", "Kadane", "window max/min"]);
+  });
+});
+
+describe("lists in prose", () => {
+  it("puts the serial comma only on three or more", () => {
+    expect([[], ["a"], ["a", "b"], ["a", "b", "c"]].map(andList)).toEqual(["", "a", "a and b", "a, b, and c"]);
   });
 });
 

@@ -8,7 +8,7 @@
 # - 2018 Chicago IL report: https://www.jointaro.com/interviews/companies/goldman-sachs/experiences/software-engineer-chicago-il-july-24-2018-no-offer-neutral-c4c0c481/
 title = "Goldman Sachs"
 group = "Fortune 500"
-focus = "Live coding focuses on arrays and strings, dynamic programming and backtracking"
+focus = "Live coding focuses on arrays, strings, dynamic programming, and backtracking"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "11_dp", "09_backtracking"]
 
 [[entries]]

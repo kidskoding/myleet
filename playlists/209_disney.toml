@@ -7,7 +7,7 @@
 # - Interview Query Disney software engineer guide (search snippet): https://www.interviewquery.com/interview-guides/disney-software-engineer
 title = "Disney"
 group = "Fortune 500"
-focus = "Live coding focuses on arrays and strings and heaps"
+focus = "Live coding focuses on arrays, strings, and heaps"
 review_modules = ["01_arrays_and_hashing", "08_heaps", "02_two_pointers"]
 
 [[entries]]

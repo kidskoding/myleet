@@ -2,7 +2,7 @@
 // milestones and momentum. Pure, so it is tested; every piece returns null without data.
 import { addDays, localDay } from "./streak";
 import { names } from "./goals";
-import { midSentence } from "./schedule";
+import { andList, midSentence } from "./schedule";
 import { RUNG_DAYS } from "./ui/ladder";
 import type { PlanItem, PrepCover, Skill, SkillAttempt, State, TodayEntry } from "./types";
 
@@ -106,7 +106,7 @@ function summaryText({ items, skills, daysLeft, now, leetcodeWeak, sets, focus, 
   // One problem each from several techniques: no theme to claim, so say what the day holds.
   if (nTheme === 1 && counts.size > 1) {
     const techs = [...counts.keys()].map(midSentence);
-    const topics = `${techs.slice(0, -1).join(", ")} and ${techs.at(-1)}`;
+    const topics = andList(techs);
     const lead = reviews ? `Today we'll start with ${num(reviews)} ${reviews === 1 ? "review" : "reviews"} to keep you on schedule, then move on to ${num(nNew)} new problems in ${topics}.` : `Today we'll work through ${num(nNew)} new problems in ${topics}.`;
     return `${lead}${near ? ` Your interview is ${days(near)} away.` : ""}`;
   }

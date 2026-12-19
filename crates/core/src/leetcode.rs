@@ -281,15 +281,6 @@ fn cap(s: &str) -> String {
         .map_or(String::new(), |c| c.to_uppercase().chain(cs).collect())
 }
 
-fn list_of(titles: &[String]) -> String {
-    match titles {
-        [] => String::new(),
-        [a] => a.clone(),
-        [a, b] => format!("{a} and {b}"),
-        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
-    }
-}
-
 /// The one-time line after connecting. Reads like a coach, never ends on a period.
 pub fn summary(c: &Catalog, i: &Import, marked: usize) -> String {
     let title = |id: &str| {
@@ -317,7 +308,7 @@ pub fn summary(c: &Catalog, i: &Import, marked: usize) -> String {
         .collect();
     let mut s = format!("You've solved {} {noun} on LeetCode", i.total);
     if !top.is_empty() {
-        s += &format!(", mostly {}", list_of(&top));
+        s += &format!(", mostly {}", crate::reason::and_list(&top));
     }
     if let Some((m, n)) = ranked
         .iter()

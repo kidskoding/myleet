@@ -1,6 +1,6 @@
 title = "Mistral AI"
 group = "AI & Startups"
-focus = "Live coding focuses on parsing, arrays and strings, dynamic programming and heaps"
+focus = "Live coding focuses on parsing, arrays, strings, dynamic programming, and heaps"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "04_sliding_window", "08_heaps", "11_dp"]
 
 

@@ -4,7 +4,7 @@
 # - Glassdoor Verizon reviews, Chennai, Hyderabad and Vellore (non-US) (search snippets; review pages not identified)
 title = "Verizon"
 group = "Fortune 500"
-focus = "Live coding focuses on linked lists and arrays and strings"
+focus = "Live coding focuses on linked lists, arrays, and strings"
 review_modules = ["06_linked_lists", "01_arrays_and_hashing", "02_two_pointers"]
 
 [[entries]]

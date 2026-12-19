@@ -74,7 +74,7 @@ export function mountLeetcodePanel(host: HTMLElement, opts: PanelOptions = {}): 
       render(
         host,
         html`<form class="row" data-lc-form novalidate>
-          <div><label class="lbl" for="lc-user">Username</label><div class="desc" id="lc-help">We only read your public profile: solved counts, topics and recent accepted problems. New solves keep coming in after that. We never ask for your password or a login, and you can disconnect any time</div></div>
+          <div><label class="lbl" for="lc-user">Username</label><div class="desc" id="lc-help">We only read your public profile: solved counts, topics, and recent accepted problems. New solves keep coming in after that. We never ask for your password or a login, and you can disconnect any time</div></div>
           <div class="ctl wide">
             <div class="lc-row">
               <input id="lc-user" class="input" name="username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" placeholder="Username or profile link" aria-describedby="lc-help lc-err" value="${user ?? ""}" />
@@ -95,7 +95,7 @@ export function mountLeetcodePanel(host: HTMLElement, opts: PanelOptions = {}): 
           <button class="btn btn-primary" type="submit" ${busy ? "disabled" : ""}>${busy ? "Connecting" : "Connect"}</button>
           ${opts.onSkip ? html`<button class="btn btn-ghost" type="button" data-lc-skip>Skip</button>` : ""}
         </div>
-        <p class="lc-help" id="lc-help">We only read your public profile: solved counts, topics and recent accepted problems. New solves keep coming in after that. We never ask for your password or a login, and you can disconnect any time</p>
+        <p class="lc-help" id="lc-help">We only read your public profile: solved counts, topics, and recent accepted problems. New solves keep coming in after that. We never ask for your password or a login, and you can disconnect any time</p>
         <p class="err" id="lc-err" role="alert" ${error ? "" : "hidden"}>${error}</p>
       </form>`,
     );

@@ -9,7 +9,7 @@
 # - Glassdoor Target reviews, Minneapolis MN 2024-2026 (search snippets; review pages not identified)
 title = "Target"
 group = "Fortune 500"
-focus = "Live coding focuses on arrays and strings, stacks, graphs and trees"
+focus = "Live coding focuses on arrays, strings, stacks, graphs, and trees"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "07_trees", "10_graphs"]
 
 [[entries]]

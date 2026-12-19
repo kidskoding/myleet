@@ -10,7 +10,7 @@
 # - Sep 2025 location not shown report: https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-poker-system-design-ood-rock-paper-scissors-and-two-hiring-manager-rounds
 title = "Apple"
 group = "Big Tech"
-focus = "Live coding focuses on arrays and strings, data-structure design and trees"
+focus = "Live coding focuses on arrays, strings, data-structure design, and trees"
 review_modules = ["01_arrays_and_hashing", "06_linked_lists", "07_trees", "09_backtracking", "10_graphs", "13_intervals"]
 
 [[entries]]

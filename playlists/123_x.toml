@@ -1,6 +1,6 @@
 title = "X"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on heaps, trees, graphs and tries"
+focus = "Live coding focuses on heaps, trees, graphs, and tries"
 review_modules = ["07_trees", "08_heaps", "09_backtracking", "10_graphs", "14_tries", "17_advanced"]
 related = ["xai", "spacex"]
 related_note = "X is part of xAI, which SpaceX bought in 2026, so their sets are good practice too"

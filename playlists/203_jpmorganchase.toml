@@ -8,7 +8,7 @@
 # - Aug 2026 location not shown SDE II report: https://leetcode.com/discuss/post/8462953/
 title = "JPMorganChase"
 group = "Fortune 500"
-focus = "Live coding focuses on arrays and strings, data-structure design, greedy and heaps"
+focus = "Live coding focuses on arrays, strings, data-structure design, greedy, and heaps"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "08_heaps", "12_greedy_algorithms", "06_linked_lists"]
 
 [[entries]]

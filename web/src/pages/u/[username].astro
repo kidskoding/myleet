@@ -7,7 +7,7 @@ export function getStaticPaths() {
 }
 ---
 
-<Base title="Profile" shell="public" description="Practice streak, mastery and heatmap on myleet" ogType="profile" ogImage="/og/profile.png">
+<Base title="Profile" shell="public" description="Practice streak, mastery, and heatmap on myleet" ogType="profile" ogImage="/og/profile.png">
   <div class="page profile" data-profile>
     <div class="head">
       <span class="pic skel" style="border-radius:50%"></span>
@@ -108,8 +108,8 @@ export function getStaticPaths() {
         el,
         mine && missing
           ? html`<section class="panel private"><h1>Your profile is private</h1><p>Turn it on to share a link. This becomes public:</p>
-              <ul><li>Your name, streak and mastered and practiced counts</li><li>The practice heatmap</li></ul>
-              <p>Your code, attempts, notes, hints, weak spots and interview date always stay private</p>
+              <ul><li>Your name, streak, and mastered and practiced counts</li><li>The practice heatmap</li></ul>
+              <p>Your code, attempts, notes, hints, weak spots, and interview date always stay private</p>
               <a class="btn btn-primary" href="${ROUTES.settings}#privacy">Make my profile public</a></section>`
           : missing
             ? html`<section class="panel private"><h1>No public profile here</h1><p>Either no one uses the name "${name}", or they haven't made their progress public. Usernames are lowercase</p><a class="btn btn-secondary" href="${ROUTES.home}">What is myleet?</a></section>`

@@ -1,6 +1,6 @@
 title = "Epic Games"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on graphs, arrays and strings and simulation"
+focus = "Live coding focuses on graphs, arrays, strings, and simulation"
 review_modules = ["10_graphs", "16_math_geometry", "11_dp", "09_backtracking", "17_advanced"]
 
 

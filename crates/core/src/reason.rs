@@ -199,14 +199,21 @@ pub fn build(f: &Facts) -> String {
     out
 }
 
-/// "Stripe", "Stripe and Ramp", "Stripe, Ramp and Meta", "Stripe, Ramp and 2 more".
+/// "Stripe", "Stripe and Ramp", "Stripe, Ramp, and Meta", "Stripe, Ramp, and 2 more".
 fn names(list: &[String]) -> String {
     match list {
+        [a, b, rest @ ..] if rest.len() > 1 => format!("{a}, {b}, and {} more", rest.len()),
+        _ => and_list(list),
+    }
+}
+
+/// "a", "a and b", "a, b, and c": the serial comma only from three items on.
+pub fn and_list(xs: &[String]) -> String {
+    match xs {
         [] => String::new(),
         [a] => a.clone(),
         [a, b] => format!("{a} and {b}"),
-        [a, b, c] => format!("{a}, {b} and {c}"),
-        [a, b, rest @ ..] => format!("{a}, {b} and {} more", rest.len()),
+        [rest @ .., last] => format!("{}, and {last}", rest.join(", ")),
     }
 }
 
@@ -234,6 +241,14 @@ mod tests {
             tech: "hashing".into(),
             ..Facts::default()
         }
+    }
+
+    #[test]
+    fn lists_take_the_serial_comma_from_three_items() {
+        let s = |xs: &[&str]| xs.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        assert_eq!(and_list(&s(&["a", "b"])), "a and b");
+        assert_eq!(and_list(&s(&["a", "b", "c"])), "a, b, and c");
+        assert_eq!(names(&s(&["a", "b", "c", "d"])), "a, b, and 2 more");
     }
 
     #[test]
@@ -352,7 +367,7 @@ mod tests {
             ..f
         };
         assert!(
-            build(&f).contains("your A, B and 2 more sets"),
+            build(&f).contains("your A, B, and 2 more sets"),
             "{}",
             build(&f)
         );

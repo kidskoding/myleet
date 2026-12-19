@@ -22,8 +22,8 @@ describe("goal mix", () => {
     expect(names([])).toBe("");
     expect(names(["Stripe"])).toBe("Stripe");
     expect(names(["Stripe", "Ramp"])).toBe("Stripe and Ramp");
-    expect(names(["Stripe", "Ramp", "Meta"])).toBe("Stripe, Ramp and Meta");
-    expect(names(["Stripe", "Ramp", "Meta", "Uber"])).toBe("Stripe, Ramp and 2 more");
+    expect(names(["Stripe", "Ramp", "Meta"])).toBe("Stripe, Ramp, and Meta");
+    expect(names(["Stripe", "Ramp", "Meta", "Uber"])).toBe("Stripe, Ramp, and 2 more");
   });
 
   it("offers only curriculum topics", () => {

@@ -947,7 +947,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       ({ title, body } = retryResult({ clock, level: to, back, guest: !signedIn() }));
     } else if (from === 0) {
       title = `First solve in ${clock}!`;
-      body = `It starts on level 1 and comes back ${back}. Each clean pass on a later day moves it one step up the 1, 3, 7, 14 and 30 day ladder`;
+      body = `It starts on level 1 and comes back ${back}. Each clean pass on a later day moves it one step up the 1, 3, 7, 14, and 30 day ladder`;
     } else if (to === from) {
       title = `Clean pass in ${clock}`;
       body = `You already solved it once today, so it stays on ${levelName} and the next review is ${dueText ? `on ${dueText}` : "on schedule"}`;

@@ -6,7 +6,7 @@
 # - Aug 2025 location not shown Engineer II report: https://leetcode.com/discuss/post/7054525/
 title = "American Express"
 group = "Fortune 500"
-focus = "Live coding focuses on arrays and strings, linked lists, stacks and sliding window"
+focus = "Live coding focuses on arrays, strings, linked lists, stacks, and sliding window"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues", "04_sliding_window", "06_linked_lists"]
 
 [[entries]]

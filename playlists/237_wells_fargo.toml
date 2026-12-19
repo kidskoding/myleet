@@ -6,7 +6,7 @@
 # - Jun 2026 location not shown senior report: https://leetcode.com/discuss/post/8331139/
 title = "Wells Fargo"
 group = "Fortune 500"
-focus = "Live coding focuses on dynamic programming, arrays and strings, graphs and data-structure design"
+focus = "Live coding focuses on dynamic programming, arrays, strings, graphs, and data-structure design"
 review_modules = ["01_arrays_and_hashing", "10_graphs", "11_dp", "17_advanced"]
 
 [[entries]]

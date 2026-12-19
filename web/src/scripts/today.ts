@@ -15,7 +15,7 @@ import { loadCatalog, type LoadedCatalog } from "../lib/catalog";
 import { MOCK_LEAD_MIN, mockState } from "../lib/mock-today";
 import { mockHref, readHistory, syncHistory, type MockResult } from "../lib/mock";
 import { dayStart, eventsBefore, gains, lastSessionDay, sinceLine, snapshot } from "../lib/since";
-import { addMove, clock, fmtM, midSentence, minuteOf, moveFor } from "../lib/schedule";
+import { addMove, andList, clock, fmtM, midSentence, minuteOf, moveFor } from "../lib/schedule";
 import { daysUntil, shortDate } from "../lib/plan";
 import { dropPastInterviews, nextInterview, planSettings, readPrefs, updatePrefs } from "../lib/prefs";
 import { appendEvent, readEvents } from "../lib/progress";
@@ -231,8 +231,6 @@ function planInfo(c: Ctx): { panel: SafeHtml; inline: string } {
 /** A topic counts once it's ready now or the plan gets it ready before the interview. */
 const onPace = (t: PrepTopic) => t.status === "ready" || !!t.ready_by;
 
-/** "Graphs", "Graphs and Trees", "Graphs, Trees and Heaps" */
-const listOf = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
 const upFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
@@ -255,7 +253,7 @@ function paceLine(c: Ctx, pc: PrepCover): string {
         ? [`At your pace, all ${n} of ${pc.company}'s topics will be ready by ${when}`]
         : [
             ready === 0 ? `At your pace, none of ${pc.company}'s ${n} topics will be ready by ${when}` : `At your pace, ${ready} of ${pc.company}'s ${n} topics will be ready by ${when}`,
-            ready === 0 ? "They all need more time than the plan has left" : `${upFirst(listOf(named))} ${short.length === 1 ? "needs" : "need"} more work`,
+            ready === 0 ? "They all need more time than the plan has left" : `${upFirst(andList(named))} ${short.length === 1 ? "needs" : "need"} more work`,
           ];
   const today = c.plan?.prep?.company === pc.company ? c.plan.prep.today : null;
   // On a reviews-only day the topic's work is its note, so the line says that and not "new work".
@@ -814,7 +812,7 @@ function paint(c: Ctx): void {
     const [first, ...rest] = queue as [TodayEntry, ...TodayEntry[]];
     // The paragraph and the session count already say how many reviews wait and what today does about them.
     const queueNote = note?.kind === "backlog" ? html`` : noteHtml;
-    const parts = listOf([
+    const parts = andList([
       nReview ? reviewCount(nReview, reviews.length) : "",
       nNew ? plural(nNew, "new problem") : "",
       extras?.notes ? plural(extras.notes, "note") + " to read" : "",
@@ -872,7 +870,7 @@ function paint(c: Ctx): void {
 function sessionTimes(c: Ctx, left: Set<string>): string {
   const times = (c.plan?.days[0]?.sessions ?? []).filter((s) => s.items.some((i) => i.problem && left.has(i.problem))).map((s) => clock(minuteOf(s.start_ms)));
   if (!times.length) return "";
-  const list = times.length === 1 ? times[0] : `${times.slice(0, -1).join(", ")} and ${times.at(-1)}`;
+  const list = andList(times);
   return ` in your ${list} ${times.length === 1 ? "session" : "sessions"}`;
 }
 
