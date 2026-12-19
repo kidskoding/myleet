@@ -1,4 +1,4 @@
-# Components, cycles and bipartite graphs
+# Components, cycles, and bipartite graphs
 
 Reachability asks a question about one starting point, which is whether some
 target can be reached from it. The three questions in this topic are questions
@@ -250,7 +250,7 @@ graph LR
     linkStyle 3 stroke-width:3px
 ```
 
-Nodes 1, 2 and 3 form a triangle, node 0 hangs off it, and nodes 4 and 5 sit in a
+Nodes 1, 2, and 3 form a triangle, node 0 hangs off it, and nodes 4 and 5 sit in a
 separate component. The highlighted edge is the one that closes the cycle:
 
 ```text
@@ -362,7 +362,7 @@ Carry the parent skip into a directed graph and it breaks in both directions,
 which is why directed cycle detection is a separate piece of code rather than a
 tweak
 
-Consider the edges `0 -> 1`, `0 -> 2` and `1 -> 2`. There is no directed cycle,
+Consider the edges `0 -> 1`, `0 -> 2`, and `1 -> 2`. There is no directed cycle,
 because no walk returns to where it started, and yet node 2 gets reached twice.
 The plain "already visited" rule reports a cycle that is not there. The parent
 skip does not rescue it either, since 2 is reached from 1 the second time and its
@@ -744,7 +744,7 @@ graph LR
     linkStyle 4 stroke-width:3px
 ```
 
-Nodes 0, 1 and 2 form a triangle and nodes 3 and 4 hang off it in a line. The two
+Nodes 0, 1, and 2 form a triangle and nodes 3 and 4 hang off it in a line. The two
 highlighted edges are the answers, and the trace shows how each verdict is
 reached:
 
@@ -973,7 +973,7 @@ any of these algorithms because an undirected graph records each edge twice
   cycle is an edge into a gray node, meaning an ancestor whose call has not
   returned
   - Reaching a black node is legitimate and common, as in the edges `0 -> 1`,
-    `0 -> 2` and `1 -> 2`, which has no cycle even though node 2 is reached twice
+    `0 -> 2`, and `1 -> 2`, which has no cycle even though node 2 is reached twice
   - The line that marks a node black must run after its neighbor loop, since that
     is the moment it stops being an ancestor
 - A graph is **bipartite** when its nodes split into two groups with every edge
@@ -982,7 +982,7 @@ any of these algorithms because an undirected graph records each edge twice
   - Once the first node of a component is colored, every other color in that
     component is forced, so this is propagation rather than search and one BFS or
     DFS settles it in `O(V + E)`
-  - Storing colors as `1`, `-1` and `0` for uncolored lets `-color[node]` be the
+  - Storing colors as `1`, `-1`, and `0` for uncolored lets `-color[node]` be the
     flip and removes the need for a separate visited set
   - A graph is bipartite exactly when it has **no odd-length cycle**, since a
     conflicting edge between two nodes at equal BFS distance `d` closes a walk of

@@ -219,7 +219,7 @@ Four cut lines cover the whole problem set for this topic
 - **By position**, cutting an array or a list of buildings in half, which is
   Maximum Subarray above and The Skyline Problem below. Balanced halves, so
   `log n` levels
-- **By a chosen operator**, cutting an arithmetic expression at each `+`, `-` or
+- **By a chosen operator**, cutting an arithmetic expression at each `+`, `-`, or
   `*` in turn, which is Different Ways To Add Parentheses. Every operator is a
   legal cut, so the branching factor is the number of operators rather than 2
 - **By a coordinate**, cutting a set of points at the median `x` value, which is
@@ -511,11 +511,11 @@ in full under
 
 ## Worked example: [different ways to add parentheses](https://leetcode.com/problems/different-ways-to-add-parentheses/)
 
-Given a string holding numbers and the operators `+`, `-` and `*`, return every
+Given a string holding numbers and the operators `+`, `-`, and `*`, return every
 value the expression can evaluate to under some way of parenthesizing it. Order
 does not matter, and repeated values are kept
 
-**Input**: `expression`, a `str` made only of digits and the characters `+`, `-`
+**Input**: `expression`, a `str` made only of digits and the characters `+`, `-`,
 and `*`, holding at least one number and containing no spaces or brackets
 
 **Output**: a `list[int]` holding one value per distinct parenthesization of the
@@ -564,7 +564,7 @@ Therefore,
    every caller expects something it can iterate over
 2. Start an empty `results` list. This will collect one value per parenthesization,
    duplicates included, since the problem asks for values rather than a set
-3. Walk the string index by index and skip anything that is not `+`, `-` or `*`.
+3. Walk the string index by index and skip anything that is not `+`, `-`, or `*`.
    Digits are not split points, and a multi-digit number must never be cut in the
    middle
 4. At each operator, recurse on `expression[:i]` for everything before it and on
@@ -682,7 +682,7 @@ between the recursion being wasteful and the answer simply being big
     `O(n^(log_b a))`
   - Two halves plus a linear merge gives a ratio of exactly 1 and therefore
     `O(n log n)`, which is the recurrence to have memorized because it covers merge
-    sort, Maximum Subarray and The Skyline Problem
+    sort, Maximum Subarray, and The Skyline Problem
   - A combine that itself sorts falls outside that shape, giving `O(n log² n)`
 - The idea that almost works on Maximum Subarray is taking the better of the two
   half answers, and it fails because the best run can **straddle the cut** and be

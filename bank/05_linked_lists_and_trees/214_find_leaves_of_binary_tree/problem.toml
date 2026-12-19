@@ -17,7 +17,7 @@ Input: root = [1,2,3,4,5]
 Output: [[4,5,3],[2],[1]]
 ```
 
-Leaves `4`, `5` and `3` go first, which makes `2` a leaf, then only `1` remains.
+Leaves `4`, `5`, and `3` go first, which makes `2` a leaf, then only `1` remains.
 
 **Example 2:**
 

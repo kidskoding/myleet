@@ -4,7 +4,7 @@ difficulty = "medium"
 leetcode = 545
 url = "https://leetcode.com/problems/boundary-of-binary-tree/"
 key_idea = "Concatenate root, the left edge minus its leaf, all leaves left to right, and the right edge minus its leaf in reverse."
-hints = ["Split the answer into four separate pieces and build each one on its own.", "Walk the left edge preferring left children, collect leaves with a DFS, walk the right edge preferring right children and reverse it."]
+hints = ["Split the answer into four separate pieces and build each one on its own.", "Walk the left edge preferring left children, collect leaves with a DFS, walk the right edge preferring right children, and reverse it."]
 prompt = """
 Implement `boundary_of_binary_tree(root)`, which returns the values on the outline of a
 binary tree, read counter-clockwise starting from the root. Return an empty list for an

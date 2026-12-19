@@ -626,7 +626,7 @@ assert can_partition_k_subsets([2, 2, 2, 2, 3, 4, 5], 4) is False
 assert can_partition_k_subsets([1], 1) is True
 ```
 
-A short trace of the first example, where `total` is 20, `k` is 4 and `target` is
+A short trace of the first example, where `total` is 20, `k` is 4, and `target` is
 5, with the sorted list `[1, 2, 2, 3, 3, 4, 5]`:
 
 ```text

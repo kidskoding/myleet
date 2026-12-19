@@ -1,4 +1,4 @@
-# String matching: KMP, Z and rolling hashes
+# String matching: KMP, Z, and rolling hashes
 
 Every algorithm in this topic answers one question: **where does one string appear
 inside another?** The string being searched for is the **pattern**, the string
@@ -104,7 +104,7 @@ pattern        a  b  a  b  c
 ```
 
 The text pointer never moved backward. That is the whole algorithm, and it is
-called **KMP**, after Knuth, Morris and Pratt. The only thing it needs is, for
+called **KMP**, after Knuth, Morris, and Pratt. The only thing it needs is, for
 every prefix of the pattern, the length of that prefix's longest border, which is
 exactly what to fall back to when a match breaks at that point
 

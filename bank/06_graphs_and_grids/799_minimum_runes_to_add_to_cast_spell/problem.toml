@@ -35,7 +35,7 @@ Input: n = 7, crystals = [3,5], flow_from = [0,1,2,3,5], flow_to = [1,2,0,4,6]
 Output: 1
 ```
 
-Points `0`, `1` and `2` form a loop that no crystal reaches. One rune into any of them, such
+Points `0`, `1`, and `2` form a loop that no crystal reaches. One rune into any of them, such
 as `3 -> 0`, is enough.
 
 **Constraints:**
