@@ -292,8 +292,7 @@ answer: [0, 1]</code></pre>
   .landing .intro { padding-top: var(--space-12); display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); grid-template-areas: "h copy" "act copy"; grid-template-rows: auto 1fr; gap: var(--space-8) var(--space-12); align-items: start; }
   .landing .intro h1 { grid-area: h; }
   .landing .intro .copy { grid-area: copy; padding-top: var(--space-4); }
-  /* Sits under the headline and ends level with the copy beside it */
-  .landing .intro .actions { grid-area: act; align-self: end; }
+  .landing .intro .actions { grid-area: act; }
   .landing .intro h1 { font-size: var(--text-display); font-weight: 760; letter-spacing: var(--track-display); line-height: 0.98; font-variation-settings: "wdth" 82; max-width: 13ch; }
   .landing .intro p { color: var(--ink-2); font-size: 1.1875rem; line-height: 1.5; max-width: 44ch; }
   .landing .intro p strong { color: var(--ink); font-weight: 650; }
@@ -445,14 +444,17 @@ answer: [0, 1]</code></pre>
   .landing .vrow .ev { display: block; margin-top: 2px; font-family: var(--font-label); font-size: var(--text-xs); color: var(--ink-3); }
 
   @media (max-width: 1100px) {
-    .landing .intro, .landing .close { grid-template-columns: 1fr; align-items: start; }
-    .landing .intro { grid-template-areas: "h" "copy" "act"; grid-template-rows: none; row-gap: var(--space-5); }
-    .landing .intro .copy { padding-top: 0; }
+    .landing .close { grid-template-columns: 1fr; align-items: start; }
     .landing .demo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .landing .demo .statement-pane { display: none; }
     .landing .demo .editor-pane { border-left: 0; }
     .landing .groups { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .landing .topo, .landing .notes { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* The hero keeps its two columns longer than the sections below, so the copy never leaves half the width empty */
+  @media (max-width: 900px) {
+    .landing .intro { grid-template-columns: 1fr; grid-template-areas: "h" "copy" "act"; grid-template-rows: none; row-gap: var(--space-5); }
+    .landing .intro .copy { padding-top: 0; }
   }
   @media (max-width: 760px) {
     .landing .intro { padding-top: var(--space-6); }
