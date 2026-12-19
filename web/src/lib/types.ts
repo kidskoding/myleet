@@ -272,6 +272,8 @@ export interface PlanSettings {
   moves?: PlanMove[];
   /** Busy time from a connected calendar, UTC ms; no session overlaps one. */
   busy?: BusyBlock[];
+  /** The onboarding job answer; internship and co-op hold back new hard problems. */
+  job?: string | null;
 }
 
 export interface BusyBlock {
@@ -365,7 +367,7 @@ export interface NoteAction {
 
 /** A re-plan note: what changed, in counts, and what it means for the date. */
 export interface PlanNote {
-  kind: "missed" | "away" | "great_day" | "over_budget" | "cram" | "date_passed" | "backlog";
+  kind: "missed" | "away" | "great_day" | "over_budget" | "cram" | "date_passed" | "backlog" | "job";
   title: string;
   body: string;
   actions: NoteAction[];

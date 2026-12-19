@@ -77,3 +77,25 @@ describe("plan re-runs from settings", () => {
     }
   });
 });
+
+describe("the job answer", () => {
+  const cat = JSON.parse(readFileSync(join(ROOT, "public/data/catalog.json"), "utf8")) as { problems: { id: string; difficulty: string }[] };
+  const hard = new Set(cat.problems.filter((p) => p.difficulty === "hard").map((p) => p.id));
+  const newIds = () =>
+    plan()
+      .days.flatMap((d) => d.sessions.flatMap((s) => s.items))
+      .filter((i) => i.kind === "new" && i.problem)
+      .map((i) => i.problem as string);
+  const setJob = (goal: "internship" | "newgrad") => updatePrefs({ ...readPrefs(), plan: { ...readPrefs().plan, interviewDate: null, goal } }, { silent: true });
+
+  it("holds back new hard problems for an internship until the topic is strong", () => {
+    const hardToday = () => t.today("", { now: NOW, tz: TZ, newPerDay: 200 }).filter((e) => hard.has(e.problem));
+    setJob("newgrad");
+    expect(hardToday().length).toBeGreaterThan(0);
+    expect(plan().notes?.some((n) => n.kind === "job")).toBe(false);
+    setJob("internship");
+    expect(hardToday()).toEqual([]);
+    expect(newIds().some((id) => hard.has(id))).toBe(false);
+    expect(plan().notes?.some((n) => n.kind === "job")).toBe(true);
+  });
+});

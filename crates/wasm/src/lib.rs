@@ -8,6 +8,7 @@ use std::path::PathBuf;
 use jiff::tz::TimeZone;
 use jiff::{SignedDuration, Timestamp};
 use myleet_core::catalog::{Catalog, Difficulty, Module};
+use myleet_core::job::Job;
 use myleet_core::placement::{self, ItemResult};
 use myleet_core::progress::{self, Event, kind, mode};
 use myleet_core::schedule::{self, Attempt, State, Status};
@@ -160,17 +161,18 @@ impl Trainer {
         Ok(self.catalog.module_of(p))
     }
 
-    fn today_json(&self, jsonl: &str, now_ms: f64, tz: &str, new_per_day: u32) -> Res {
+    fn today_json(&self, jsonl: &str, now_ms: f64, tz: &str, new_per_day: u32, job: &str) -> Res {
         let tz = zone(tz)?;
         let evs = events(jsonl);
         let states = self.compute(&evs, &tz);
-        let items = session::today(
+        let items = session::today_for(
             &self.catalog,
             &states,
             instant(now_ms)?,
             &tz,
             new_per_day,
             &evs,
+            Job::parse(job),
         );
         let out: Vec<Value> = items
             .iter()
@@ -698,8 +700,9 @@ impl Trainer {
         now_ms: f64,
         tz: &str,
         new_per_day: u32,
+        job: &str,
     ) -> Result<String, JsError> {
-        js(self.today_json(events_jsonl, now_ms, tz, new_per_day))
+        js(self.today_json(events_jsonl, now_ms, tz, new_per_day, job))
     }
 
     /// `settings_json` is the account settings object (or `""` for defaults), plus
@@ -1032,15 +1035,21 @@ mod tests {
     fn today_offers_new_then_review() {
         let t = trainer();
         let fresh = parse(
-            &t.today_json("", ms_of("2026-10-20T15:00:00Z"), CHICAGO, 2)
+            &t.today_json("", ms_of("2026-10-20T15:00:00Z"), CHICAGO, 2, "")
                 .unwrap(),
         );
         let q = fresh.as_array().unwrap();
         assert_eq!(q.len(), 2);
         assert_eq!(q[0]["kind"], "new");
         let next_day = parse(
-            &t.today_json(&passed_two_sum(), ms_of("2026-10-21T15:00:00Z"), CHICAGO, 0)
-                .unwrap(),
+            &t.today_json(
+                &passed_two_sum(),
+                ms_of("2026-10-21T15:00:00Z"),
+                CHICAGO,
+                0,
+                "",
+            )
+            .unwrap(),
         );
         assert_eq!(next_day[0]["problem"], "two-sum");
         assert_eq!(next_day[0]["kind"], "review");
@@ -1221,8 +1230,14 @@ mod tests {
         assert!(s["modules"].as_array().unwrap().len() == 2);
 
         let today = parse(
-            &t.today_json(&passed_two_sum(), ms_of("2026-10-21T15:00:00Z"), CHICAGO, 0)
-                .unwrap(),
+            &t.today_json(
+                &passed_two_sum(),
+                ms_of("2026-10-21T15:00:00Z"),
+                CHICAGO,
+                0,
+                "",
+            )
+            .unwrap(),
         );
         assert_eq!(
             today[0]["why"],

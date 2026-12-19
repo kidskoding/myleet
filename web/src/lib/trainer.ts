@@ -1,5 +1,6 @@
 import init, * as wasm from "../wasm/myleet_wasm.js";
 import { loadCatalog } from "./catalog";
+import { readPrefs } from "./prefs";
 import type {
   Checkpoint,
   CheckpointResult,
@@ -34,7 +35,8 @@ export interface When {
 }
 
 export interface TrainerApi {
-  today(events: string, opts?: When & { newPerDay?: number }): TodayEntry[];
+  /** `job` defaults to the saved onboarding answer, which can hold back new hard problems. */
+  today(events: string, opts?: When & { newPerDay?: number; job?: string }): TodayEntry[];
   states(events: string, tz?: string): Record<string, State>;
   /** `progress.toml` text, the same file the CLI writes. */
   saveFile(events: string, tz?: string): string;
@@ -87,7 +89,7 @@ export function createTrainer(catalogText: string, module?: WasmInput): TrainerA
   const parse = <T>(s: string): T => JSON.parse(s) as T;
   const now = (n?: number) => n ?? Date.now();
   return {
-    today: (ev, o = {}) => parse(t.today(ev, now(o.now), o.tz ?? "", o.newPerDay ?? DEFAULT_NEW_PER_DAY)),
+    today: (ev, o = {}) => parse(t.today(ev, now(o.now), o.tz ?? "", o.newPerDay ?? DEFAULT_NEW_PER_DAY, o.job ?? readPrefs().plan.goal ?? "")),
     states: (ev, tz = "") => parse(t.states(ev, tz)),
     saveFile: (ev, tz = "") => t.save_file(ev, tz),
     stats: (ev, o = {}) => parse(t.stats(ev, now(o.now), o.tz ?? "")),

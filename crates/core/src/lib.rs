@@ -8,6 +8,7 @@ pub mod godur;
 pub mod habits;
 pub mod ical;
 pub mod interview;
+pub mod job;
 pub mod leetcode;
 pub mod mistakes;
 pub mod pattern;
