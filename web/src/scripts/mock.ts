@@ -680,6 +680,14 @@ document.addEventListener("keydown", (e) => {
     }
     return;
   }
+  const menu = $("#mk-menu");
+  if (e.key === "Escape" && menu && !menu.hidden) {
+    menu.hidden = true;
+    const more = $("[data-more]");
+    more?.setAttribute("aria-expanded", "false");
+    more?.focus();
+    return;
+  }
   roundKeys(e);
   if (e.key === "Enter" && !$("[data-view=setup]")?.hidden && !(e.target as Element).closest?.("select, button, a, textarea")) {
     if ((e.target as Element).closest?.("[data-setup]") || e.target === document.body) {

@@ -280,7 +280,7 @@ Which node ends up as root is arbitrary and never matters. Only whether two `fin
 calls agree matters
 
 `used` hits `n - 1`, which is 4, so it stops. The MST costs **13**, using edges
-`(0,1)`, `(1,2)`, `(1,3)` and `(3,4)`
+`(0,1)`, `(1,2)`, `(1,3)`, and `(3,4)`
 
 The interesting part is the two rejections. The edge weighing **3 was thrown away
 while the edge weighing 6 was accepted**, so sorting alone would have given a

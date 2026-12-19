@@ -31,7 +31,7 @@ active  11111222221122233333222221111111111111110
 
 Merging those five meetings gives `[0, 40)`, one block, which says nothing
 useful. The `active` row is the real shape: it climbs to 3 during `[15, 20)`
-where A, C and D are all running, and never goes higher. Three rooms.
+where A, C, and D are all running, and never goes higher. Three rooms.
 
 ## Booking rooms versus merging a calendar
 
@@ -116,7 +116,7 @@ rises by one for the new start. The pairwise version recomputes the entire count
 from zero anyway, discarding a number it already had and that was almost right.
 
 So stop recomputing and start carrying. Keep a running count, walk the boundaries
-in time order, add one at every start and subtract one at every end. The peak of
+in time order, add one at every start, and subtract one at every end. The peak of
 that running count is the answer, and every boundary is visited once.
 
 ## Racing sorted starts against sorted ends

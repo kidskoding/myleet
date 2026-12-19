@@ -13,7 +13,7 @@ columns. The snake starts in the top-left cell `[0, 0]` with length 1.
 the next piece shows up only after the current one is eaten, and it never appears on the
 snake. Eating food makes the snake one cell longer and adds one point to the score.
 
-`move(direction)` moves the head one cell, where `direction` is `"U"`, `"D"`, `"L"` or
+`move(direction)` moves the head one cell, where `direction` is `"U"`, `"D"`, `"L"`, or
 `"R"`, and returns the score after the move. Return `-1` if the move ends the game: the
 head leaves the grid or lands on the snake's own body. The cell the tail vacates during
 the same move counts as free.

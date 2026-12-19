@@ -3,15 +3,15 @@ title = "Design Tic-Tac-Toe"
 difficulty = "medium"
 leetcode = 348
 url = "https://leetcode.com/problems/design-tic-tac-toe/"
-key_idea = "Signed counters per row, column and both diagonals; a player wins when a counter reaches +-n."
-hints = ["Do you need to scan the board after each move, or only the lines through the new mark?", "Keep one running sum per row, column and diagonal: +1 for player 1, -1 for player 2. An absolute value of n means that line is full of one player."]
+key_idea = "Signed counters per row, column, and both diagonals; a player wins when a counter reaches +-n."
+hints = ["Do you need to scan the board after each move, or only the lines through the new mark?", "Keep one running sum per row, column, and diagonal: +1 for player 1, -1 for player 2. An absolute value of n means that line is full of one player."]
 prompt = """
 Implement a `TicTacToe` class for an `n x n` board played by players `1` and `2`.
 
 - `TicTacToe(n)` creates an empty board.
 - `move(row, col, player)` places `player`'s mark in the empty cell `(row, col)` and
   returns the winner after this move: `player` if they now own a complete row, column,
-  main diagonal or anti-diagonal, otherwise `0`.
+  main diagonal, or anti-diagonal, otherwise `0`.
 
 Every move is to an empty cell, and no moves are made after someone has won.
 

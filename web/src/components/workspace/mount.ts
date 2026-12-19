@@ -56,6 +56,7 @@ import type { ResultAttempt, ResultExtras } from "../../lib/ui/workspace-persona
 import { markCompanies } from "../../lib/ui/emphasis";
 import { spacingNote, stripShared } from "../../lib/sheet-note";
 import { signupHref } from "../../lib/access";
+import { backTarget } from "../../lib/back-target";
 import { companyPracticeContext, type PracticeContext } from "../../lib/practice-context";
 import { ROUTES, skillHref } from "../../lib/routes";
 import { sentenceCase } from "../../lib/display";
@@ -149,12 +150,23 @@ export async function mountFromPage(personal: Pick<MountOptions, "renderReason" 
       // The ordinary workspace still opens if the catalog is unavailable.
     }
   }
-  const backHref = context?.backHref ?? (mode === "placement" ? ROUTES.diagnostic : (root.dataset["back"] ?? ROUTES.today));
-  for (const a of root.querySelectorAll<HTMLAnchorElement>("[data-back]")) a.href = backHref;
-  if (context) {
-    for (const a of root.querySelectorAll<HTMLAnchorElement>("[data-back]")) {
+  const nav = window.navigation;
+  const at = nav?.currentEntry?.index ?? 0;
+  const back = context || mode === "placement" ? null : backTarget(nav?.canGoBack ? (nav.entries()[at - 1]?.url ?? null) : null, q.get("from"));
+  const backHref = context?.backHref ?? (mode === "placement" ? ROUTES.diagnostic : (back?.href ?? ROUTES.today));
+  for (const a of root.querySelectorAll<HTMLAnchorElement>("[data-back]")) {
+    a.href = backHref;
+    if (context) {
       a.setAttribute("aria-label", `Back to ${context.title} practice set`);
       a.title = `Back to ${context.title}`;
+    } else if (back) {
+      a.setAttribute("aria-label", back.label);
+      a.title = back.label;
+      if (back.history) a.addEventListener("click", (e) => {
+        if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        history.back();
+      });
     }
   }
   const pattern = !context && (mode === "practice" || mode === "drill") ? q.get(PATTERN_PARAM) : null;
@@ -1837,7 +1849,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       { label: settings.vim ? "Turn Vim mode off" : "Turn Vim mode on", hint: "", group: "Editor", run: () => updateSettings({ vim: !settings.vim }) },
       { label: "Editor settings", hint: "", group: "Editor", run: () => openSettings($(root, '[data-act="settings"]')) },
       { label: "Keyboard shortcuts", hint: "?", group: "Help", run: openShortcuts },
-      { label: context ? `Back to ${context.title}` : "Back to Today", hint: "g t", group: "Go to", run: () => (location.href = backHref) },
+      { label: context ? `Back to ${context.title}` : ($(root, "a[data-back]").getAttribute("aria-label") ?? "Back to Today"), hint: "g t", group: "Go to", run: () => (location.href = backHref) },
     ];
   }
   function openPalette() {

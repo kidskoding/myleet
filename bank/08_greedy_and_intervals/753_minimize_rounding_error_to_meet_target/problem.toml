@@ -21,7 +21,7 @@ Input: prices = ["0.700","2.800","4.900"], target = 8
 Output: "1.000"
 ```
 
-Round to `0`, `3` and `5`: the error is `0.7 + 0.2 + 0.1 = 1.0`.
+Round to `0`, `3`, and `5`: the error is `0.7 + 0.2 + 0.1 = 1.0`.
 
 **Example 2:**
 

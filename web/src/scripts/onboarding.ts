@@ -37,11 +37,24 @@ let trainer: TrainerApi | undefined;
 
 const root = () => document.querySelector<HTMLElement>("[data-onboarding]");
 
-function currentStep(): Step {
-  const s = new URLSearchParams(location.search).get("step") ?? "";
+function stepOf(search: string): Step {
+  const s = new URLSearchParams(search).get("step") ?? "";
   if (OLD_STEPS.includes(s)) return "goals";
   if (s === "role") return "goal";
   return (STEPS as readonly string[]).includes(s) ? (s as Step) : "goal";
+}
+const currentStep = (): Step => stepOf(location.search);
+
+/** Back goes to the previous step, by history only when that entry is it, so a step opened directly never leaves the site. */
+function stepBack(): void {
+  const all = steps();
+  const prev = all[all.indexOf(currentStep()) - 1];
+  const nav = window.navigation;
+  const before = nav?.canGoBack ? nav.entries()[(nav.currentEntry?.index ?? 0) - 1]?.url : null;
+  const url = before ? new URL(before) : null;
+  const sameStep = url?.pathname.replace(/\/$/, "") === ROUTES.onboarding && stepOf(url.search) === prev;
+  if (prev ? sameStep : url) history.back();
+  else if (prev) go(prev, true);
 }
 
 function go(step: Step, replace = false): void {
@@ -243,7 +256,7 @@ function onClick(e: MouseEvent): void {
       const next = plan.days.find((d) => d.sessions.length);
       return next ? tr.planIcs({ ...plan, days: [{ ...next, sessions: next.sessions.slice(0, 1) }] }, { site: location.origin, alarm_minutes: readPrefs().plan.reminderMinutes }) : null;
     });
-  } else if (t.closest("[data-back]")) history.back();
+  } else if (t.closest("[data-back]")) stepBack();
   else if (t.closest("[data-return]")) finishStep();
   else if (t.closest("[data-skip]")) {
     updatePrefs({ plan: { onboarded: true } });
@@ -289,9 +302,7 @@ function onKey(e: KeyboardEvent): void {
       if (b && !b.disabled) advance();
     }
   } else if (e.key === "Escape" && returnTo()) finishStep();
-  else if (e.key === "Escape" && steps().indexOf(step) > 0) {
-    history.back();
-  }
+  else if (e.key === "Escape") stepBack();
 }
 
 async function init(): Promise<void> {

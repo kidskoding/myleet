@@ -18,7 +18,7 @@ Input: points = [[0,1],[2,3],[4,5],[4,3]]
 Output: 2
 ```
 
-One line passes through `(0,1)`, `(2,3)` and `(4,5)`; a second line covers `(4,3)`.
+One line passes through `(0,1)`, `(2,3)`, and `(4,5)`; a second line covers `(4,3)`.
 
 **Example 2:**
 

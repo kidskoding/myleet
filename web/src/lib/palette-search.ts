@@ -99,7 +99,7 @@ export function scoreItem(query: string, item: PaletteItem): Hit | null {
 export const KIND_ORDER: PaletteKind[] = ["problem", "note", "company", "command"];
 const LIMIT: Record<PaletteKind, number> = { problem: 8, note: 5, company: 5, command: 6 };
 
-/** Grouped, ranked results; `only` filters to one kind (Tab in the palette). */
+/** Grouped, ranked results, the group with the best hit first; `only` filters to one kind (Tab in the palette). */
 export function search(items: PaletteItem[], query: string, only?: PaletteKind): { kind: PaletteKind; hits: Hit[] }[] {
   const groups = new Map<PaletteKind, Hit[]>();
   for (const item of items) {
@@ -113,7 +113,8 @@ export function search(items: PaletteItem[], query: string, only?: PaletteKind):
   const limit = (k: PaletteKind) => (only ? 50 : LIMIT[k]);
   return KIND_ORDER.filter((k) => groups.has(k))
     .map((kind) => ({ kind, hits: (groups.get(kind) ?? []).sort((a, b) => b.score - a.score).slice(0, limit(kind)) }))
-    .filter((g) => g.hits.length > 0);
+    .filter((g) => g.hits.length > 0)
+    .sort((a, b) => (b.hits[0]?.score ?? 0) - (a.hits[0]?.score ?? 0));
 }
 
 /** Splits a title into plain and marked parts for highlighting. */

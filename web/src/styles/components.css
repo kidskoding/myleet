@@ -120,6 +120,10 @@
   }
   body.has-tabbar main { padding-bottom: calc(var(--tabbar-h) + var(--space-8) + env(safe-area-inset-bottom)); }
   body.has-tabbar .toast-region { bottom: calc(var(--tabbar-h) + var(--space-4) + env(safe-area-inset-bottom)); }
+  /* Public pages keep the tab bar for signed-in learners only, clear of the footer */
+  html:not([data-auth="in"]) body[data-shell="public"] .tabbar { display: none; }
+  html[data-auth="in"] body[data-shell="public"] { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
+  html[data-auth="in"] body[data-shell="public"] .toast-region { bottom: calc(var(--tabbar-h) + var(--space-4) + env(safe-area-inset-bottom)); }
 }
 
 /* Focused shell (onboarding, sign-in): brand + theme only */
@@ -809,8 +813,10 @@ details.overlap summary { cursor: pointer; color: var(--accent); font-weight: 60
   .section-head a.link { min-height: 44px; margin-block: -10px; }
   .replan .acts .icon-btn { width: 44px; height: 44px; margin: -12px -12px -12px 0; }
 }
-/* A guest's streak chip, Sign in and Sign up don't fit a phone; the sign-up page links to sign in. */
-@media (max-width: 480px) { .topbar [data-signin-link="in"] { display: none; } }
+/* Phones fit Sign in beside a shorter Sign up, but not beside a guest's streak chip as well */
+@media (max-width: 480px) {
+  .topbar [data-signin-link="up"] .free, .topbar .streak:not([hidden]) ~ [data-signin-link="in"] { display: none; }
+}
 /* Tablets keep all six nav links, so the guest button drops "for free" to fit */
 @media (min-width: 761px) and (max-width: 900px) { .topbar [data-signin-link="up"] .free { display: none; } }
 

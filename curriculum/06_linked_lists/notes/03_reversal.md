@@ -612,7 +612,7 @@ would answer 7
 
 | Approach                        | Time                                                                                  | Space                                                                                                                                       |
 | ------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| three-pointer flip              | `O(n)`: one visit per node, with a fixed number of assignments each and no re-walking | `O(1)`: three references, `prev`, `curr` and `nxt`, regardless of how long the list is                                                      |
+| three-pointer flip              | `O(n)`: one visit per node, with a fixed number of assignments each and no re-walking | `O(1)`: three references, `prev`, `curr`, and `nxt`, regardless of how long the list is                                                     |
 | recursion                       | `O(n)`: still one visit per node, since each frame handles exactly one node           | `O(n)`: one call frame per node, and CPython's default recursion limit means a long list raises `RecursionError` before anything else fails |
 | copy the values out and rewrite | `O(n)`: one pass to collect and one to write back                                     | `O(n)`: one slot per value, and it is disallowed outright when the problem forbids changing node values                                     |
 
@@ -653,7 +653,7 @@ would answer 7
   `O(n)` extra space when the follow-up always demands `O(1)`, and several
   problems, *Reverse Nodes in K-Group* among them, forbid changing node values at
   all and permit only the pointers to move
-- The core mechanic is the **three-pointer flip**. Carry `prev`, `curr` and
+- The core mechanic is the **three-pointer flip**. Carry `prev`, `curr`, and
   `nxt`, and for each node save `nxt = curr.next`, redirect with
   `curr.next = prev`, then advance with `prev = curr` and `curr = nxt`
   - Mid-loop the structure is genuinely two lists, one behind `prev` that is

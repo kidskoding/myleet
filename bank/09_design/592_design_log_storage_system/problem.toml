@@ -17,8 +17,8 @@ zero-padded to a fixed width, for example `"2017:01:01:23:59:59"`.
 - `retrieve(start, end, granularity)` returns the ids of every stored log whose
   timestamp falls within `[start, end]`, both ends inclusive, after ignoring every field
   finer than `granularity`. `granularity` is one of `"Year"`, `"Month"`, `"Day"`,
-  `"Hour"`, `"Minute"` or `"Second"`. For example, with `granularity = "Day"`, only the
-  year, month and day of each timestamp are compared. The ids may be returned in any
+  `"Hour"`, `"Minute"`, or `"Second"`. For example, with `granularity = "Day"`, only the
+  year, month, and day of each timestamp are compared. The ids may be returned in any
   order.
 
 **Example 1:**

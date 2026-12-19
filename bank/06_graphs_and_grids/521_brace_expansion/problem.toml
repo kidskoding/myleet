@@ -8,7 +8,7 @@ hints = ["First turn the string into a list of option lists, one per position in
 prompt = """
 Implement `expand(s)`. The string describes a set of words: each position is either a
 single lowercase letter or a brace group such as `{a,b,c}` listing the letters allowed at
-that position. For example, `"{a,b}c{d,e}f"` stands for `"acdf"`, `"acef"`, `"bcdf"` and
+that position. For example, `"{a,b}c{d,e}f"` stands for `"acdf"`, `"acef"`, `"bcdf"`, and
 `"bcef"`.
 
 Return every word the string describes, sorted lexicographically.
@@ -30,6 +30,6 @@ Output: ["abcd"]
 **Constraints:**
 
 - `1 <= len(s) <= 50`
-- `s` contains lowercase letters, `{`, `}` and `,`
+- `s` contains lowercase letters, `{`, `}`, and `,`
 - Braces are never nested, and letters inside one group are distinct
 """

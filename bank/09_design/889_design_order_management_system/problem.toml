@@ -3,7 +3,7 @@ title = "Design Order Management System"
 difficulty = "medium"
 leetcode = 3822
 url = "https://leetcode.com/problems/design-order-management-system/"
-key_idea = "Keep a map order_id -> (type, price) plus a map (type, price) -> set of order ids; add, modify and cancel update both maps in O(1), and a price lookup reads one bucket."
+key_idea = "Keep a map order_id -> (type, price) plus a map (type, price) -> set of order ids; add, modify, and cancel update both maps in O(1), and a price lookup reads one bucket."
 hints = ["Lookups go by (type, price), but updates go by order id: you need an index for each direction.", "Modifying an order is a removal from one bucket and an insertion into another."]
 prompt = """
 Implement the `OrderManagementSystem` class, which tracks active buy and sell orders on a

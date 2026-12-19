@@ -515,6 +515,8 @@ async function passwordFlow(): Promise<void> {
   document.body.append(d);
   openDialog(d);
 }
+// Back would otherwise restore Settings from the cache with the dialog open and the button spinning.
+const reloadOnRestore = (): void => window.addEventListener("pageshow", (e) => e.persisted && location.reload(), { once: true });
 
 function resetFlow(): void {
   if (!me) return;
@@ -547,6 +549,7 @@ function resetFlow(): void {
     try {
       await resetProgress();
       await clearDevice(true);
+      reloadOnRestore();
       location.assign(ROUTES.onboarding);
     } catch {
       confirm.removeAttribute("aria-busy");
@@ -595,6 +598,7 @@ function deleteFlow(): void {
       await deleteAccount();
       unlinkDevice();
       await clearDevice(false);
+      reloadOnRestore();
       location.assign(ROUTES.home);
     } catch {
       confirm.removeAttribute("aria-busy");
