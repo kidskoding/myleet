@@ -45,7 +45,7 @@ myleet/
 │                            Solid only when that screen is next worked on, with the full design pass (see Designing UI).
 │                            `bun run dev` re-exports on content edits and proxies /api/statement to production.
 │                            `just dev` serves the built site and the Worker API on localhost:8787 with a local D1,
-│                            signed in as the demo learner (tools/demo/seed.py, reset each run; localhost and Previews only).
+│                            signed in as the demo learner (tools/demo/seed.py, reset each run; localhost only).
 │                            Personal copy lives in lib/coach.ts (Today), lib/plan-copy.ts (Plan), lib/sheet-note.ts
 │                            (result sheet) and crates/core/src/reason.rs ("Why this one"); guest vs account rules in lib/access.ts
 ├── worker/                  workers-rs backend on Cloudflare (D1, KV): auth, sync, statements, interview reports,
@@ -65,7 +65,7 @@ myleet/
 ├── bank/                    playlist-only trackable problems (not on the map / Today new)
 ├── playlists/               company sets as TOML; the NNN_ prefix is display order, the slug after it is permanent
 ├── tools/evidence/          collects candidate-reported problems from public posts (see its README)
-├── tools/demo/              seed.py: the demo learner `just dev` and Previews sign in as (or ?as=new, a fresh one)
+├── tools/demo/              seed.py: the demo learner `just dev` signs in as (or ?as=new, a fresh one)
 ├── tools/deploy.sh          what Workers Builds runs: production on master, a Preview (on the myleet-preview database) on other branches
 ├── tools/playlists/         audit.py lists sets whose focus names topics they lack; rebuild.py <slug> refits a set to its focus
 └── tools/migrate/           one-time migration from the old multi-problem files

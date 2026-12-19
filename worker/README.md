@@ -196,8 +196,8 @@ button only once its client id is set, and an empty value in `.dev.vars` hides i
 
 Restart `just dev` (or `bun run dev`) after editing `.dev.vars`, since wrangler reads it at
 startup. Accounts made this way live in the local D1 database, so they never touch
-production. A Preview can't use these flows, because each Preview has its own address and
-neither provider accepts a wildcard callback, so Previews keep the demo sign-in.
+production. Previews don't need their own OAuth apps: they borrow production's callback,
+as described below. The demo sign-in is local dev only.
 
 Tests and checks:
 
@@ -265,7 +265,8 @@ Preview sends the browser to the provider with production's callback and a state
 names the Preview. Production exchanges the code, keeps the profile in KV for 120
 seconds under a one-time token, and redirects to the Preview's `/api/auth/relay`. The
 Preview checks the state against its own cookie, fetches the profile from production
-once, and signs in against the Preview database. Production only redirects to an
+once through the `PRODUCTION` service binding (a plain fetch of myleet.dev from a Preview
+times out with Cloudflare error 522), and signs in against the Preview database. Production only redirects to an
 address of the form `https://<name>-myleet.anirudhkonidala.workers.dev`. Google
 Calendar sync still works on production only.
 
