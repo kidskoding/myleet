@@ -42,7 +42,7 @@ describe("Plan view model", () => {
     p.days[5] = day("2026-11-06", ["checkpoint"]);
     p.days[6] = day("2026-11-07", [], true);
     const r = roadOf(p);
-    expect(r.phases).toEqual([{ from: "2026-11-01", to: "2026-11-28", kind: "steady", label: "Steady practice: reviews, weak spots and new topics" }]);
+    expect(r.phases).toEqual([{ from: "2026-11-01", to: "2026-11-28", kind: "steady", label: "Steady practice: reviews, weak spots, and new topics" }]);
     expect(r.milestones.map((m) => m.kind)).toEqual(["mock", "check", "off"]);
   });
 

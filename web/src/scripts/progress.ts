@@ -255,10 +255,10 @@ function weakRows(c: Ctx): WeakRow[] {
 function weakSection(c: Ctx): SafeHtml {
   const rows = weakRows(c);
   const body = rows.length
-    ? html`<p class="weak-lede">These are the techniques where your attempts most often end with a hint, a peek, overtime or a give-up. A drill gives you a fresh problem in each one</p>
+    ? html`<p class="weak-lede">These are the techniques where your attempts most often end with a hint, a peek, overtime, or a give-up. A drill gives you a fresh problem in each one</p>
       <ol>${rows.map((r) => html`<li><a class="weak-row" href="${r.drill ? problemHref(r.drill, "drill") : ROUTES.learn}"><strong>${r.title}</strong><span>${r.module}, ${plural(r.attempts, "attempt")}</span><span class="rate">${r.missed} of ${r.attempts} missed</span></a>${r.note ? html`<a class="weak-read" href="${noteHref(r.note)}">${icon("book-open")}Re-read the ${midSentence(r.title)} note</a>` : ""}</li>`)}</ol>
       ${rows[0]?.drill ? html`<a class="btn btn-secondary" href="${problemHref(rows[0].drill, "drill")}">${rows.length === 1 ? `Drill ${rows[0].title}` : `Drill these ${rows.length}, one problem each`}</a>` : ""}`
-    : html`<p class="weak-lede">Nothing stands out yet. If a technique collects 3 attempts with hints, peeks, overtime or give-ups, it shows up here so you can drill it</p>`;
+    : html`<p class="weak-lede">Nothing stands out yet. If a technique collects 3 attempts with hints, peeks, overtime, or give-ups, it shows up here so you can drill it</p>`;
   return html`<section aria-labelledby="wk"><div class="section-head"><h2 id="wk">Weakest techniques</h2></div><div class="panel weak">${body}</div></section>`;
 }
 
@@ -578,7 +578,7 @@ function sampleBanner(sample: boolean): void {
   if (!sample) return hideBanner("sample");
   showBanner("sample", {
     icon: "trending-up",
-    body: html`<strong>This is an example.</strong> Your own streak, mastery and reviews will show here`,
+    body: html`<strong>This is an example.</strong> Your own streak, mastery, and reviews will show here`,
     actions: html`<a class="btn btn-primary btn-sm" href="${signupHref()}">Sign up to track your own</a>`,
   });
 }
@@ -599,7 +599,7 @@ function renderAll(c: Ctx): void {
   if (!started) {
     render(
       root,
-      html`<section class="gate" aria-labelledby="pg-h"><h1 id="pg-h">Progress</h1><p class="lede">Your streak, mastery and reviews will show up here <strong>after your first solve</strong>. Let's get that one done today!</p>
+      html`<section class="gate" aria-labelledby="pg-h"><h1 id="pg-h">Progress</h1><p class="lede">Your streak, mastery, and reviews will show up here <strong>after your first solve</strong>. Let's get that one done today!</p>
         ${gateSteps([
           ["Your streak", "Days in a row you've practiced, also in the top bar"],
           ["Topic by topic", "Which patterns are solid and which are still leveling up"],
@@ -636,7 +636,7 @@ function renderAll(c: Ctx): void {
     ${notesSection(c)}
     ${milestonesSection(c, milestoneFacts(c, atts, best))}
     <section class="danger" aria-labelledby="rs">
-      <div><h2 id="rs">Start over</h2><p>Reset clears your levels, attempts and streak on this device${document.documentElement.dataset.auth === "in" ? " and your account" : ""}. Your notes, highlights and settings stay. Export first if you want a copy</p></div>
+      <div><h2 id="rs">Start over</h2><p>Reset clears your levels, attempts, and streak on this device${document.documentElement.dataset.auth === "in" ? " and your account" : ""}. Your notes, highlights, and settings stay. Export first if you want a copy</p></div>
       <div class="danger-actions"><button class="btn btn-ghost" type="button" data-export>${icon("download")}Export data</button><button class="btn btn-quiet-danger" type="button" data-reset>Reset progress</button></div>
     </section>`,
   );

@@ -8,7 +8,7 @@
 # - Jun 2026 Hyderabad (non-US) report: https://prachub.com/interview-experiences/microsoft-software-engineer-interview-experience-lru-cache-and-cplusplus-vector-implementation-871798d261
 title = "Microsoft"
 group = "Big Tech"
-focus = "Live coding focuses on arrays and strings, graphs and trees"
+focus = "Live coding focuses on arrays, strings, graphs, and trees"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "06_linked_lists", "10_graphs", "14_tries", "17_advanced"]
 
 [[entries]]

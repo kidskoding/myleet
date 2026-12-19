@@ -6,7 +6,7 @@
 # - Nov 2026 location not shown report: https://leetcode.com/discuss/post/8606869/
 title = "Visa"
 group = "Fortune 500"
-focus = "Live coding focuses on arrays and strings, graphs and dynamic programming"
+focus = "Live coding focuses on arrays, strings, graphs, and dynamic programming"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "10_graphs", "11_dp", "12_greedy_algorithms"]
 
 [[entries]]

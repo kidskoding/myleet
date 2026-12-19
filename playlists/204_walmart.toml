@@ -5,7 +5,7 @@
 # - Jul 2026 Chennai (non-US) report: https://prachub.com/interview-experiences/walmart-global-tech-software-engineer-interview-java-design-and-a-virtual-onsite-df194eaa3a
 title = "Walmart"
 group = "Fortune 500"
-focus = "Live coding focuses on arrays and strings, graphs, sliding window and dynamic programming"
+focus = "Live coding focuses on arrays, strings, graphs, sliding window, and dynamic programming"
 review_modules = ["01_arrays_and_hashing", "04_sliding_window", "10_graphs", "11_dp"]
 
 [[entries]]

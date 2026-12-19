@@ -5,7 +5,7 @@
 # - AmbitionBox software developer reviews, India (non-US) (search snippet): https://www.ambitionbox.com/interviews/fidelity-investments-interview-questions/software-developer
 title = "Fidelity Investments"
 group = "Fortune 500"
-focus = "Live coding focuses on arrays and strings, stacks and two pointers"
+focus = "Live coding focuses on arrays, strings, stacks, and two pointers"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues"]
 
 [[entries]]

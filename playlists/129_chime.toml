@@ -4,7 +4,7 @@
 # - Chime PracHub report (2025): https://prachub.com/interview-experiences/chime-software-engineer-interview-experience-two-back-to-back-phone-screens-rejected-for-pipeline-fit
 title = "Chime"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on greedy, data-structure design and simulation"
+focus = "Live coding focuses on greedy, data-structure design, and simulation"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "10_graphs", "12_greedy_algorithms", "18_mixed_interview_practice"]
 
 [[entries]]

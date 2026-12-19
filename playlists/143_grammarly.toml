@@ -1,6 +1,6 @@
 title = "Grammarly"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on arrays and strings, stacks, intervals and linked lists"
+focus = "Live coding focuses on arrays, strings, stacks, intervals, and linked lists"
 review_modules = ["03_stacks_and_queues", "05_binary_search", "09_backtracking", "11_dp", "13_intervals"]
 
 

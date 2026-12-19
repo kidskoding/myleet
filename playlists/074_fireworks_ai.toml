@@ -1,6 +1,6 @@
 title = "Fireworks AI"
 group = "AI & Startups"
-focus = "Live coding focuses on intervals, graphs, trees and heaps"
+focus = "Live coding focuses on intervals, graphs, trees, and heaps"
 review_modules = ["07_trees", "08_heaps", "10_graphs", "13_intervals", "18_mixed_interview_practice"]
 
 

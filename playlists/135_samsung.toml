@@ -4,7 +4,7 @@
 # - Samsung LeetCode Discuss report (2025): https://leetcode.com/discuss/interview-experience/6934872
 title = "Samsung"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on simulation, graphs, linked lists and dynamic programming"
+focus = "Live coding focuses on simulation, graphs, linked lists, and dynamic programming"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "04_sliding_window", "09_backtracking", "10_graphs"]
 
 [[entries]]

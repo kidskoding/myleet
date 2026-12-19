@@ -1,6 +1,6 @@
 title = "Groq"
 group = "AI & Startups"
-focus = "Live coding focuses on heaps, linked lists, parsing and bit manipulation"
+focus = "Live coding focuses on heaps, linked lists, parsing, and bit manipulation"
 review_modules = ["03_stacks_and_queues", "06_linked_lists", "08_heaps", "15_bit_manipulation", "18_mixed_interview_practice"]
 
 

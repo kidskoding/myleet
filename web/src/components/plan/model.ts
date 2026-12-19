@@ -8,6 +8,7 @@ import { pacingInterview, readPrefs, type Prefs } from "../../lib/prefs";
 import { noteHref, ROUTES, sessionHref } from "../../lib/routes";
 import {
   addDays,
+  andList,
   bands,
   clock,
   dateOf,
@@ -325,7 +326,7 @@ export function roadOf(plan: Plan): { end: string; phases: Phase[]; milestones: 
     push(tail, iv.date, "tail", "Reviews only");
     prev = iv.date;
   }
-  if (end > prev) phases.push({ from: prev, to: end, kind: "steady", label: ivs.length ? "Steady practice" : "Steady practice: reviews, weak spots and new topics" });
+  if (end > prev) phases.push({ from: prev, to: end, kind: "steady", label: ivs.length ? "Steady practice" : "Steady practice: reviews, weak spots, and new topics" });
 
   const milestones: Milestone[] = [];
   for (const d of plan.days) {
@@ -358,9 +359,9 @@ export function changeLines(before: Prefs["plan"], d: Draft, names: (slug: strin
       .join(",");
   if (key(before.interviews) !== key(d.interviews)) {
     const added = d.interviews.filter((i) => i.company && !before.interviews.some((x) => x.company === i.company));
-    out.push({ date: today, kind: "company", text: added.length ? `Added ${added.map((i) => `${names(i.company)} on ${short(i.date)}`).join(" and ")}` : "Changed which companies the interviews are with" });
+    out.push({ date: today, kind: "company", text: added.length ? `Added ${andList(added.map((i) => `${names(i.company)} on ${short(i.date)}`))}` : "Changed which companies the interviews are with" });
   }
-  const list = (xs: (string | null)[]) => xs.filter((x): x is string => !!x).join(", ");
+  const list = (xs: (string | null)[]) => andList(xs.filter((x): x is string => !!x));
   const coIn = d.companies.filter((x) => !before.companies.includes(x));
   const coOut = before.companies.filter((x) => !d.companies.includes(x));
   if (coIn.length) out.push({ date: today, kind: "company", text: `Added ${list(coIn.map(names))} to your dream companies` });

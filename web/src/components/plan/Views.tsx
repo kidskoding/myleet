@@ -467,7 +467,7 @@ export function Road(p: { s: PlanState; c: Ctx }) {
           {milestones.map(item)}
         </ol>
       ) : (
-        <p class="text-small text-secondary">No mocks, check-ins or interviews in this stretch yet</p>
+        <p class="text-small text-secondary">No mocks, check-ins, or interviews in this stretch yet</p>
       )}
     </section>
   );

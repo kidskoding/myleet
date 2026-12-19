@@ -3,7 +3,7 @@
 # - Glassdoor Comcast reviews, Philadelphia PA, Oct 2025 and Nov 2026 (search snippets; review pages not identified)
 title = "Comcast"
 group = "Fortune 500"
-focus = "Live coding focuses on arrays and strings and two pointers"
+focus = "Live coding focuses on arrays, strings, and two pointers"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers"]
 
 [[entries]]

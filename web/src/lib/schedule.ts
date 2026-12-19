@@ -312,7 +312,7 @@ export function windowsSummary(ws: Availability[]): string {
     if (key === "mon,tue,wed,thu,fri") return "Weeknights";
     if (key === "sat,sun") return "Weekends";
     if (days.length === 7) return "Every day";
-    return days.map((d) => DAY_SHORT[WEEKDAYS.indexOf(d)]).join(" and ");
+    return andList(days.map((d) => DAY_SHORT[WEEKDAYS.indexOf(d)] ?? d));
   };
   return ws.map((w) => `${daysText(w.days)} ${span(toMin(w.start), toMin(w.end))}`).join(", ");
 }
@@ -358,6 +358,9 @@ export function sittings<T extends { start: number; end: number | null }>(atts: 
   }
   return out;
 }
+
+/** "a", "a and b", "a, b, and c": the serial comma only from three items on. */
+export const andList = (xs: string[]): string => (xs.length < 3 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")}, and ${xs.at(-1)}`);
 
 /** Same rule as the core's `mid_sentence`: "Merge And Split" reads "merge and split", acronyms stay. */
 export function midSentence(title: string): string {

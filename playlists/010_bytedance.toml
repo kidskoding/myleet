@@ -9,7 +9,7 @@
 # - May 2026 location not shown report: https://prachub.com/interview-experiences/bytedance-software-engineer-interview-experience-five-onsite-rounds-in-two-days-two-hards-and-a-last-minute-add-on-round
 title = "ByteDance"
 group = "Big Tech"
-focus = "Live coding focuses on graphs, sliding window and data-structure design"
+focus = "Live coding focuses on graphs, sliding window, and data-structure design"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "07_trees", "10_graphs", "11_dp", "13_intervals"]
 
 [[entries]]

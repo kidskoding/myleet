@@ -11,7 +11,7 @@
 # - Mar 2024 McLean VA new grad report: https://leetcode.com/discuss/post/4875572/
 title = "Capital One"
 group = "Fortune 500"
-focus = "Live coding focuses on data-structure design, arrays and strings and heaps"
+focus = "Live coding focuses on data-structure design, arrays, strings, and heaps"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "08_heaps", "02_two_pointers"]
 
 [[entries]]

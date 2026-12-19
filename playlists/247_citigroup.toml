@@ -4,7 +4,7 @@
 # - Jun 2026 location not shown senior Java report: https://leetcode.com/discuss/post/8329847/
 title = "Citigroup"
 group = "Fortune 500"
-focus = "Live coding focuses on arrays and strings and backtracking"
+focus = "Live coding focuses on arrays, strings, and backtracking"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "09_backtracking"]
 
 [[entries]]

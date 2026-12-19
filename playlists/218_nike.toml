@@ -12,7 +12,7 @@
 # - Glassdoor NIKE reviews including New York NY (search snippets; review pages not identified)
 title = "Nike"
 group = "Fortune 500"
-focus = "Live coding focuses on arrays and strings, binary search and data-structure design"
+focus = "Live coding focuses on arrays, strings, binary search, and data-structure design"
 review_modules = ["01_arrays_and_hashing", "05_binary_search", "03_stacks_and_queues", "11_dp", "09_backtracking"]
 
 [[entries]]

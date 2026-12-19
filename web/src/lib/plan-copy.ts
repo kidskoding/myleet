@@ -5,7 +5,7 @@ import { goalLine, names } from "./goals";
 import { daysUntil, paceRows, shortDate } from "./plan";
 import { attempts, parseEvents } from "./attempts";
 import { missedMinutes, recordPlanned, standing, type Standing } from "./plan-progress";
-import { fmtM, isoDay, midSentence } from "./schedule";
+import { andList, fmtM, isoDay, midSentence } from "./schedule";
 import type { Prefs } from "./prefs";
 import type { Availability, Forecast, Habits, Plan } from "./types";
 
@@ -225,7 +225,7 @@ export function weeklyCheckin(o: { standing: Standing; today: string; windows: A
   const planned = week.reduce((n, d) => n + d.sessions, 0);
   const kept = week.reduce((n, d) => n + d.kept, 0);
   const topics = o.topics.slice(0, 3).map(midSentence);
-  const list = topics.length > 1 ? `${topics.slice(0, -1).join(", ")} and ${topics.at(-1)}` : (topics[0] ?? "");
+  const list = andList(topics);
   const r = o.recap;
   const solved = r?.solved ? ` and solved ${plural(r.solved, "problem")}${r.clean === r.solved ? `, all of them clean` : r.clean ? `, ${count(r.clean)} of them clean` : ""}` : "";
   const lead = kept
@@ -256,7 +256,7 @@ export function changePreview(o: { before: Plan; after: Plan; company: string | 
   if (mocks) parts.push(`means ${plural(Math.abs(mocks), "mock")} ${mocks > 0 ? "more" : "fewer"}${o.company ? ` before ${o.company}` : ""}`);
   const behind = o.after.forecast.filter((f) => f.behind_by > 0).length - o.before.forecast.filter((f) => f.behind_by > 0).length;
   if (behind) parts.push(`leaves ${plural(Math.abs(behind), "topic")} ${behind > 0 ? "more" : "fewer"} behind`);
-  const body = parts.length ? `${lead} ${parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]}.` : `${lead} keeps the plan about the same.`;
+  const body = parts.length ? `${lead} ${andList(parts)}.` : `${lead} keeps the plan about the same.`;
   const moved = o.dateMoves ? ` You've moved your date ${o.dateMoves === 1 ? "once" : o.dateMoves === 2 ? "twice" : `${count(o.dateMoves)} times`} already.` : "";
   return body + (to !== from ? moved : "");
 }

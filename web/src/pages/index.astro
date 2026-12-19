@@ -66,13 +66,13 @@ const ruleIcon = (s: string, cls: string) =>
       <section class="intro" aria-labelledby="l-h">
         <h1 id="l-h">Personalized LeetCode prep</h1>
         <div class="copy">
-          <p>A practice plan for LeetCode and data structures and algorithms, built from <strong>what you already know</strong>. Tell it about an upcoming interview, the companies you want to crack or the topics you want to improve, and it keeps adjusting to what you're strong and weak at</p>
-          <p class="sub">You solve real problems right in your browser. Each one comes back the next day, then after about 3, 7, 14 and 30 days as you keep solving it cleanly. Topics you tend to forget come back sooner, and the ones that stick wait longer</p>
+          <p>A practice plan for LeetCode and data structures and algorithms, built from <strong>what you already know</strong>. Tell it about an upcoming interview, the companies you want to crack, or the topics you want to improve, and it keeps adjusting to what you're strong and weak at</p>
+          <p class="sub">You solve real problems right in your browser. Each one comes back the next day, then after about 3, 7, 14, and 30 days as you keep solving it cleanly. Topics you tend to forget come back sooner, and the ones that stick wait longer</p>
         </div>
         <div class="actions">
           <a class="btn btn-primary btn-lg" href={ROUTES.diagnostic}>Find your level</a>
           <a class="btn btn-secondary btn-lg when-out" href={ROUTES.signin}>Sign in</a><a class="btn btn-secondary btn-lg when-in" href={ROUTES.today}>Open Today</a>
-          <small>It's free, takes about 15 minutes and works without an account</small>
+          <small>It's free, takes about 15 minutes, and works without an account</small>
         </div>
       </section>
 
@@ -183,7 +183,7 @@ answer: [0, 1]</code></pre>
           </figure>
           <ul class="rules">
             <li><Fragment set:html={ruleIcon(ArrowUpRight, "up")} /><div><strong>Levels up</strong><span>Every test passes with no hint and no peek at the solution, inside the <strong>25-minute target</strong></span></div></li>
-            <li><Fragment set:html={ruleIcon(CornerLeftDown, "down")} /><div><strong>Back to level 1</strong><span>Using a hint, looking at the solution, going over time or giving up sends it back to level 1, so you'll see it again tomorrow. The attempt stays in your history</span></div></li>
+            <li><Fragment set:html={ruleIcon(CornerLeftDown, "down")} /><div><strong>Back to level 1</strong><span>Using a hint, looking at the solution, going over time, or giving up sends it back to level 1, so you'll see it again tomorrow. The attempt stays in your history</span></div></li>
             <li><Fragment set:html={ruleIcon(Equal, "same")} /><div><strong>Same day doesn't count</strong><span>Solving it again the same day keeps its level. Come back on a later day to move it up</span></div></li>
             <li><Fragment set:html={ruleIcon(CheckCheck, "done")} /><div><strong>Mastered at level 4</strong><span>It gets there with a clean pass a week after its level 3 review. After that it still checks in 14 days later, then every 30 days, so it stays fresh</span></div></li>
           </ul>
@@ -195,7 +195,7 @@ answer: [0, 1]</code></pre>
       <section class="notes" aria-labelledby="notes-h">
         <div>
           <h2 id="notes-h">Learn each pattern, then practice</h2>
-          <p class="lede">{modules.length} modules arranged by interview pattern, with notes you read in order. Each note starts from the brute-force answer that tries everything, shows why it's too slow and then works up to the faster idea step by step</p>
+          <p class="lede">{modules.length} modules arranged by interview pattern, with notes you read in order. Each note starts from the brute-force answer that tries everything, shows why it's too slow, and then works up to the faster idea step by step</p>
           <ul>
             {
               featured.map((m) => (

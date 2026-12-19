@@ -3,7 +3,7 @@
 // with a sign-up button, never a personal queue, countdown or plan.
 import { signinHref } from "../gate";
 import { companyLogo } from "../company-logos";
-import { midSentence } from "../schedule";
+import { andList as list, midSentence } from "../schedule";
 import { ROUTES } from "../routes";
 import type { Level } from "../types";
 import { html, type SafeHtml } from "./html";
@@ -14,8 +14,6 @@ export const guestMode = (signed: boolean, diagnosticDone: boolean): GuestMode =
 
 /** One-time flag: a guest saw their results, so after sign-up Today welcomes them. */
 export const WELCOME_KEY = "myleet:welcome";
-
-const list = (xs: string[]): string => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 /** "You're solid on arrays and hashing, and sliding window is where you'll grow fastest. Two pointers is next" */
 export function resultsLine(items: { topic: string; level: Level }[], name: (topic: string) => string): string {

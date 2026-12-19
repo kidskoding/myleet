@@ -215,7 +215,7 @@ function build(): HTMLDialogElement {
   d.setAttribute("aria-label", "Search and commands");
   render(
     d,
-    html`<div class="palette-input">${icon("search")}<input type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search problems, notes, companies and commands" aria-label="Search problems, techniques, notes, companies and commands" /><span class="palette-filter"></span><kbd>esc</kbd></div>
+    html`<div class="palette-input">${icon("search")}<input type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search problems, notes, companies, and commands" aria-label="Search problems, techniques, notes, companies, and commands" /><span class="palette-filter"></span><kbd>esc</kbd></div>
       <ul class="palette-list" id="palette-list" role="listbox" aria-label="Results"></ul>
       <div class="palette-foot"><span>${kbd("↑", "↓")} move</span><span>${kbd("enter")} open</span><span>${kbd("tab")} filter by type</span><span style="margin-left:auto">${kbd("?")} all shortcuts</span></div>`,
   );

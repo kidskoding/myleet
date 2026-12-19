@@ -7,7 +7,7 @@ import { spreadDays } from "../../lib/plan-copy";
 import { planSettings, readPrefs, updatePrefs } from "../../lib/prefs";
 import { saveRemindPlan } from "../../lib/reminders";
 import { MOCK_LEAD_MIN } from "../../lib/mock-today";
-import { addMove, clock, fmtM, isoDay, midSentence, minuteOf, moveFor, skipBudget, toggleDayOff } from "../../lib/schedule";
+import { addMove, andList, clock, fmtM, isoDay, midSentence, minuteOf, moveFor, skipBudget, toggleDayOff } from "../../lib/schedule";
 import type { Plan, PlanDay, PlanSession } from "../../lib/types";
 import { keepArriving, plural } from "../../lib/ui/bits";
 import type { AvailabilityEditor } from "../../lib/ui/availability";
@@ -41,7 +41,7 @@ function forecastLine(prev: Plan, next: Plan): string {
     return f.behind_by ? `${name} is ${plural(f.behind_by, "problem")} short of its goal` : `${name} is on track`;
   });
   if (!parts.length) return next.forecast.length ? "Every topic is on track" : "";
-  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : (parts[0] ?? "");
+  return andList(parts);
 }
 
 /** The next week's sessions, for reminders (lib/reminders.ts), and today's load for the kept-sessions record. */

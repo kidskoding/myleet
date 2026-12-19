@@ -1,6 +1,6 @@
 title = "Etsy"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on arrays and strings, heaps, sliding window and trees"
+focus = "Live coding focuses on arrays, strings, heaps, sliding window, and trees"
 review_modules = ["01_arrays_and_hashing", "08_heaps", "07_trees", "10_graphs", "11_dp", "05_binary_search"]
 
 

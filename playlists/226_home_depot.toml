@@ -4,7 +4,7 @@
 # - Glassdoor The Home Depot software engineer reviews, Atlanta GA and location not shown (search snippets): https://static.glassdoor.com.mx/Interview/The-Home-Depot-Software-Engineer-Interview-Questions-EI_IE655.0,14_KO15,32.htm
 title = "The Home Depot"
 group = "Fortune 500"
-focus = "Live coding focuses on arrays and strings and recursion"
+focus = "Live coding focuses on arrays, strings, and recursion"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "09_backtracking"]
 
 [[entries]]

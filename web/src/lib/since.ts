@@ -3,7 +3,7 @@
 import type { Attempt } from "./attempts";
 import { weekdayOf } from "./coach";
 import type { MockResult } from "./mock";
-import { midSentence } from "./schedule";
+import { andList, midSentence } from "./schedule";
 import { addDays, localDay } from "./streak";
 import type { Skill, SkillLevel, State } from "./types";
 import { LEVELS } from "./ui/personal";
@@ -81,8 +81,6 @@ export function whenSaid(day: string, now: Date): string {
   return `On ${new Date(`${day}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`;
 }
 
-const listed = (xs: string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
-
 function upsClause(ups: LevelUp[]): string {
   const [one, two] = ups;
   if (!one) return "";
@@ -93,7 +91,7 @@ function upsClause(ups: LevelUp[]): string {
 
 function masteredClause(ids: string[], title: (id: string) => string): string {
   if (!ids.length) return "";
-  return ids.length <= 2 ? `mastered ${listed(ids.map(title))}` : `mastered ${num(ids.length)} problems`;
+  return ids.length <= 2 ? `mastered ${andList(ids.map(title))}` : `mastered ${num(ids.length)} problems`;
 }
 
 const solvedOf = (m: MockResult) => m.problems.filter((p) => p.green).length;

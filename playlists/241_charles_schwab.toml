@@ -4,7 +4,7 @@
 # - Interview Query Charles Schwab software engineer guide, candidate summaries (search snippet): https://www.interviewquery.com/interview-guides/charles-schwab-software-engineer
 title = "Charles Schwab"
 group = "Fortune 500"
-focus = "Live coding focuses on arrays and strings, linked lists and trees"
+focus = "Live coding focuses on arrays, strings, linked lists, and trees"
 review_modules = ["01_arrays_and_hashing", "06_linked_lists", "07_trees"]
 
 [[entries]]

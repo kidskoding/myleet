@@ -6,7 +6,7 @@
 # - Glassdoor software engineer reports (location not shown): https://clear.glassdoor.nl/Interview/Mastercard-Software-Engineer-Interview-Questions-EI_IE3677.0,10_KO11,28_IP6.htm
 title = "Mastercard"
 group = "Fortune 500"
-focus = "Live coding focuses on data-structure design, arrays and strings, graphs and linked lists"
+focus = "Live coding focuses on data-structure design, arrays, strings, graphs, and linked lists"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "06_linked_lists", "10_graphs"]
 
 [[entries]]

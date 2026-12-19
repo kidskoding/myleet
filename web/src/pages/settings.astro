@@ -25,7 +25,7 @@ const account = [
 ] as const;
 ---
 
-<Base title="Settings" noindex gated description="Profile, appearance, editor, practice, reminders, sign-in methods, sessions and your data">
+<Base title="Settings" noindex gated description="Profile, appearance, editor, practice, reminders, sign-in methods, sessions, and your data">
   <div class="page settings" data-settings>
     <div class="set-head">
       <h1>Settings</h1>
@@ -57,7 +57,7 @@ const account = [
               <div class="ctl wide"><input id="set-name" class="input" autocomplete="name" maxlength="60" data-set-name /></div>
             </div>
             <div class="row">
-              <div><label class="lbl" for="set-user">Username</label><div class="desc">Lowercase letters, numbers and dashes. It's also your profile link</div></div>
+              <div><label class="lbl" for="set-user">Username</label><div class="desc">Lowercase letters, numbers, and dashes. It's also your profile link</div></div>
               <div class="ctl wide">
                 <div style="width:100%">
                   <div class="prefix"><span>/u/</span><input id="set-user" class="input" spellcheck="false" autocapitalize="off" maxlength="30" aria-describedby="set-user-msg" data-set-user /></div>
@@ -105,7 +105,7 @@ const account = [
               </div>
             </div>
             <div class="row">
-              <div><label class="lbl" for="set-font">Interface font</label><div class="desc">Menus, buttons and titles</div></div>
+              <div><label class="lbl" for="set-font">Interface font</label><div class="desc">Menus, buttons, and titles</div></div>
               <div class="ctl"><select id="set-font" class="input" style="width:180px" data-pref="font"><option value="archivo">Geist</option><option value="mono">JetBrains Mono</option></select></div>
             </div>
             <div class="row">
@@ -128,7 +128,7 @@ const account = [
               <div class="ctl"><select id="set-language" class="input" style="width:160px" data-pref="language">{LANG_ORDER.map((l) => <option value={l}>{LANGS[l].label}</option>)}</select></div>
             </div>
             <div class="row">
-              <div><div class="lbl" id="vim-l">Vim keybindings</div><div class="desc">Normal, insert and visual modes. <kbd>esc</kbd> leaves insert mode; nothing in myleet is bound to a bare <kbd>esc</kbd> while you type</div></div>
+              <div><div class="lbl" id="vim-l">Vim keybindings</div><div class="desc">Normal, insert, and visual modes. <kbd>esc</kbd> leaves insert mode; nothing in myleet is bound to a bare <kbd>esc</kbd> while you type</div></div>
               <div class="ctl"><label class="switch"><input type="checkbox" data-pref="editor.vim" aria-labelledby="vim-l" /></label></div>
             </div>
             <div class="row">
@@ -217,7 +217,7 @@ const account = [
             <div class="row">
               <div>
                 <div class="lbl" id="pub-l">Make my profile public</div>
-                <div class="desc">Shows your name, streak, mastered and practiced counts and the practice heatmap at <code data-profile-path>/u/you</code>. Never your code, attempts, notes, hints, weak spots or interview date</div>
+                <div class="desc">Shows your name, streak, mastered and practiced counts, and the practice heatmap at <code data-profile-path>/u/you</code>. Never your code, attempts, notes, hints, weak spots, or interview date</div>
               </div>
               <div class="ctl"><label class="switch"><input type="checkbox" data-pref="publicProfile" aria-labelledby="pub-l" /></label></div>
             </div>
@@ -238,7 +238,7 @@ const account = [
           <h2 id="data">Your data</h2>
           <div class="panel">
             <div class="row when-in">
-              <div><div class="lbl">Export your account</div><div class="desc">Profile, sign-in methods, settings, sessions and synced progress, as one JSON file</div></div>
+              <div><div class="lbl">Export your account</div><div class="desc">Profile, sign-in methods, settings, sessions, and synced progress, as one JSON file</div></div>
               <div class="ctl"><a class="btn btn-secondary btn-sm" href="/api/me/export" download><Icon name="download" />Download JSON</a></div>
             </div>
             <div class="row">
@@ -253,12 +253,12 @@ const account = [
         </section>
 
         <section class="danger when-in" aria-labelledby="rst">
-          <div><h2 id="rst">Reset progress</h2><p>Starts you over: deletes your practice history, reviews, plan and goals, on our servers and in this browser. Your account, sign-in and calendar connection stay</p></div>
+          <div><h2 id="rst">Reset progress</h2><p>Starts you over: deletes your practice history, reviews, plan, and goals, on our servers and in this browser. Your account, sign-in, and calendar connection stay</p></div>
           <button class="btn btn-quiet-danger" type="button" data-reset>Reset progress</button>
         </section>
 
         <section class="danger when-in" aria-labelledby="del">
-          <div><h2 id="del">Delete account</h2><p>Deletes your account, sign-in methods, sessions and synced progress from our servers, and clears this browser's copy too</p></div>
+          <div><h2 id="del">Delete account</h2><p>Deletes your account, sign-in methods, sessions, and synced progress from our servers, and clears this browser's copy too</p></div>
           <button class="btn btn-quiet-danger" type="button" data-delete>Delete account</button>
         </section>
       </div>

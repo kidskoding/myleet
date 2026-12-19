@@ -188,7 +188,7 @@ impl Habit {
             Habit::Negatives => {
                 "Check whether a running sum or product can drop below zero and what that does"
             }
-            Habit::Zeros => "Check what a zero does to your product, division or count",
+            Habit::Zeros => "Check what a zero does to your product, division, or count",
             Habit::NoAnswer => {
                 "Decide what you return when nothing works before you write the loop"
             }

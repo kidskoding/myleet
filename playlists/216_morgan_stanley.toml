@@ -5,7 +5,7 @@
 # - Glassdoor Morgan Stanley software engineer reports, location not shown (search snippets): https://www.glassdoor.ca/Interview/Morgan-Stanley-Software-Engineer-Java-Developer-Interview-Questions-EI_IE2282.0,14_KO15,47.htm
 title = "Morgan Stanley"
 group = "Fortune 500"
-focus = "Live coding focuses on arrays and strings, stacks, sliding window and binary search"
+focus = "Live coding focuses on arrays, strings, stacks, sliding window, and binary search"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "04_sliding_window", "05_binary_search"]
 
 [[entries]]

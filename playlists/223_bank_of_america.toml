@@ -3,7 +3,7 @@
 # - Glassdoor Bank of America reviews, Hyderabad (non-US) and location not shown (search snippets): https://dataford.io/interview-guides/bank-of-america/software-engineer/experiences
 title = "Bank of America"
 group = "Fortune 500"
-focus = "Live coding focuses on arrays and strings and linked lists"
+focus = "Live coding focuses on arrays, strings, and linked lists"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues", "06_linked_lists"]
 
 [[entries]]

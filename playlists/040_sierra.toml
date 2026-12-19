@@ -1,6 +1,6 @@
 title = "Sierra"
 group = "AI & Startups"
-focus = "Live coding focuses on graphs, intervals and linked lists"
+focus = "Live coding focuses on graphs, intervals, and linked lists"
 review_modules = ["03_stacks_and_queues", "04_sliding_window", "06_linked_lists", "10_graphs", "13_intervals"]
 
 

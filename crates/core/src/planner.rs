@@ -23,7 +23,7 @@ use crate::catalog::{Catalog, Difficulty, Problem};
 use crate::job::{Job, holds_back};
 use crate::mistakes::HabitStat;
 use crate::progress::{Event, kind, mode};
-use crate::reason::{self, Facts};
+use crate::reason::{self, Facts, and_list};
 use crate::schedule::{self, Attempt, Outcome, RUNGS, State, Status, local_day};
 use crate::skills::{self, ActionKind, Cause, Level, Report, Skill};
 use crate::{checkpoint, interview, session};
@@ -2796,15 +2796,6 @@ fn day_name(d: Date, today: Date) -> String {
         1 => "tomorrow".into(),
         2..=6 => weekday_long(d).into(),
         _ => d.strftime("%b %-d").to_string(),
-    }
-}
-
-/// "a", "a and b", "a, b and c".
-fn and_list(xs: &[String]) -> String {
-    match xs {
-        [] => String::new(),
-        [a] => a.clone(),
-        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
     }
 }
 

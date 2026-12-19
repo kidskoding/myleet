@@ -189,7 +189,7 @@ function userMsg(kind: "ok" | "bad" | "", text: string): void {
 function onUsername(v: string): void {
   clearTimeout(userTimer);
   if (!me || v === me.user.username) return userMsg("", "");
-  if (!USERNAME_RE.test(v)) return userMsg("bad", "Lowercase letters, numbers and dashes only, 3 to 30 characters");
+  if (!USERNAME_RE.test(v)) return userMsg("bad", "Lowercase letters, numbers, and dashes only, 3 to 30 characters");
   userMsg("", "Checking");
   userTimer = setTimeout(async () => {
     try {
@@ -286,8 +286,8 @@ function resetFlow(): void {
     d,
     html`<div class="dlg-head"><h2 id="rc">Reset your progress?</h2></div>
     <div class="dlg-body"><p id="rcd">This deletes, on our servers and in this browser:</p>
-      <ul><li>Every attempt, review and streak day</li><li>Your plan, goals and practice schedule</li></ul>
-      <p style="margin-top:var(--space-3)">Your account, sign-in and calendar connection stay, and you start again from setup. It can't be undone, so download your data first if you want a copy</p>
+      <ul><li>Every attempt, review, and streak day</li><li>Your plan, goals, and practice schedule</li></ul>
+      <p style="margin-top:var(--space-3)">Your account, sign-in, and calendar connection stay, and you start again from setup. It can't be undone, so download your data first if you want a copy</p>
       <label for="rc-in">Type <code>reset</code> to confirm</label>
       <input class="input" id="rc-in" autocomplete="off" spellcheck="false" autocapitalize="off" style="margin-top:var(--space-2)" />
       <p class="err" data-rst-err hidden style="margin-top:var(--space-2);font-size:var(--text-xs);color:var(--fail);font-weight:600"></p>
@@ -333,7 +333,7 @@ function deleteFlow(): void {
     d,
     html`<div class="dlg-head"><h2 id="dc">Delete your account?</h2></div>
     <div class="dlg-body"><p id="dcd">This removes from our servers:</p>
-      <ul><li>Your synced progress and every attempt in it</li><li>Your public profile at ${profileHref(username)}</li><li>Sign-in methods, sessions and settings</li></ul>
+      <ul><li>Your synced progress and every attempt in it</li><li>Your public profile at ${profileHref(username)}</li><li>Sign-in methods, sessions, and settings</li></ul>
       <p style="margin-top:var(--space-3)">It can't be undone, and this browser's copy is cleared too. Download your data first if you want a copy</p>
       <label for="dc-in">Type <code>${username}</code> to confirm</label>
       <input class="input" id="dc-in" autocomplete="off" spellcheck="false" autocapitalize="off" style="margin-top:var(--space-2)" />

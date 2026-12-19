@@ -28,7 +28,7 @@ const count = words[modules.length] ?? String(modules.length);
       <div>
         <h1>Learn</h1>
         <p data-lede data-count={count}>{count} modules by interview pattern, {total} problems. Read the five start-here notes, then begin at module 1</p>
-        <TrackCta detail="Your account shows what you've started, what's due for review and which notes you've read" />
+        <TrackCta detail="Your account shows what you've started, what's due for review, and which notes you've read" />
       </div>
       <div class="tools">
         <label class="filter-input"><Fragment set:html={listFilter().value} /><input type="search" placeholder="Filter problems" aria-label="Filter modules and problems" data-filter autocomplete="off" /><kbd>/</kbd></label>

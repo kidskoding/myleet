@@ -1,6 +1,6 @@
 title = "SoFi"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on arrays and strings, dynamic programming, greedy and intervals"
+focus = "Live coding focuses on arrays, strings, dynamic programming, greedy, and intervals"
 review_modules = ["01_arrays_and_hashing", "11_dp", "12_greedy_algorithms", "08_heaps", "13_intervals", "05_binary_search"]
 
 
