@@ -11,7 +11,7 @@ Implement `to_hexspeak(num)`. The argument is a string holding a positive decima
 To turn a number into *Hexspeak*, write it in uppercase hexadecimal, then swap every
 digit `0` for the letter `O` and every digit `1` for the letter `I`. The result only
 counts as valid Hexspeak if every character is one of `A`, `B`, `C`, `D`, `E`, `F`,
-`I` or `O`.
+`I`, or `O`.
 
 Return the Hexspeak string when it is valid, and the string `"ERROR"` otherwise.
 

@@ -1,3 +1,3 @@
-title = "Components, Cycles And Bipartite"
+title = "Components, Cycles, And Bipartite"
 note = "notes/04_components_cycles_bipartite.md"
-gloss = "finding connected groups, loops and two-color splits in a graph"
+gloss = "finding connected groups, loops, and two-color splits in a graph"

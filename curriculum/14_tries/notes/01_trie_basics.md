@@ -6,7 +6,7 @@ spells out a string. The name is the middle of the word re**trie**val, and it is
 pronounced either "try" or "tree" depending on who you ask
 
 Its other name, **prefix tree**, says what it is for. A **prefix** of a word is
-any run of characters from the start of that word, so `c`, `ca`, `car` and `card`
+any run of characters from the start of that word, so `c`, `ca`, `car`, and `card`
 are all prefixes of `card`. In a trie every node *is* one prefix of the words you
 stored, the root is the empty prefix, and a word you inserted is just one
 particular node somewhere down a path
@@ -45,9 +45,9 @@ Two things in that picture do the teaching. The three words `car`, `card`, and
 exists as a node, which means a node existing and a word existing are two
 different facts that the structure has to record separately
 
-> This topic covers the node shape, insert and search and prefix search, the
-> end-of-word marker that keeps those two facts apart, what else a node can be
-> made to carry, and the reversal trick that turns a suffix question into a
+> This topic covers the node shape; insert, search, and prefix search; the
+> end-of-word marker that keeps those two facts apart; what else a node can be
+> made to carry; and the reversal trick that turns a suffix question into a
 > prefix question
 
 ## Why a hash set cannot answer prefix questions

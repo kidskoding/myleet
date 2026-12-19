@@ -33,7 +33,7 @@ Input: s = "aaaa"
 Output: 4
 ```
 
-The distinct substrings are "a", "aa", "aaa" and "aaaa".
+The distinct substrings are "a", "aa", "aaa", and "aaaa".
 
 **Constraints:**
 

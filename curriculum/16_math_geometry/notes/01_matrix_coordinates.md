@@ -58,7 +58,7 @@ assert nothing == []
 
 The asserts record what it actually does rather than what it should. The first
 row comes out right and everything after it is garbage, with 2 appearing three
-times and 3, 6, 8 and 9 gone entirely
+times and 3, 6, 8, and 9 gone entirely
 
 The reason is visible on the very first write. Position `(0, 0)` holds 1 and its
 destination is `(0, 2)`, which currently holds 3. The write lands, 3 is gone, and
@@ -651,7 +651,7 @@ columns of a rectangular one, so `R * C` is the number of cells
   destroys the value the next write needs. This is the single failure the whole
   topic is organised around
   - The naive clockwise rotation of `[[1, 2, 3], [4, 5, 6], [7, 8, 9]]` returns
-    `[[7, 4, 1], [2, 5, 2], [1, 2, 1]]`, with three copies of 2 and no 3, 6, 8
+    `[[7, 4, 1], [2, 5, 2], [1, 2, 1]]`, with three copies of 2 and no 3, 6, 8,
     or 9
 - Rotate a square matrix in place by transposing it and then reversing each row,
   because a transpose and a reversal are both made only of swaps, and a swap
@@ -662,7 +662,7 @@ columns of a rectangular one, so `R * C` is the number of cells
   - Counterclockwise is transpose plus `matrix.reverse()`, which reorders whole
     rows, as opposed to `row.reverse()`, which reorders the cells inside one row
 - Spiral traversal needs no visited grid, because the unread cells always form a
-  rectangle, so `top`, `bottom`, `left` and `right` are the complete state. Walk
+  rectangle, so `top`, `bottom`, `left`, and `right` are the complete state. Walk
   one side, then move that boundary inward by one
   - Guard the bottom and left passes with `if top <= bottom` and
     `if left <= right`, since two boundaries have already moved by then and the

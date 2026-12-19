@@ -17,7 +17,7 @@ Input: s = "aaaba"
 Output: 8
 ```
 
-`"aaa"` contributes `"a"` three times, `"aa"` twice and `"aaa"` once (6 total); `"b"` and
+`"aaa"` contributes `"a"` three times, `"aa"` twice, and `"aaa"` once (6 total); `"b"` and
 the final `"a"` add one each.
 
 **Example 2:**

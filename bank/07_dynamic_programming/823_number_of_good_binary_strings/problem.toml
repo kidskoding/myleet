@@ -24,7 +24,7 @@ Input: min_length = 2, max_length = 3, one_group = 1, zero_group = 2
 Output: 5
 ```
 
-The good strings are "00", "11", "001", "100" and "111".
+The good strings are "00", "11", "001", "100", and "111".
 
 **Example 2:**
 

@@ -22,7 +22,7 @@ Input: present = [5,4,6,2,3], future = [8,5,4,3,5], budget = 10
 Output: 6
 ```
 
-Buy stocks 0, 3 and 4 for 5 + 2 + 3 = 10. They gain 3 + 1 + 2 = 6.
+Buy stocks 0, 3, and 4 for 5 + 2 + 3 = 10. They gain 3 + 1 + 2 = 6.
 
 **Example 2:**
 

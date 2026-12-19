@@ -7,7 +7,7 @@ key_idea = "An inorder traversal yields sorted values, and the k closest form a 
 hints = ["What order does an inorder traversal of a BST produce?", "In a sorted list, the k values closest to a target are next to each other."]
 prompt = """
 Implement `closest_k_values(root, target, k)`. Given the root of a binary search tree, a
-floating-point `target` and an integer `k`, return the `k` node values closest to
+floating-point `target`, and an integer `k`, return the `k` node values closest to
 `target`, in any order. The answer is guaranteed to be unique.
 
 **Example 1:**

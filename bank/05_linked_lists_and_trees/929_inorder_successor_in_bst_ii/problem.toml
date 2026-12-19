@@ -7,7 +7,7 @@ key_idea = "If the node has a right subtree, the successor is that subtree's lef
 hints = ["Split into two cases: does the node have a right child or not?", "Without a right child, the successor is an ancestor. Which one, in terms of the direction you came up from?"]
 prompt = """
 Implement `inorder_successor(node)`. You get a node of a binary search tree, but not the
-root. Every `Node` has `val`, `left`, `right` and `parent`; the root's `parent` is `None`.
+root. Every `Node` has `val`, `left`, `right`, and `parent`; the root's `parent` is `None`.
 
 Return the node that comes right after `node` in an in-order traversal, which in a BST is
 the node with the smallest value greater than `node.val`. Return `None` when `node` holds
