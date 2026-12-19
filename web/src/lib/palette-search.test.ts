@@ -11,6 +11,13 @@ const items: PaletteItem[] = [
   { key: "n:var", kind: "note", title: "Variable-size sliding window", hint: "Note, Sliding window" },
   { key: "c:google", kind: "company", title: "Google", hint: "Big Tech" },
   { key: "cmd:theme-mocha", kind: "command", title: "Theme: Mocha", hint: "appearance", keywords: "theme flavor catppuccin" },
+  p("Design Add and Search Words Data Structure", "Tries, Wildcard search"),
+  p("Find Minimum in Rotated Sorted Array", "Binary search, Rotated arrays"),
+  p("Daily Temperatures", "Stacks, Monotonic stack"),
+  p("Single Number", "Bit manipulation, XOR"),
+  { key: "cmd:today", kind: "command", title: "Go to Today" },
+  { key: "cmd:settings", kind: "command", title: "Settings" },
+  { key: "cmd:signin", kind: "command", title: "Sign in", hint: "keep your progress on every device" },
 ];
 
 const titles = (q: string, only?: PaletteItem["kind"]) => search(items, q, only).flatMap((g) => g.hits.map((h) => h.item.title));
@@ -40,8 +47,17 @@ describe("palette search", () => {
     ]);
   });
 
-  it("groups by kind in a fixed order and filters by kind", () => {
+  it("puts an exact or prefix command match ahead of weak problem matches", () => {
+    expect(titles("Settings")[0]).toBe("Settings");
+    expect(titles("Sign in")[0]).toBe("Sign in");
+    expect(titles("sign")[0]).toBe("Sign in");
+    expect(titles("Today")[0]).toBe("Go to Today");
+    expect(titles("two sum")[0]).toBe("Two Sum");
+  });
+
+  it("groups by kind, best group first, and filters by kind", () => {
     expect(search(items, "window").map((g) => g.kind)).toEqual(["problem", "note"]);
+    expect(search(items, "").map((g) => g.kind)).toEqual(["problem", "note", "company", "command"]);
     expect(titles("window", "note")).toEqual(["Variable-size sliding window"]);
     expect(titles("mocha")).toEqual(["Theme: Mocha"]);
     expect(titles("catppuccin")).toEqual(["Theme: Mocha"]);

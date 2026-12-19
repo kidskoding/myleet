@@ -100,7 +100,7 @@ const chrome = shell === "app" || shell === "public" || shell === "focused";
       <slot />
     </main>
     <slot name="footer" />
-    {shell === "app" && <TabBar nav={nav} />}
+    {(shell === "app" || shell === "public") && <TabBar nav={nav} />}
     <div id="toasts" class="toast-region" role="status" aria-live="polite"></div>
     <script>
       import "../scripts/shell";
