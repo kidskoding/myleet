@@ -26,9 +26,10 @@ import { ROUTES } from "../lib/routes";
   <p>To show you a problem, the app asks our server for its statement. Those requests carry nothing that identifies you.</p>
 
   <h2 id="account">With an account</h2>
-  <p>When you sign in with GitHub, Google, or an email link, our server (a Cloudflare Worker with its database) stores:</p>
+  <p>When you sign in with GitHub, Google, an email link, or a password, our server (a Cloudflare Worker with its database) stores:</p>
   <ul>
     <li><strong>Profile:</strong> your email address, the id your sign-in provider gives your account, your username, and optionally a display name and avatar.</li>
+    <li><strong>Password:</strong> only if you set one, and only as a one-way hash (PBKDF2 with a random salt). We never store the password itself, and the hash can't be turned back into it.</li>
     <li><strong>Settings:</strong> theme, editor and practice preferences, interview date, target companies, reminder choices, and whether your public profile is on.</li>
     <li><strong>Practice history:</strong> the events of your attempts (opened, test runs, hints, passes, give-ups, with times), the same file the command-line app writes. Your code is not uploaded.</li>
     <li><strong>Your plan:</strong> the day-by-day practice plan built from that history.</li>

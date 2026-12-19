@@ -62,6 +62,8 @@ export interface User {
 export interface Me {
   user: User;
   providers: Provider[];
+  /** A password is set; absent from older Workers. */
+  password?: boolean;
   settings: ServerSettings;
 }
 
@@ -85,6 +87,8 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    /** Machine-readable reason some endpoints add, such as `wrong_password`. */
+    readonly code?: string,
   ) {
     super(message);
   }
@@ -99,8 +103,8 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(path, { credentials: "include", ...init, headers });
   const json = res.headers.get("content-type")?.includes("application/json");
   if (!res.ok) {
-    const body = json ? ((await res.json().catch(() => ({}))) as { error?: string }) : {};
-    throw new ApiError(res.status, body.error ?? res.statusText);
+    const body = json ? ((await res.json().catch(() => ({}))) as { error?: string; code?: string }) : {};
+    throw new ApiError(res.status, body.error ?? res.statusText, body.code);
   }
   if (res.status === 204) return undefined as T;
   if (!json) throw new ApiError(404, "no account API here");
@@ -179,6 +183,18 @@ export async function signOut(): Promise<void> {
 
 export const sendMagicLink = (email: string): Promise<{ sent: boolean }> =>
   api("/api/auth/email", { method: "POST", body: JSON.stringify({ email }) });
+
+/** Emails a confirmation link; the account and its password are made when it's opened. */
+export const signUpWithPassword = (email: string, password: string): Promise<{ sent: boolean }> =>
+  api("/api/auth/signup", { method: "POST", body: JSON.stringify({ email, password }) });
+
+/** Sets the session cookie; the caller then loads `/?signed_in` like the other sign-ins. */
+export const signInWithPassword = (email: string, password: string): Promise<{ signed_in: boolean }> =>
+  api("/api/auth/password", { method: "POST", body: JSON.stringify({ email, password }) });
+
+/** Adds or changes the password. A 403 carries `code`: `current_password`, `wrong_password` or `reauth`. */
+export const setPassword = (password: string, currentPassword?: string): Promise<void> =>
+  api("/api/me/password", { method: "POST", body: JSON.stringify({ password, current_password: currentPassword }) });
 
 /** Leaves for the provider; the Worker sends the browser back to `/`, and we return here. */
 export function startOAuth(provider: "github" | "google", returnTo = location.pathname + location.search): void {

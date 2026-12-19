@@ -3,8 +3,8 @@
 The myleet backend: one Cloudflare Worker written in Rust ([workers-rs]). It serves
 the Astro site's static files from `../web/dist`, and handles `/api/*`:
 
-- accounts: sign in with GitHub, Google or an emailed magic link (no passwords),
-  linked into one account by verified email
+- accounts: sign in with GitHub, Google, an emailed magic link or an optional
+  password, linked into one account by verified email
 - sessions you can list and revoke, settings, account export and deletion
 - LeetCode problem statements, fetched once and cached in KV
 - progress sync: one versioned D1 row per user holding `events.jsonl` and the Notes
@@ -25,7 +25,8 @@ with native unit tests.
 | `src/api.rs`       | Routing, D1, KV and outbound fetches (wasm32 only)                  |
 | `src/account.rs`   | Email and username rules, settings, account linking, public summary |
 | `src/oauth.rs`     | GitHub and Google OAuth URLs, token exchange, profile parsing       |
-| `src/magic.rs`     | Magic-link email and rate-limit counters                            |
+| `src/magic.rs`     | Magic-link and sign-up email, rate-limit counters                   |
+| `src/password.rs`  | Password hash format, length rules, attempt limits                  |
 | `src/session.rs`   | Session tokens, cookies, CSRF origin check                          |
 | `src/statement.rs` | LeetCode GraphQL reply to markdown, premium detection               |
 | `src/sync.rs`      | Progress upload validation and version conflicts                    |
@@ -250,7 +251,9 @@ and premium, 7 days for `none`), so LeetCode sees at most one request per proble
 | `GET /api/auth/relay?token=&state=` | Preview only: finishes a GitHub or Google sign-in (see below)     |
 | `GET /api/auth/relay/<token>`       | Production only: hands a Preview the relayed profile, once        |
 | `POST /api/auth/email`              | Body `{"email": "..."}`. Sends a magic link: `202 {"sent": true}` |
+| `POST /api/auth/signup`             | Body `{"email", "password"}`. Sends a confirmation link: `202`    |
 | `GET /api/auth/email/verify?token=` | The link in the email. Single use, expires in 15 minutes          |
+| `POST /api/auth/password`           | Body `{"email", "password"}`. Signs in: `200` and the cookie      |
 | `POST /api/auth/logout`             | Revokes this session and clears the cookie: `204`                 |
 
 A successful sign-in redirects to `SITE_ORIGIN/` with the session cookie (30 days). A
@@ -276,6 +279,30 @@ accounts with no verified email cannot sign in.
 
 `POST /api/auth/email` answers the same whether or not an account exists. It is
 limited to 5 emails per address and 20 per IP per hour (`429` beyond that).
+
+Passwords are optional; GitHub, Google and emailed links never need one. Every row in
+`users` keeps a verified email, so email sign-up waits for the link:
+
+- `POST /api/auth/signup` checks the password (10 to 128 characters, no other rules),
+  hashes it, and keeps the hash in KV for the link's 15 minutes, keyed by the SHA-256 of
+  the link token. It shares `POST /api/auth/email`'s limits and answers the same `202`
+  whether or not the address has an account.
+- Opening the link creates the account with that password. If the address already has
+  an account, the link only signs in: an existing password is never replaced, and an
+  account without one stays without until it is set in Settings.
+- `POST /api/auth/password` answers `401 {"error": "wrong email or password"}` for an
+  unknown email, an account with no password and a wrong password alike, and hashes in
+  every case so the timing doesn't tell them apart. It allows 10 tries per address and
+  30 per IP every 15 minutes (`429` beyond that). Success sets the session cookie and
+  returns `{"signed_in": true}`; the page then loads `/?signed_in` like the other
+  sign-ins.
+- Hashes are PBKDF2-HMAC-SHA256 through WebCrypto (`crypto.subtle`), 100,000
+  iterations (the most Workers allows) with a random 16-byte salt, stored in
+  `users.password_hash` as `pbkdf2-sha256$<iterations>$<salt>$<hash>` (base64), so the
+  count can rise later. One hash costs real CPU, so measure sign-in on a Preview before
+  relying on the Free plan's 10 ms limit.
+- There is no reset flow. A learner who forgets the password signs in by link and sets
+  a new one in Settings.
 
 ### Account
 
@@ -350,6 +377,14 @@ body as `GET /api/me`. Validation:
   `editor_format_on_save`, `editor_run_on_save`; onboarding: `goal` (`internship`,
   `coop`, `newgrad` or `null`), `plan_started_at` (`YYYY-MM-DD` or `null`), `onboarded`.
 - The body is at most 64 KB. Unknown fields are `400`.
+
+`POST /api/me/password` with `{"password": "...", "current_password": "..."}` adds or
+changes the password: `204`. Within 10 minutes of this session's sign-in it needs no
+current password. After that, changing one needs `current_password`, and adding one to
+an account without a password needs a fresh sign-in. A refusal is `403` with a `code`:
+`current_password` (send it), `wrong_password` or `reauth` (sign in again). It counts
+against the same per-address and per-IP limits as password sign-in. `GET /api/me`
+reports `"password": true` when one is set; the hash itself never leaves the database.
 
 `GET /api/me/export` downloads `myleet-export.json` with the profile, sign-in methods,
 settings (all of the above), sessions, progress (with `notes_json`), the stored plan and the calendar feed's creation time

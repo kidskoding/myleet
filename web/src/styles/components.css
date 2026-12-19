@@ -452,6 +452,10 @@ form.auth-stack { margin-top: 0; }
 .auth-later { margin-top: var(--space-4); display: flex; justify-content: center; }
 .auth-swap { margin-top: var(--space-4); display: flex; justify-content: center; }
 .auth-row { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+.auth-alt { justify-self: center; margin-top: calc(-1 * var(--space-1)); }
+.pw-wrap { position: relative; }
+.pw-wrap .input { padding-right: 52px; }
+.pw-eye { position: absolute; top: 0; bottom: 0; right: 6px; margin: auto 0; }
 .big-icon { width: 44px; height: 44px; border-radius: var(--radius-md); display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: var(--space-5); }
 .big-icon.bad { background: var(--fail-soft); color: var(--fail); }
 .big-icon.ok { background: var(--pass-soft); color: var(--pass); }

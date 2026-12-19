@@ -1,5 +1,5 @@
-//! Email magic-link sign-in: no passwords, so no slow hashing under the 10 ms CPU
-//! limit. Links are single use, expire quickly and are rate limited.
+//! Email links: magic-link sign-in and sign-up confirmation. Links are single use,
+//! expire quickly and are rate limited. Passwords are optional (password.rs).
 
 use crate::session::sha256_hex;
 
@@ -67,23 +67,44 @@ pub fn link(site: &str, token: &str) -> String {
     format!("{site}{VERIFY_PATH}?token={token}")
 }
 
+/// What an emailed link does: sign in, or confirm a new account's email.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Mail {
+    SignIn,
+    SignUp,
+}
+
 /// The Resend `POST /emails` body.
-pub fn resend_body(from: &str, to: &str, link: &str) -> String {
+pub fn resend_body(from: &str, to: &str, link: &str, mail: Mail) -> String {
     let minutes = LINK_TTL_SECS / 60;
+    let (subject, intro, button, ignore) = match mail {
+        Mail::SignIn => (
+            "Your myleet sign-in link",
+            "Sign in to myleet:",
+            "Sign in",
+            "If you did not ask for it, ignore this email.",
+        ),
+        Mail::SignUp => (
+            "Confirm your email for myleet",
+            "Confirm your email to finish creating your myleet account:",
+            "Confirm and sign in",
+            "If this address already has an account, the link signs you in and keeps its \
+             current password. If you did not ask for it, ignore this email and no account \
+             is made.",
+        ),
+    };
     let text = format!(
-        "Sign in to myleet:\n\n{link}\n\nThe link works once and expires in {minutes} minutes. \
-         If you did not ask for it, ignore this email."
+        "{intro}\n\n{link}\n\nThe link works once and expires in {minutes} minutes. {ignore}"
     );
     let href = html_escape(link);
     let html = format!(
-        "<p>Sign in to myleet:</p><p><a href=\"{href}\">Sign in</a></p>\
-         <p>The link works once and expires in {minutes} minutes. \
-         If you did not ask for it, ignore this email.</p>"
+        "<p>{intro}</p><p><a href=\"{href}\">{button}</a></p>\
+         <p>The link works once and expires in {minutes} minutes. {ignore}</p>"
     );
     serde_json::json!({
         "from": from,
         "to": [to],
-        "subject": "Your myleet sign-in link",
+        "subject": subject,
         "text": text,
         "html": html,
     })
@@ -97,13 +118,19 @@ fn html_escape(s: &str) -> String {
         .replace('"', "&quot;")
 }
 
-/// KV key for one subject's counter in the current window. Subjects are hashed so
+/// KV key for one subject's counter in the current hour. Subjects are hashed so
 /// KV never holds raw emails or IPs.
 pub fn rate_key(scope: &str, subject: &str, now_secs: u64) -> String {
+    rate_key_in(scope, subject, now_secs, RATE_WINDOW_SECS)
+}
+
+/// `rate_key` for a window shorter than an hour. Counters live for `RATE_WINDOW_SECS`
+/// either way, which only keeps a finished window's key around a little longer.
+pub fn rate_key_in(scope: &str, subject: &str, now_secs: u64, window_secs: u64) -> String {
     format!(
         "rl:{scope}:{}:{}",
         sha256_hex(subject.as_bytes()),
-        now_secs / RATE_WINDOW_SECS
+        now_secs / window_secs
     )
 }
 
@@ -125,15 +152,22 @@ mod tests {
             link,
             format!("https://myleet.example/api/auth/email/verify?token={token}")
         );
-        let body: serde_json::Value = serde_json::from_str(&resend_body(
-            "myleet <login@myleet.example>",
-            "a@b.co",
-            &link,
-        ))
-        .unwrap();
-        assert_eq!(body["to"][0], "a@b.co");
-        assert!(body["text"].as_str().unwrap().contains(&link));
-        assert!(body["html"].as_str().unwrap().contains(&link));
+        for mail in [Mail::SignIn, Mail::SignUp] {
+            let body: serde_json::Value = serde_json::from_str(&resend_body(
+                "myleet <login@myleet.example>",
+                "a@b.co",
+                &link,
+                mail,
+            ))
+            .unwrap();
+            assert_eq!(body["to"][0], "a@b.co");
+            assert!(body["text"].as_str().unwrap().contains(&link));
+            assert!(body["html"].as_str().unwrap().contains(&link));
+        }
+        let signup = resend_body("f", "a@b.co", &link, Mail::SignUp);
+        assert!(
+            signup.contains("Confirm your email") && signup.contains("keeps its current password")
+        );
         assert_eq!(html_escape("a&b<\"c\">"), "a&amp;b&lt;&quot;c&quot;&gt;");
     }
 
@@ -145,6 +179,24 @@ mod tests {
         assert_eq!(k, rate_key("email", "a@b.co", 7200 + 3599));
         assert_ne!(k, rate_key("email", "a@b.co", 7200 + 3600));
         assert_ne!(k, rate_key("ip", "a@b.co", 7200));
+    }
+
+    #[test]
+    fn password_rate_keys_use_fifteen_minute_windows() {
+        use crate::password::WINDOW_SECS;
+        let k = rate_key_in("pw-email", "a@b.co", 1800, WINDOW_SECS);
+        assert!(k.starts_with("rl:pw-email:") && k.ends_with(":2"), "{k}");
+        assert!(!k.contains("a@b.co"));
+        assert_eq!(
+            k,
+            rate_key_in("pw-email", "a@b.co", 1800 + 899, WINDOW_SECS)
+        );
+        assert_ne!(
+            k,
+            rate_key_in("pw-email", "a@b.co", 1800 + 900, WINDOW_SECS)
+        );
+        assert_ne!(k, rate_key_in("pw-ip", "a@b.co", 1800, WINDOW_SECS));
+        assert_ne!(k, rate_key("email", "a@b.co", 1800));
     }
 
     #[test]

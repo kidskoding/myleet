@@ -1,6 +1,19 @@
 // Sign in / sign up (one dialog, also inline on /signin), "Keep your progress" merge,
 // and sign out. Loaded on demand.
-import { fetchProviders, rememberReturn, sendMagicLink, signInMethods, signOut, startOAuth, ApiError, type Me, type Providers } from "../lib/account";
+import {
+  fetchProviders,
+  rememberReturn,
+  sendMagicLink,
+  signInMethods,
+  signInWithPassword,
+  signOut,
+  signUpWithPassword,
+  startOAuth,
+  ApiError,
+  type Me,
+  type Providers,
+} from "../lib/account";
+import { passwordProblem } from "../lib/password";
 import { safeNext } from "../lib/gate";
 import { mergeEvents, readEvents, type RemoteProgress, type SyncTransport } from "../lib/progress";
 import { ROUTES } from "../lib/routes";
@@ -16,8 +29,9 @@ import { closeDialog, confirmDialog, openDialog, toast } from "../lib/ui/overlay
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type View =
-  | { kind: "form"; error?: string; email?: string; waiting?: "github" | "google" }
-  | { kind: "sent"; email: string }
+  | { kind: "form"; error?: string; email?: string; waiting?: "github" | "google"; usePassword?: boolean }
+  /** `password` is a sign-up's, kept in memory only so "Resend" can ask again. */
+  | { kind: "sent"; email: string; password?: string }
   | { kind: "link-expired"; email?: string };
 
 type Mode = "signup" | "signin";
@@ -77,13 +91,27 @@ function formView(h: Host, v: Extract<View, { kind: "form" }>): SafeHtml {
     html`<button class="btn btn-secondary provider" type="button" data-provider="${p}" ${busy ? "disabled" : ""} ${v.waiting === p ? html`aria-busy="true"` : ""}>${icon(p)}${
       v.waiting === p ? `Waiting for ${providerName[p]}` : `Continue with ${providerName[p]}`
     }${v.waiting === p ? html`<span class="spinner" aria-hidden="true"></span>` : ""}</button>`;
+  const signup = h.mode === "signup";
+  const withPassword = signup || !!v.usePassword;
+  const submit = signup ? "Create account" : v.usePassword ? "Sign in" : "Email me a sign-in link";
+  const pwField = html`<div class="field">
+          <label for="si-pw">Password</label>
+          <div class="pw-wrap">
+            <input class="input" id="si-pw" name="password" type="password" autocomplete="${signup ? "new-password" : "current-password"}" ${busy ? "disabled" : ""} aria-describedby="si-pw-help si-pw-err" />
+            <button class="icon-btn pw-eye" type="button" data-eye aria-label="Show password" aria-pressed="false" ${busy ? "disabled" : ""}>${icon("eye")}</button>
+          </div>
+          <p class="help" id="si-pw-help">${signup ? "At least 10 characters. A long phrase is easy to remember and hard to guess" : "Forgot it? Use a sign-in link, then set a new password in Settings"}</p>
+          <p class="err" id="si-pw-err" hidden></p>
+        </div>`;
   const email = html`<form class="auth-stack" novalidate data-email-form>
         <div class="field">
           <label for="si-email">Email</label>
-          <input class="input" id="si-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" value="${v.email ?? ""}" ${busy ? "disabled" : ""} aria-describedby="si-email-err" />
+          <input class="input" id="si-email" name="email" type="email" autocomplete="${withPassword ? "username" : "email"}" inputmode="email" placeholder="you@example.com" value="${v.email ?? ""}" ${busy ? "disabled" : ""} aria-describedby="si-email-err" />
           <p class="err" id="si-email-err" hidden></p>
         </div>
-        <button class="btn btn-primary btn-lg" type="submit" ${busy ? "disabled" : ""}>Email me a sign-in link</button>
+        ${withPassword ? pwField : ""}
+        <button class="btn btn-primary btn-lg" type="submit" ${busy ? "disabled" : ""}>${submit}</button>
+        ${signup ? "" : html`<button class="btn btn-ghost btn-sm auth-alt" type="button" data-use-password ${busy ? "disabled" : ""}>${v.usePassword ? "Email me a sign-in link instead" : "Use my password instead"}</button>`}
       </form>`;
   const none = !m.oauth.length && !m.email && !h.providers.demo;
   return html`${h.inline ? "" : html`<button class="icon-btn auth-close" type="button" data-close aria-label="Close">${icon("x")}</button>`}
@@ -96,19 +124,24 @@ function formView(h: Host, v: Extract<View, { kind: "form" }>): SafeHtml {
       ${
         // Local dev leads with the seeded demo learner; configured providers sit below it.
         h.providers.demo
-          ? html`<a class="btn btn-primary btn-lg" href="/api/auth/demo">Sign in as Demo Learner</a>${m.oauth.length ? html`<div class="auth-or">or</div>${m.oauth.map(provider)}` : ""}`
+          ? html`<a class="btn btn-primary btn-lg" href="/api/auth/demo">Sign in as Demo Learner</a>${m.oauth.length || m.email ? html`<div class="auth-or">or</div>` : ""}${m.oauth.map(provider)}${m.email && m.oauth.length ? html`<div class="auth-or">or</div>` : ""}${m.email ? email : ""}`
           : html`${m.oauth.map(provider)}${m.email && m.oauth.length ? html`<div class="auth-or">or</div>` : ""}${m.email ? email : ""}`
       }
     </div>
     <p class="auth-swap"><button class="btn btn-ghost btn-sm" type="button" data-swap>${c.swap}</button></p>
-    <p class="auth-fine">${m.oauth.length ? "New or returning, you use the same buttons. " : ""}We keep only your email and your practice history, and there's no password to remember. <a class="link" href="${ROUTES.privacy}">Privacy</a></p>`;
+    <p class="auth-fine">${m.oauth.length ? "New or returning, you use the same buttons. " : ""}We keep only your email and your practice history${m.email ? ", and if you set a password, only a one-way hash of it" : ""}. <a class="link" href="${ROUTES.privacy}">Privacy</a></p>`;
 }
 
 function sentView(h: Host, v: Extract<View, { kind: "sent" }>): SafeHtml {
   return html`${h.inline ? "" : html`<button class="icon-btn auth-close" type="button" data-close aria-label="Close">${icon("x")}</button>`}
     <div class="big-icon">${icon("mail-check")}</div>
-    <h2 id="si-h" tabindex="-1">Check your email</h2>
-    <p class="auth-sub">We sent a sign-in link to <strong>${v.email}</strong>. It works once and expires in 15 minutes. You can close this tab, since the link signs you in wherever you open it</p>
+    ${
+      v.password
+        ? html`<h2 id="si-h" tabindex="-1">Confirm your email</h2>
+    <p class="auth-sub">We sent a link to <strong>${v.email}</strong>. Open it within 15 minutes to finish creating your account, and it signs you in too. If this email already has an account, the link just signs you in and keeps the password you had</p>`
+        : html`<h2 id="si-h" tabindex="-1">Check your email</h2>
+    <p class="auth-sub">We sent a sign-in link to <strong>${v.email}</strong>. It works once and expires in 15 minutes. You can close this tab, since the link signs you in wherever you open it</p>`
+    }
     <div class="auth-row"><button class="btn btn-secondary" type="button" data-resend disabled>Resend in 1:00</button><button class="btn btn-ghost" type="button" data-other-email>Use a different email</button></div>
     <p class="auth-fine">Nothing after a minute? Check your spam or promotions folder, then resend</p>`;
 }
@@ -162,17 +195,98 @@ function mount(h: Host, view: View): void {
     };
     input?.addEventListener("blur", () => input.value.trim() && check());
     if (h.inline && !v.error) input?.focus();
+    const pw = h.el.querySelector<HTMLInputElement>("#si-pw");
+    const pwErr = h.el.querySelector<HTMLElement>("#si-pw-err");
+    const pwInvalid = (msg: string | null) => {
+      if (!pw || !pwErr) return;
+      pw.setAttribute("aria-invalid", msg ? "true" : "false");
+      pwErr.hidden = !msg;
+      pwErr.textContent = msg ?? "";
+      const help = h.el.querySelector<HTMLElement>("#si-pw-help");
+      // The error restates the length rule, so the help steps aside while it shows.
+      if (help && signup) help.hidden = !!msg;
+    };
+    const signup = h.mode === "signup";
+    const checkPw = () => {
+      const problem = signup ? passwordProblem(pw?.value ?? "") : pw?.value ? null : "Enter your password";
+      pwInvalid(problem);
+      return !problem;
+    };
+    pw?.addEventListener("blur", () => pw.value && checkPw());
+    const eye = h.el.querySelector<HTMLButtonElement>("[data-eye]");
+    eye?.addEventListener("click", () => {
+      if (!pw) return;
+      const show = pw.type === "password";
+      pw.type = show ? "text" : "password";
+      eye.setAttribute("aria-pressed", String(show));
+      eye.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      render(eye, icon(show ? "eye-off" : "eye"));
+    });
+    h.el.querySelector("[data-use-password]")?.addEventListener("click", () => {
+      mount(h, { kind: "form", email: input?.value.trim() ?? "", usePassword: !v.usePassword });
+      h.el.querySelector<HTMLInputElement>(v.usePassword ? "#si-email" : input?.value.trim() ? "#si-pw" : "#si-email")?.focus();
+    });
+    // Re-render with an error but keep what was typed, so a slip costs nothing.
+    const again = (email: string, error: string, keepPassword: boolean, focus = "#si-email") => {
+      const typed = pw?.value ?? "";
+      mount(h, { kind: "form", email, error, usePassword: !!v.usePassword });
+      const next = h.el.querySelector<HTMLInputElement>("#si-pw");
+      if (next && keepPassword) next.value = typed;
+      h.el.querySelector<HTMLInputElement>(focus)?.focus();
+    };
     form?.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!input || !check()) return input?.focus();
+      if (pw && !checkPw()) return pw.focus();
       const email = input.value.trim();
       const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
       if (btn) {
         btn.setAttribute("aria-busy", "true");
-        btn.textContent = "Sending link";
+        btn.textContent = signup ? "Creating account" : pw ? "Signing in" : "Sending link";
+      }
+      rememberReturn(h.inline ? safeNext(h.next) : location.pathname + location.search);
+      if (signup && pw) {
+        const password = pw.value;
+        try {
+          await signUpWithPassword(email, password);
+          mount(h, { kind: "sent", email, password });
+        } catch (e2) {
+          again(
+            email,
+            e2 instanceof ApiError && e2.status === 429
+              ? "We've sent this address a lot of emails in the last hour. Try GitHub or Google, or wait a little and try again"
+              : e2 instanceof ApiError && e2.status === 404
+                ? "Sign-up isn't available on this copy of myleet"
+                : e2 instanceof ApiError && e2.status === 400
+                  ? "Check your email and password, then try again"
+                  : "We couldn't send the email. Check your connection and try again",
+            true,
+          );
+        }
+        return;
+      }
+      if (pw) {
+        try {
+          await signInWithPassword(email, pw.value);
+          location.assign("/?signed_in");
+        } catch (e2) {
+          const wrong = e2 instanceof ApiError && e2.status === 401;
+          again(
+            email,
+            wrong
+              ? "That email and password don't match. Try again, or get a sign-in link by email instead"
+              : e2 instanceof ApiError && e2.status === 429
+                ? "That's a lot of password tries for this email. Wait 15 minutes, or get a sign-in link by email instead"
+                : e2 instanceof ApiError && e2.status === 404
+                  ? "Sign-in isn't available on this copy of myleet"
+                  : "We couldn't reach myleet. Check your connection and try again",
+            !wrong,
+            "#si-pw",
+          );
+        }
+        return;
       }
       try {
-        rememberReturn(h.inline ? safeNext(h.next) : location.pathname + location.search);
         await sendMagicLink(email);
         mount(h, { kind: "sent", email });
       } catch (e2) {
@@ -200,7 +314,7 @@ function mount(h: Host, view: View): void {
     resend?.addEventListener("click", async () => {
       resend.setAttribute("aria-busy", "true");
       try {
-        await sendMagicLink(v.email);
+        await (v.password ? signUpWithPassword(v.email, v.password) : sendMagicLink(v.email));
         toast(`Sent another link to ${v.email}`);
         mount(h, v);
       } catch {
