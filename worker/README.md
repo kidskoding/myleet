@@ -316,11 +316,13 @@ Passwords are optional; GitHub, Google and email codes never need one. Every row
   30 per IP every 15 minutes (`429` beyond that). Success sets the session cookie and
   returns `{"signed_in": true}`; the page then loads `/?signed_in` like the other
   sign-ins.
-- Hashes are PBKDF2-HMAC-SHA256 through WebCrypto (`crypto.subtle`), 100,000
-  iterations (the most Workers allows) with a random 16-byte salt, stored in
-  `users.password_hash` as `pbkdf2-sha256$<iterations>$<salt>$<hash>` (base64), so the
-  count can rise later. One hash costs real CPU, so measure sign-in on a Preview before
-  relying on the Free plan's 10 ms limit.
+- Hashes are PBKDF2-HMAC-SHA256 through WebCrypto (`crypto.subtle`), 15,000
+  iterations with a random 16-byte salt, stored in `users.password_hash` as
+  `pbkdf2-sha256$<iterations>$<salt>$<hash>` (base64). The count is sized for the
+  Workers Free plan's 10 ms of CPU per request: 100,000 iterations measured 42 ms on a
+  Preview. That is far below OWASP's 600,000, so the per-email and per-IP limits carry
+  the defense against guessing. On the Paid plan, raise `password::ITERATIONS`; each hash
+  keeps its own count, so older hashes still verify.
 - There is no reset flow. A learner who forgets the password signs in with an email code
   and sets a new one in Settings.
 

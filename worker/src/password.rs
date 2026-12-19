@@ -6,8 +6,9 @@ use crate::session::ct_eq;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD_NO_PAD as B64;
 
-/// The most Workers' WebCrypto allows for PBKDF2. Stored per hash, so it can rise later.
-pub const ITERATIONS: u32 = 100_000;
+/// Sized to fit the Workers Free plan's 10 ms CPU per request. Stored per hash, so it can rise later.
+// shortcut: well under OWASP's 600,000, raise it (old hashes still verify) on the Workers Paid plan.
+pub const ITERATIONS: u32 = 15_000;
 pub const SALT_BYTES: usize = 16;
 pub const HASH_BYTES: usize = 32;
 pub const MIN_CHARS: usize = 10;
@@ -108,7 +109,7 @@ mod tests {
         let salt = [7u8; SALT_BYTES];
         let hash = derive("correct horse battery", &salt, ITERATIONS);
         let s = encode(ITERATIONS, &salt, &hash);
-        assert!(s.starts_with("pbkdf2-sha256$100000$"), "{s}");
+        assert!(s.starts_with("pbkdf2-sha256$15000$"), "{s}");
         assert_eq!(s.split('$').count(), 4);
         assert_eq!(
             parse(&s),
