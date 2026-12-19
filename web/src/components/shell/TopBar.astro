@@ -27,6 +27,7 @@ const links: { key: NavKey; href: string; label: string; icon: IconName }[] = [
     {links.map((l) => <a href={l.href} data-nav={l.key} aria-current={nav === l.key ? "page" : undefined}><Icon name={l.icon} />{l.label}</a>)}
   </nav>
   <div class="topbar-end">
+    <a class="btn btn-ghost btn-sm exit-home when-out" href={ROUTES.home}><Icon name="arrow-left" /><span data-exit-label>Back to home</span></a>
     <button class="search-trigger" type="button" data-open-palette aria-label="Search and commands" aria-keyshortcuts="Control+K Meta+K">
       <Icon name="search" /><span class="label">Search</span><kbd data-mod-k>Ctrl K</kbd>
     </button>

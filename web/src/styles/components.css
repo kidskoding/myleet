@@ -126,6 +126,9 @@
 body[data-shell="focused"] .nav, body[data-shell="focused"] .tabbar,
 body[data-shell="focused"] .search-trigger, body[data-shell="focused"] .streak,
 body[data-shell="focused"] .account { display: none; }
+/* Only focused pages, which hide the nav, need the way out said rather than left to the logo */
+body:not([data-shell="focused"]) .exit-home { display: none; }
+@media (pointer: coarse) { .btn.exit-home { --h: 44px; } }
 
 .icon { width: 18px; height: 18px; flex: none; }
 .icon-btn {

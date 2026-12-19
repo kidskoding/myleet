@@ -141,6 +141,8 @@ function mount(h: Host, view: View): void {
       b.addEventListener("click", () => {
         const p = b.dataset.provider as "github" | "google";
         mount(h, { kind: "form", waiting: p });
+        // Back from the provider restores this page from the back/forward cache, still waiting
+        window.addEventListener("pageshow", (e) => e.persisted && mount(h, { kind: "form" }), { once: true });
         startOAuth(p, h.inline ? safeNext(h.next) : undefined);
       });
     }
