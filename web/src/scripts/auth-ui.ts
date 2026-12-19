@@ -94,9 +94,9 @@ function formView(h: Host, v: Extract<View, { kind: "form" }>): SafeHtml {
     ${none ? html`<p class="auth-alert" role="status">${icon("circle-alert")}<span>Sign-in isn't set up on this copy of myleet yet</span></p>` : ""}
     <div class="auth-stack">
       ${
-        // Local dev and PR previews sign in only as the seeded demo learner or a brand-new learner.
+        // Local dev and Previews lead with the seeded demo learner; configured providers sit below it.
         h.providers.demo
-          ? html`<a class="btn btn-primary btn-lg" href="/api/auth/demo">Sign in as Demo Learner</a><a class="btn btn-secondary btn-lg" href="/api/auth/demo?as=new">Start as a new learner</a>`
+          ? html`<a class="btn btn-primary btn-lg" href="/api/auth/demo">Sign in as Demo Learner</a>${m.oauth.length ? html`<div class="auth-or">or</div>${m.oauth.map(provider)}` : ""}`
           : html`${m.oauth.map(provider)}${m.email && m.oauth.length ? html`<div class="auth-or">or</div>` : ""}${m.email ? email : ""}`
       }
     </div>
