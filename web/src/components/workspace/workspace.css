@@ -165,7 +165,7 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 .ed-pane > .ed-head { grid-row: 1; } .ed-pane > .draft-bar { grid-row: 2; } .ed-pane > .ed-body { grid-row: 3; }
 .tests-pane > .pane-head { grid-row: 1; } .tests-pane > .pane-body { grid-row: 2; } .result-slot { grid-row: 2; position: absolute; inset: 0; pointer-events: none; }
 /* With a sheet open the pane scrolls as one column (summary, sheet, then failing rows), so the sheet never covers a row */
-.tests-pane:has(> .result-slot > .result) { grid-template-rows: auto; grid-auto-rows: auto; align-content: start; overflow-y: auto; overscroll-behavior: contain; }
+.tests-pane:has(> .result-slot > .result) { grid-template-rows: auto; grid-auto-rows: auto; align-content: start; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: 48px; }
 .tests-pane:has(> .result-slot > .result) > .pane-body, .tests-pane:has(> .result-slot > .result) #tp-tests:not([hidden]), .tests-pane:has(> .result-slot > .result) #tp-tests > div { display: contents; }
 .tests-pane:has(> .result-slot > .result) #tp-tests > div > * { margin-inline: var(--space-2); }
 .tests-pane:has(> .result-slot > .result) #tp-tests > div > :first-child { margin-top: var(--space-2); }
@@ -197,9 +197,9 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 .wsx.is-resizing-v { cursor: col-resize; } .wsx.is-resizing-h { cursor: row-resize; }
 .ws.is-settling { transition: grid-template-columns var(--dur-base) var(--ease-spring); }
 .right-col.is-settling { transition: grid-template-rows var(--dur-base) var(--ease-spring); }
-/* While the sheet is open the tests pane grows to fit it; the editor keeps the rest, never less than its first lines */
-.wsx[data-sheet]:not([data-hide-tests]) .right-col { grid-template-rows: minmax(0, 1fr) 8px fit-content(calc(100% - 112px)); transition: grid-template-rows var(--dur-base) var(--ease-out); }
-@media (prefers-reduced-motion: reduce) { .wsx[data-sheet] .right-col { transition: none; } }
+/* With the sheet open the tests pane grows to fit the whole sheet, never shrinking the learner's split or the editor below 12 lines */
+.wsx[data-sheet]:not([data-hide-tests]) .right-col { grid-template-rows: minmax(0, 1fr) 8px minmax(0, max(var(--tests), min(var(--sheet-fit, 0px), 100% - 328px))); transition: grid-template-rows var(--dur-base) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .wsx[data-sheet]:not([data-hide-tests]) .right-col { transition: none; } }
 
 .rail { display: none; align-items: center; gap: var(--space-2); color: var(--ink-2); font-size: var(--text-xs); font-weight: 600; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
 .rail:hover { color: var(--ink); border-color: var(--line-strong); }
@@ -541,6 +541,8 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
   @keyframes wsx-sink { to { opacity: 0; transform: translateY(10px); } }
 }
 @media (prefers-reduced-motion: reduce) { .result { animation: wsx-fade 120ms linear both; } }
+/* Once in, the sheet stays put: re-showing the tests pane (phone tabs) would otherwise replay the entrance from opacity 0 */
+.result.is-in:not(.is-leaving), .result.is-in :is(.txt > p, .side > *, .acts > *) { animation: none; }
 
 .ladder { display: inline-block; color: var(--ink); line-height: 0; }
 .ladder svg { overflow: visible; }

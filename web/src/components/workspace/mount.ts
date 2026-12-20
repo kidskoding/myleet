@@ -854,10 +854,14 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
 
   const resultSlot = $(root, "[data-result]");
   const tickPane = $(root, ".tests-pane");
+  let sheetFit: ResizeObserver | null = null;
   function closeResult(restoreFocus = false) {
     if (!resultOpen) return;
     resultOpen = false;
+    sheetFit?.disconnect();
+    sheetFit = null;
     root.toggleAttribute("data-sheet", false);
+    root.style.removeProperty("--sheet-fit");
     const el = resultSlot.firstElementChild as HTMLElement | null;
     tickPane.classList.remove("all-pass");
     if (!el) return;
@@ -1051,6 +1055,10 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     if (green) tickPane.classList.add("all-pass");
     const show = () => {
       resultSlot.replaceChildren(sheet);
+      // offsets, not the rect, so the sheet's rise animation doesn't skew it; the slot's bottom covers both columns, plus the pane's 2px border
+      sheetFit?.disconnect();
+      sheetFit = new ResizeObserver(() => root.style.setProperty("--sheet-fit", `${resultSlot.offsetTop + resultSlot.offsetHeight + 2}px`));
+      for (const el of [sheet, ...sheet.children]) sheetFit.observe(el);
       resultOpen = true;
       root.toggleAttribute("data-sheet", true);
       if (fell && green) renderLadder(lad, { rung: to, size: "lg", fell: from });
@@ -1059,6 +1067,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       else setTimeout(() => climb(lad, from, to, { size: "lg" }), reduce ? 0 : 560);
       lad.setAttribute("aria-label", `${title}. ${extras?.note ?? body}`);
       (retry ?? next).focus({ preventScroll: true });
+      void Promise.allSettled(sheet.getAnimations({ subtree: true }).map((a) => a.finished)).then(() => sheet.classList.add("is-in"));
     };
     show();
     announce(`${title}. ${extras?.note ?? body}`);
