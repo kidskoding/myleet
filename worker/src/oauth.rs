@@ -210,8 +210,6 @@ pub enum Failure {
     Email,
     /// The provider or D1 failed.
     Upstream,
-    /// A magic link that is unknown, used or expired.
-    Link,
 }
 
 impl Failure {
@@ -221,7 +219,6 @@ impl Failure {
             Failure::State => "state",
             Failure::Email => "email",
             Failure::Upstream => "upstream",
-            Failure::Link => "link",
         }
     }
 }

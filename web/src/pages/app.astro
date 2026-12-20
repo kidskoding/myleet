@@ -64,7 +64,7 @@ import Base from "../layouts/Base.astro";
   .today-layout.is-first-run { grid-template-columns: 1fr; }
   .today-layout.is-first-run aside { display: none; }
   .today .greet p { margin-top: var(--space-3); color: var(--ink-2); font-size: var(--text-lede); }
-  .today .greet .countdown-inline { display: none; }
+  .today .greet-more { display: none; }
 
   /* The one featured (L2) surface on Today */
   .today .nextup { margin-top: var(--space-8); padding: var(--space-8) var(--space-8) var(--space-6); display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-6) var(--space-8); }
@@ -125,10 +125,10 @@ import Base from "../layouts/Base.astro";
   .today .ready { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--line); }
   .today .ready-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
   .today .ready-head h3 { font-size: var(--text-md); font-weight: 680; letter-spacing: var(--track-head); color: var(--ink); }
-  .today .ready-pct { font-family: var(--font-label); font-size: var(--text-md); font-weight: 650; letter-spacing: var(--track-num); font-variant-numeric: tabular-nums; color: var(--ink); }
+  .today .ready-pct { font-family: var(--font-label); font-size: var(--text-md); font-weight: 650; letter-spacing: var(--track-num); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
   .today .ready-line { margin-top: var(--space-2); font-size: var(--text-sm); color: var(--ink-2); line-height: var(--leading-snug, 1.4); }
   .today .ready-bar { margin-top: var(--space-3); height: 8px; border-radius: var(--radius-pill); background: var(--surface-sunk); overflow: hidden; }
-  .today .ready-bar > span { display: block; height: 100%; min-width: 4px; border-radius: inherit; background: var(--pass-solid); transition: width var(--dur-base) var(--ease-spring); }
+  .today .ready-bar > span { display: block; height: 100%; min-width: 4px; border-radius: inherit; background: var(--accent); transition: width var(--dur-base) var(--ease-spring); }
   .today .section-head > .link { white-space: nowrap; }
   .today .goal-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
   .today .goal-ready { list-style: none; margin: var(--space-4) 0 0; padding: var(--space-4) 0 0; border-top: 1px solid var(--line); display: grid; gap: var(--space-4); }
@@ -147,6 +147,26 @@ import Base from "../layouts/Base.astro";
   .today .foryou-title:hover { text-decoration: underline; }
   .today .foryou p { font-size: var(--text-sm); color: var(--ink-2); }
 
+  /* Weak spots and the check-in offer, folded into one secondary item under the plan */
+  .today .extra > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; cursor: pointer; list-style: none; border-radius: var(--radius-sm); }
+  .today .extra > summary::-webkit-details-marker { display: none; }
+  .today .extra > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .today .extra > summary .icon { flex: none; width: 18px; height: 18px; color: var(--ink-3); transition: transform var(--dur-fast) var(--ease-out); }
+  .today .extra[open] > summary .icon { transform: rotate(180deg); }
+  .today .extra > summary:hover .extra-t { color: var(--ink); }
+  .today .extra-h { display: grid; gap: 2px; }
+  .today .extra-t { font-size: var(--text-sm); font-weight: 650; color: var(--ink-2); }
+  .today .extra-m { font-size: var(--text-xs); color: var(--ink-3); }
+  .today .extra .wsmini { margin-top: var(--space-1); }
+  .today .extra .checkin p { margin-top: 0; }
+  .today .extra .checkin .actions { margin-top: 0; }
+  .today .extra-all { display: inline-block; margin-top: var(--space-2); }
+  /* Week and time are reference, not tasks: smaller heads and a shorter strip */
+  .today aside .rail-minor h2 { font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
+  .today aside .rail-minor .week { margin-top: var(--space-3); gap: 4px; }
+  .today aside .rail-minor .day .n { height: 30px; font-size: var(--text-xs); }
+  .today aside .rail-minor .budget { margin-top: var(--space-2); }
+  @media (prefers-reduced-motion: reduce) { .today .extra > summary .icon { transition: none; } }
   .today .checkin ol { margin-top: var(--space-3); }
   .today .checkin .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
   .today .checkin p { margin-top: var(--space-2); color: var(--ink-2); font-size: var(--text-sm); }
@@ -185,7 +205,12 @@ import Base from "../layouts/Base.astro";
     .today .wsmini .t a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; }
     .today aside { grid-template-columns: 1fr; }
     .today aside > section:first-child, .today aside > .setup-side + section { grid-row: auto; }
-    .today .greet .countdown-inline { display: block; margin-top: var(--space-1); color: var(--ink); font-weight: 600; font-size: var(--text-sm); }
+    /* The intro folds to two lines so Start clears the tab bar; Read more opens the rest */
+    .today .greet:not(.is-open) .greet-copy > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    .today .greet:not(.is-open) .greet-copy > p + p { display: none; }
+    .today .greet .greet-copy > p { font-size: var(--text-base); }
+    .today .greet-more:not([hidden]) { display: inline-flex; align-items: center; min-height: 44px; margin-block: -6px -10px; padding: 0; border: 0; background: none; font: 600 var(--text-sm) var(--font-ui); color: var(--accent); cursor: pointer; }
+    .today .greet-more:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-xs); }
     .today .nextup { grid-template-columns: 1fr; padding: var(--space-5); gap: var(--space-5); }
     .today .nextup h2 { font-size: 2.125rem; }
     /* Start stays above the fold: the actions come before the ladder */

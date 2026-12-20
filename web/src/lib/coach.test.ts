@@ -124,7 +124,7 @@ describe("on this day, milestones and momentum", () => {
   });
   it("only shows momentum when true", () => {
     expect(momentum(3)).toBe("You've practiced 3 days in a row, so keep that rhythm going");
-    expect(momentum(12, ["2026-11-15"])).toBe("You're on a 12-day streak, and Sunday is your rest day");
+    expect(momentum(12, ["2026-11-15"])).toBe("You're on a 12-day streak, counting Sunday, November 15 as your rest day");
     expect(momentum(20, ["2026-11-15", "2026-11-06"])).toBe("You're on a 20-day streak, with a rest day each week");
     expect(momentum(1)).toBeNull();
   });
@@ -139,6 +139,8 @@ describe("empty Today", () => {
       "You worked through two problems today, all cleanly, in about 40 minutes! Nothing else is due until tomorrow, so the rest of the day is yours. Tomorrow we'll pick up opposite-end pointers, after two quick reviews",
     );
     expect(wrapUp({ clean: 0, total: 0, minutes: 0 })).toBe("You're all caught up. Nothing is due today, so the rest of the day is yours");
+    expect(wrapUp({ clean: 0, total: 0, minutes: 0 }, null, { techniques: ["Dynamic Programming"], minutes: 10 })).toBe("One note is left today, on dynamic programming, about 10 minutes of reading");
+    expect(wrapUp({ clean: 1, total: 1, minutes: 20 }, null, { techniques: ["Dynamic Programming"], minutes: 10 })).toContain("cleanly, in about 20 minutes! One note is left today, on dynamic programming");
   });
 });
 

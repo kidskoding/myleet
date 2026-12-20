@@ -223,9 +223,6 @@ export function startHref(s: PlanSession, day: string): string {
   return note ? noteHref(note) : ROUTES.today;
 }
 
-/** The pace line and the habit sentence after it, each ending in a period. */
-export const withHabit = (line: string, habit: string | null | undefined): string => (habit ? `${line.endsWith(".") ? line : `${line}.`} ${habit}` : line).replace(/\.$/, "");
-
 /** Problem id to its technique's title, for "moved forward on" lines. */
 export const topicOf =
   (c: Ctx) =>

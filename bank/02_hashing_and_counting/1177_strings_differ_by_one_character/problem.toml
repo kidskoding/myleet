@@ -14,7 +14,7 @@ index, different character), and `False` otherwise.
 
 ```
 Input: words = ["abcd","acbd","aacd"]
-Output: true
+Output: True
 ```
 
 `"abcd"` and `"aacd"` differ only at index 1.
@@ -23,14 +23,14 @@ Output: true
 
 ```
 Input: words = ["ab","cd","yz"]
-Output: false
+Output: False
 ```
 
 **Example 3:**
 
 ```
 Input: words = ["abcd","cccc","abyd","abab"]
-Output: true
+Output: True
 ```
 
 `"abcd"` and `"abyd"` differ only at index 2.

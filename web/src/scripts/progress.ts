@@ -19,6 +19,7 @@ import {
   monthGrid,
   monthLabels,
   moduleRows,
+  recentModules,
   nextMilestone,
   orderMilestones,
   skillLevel,
@@ -54,6 +55,7 @@ const WEEKS = 48;
 const MILESTONE_SEEN = "myleet:milestone-seen";
 const CORE_MODULES = 13;
 const DAY_LIST_MAX = 8;
+const MODULES_SHOWN = 5;
 const PRACTICE_MODES = new Set(["practice", "drill", "interview"]);
 const LONG_DAY_MINS = 180;
 
@@ -88,31 +90,30 @@ function where(c: Ctx, p: ProblemMeta | undefined): string {
 
 const targetSecs = (c: Ctx, id: string) => c.cat.byId.get(id)?.time_target_secs ?? 1500;
 
-function streakPanel(c: Ctx, best: number): SafeHtml {
+function streakPanel(c: Ctx, best: number, moment: string | null): SafeHtml {
   const n = c.stats.streak;
   const strip = stripDays(c.stats.heatmap, c.today);
   const on = strip.filter((d) => d.on).length;
   const next = nextMilestone(n, STREAK_MILESTONES);
   const r = readPrefs().reminders;
   const time = new Date(`2000-01-01T${r.time}:00`).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  return html`<section class="panel" aria-labelledby="st">
+  return html`<section class="stat" aria-labelledby="st">
     <h2 id="st">Streak</h2>
     ${n > 0
       ? html`<p class="big"><span class="num">${n}</span><span>${n === 1 ? "day" : "days"}, ${n >= best ? "your best" : `best ${best}`}</span></p>`
       : html`<p class="big"><span class="num">0</span><span>days${best ? `, best ${best}` : ""}</span></p>`}
     <div class="strip" role="img" aria-label="Last 14 days: practiced on ${on} of 14">${strip.map((d) => html`<i class="${d.on ? "on" : ""}${d.day === c.today ? " today" : ""}" title="${shortDay(d.day)}${d.on ? ", practiced" : ""}"></i>`)}</div>
     <div class="strip-l"><span>${shortDay(strip[0]?.day ?? c.today)}</span><span>Today</span></div>
-    <p class="next">${streakNext(n, next, c.stats.rest_days ?? [])}
-      ${r.on
-        ? html`<span>Reminder at ${time} on days you haven't practiced. <button class="link" type="button" data-remind-open>Change</button></span>`
-        : html`<button class="link" type="button" data-remind-open>Set a reminder</button>`}</p>
+    ${moment ? html`<p class="moment" aria-live="polite">${moment}</p>` : ""}
+    <p class="next"><span>${streakNext(n, next, c.stats.rest_days ?? [])}${r.on ? `. Reminder at ${time} on days you haven't practiced` : ""}</span>
+      <button class="link" type="button" data-remind-open>${r.on ? "Change reminder" : "Set a reminder"}</button></p>
   </section>`;
 }
 
 function masteryPanel(c: Ctx): SafeHtml {
   const k = masteryCounts(c.cat.catalog, c.states);
   const f = (n: number) => n / Math.max(1, k.total);
-  return html`<section class="panel" aria-labelledby="ms">
+  return html`<section class="stat" aria-labelledby="ms">
     <h2 id="ms">Mastery</h2>
     <p class="big"><span class="num">${k.mastered}</span><span>of ${k.total} mastered</span></p>
     <div class="mbar">${bar(
@@ -121,9 +122,9 @@ function masteryPanel(c: Ctx): SafeHtml {
         { value: f(k.climbing), kind: "c" },
         { value: f(k.started), kind: "s" },
       ],
-      `${k.mastered} mastered, ${k.climbing} leveling up, ${k.started} started, ${k.notStarted} not started`,
+      `${k.mastered} mastered, ${k.climbing} leveling up, ${k.started} not passed yet, ${k.notStarted} not started`,
     )}</div>
-    <div class="legend"><span><i class="lg-m"></i>Mastered ${k.mastered}</span><span><i class="lg-c"></i>Leveling up ${k.climbing}</span><span><i class="lg-s"></i>Started ${k.started}</span><span><i class="lg-n"></i>Not started ${k.notStarted}</span></div>
+    <div class="legend"><span><i class="lg-m"></i>Mastered ${k.mastered}</span><span><i class="lg-c"></i>Leveling up ${k.climbing}</span><span><i class="lg-s"></i>Not passed yet ${k.started}</span><span><i class="lg-n"></i>Not started ${k.notStarted}</span></div>
     <p class="next">You master a problem when you solve it cleanly at level 4, two weeks after your last clean pass</p>
   </section>`;
 }
@@ -203,9 +204,10 @@ function calendarSection(c: Ctx): SafeHtml {
           const n = by.get(d)?.length ?? 0;
           const past = d < c.today;
           const cls = [past && "past", d === c.today && "today", !past && !n && "zero"].filter(Boolean).join(" ");
-          const label = `${new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { month: "long", day: "numeric" })}${past ? "" : `, ${n} due`}${d === c.today ? ", today" : ""}`;
+          const label = `${new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { month: "long", day: "numeric" })}${past ? "" : `, ${n} ${d === c.today ? "due or overdue" : n === 1 ? "comes due" : "come due"}`}${d === c.today ? ", today" : ""}`;
           return html`<button type="button" class="${cls}" data-day="${d}" aria-label="${label}" aria-pressed="${d === cal?.sel ? "true" : "false"}" tabindex="${d === cal?.sel ? "0" : "-1"}"><span class="d">${Number(d.slice(8))}</span><span class="c">${past ? "" : n}</span></button>`;
         })}</div>
+        <p class="cal-note">Each day shows the reviews that come due on it, and today counts every overdue one too. Your plan spreads them across your sessions, so Today and Plan can schedule a different number on the same day</p>
       </div>
       <div class="dayl" aria-live="polite" data-daylist>${dayList(c, by, cal.sel)}</div>
     </div>
@@ -213,20 +215,32 @@ function calendarSection(c: Ctx): SafeHtml {
 }
 
 function modulesSection(c: Ctx): SafeHtml {
-  const rows = moduleRows(c.cat.catalog, c.states);
-  const max = Math.max(1, ...rows.map((r) => r.total));
+  const total = moduleRows(c.cat.catalog, c.states).length;
+  const { rows, hidden } = recentModules(c.cat.catalog, c.states, MODULES_SHOWN);
+  const started = rows.length + hidden;
+  const all = hidden
+    ? `See all ${total} modules on Learn, and the ${hidden} more you've started`
+    : started < total
+      ? `See all ${total} modules on Learn, including the ${total - started} you haven't started`
+      : `See all ${total} modules on Learn`;
   return html`<section aria-labelledby="mm">
-    <div class="section-head"><h2 id="mm">By module</h2><span class="meta">Track length is module size</span></div>
-    <ol class="panel mods">${rows.map(
-      (r) => html`<li class="mod"><a href="${moduleHref(r.module)}">${sentenceCase(r.module.title)}</a><span class="ct">${r.mastered} of ${r.total} mastered${r.climbing + r.started ? `, ${r.climbing + r.started} started` : ""}</span>
-        <div class="track" style="width:${((r.total / max) * 100).toFixed(1)}%">${bar(
-          [
-            { value: r.mastered / Math.max(1, r.total), kind: "m" },
-            { value: r.climbing / Math.max(1, r.total), kind: "c" },
-          ],
-          `${r.mastered} mastered, ${r.climbing} leveling up, of ${r.total}`,
-        )}</div></li>`,
-    )}</ol>
+    <div class="section-head"><h2 id="mm">${hidden ? "Modules you've practiced lately" : "Modules you've started"}</h2><span class="meta">${started} of ${total} started</span></div>
+    <div class="mods-open">
+      <ol class="mods">${rows.map((r) => {
+        const going = r.climbing + r.started;
+        const f = (x: number) => x / Math.max(1, r.total);
+        return html`<li><a class="mod" href="${moduleHref(r.module)}"><span class="lbl">${sentenceCase(r.module.title)}</span><span class="ct">${r.mastered} of ${r.total} mastered${going ? `, ${going} in progress` : ""}</span>
+          <span class="track">${bar(
+            [
+              { value: f(r.mastered), kind: "m" },
+              { value: f(r.climbing), kind: "c" },
+              { value: f(r.started), kind: "s" },
+            ],
+            `${r.mastered} mastered, ${r.climbing} leveling up, ${r.started} not passed yet, of ${r.total}`,
+          )}</span></a></li>`;
+      })}</ol>
+      <a class="mods-all" href="${ROUTES.learn}"><span>${all}</span>${icon("arrow-right")}</a>
+    </div>
   </section>`;
 }
 
@@ -266,9 +280,9 @@ function recentSection(c: Ctx, atts: Attempt[]): SafeHtml {
   const done = atts.filter((a) => a.end !== null && PRACTICE_MODES.has(a.mode)).sort((a, b) => (b.end ?? 0) - (a.end ?? 0));
   const recent = done.slice(0, 3);
   if (!recent.length) return html``;
-  return html`<section aria-labelledby="hh">
+  return html`<section class="sec" aria-labelledby="hh">
     <div class="section-head"><h2 id="hh">Recent attempts</h2></div>
-    <ol class="panel hist queue">${recent.map((a) => {
+    <ol class="hist queue open-list">${recent.map((a) => {
       const p = c.cat.byId.get(a.problem);
       const n = done.filter((x) => x.problem === a.problem && x.start <= a.start).length;
       const f = finishOf(a, targetSecs(c, a.problem));
@@ -277,8 +291,7 @@ function recentSection(c: Ctx, atts: Attempt[]): SafeHtml {
       const when = day === c.today ? "Today" : shortDay(day);
       const parts = [a.mode === "interview" ? `Mock, ${when}` : when, a.elapsedMs !== null && a.passed ? formatDuration(a.elapsedMs) : "", `attempt ${n}`].filter(Boolean);
       const st = c.states[a.problem];
-      // shortcut: the workspace has no history deep link yet, so Diff opens the problem; its History tab has the diff.
-      return html`<li><a class="qrow" href="${problemHref(a.problem)}"><div class="qmain"><div class="title">${p?.title ?? a.problem}</div><div class="sub">${t}<span>${parts.join(", ")}</span></div></div><span class="ladder-cell">${ladder({ rung: displayRung(st?.rung ?? -1) })}</span><span class="mins">Diff</span></a></li>`;
+      return html`<li><a class="qrow" href="${problemHref(a.problem)}#history"><div class="qmain"><div class="title">${p?.title ?? a.problem}</div><div class="sub">${t}<span>${parts.join(", ")}</span></div></div><span class="ladder-cell">${ladder({ rung: displayRung(st?.rung ?? -1) })}</span><span class="mins">Your code</span></a></li>`;
     })}</ol>
   </section>`;
 }
@@ -334,7 +347,7 @@ function skillsSection(c: Ctx, skills: Skill[] | null): SafeHtml {
         <ul>${LEVELS.map(([k, label, pips]) => html`<li class="lv-${k}"><span class="pips" aria-hidden="true">${[1, 2, 3, 4].map((i) => html`<b class="${i <= pips ? "on" : ""}"></b>`)}</span>${label}<strong>${counts.get(k) ?? 0}</strong></li>`)}</ul>
       </div>
     </div>
-    ${notes.length ? html`<div class="panel ins-panel" id="insights"><h3>Practice insights</h3>${insightList(notes)}</div>` : ""}
+    ${notes.length ? html`<div class="ins-panel" id="insights"><h3>Practice insights</h3>${insightList(notes)}</div>` : ""}
   </section>`;
 }
 
@@ -411,10 +424,10 @@ function overTimeSection(c: Ctx, first: number | null, skills: Skill[] | null, m
                 { value: f(r.counts.climbing), kind: "c" },
                 { value: f(r.counts.started), kind: "s" },
               ],
-              `${r.label}: ${r.counts.mastered} mastered, ${r.counts.climbing} leveling up, ${r.counts.started} started`,
+              `${r.label}: ${r.counts.mastered} mastered, ${r.counts.climbing} leveling up, ${r.counts.started} not passed yet`,
             )}</div></li>`;
         })}</ol>
-        <div class="legend"><span><i class="lg-m"></i>Mastered</span><span><i class="lg-c"></i>Leveling up</span><span><i class="lg-s"></i>Started</span></div>
+        <div class="legend"><span><i class="lg-m"></i>Mastered</span><span><i class="lg-c"></i>Leveling up</span><span><i class="lg-s"></i>Not passed yet</span></div>
       </div>
       <div class="col">
         <div class="panel lvls">
@@ -530,14 +543,15 @@ function milestonesSection(c: Ctx, facts: MilestoneFacts): SafeHtml {
   const earned = list.filter((m) => m.label === "earned").length;
   return html`<section class="sec" aria-labelledby="ah">
     <div class="section-head"><h2 id="ah">Milestones</h2><span class="meta">${earned} of ${list.length}</span></div>
-    <ol class="panel ach">${list.map(
+    <ol class="ach">${list.map(
       (m) =>
         html`<li class="${m.label === "earned" ? "" : "locked"}">${tag("outline", m.label === "earned" ? shortDay(m.day ?? c.today) : m.label === "next" ? "Next" : "Later", { dot: false })}<strong>${m.name}</strong><span class="w">${m.detail}</span></li>`,
     )}</ol>
   </section>`;
 }
 
-function momentBand(c: Ctx): SafeHtml {
+/** A sentence for a streak milestone reached since the last visit, shown once. */
+function momentLine(c: Ctx): string | null {
   const n = c.stats.streak;
   const hit = [...STREAK_MILESTONES].reverse().find((m) => n >= m);
   let seen = 0;
@@ -546,7 +560,7 @@ function momentBand(c: Ctx): SafeHtml {
   } catch {
     seen = Infinity;
   }
-  if (!hit || hit <= seen) return html``;
+  if (!hit || hit <= seen) return null;
   try {
     localStorage.setItem(MILESTONE_SEEN, String(hit));
   } catch {
@@ -557,12 +571,8 @@ function momentBand(c: Ctx): SafeHtml {
   const end = c.stats.heatmap[c.today] ? c.today : addDays(c.today, -1);
   const since = addDays(end, -(n - 1 + rests.length));
   const solves = Object.entries(c.stats.heatmap).reduce((s, [d, v]) => (d >= since ? s + v : s), 0);
-  const days = rests.length ? `You've practiced ${n} of the ${n + rests.length} days since ${shortDay(since)}` : `You've practiced every day since ${shortDay(since)}`;
-  return html`<section class="moment on-wall" aria-live="polite">
-    <span class="num">${n}</span>
-    <div><h2>${rests.length ? `A ${n}-day streak` : `${n} days in a row`}</h2><p>${days}, with ${plural(solves, "solve")} along the way</p></div>
-    <button class="btn btn-secondary" type="button" data-share>Share progress card</button>
-  </section>`;
+  const days = rests.length ? `${n} of the ${n + rests.length} days since ${shortDay(since)}` : `every day since ${shortDay(since)}`;
+  return `You just reached a ${n}-day streak by practicing ${days}, with ${plural(solves, "solve")} along the way!`;
 }
 
 async function build(): Promise<Ctx> {
@@ -623,15 +633,15 @@ function renderAll(c: Ctx): void {
   const scroll = root.querySelector<HTMLElement>("[data-heatscroll]")?.scrollLeft;
   render(
     root,
-    html`<h1>Progress</h1>
+    html`<div class="pg-head"><h1>Progress</h1>${c.sample ? "" : html`<button class="btn btn-secondary" type="button" data-share>Share progress card</button>`}</div>
     <p class="lede">Since ${since} you've started ${plural(started, "problem")} and mastered ${k.mastered}${mockProblems ? `, and you've worked ${plural(mockProblems, "more problem")} in mock interviews` : ""}</p>
-    ${momentBand(c)}
-    <div class="top">${streakPanel(c, best)}${masteryPanel(c)}</div>
+    <div class="top">${masteryPanel(c)}${streakPanel(c, best, momentLine(c))}</div>
     <div data-remind>${remindPanel()}</div>
     ${heatSection(c)}
     ${overTimeSection(c, evs[0]?.t ?? null, skills, c.sample ? [] : syncHistory(evs).all)}
     ${calendarSection(c)}
-    <div class="sec two">${modulesSection(c)}<div class="col">${weakSection(c)}${recentSection(c, atts)}</div></div>
+    <div class="sec two">${weakSection(c)}${modulesSection(c)}</div>
+    ${recentSection(c, atts)}
     ${skillsSection(c, skills)}
     ${notesSection(c)}
     ${milestonesSection(c, milestoneFacts(c, atts, best))}

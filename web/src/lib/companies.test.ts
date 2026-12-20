@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseEvents } from "./attempts";
-import { entryState, focusOrder, lastCleanSet, leans, leanText, perDay, readiness, type Lean } from "./companies";
+import { dropShared, entryState, focusOrder, lastCleanSet, leans, leanText, perDay, readiness, topicReadiness, type Lean } from "./companies";
 import type { Catalog, Playlist, Skill, State } from "./types";
 
 const st = (p: Partial<State>): State => ({
@@ -102,5 +102,36 @@ describe("focusOrder", () => {
       ["dp", "building"],
       ["hashing", "strong"],
     ]);
+  });
+});
+
+describe("topicReadiness", () => {
+  const sk = (technique: string, level: Skill["level"], attempts = 3) => ({ module: "graphs", technique, level, evidence: { attempts } }) as unknown as Skill;
+
+  it("counts a topic ready only when every technique the set uses there is solid", () => {
+    expect(topicReadiness(set, cat, [sk("bfs", "strong"), sk("topo", "building")])).toEqual({ ready: 0, total: 1 });
+    expect(topicReadiness(set, cat, [sk("bfs", "strong"), sk("topo", "solid")])).toEqual({ ready: 1, total: 1 });
+  });
+
+  it("counts topics from the catalog with no history, and trusts plenty of LeetCode solves before any practice", () => {
+    expect(topicReadiness(set, cat, [])).toEqual({ ready: 0, total: 1 });
+    expect(topicReadiness(set, cat, [], { graphs: 25 })).toEqual({ ready: 1, total: 1 });
+    expect(topicReadiness(set, cat, [sk("bfs", "new", 0), sk("topo", "new", 0)], { graphs: 25 })).toEqual({ ready: 1, total: 1 });
+    expect(topicReadiness(set, cat, [sk("bfs", "new", 0), sk("topo", "new", 0)], { graphs: 24 })).toEqual({ ready: 0, total: 1 });
+  });
+});
+
+describe("dropShared", () => {
+  it("drops the sentences two reasons share, and any the caller skips", () => {
+    const pace = "Medium problems usually take you about 19 minutes.";
+    const list = "It's on the Google list, and your interview is in 19 days.";
+    expect(
+      dropShared([`This is your first sequence DP problem. ${pace} ${list}`, `Your search on answer is in good shape. ${pace} ${list}`, `You first solved this 11 days ago. ${list}`]),
+    ).toEqual(["This is your first sequence DP problem", "Your search on answer is in good shape", "You first solved this 11 days ago"]);
+    expect(dropShared([`One. ${list}`], (s) => s.startsWith("It's on the Google list"))).toEqual(["One"]);
+  });
+
+  it("keeps a reason's first sentence when every sentence would go", () => {
+    expect(dropShared(["Same here.", "Same here."])).toEqual(["Same here", "Same here"]);
   });
 });

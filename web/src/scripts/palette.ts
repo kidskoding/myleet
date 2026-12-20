@@ -76,7 +76,7 @@ function commands(): Command[] {
       { key: "cmd:signout", kind: "command", title: "Sign out", icon: "log-out", run: () => import("./auth-ui").then((m) => m.signOutFlow()) },
     );
   } else {
-    cmds.push({ key: "cmd:signin", kind: "command", title: "Sign in", hint: "keep your progress on every device", icon: "user", run: () => import("./auth-ui").then((m) => m.openSignIn()) });
+    cmds.push({ key: "cmd:signin", kind: "command", title: "Sign in", hint: "keep your progress on every device", icon: "user", run: () => import("./auth-ui").then((m) => m.openSignIn({ mode: "signin" })) });
   }
   const install = (window as { __myleetInstall?: () => void }).__myleetInstall;
   if (install) cmds.push({ key: "cmd:install", kind: "command", title: "Install myleet", hint: "app, offline practice", icon: "download", run: install });

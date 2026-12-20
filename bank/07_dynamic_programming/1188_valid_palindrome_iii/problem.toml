@@ -14,7 +14,7 @@ backwards, and `False` otherwise.
 
 ```
 Input: s = "abcdeca", k = 2
-Output: true
+Output: True
 ```
 
 Delete `b` and `e` to get `"acdca"`.
@@ -23,7 +23,7 @@ Delete `b` and `e` to get `"acdca"`.
 
 ```
 Input: s = "abbababa", k = 1
-Output: true
+Output: True
 ```
 
 Deleting the first `a` leaves `"bbababa"`, which is a palindrome.

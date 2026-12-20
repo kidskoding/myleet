@@ -101,9 +101,9 @@ export function resultNote(f: ResultFacts): string | null {
   const tie = f.company && tech ? `${f.company}'s set leans on ${tech}${f.daysLeft && f.daysLeft > 0 && f.daysLeft <= 30 ? ` and your interview is ${daysText(f.daysLeft)} away` : ""}.` : "";
   if (f.kind === "clean") {
     const n = Math.max(1, f.cleanThisWeek);
-    // Leads with the cheer, then what the pass does for the schedule (an account only).
+    // Leads with the cheer, then the schedule (an account only), which names the problem so "it" never reads as the topic.
     const lead = tech ? `That's your ${ord(n)} clean ${tech} solve this week!` : "That was a clean pass!";
-    const then = f.guest ? "" : f.reviewDays <= 1 ? "It comes back tomorrow to help it stick." : `That ${masteryAfter(f.reviewDays)}.`;
+    const then = f.guest ? "" : f.reviewDays <= 1 ? "This problem comes back tomorrow to help it stick." : `This problem comes back in ${review}, which ${masteryAfter(f.reviewDays)}.`;
     // An unchanged level is already stated in the sheet's "What this changes" panel.
     const held = f.levelBefore === f.levelAfter && f.levelAfter !== "shaky";
     // A level that dropped earlier today and came back is a recovery, not a level-up; one still

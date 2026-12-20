@@ -35,6 +35,11 @@ describe("company logos", () => {
     expect(companyLogo("google").value).toContain('aria-hidden="true"');
   });
 
+  it("draws the company's initials behind its mark until the mark loads", () => {
+    expect(decodeURIComponent(companyLogo("sig", "", "Susquehanna (SIG)").value)).toContain(">SIG</text>");
+    expect(decodeURIComponent(companyLogo("jane_street").value)).toContain(">JS</text>");
+  });
+
   it("keeps vendor CSS classes local to each logo in the shared sprite", () => {
     const source = '<svg viewBox="0 0 24 24"><style>.st0 { fill:rgb(54,135,39); }</style><path class="st0" d="M0 0h24v24H0z"/></svg>';
     const fidelity = symbolize(source, "co-fidelity")?.symbol;

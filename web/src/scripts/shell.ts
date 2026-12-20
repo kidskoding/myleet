@@ -16,6 +16,14 @@ export const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.user
 
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
 
+/** A company mark that loaded drops its lettered tile, so the letters can't show through it; one that failed becomes the tile. */
+function settleLogo(img: EventTarget | null): void {
+  if (!(img instanceof HTMLImageElement) || !img.classList.contains("co-logo") || !img.complete) return;
+  const tile = /^url\("(.*)"\)$/.exec(img.style.backgroundImage)?.[1];
+  if (img.naturalWidth) img.style.backgroundImage = "none";
+  else if (tile) img.src = tile;
+}
+
 function typing(): boolean {
   const a = document.activeElement as HTMLElement | null;
   if (!a) return false;
@@ -28,7 +36,8 @@ function dialogOpen(): boolean {
 
 export const openPalette = () => import("./palette").then((m) => m.openPalette());
 export const openShortcuts = () => import("./shortcuts").then((m) => m.openShortcuts());
-export const openSignIn = (error?: string) => import("./auth-ui").then((m) => m.openSignIn(error ? { error } : {}));
+export const openSignIn = (error?: string) =>
+  import("./auth-ui").then((m) => m.openSignIn(error ? { error } : { mode: "signin" }));
 
 const G_ROUTES: Record<string, string> = {
   t: ROUTES.today,
@@ -169,7 +178,7 @@ function paintSigninLinks(): void {
   const back = location.pathname === ROUTES.home || location.pathname.startsWith(ROUTES.signin) ? null : here;
   for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-signin-link]")) {
     const q = new URLSearchParams();
-    if (a.dataset.signinLink === "up") q.set("mode", "signup");
+    q.set("mode", a.dataset.signinLink === "up" ? "signup" : "signin");
     if (back) q.set("next", back);
     a.href = `${ROUTES.signin}${q.size ? `?${q}` : ""}`;
   }
@@ -396,6 +405,7 @@ function onPage(): void {
   paintStreak();
   paintOnline();
   closeMenu();
+  document.querySelectorAll("img.co-logo").forEach(settleLogo);
   const bar = $(".topbar");
   if (bar) bar.classList.toggle("is-scrolled", scrollY > 4);
 }
@@ -406,6 +416,8 @@ applyFontPrefs();
 paintAccount(cachedMe());
 installDrawerGuard();
 document.addEventListener("astro:page-load", onPage);
+// `load` and `error` don't bubble, so catch them on the way down for marks rendered after this page loaded.
+for (const type of ["load", "error"]) document.addEventListener(type, (e) => settleLogo(e.target), true);
 addEventListener("scroll", () => $(".topbar")?.classList.toggle("is-scrolled", scrollY > 4), { passive: true });
 addEventListener("myleet:streak", paintStreak);
 addEventListener("myleet:prefs", () => {

@@ -72,7 +72,7 @@ const here = (): string => location.pathname + location.search + location.hash;
 
 /** Sign-in or sign-up URL that returns to this exact page. */
 export const signupHref = (mode: "signup" | "signin" = "signup"): string =>
-  `/signin?${mode === "signup" ? "mode=signup&" : ""}next=${encodeURIComponent(here())}`;
+  `/signin?mode=${mode}&next=${encodeURIComponent(here())}`;
 
 /** The action to finish once the visitor is back and signed in. */
 export function takePending(f?: Feature): Feature | null {

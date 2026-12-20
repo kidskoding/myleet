@@ -24,7 +24,11 @@ describe("resultNote", () => {
   });
 
   it("celebrates a clean pass with the review and the level", () => {
-    expect(resultNote(facts())).toBe("That's your third clean sliding window solve this week! That puts it one step from mastered. Sliding window is starting to feel solid");
+    expect(resultNote(facts())).toBe("That's your third clean sliding window solve this week! This problem comes back in 7 days, which puts it one step from mastered. Sliding window is starting to feel solid");
+  });
+  it("names the problem, not the topic, when it says what the pass means for mastery", () => {
+    const n = resultNote(facts({ reviewDays: 14, levelBefore: "strong", levelAfter: "strong" })) ?? "";
+    expect(n).toBe("That's your third clean sliding window solve this week! This problem comes back in 14 days, which means you've mastered it");
   });
   it("ties in a company only when given", () => {
     expect(resultNote(facts({ company: "Meta", daysLeft: 12 }))).toContain("Meta's set leans on sliding window and your interview is 12 days away");
@@ -34,7 +38,7 @@ describe("resultNote", () => {
     expect(resultNote(facts({ attempts: 1 }))).not.toContain("feel solid");
   });
   it("handles a first solve with no history", () => {
-    expect(resultNote(facts({ cleanThisWeek: 0, levelAfter: null, attempts: 0, reviewDays: 1 }))).toBe("That's your first clean sliding window solve this week! It comes back tomorrow to help it stick");
+    expect(resultNote(facts({ cleanThisWeek: 0, levelAfter: null, attempts: 0, reviewDays: 1 }))).toBe("That's your first clean sliding window solve this week! This problem comes back tomorrow to help it stick");
   });
   it("names the missed case and the earlier edge-case miss on a near miss", () => {
     const n = resultNote(facts({ kind: "miss", passed: 6, total: 7, failing: ["test_empty_array"], reviewDays: 1, priorEdge: { title: "Two Sum", date: "2026-11-08" } }));

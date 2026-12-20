@@ -66,7 +66,7 @@ const relatedNote = p.related_note && related.length > 0 ? linkCompanies(p.relat
     <nav class="crumbs" aria-label="Breadcrumb"><a href={ROUTES.companies}>Companies</a><Fragment set:html={chevronRight().value} /><span>{p.group}</span></nav>
     <div class="prep-head">
       <div>
-        <h1 class="co-title"><Fragment set:html={companyLogo(slug).value} />{p.title}</h1>
+        <h1 class="co-title"><Fragment set:html={companyLogo(slug, "", p.title).value} />{p.title}</h1>
         {topics.length > 0 && (
           <p class="lead">
             Practice {list} for {p.title} interviews
