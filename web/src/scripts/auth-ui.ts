@@ -54,7 +54,7 @@ export function rememberAccount(): void {
 const COPY: Record<Mode, { title: string; sub: string; swap: string; swapTo: Mode }> = {
   signup: {
     title: "Create your free account",
-    sub: "Your account keeps your study plan and review dates, so every review shows up on the right day on any device you sign in from",
+    sub: "Keep your plan and review dates on every device you sign in from",
     swap: "Already have an account? Sign in",
     swapTo: "signin",
   },
