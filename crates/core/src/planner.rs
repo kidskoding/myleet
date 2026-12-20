@@ -704,6 +704,25 @@ struct TechQ {
     priority: f64,
     order: usize,
     note: Option<(String, String)>,
+    focused: bool,
+}
+
+/// Techniques with new work, in the order they get new problems: open goals first, and
+/// among those the learner's focus topics before anything a priority score ranks higher.
+fn new_work_order(techs: &[TechQ]) -> Vec<usize> {
+    let below = |t: &TechQ| t.started + t.placed < t.goal;
+    let mut order: Vec<usize> = (0..techs.len())
+        .filter(|&i| !techs[i].queue.is_empty())
+        .collect();
+    order.sort_by(|&a, &b| {
+        let (x, y) = (&techs[a], &techs[b]);
+        below(y)
+            .cmp(&below(x))
+            .then(y.focused.cmp(&x.focused))
+            .then(y.priority.total_cmp(&x.priority))
+            .then(x.order.cmp(&y.order))
+    });
+    order
 }
 
 enum Effect {
@@ -1607,6 +1626,7 @@ fn build_with(
             priority: priority(&skill_need, r, prox, i as f64 / n_tech),
             order: i,
             note,
+            focused,
         });
     }
     // Each interview's list as topic checkboxes (the techniques it leans on, ready once
@@ -1985,16 +2005,7 @@ fn build_with(
                     .new_per_day
                     .saturating_sub(if day == today { new_today } else { 0 })
                     as usize;
-            let mut order: Vec<usize> = (0..techs.len())
-                .filter(|&i| !techs[i].queue.is_empty())
-                .collect();
-            order.sort_by(|&a, &b| {
-                let (x, y) = (&techs[a], &techs[b]);
-                (y.started + y.placed < y.goal)
-                    .cmp(&(x.started + x.placed < x.goal))
-                    .then(y.priority.total_cmp(&x.priority))
-                    .then(x.order.cmp(&y.order))
-            });
+            let order = new_work_order(&techs);
             // Before an interview with a company, its topics come first and stand alone:
             // the least-covered topic each time, so every one gets reached, then the
             // rest of its list. Other companies and the curriculum wait.
@@ -4152,6 +4163,35 @@ mod tests {
             serde_json::to_string(&a.days).unwrap(),
             serde_json::to_string(&b.days).unwrap()
         );
+    }
+
+    #[test]
+    fn focus_topics_get_new_work_before_higher_priority_techniques() {
+        let t = |priority: f64, started: usize, focused: bool, order: usize| TechQ {
+            skill: order,
+            queue: VecDeque::from([order]),
+            goal: 3,
+            started,
+            placed: 0,
+            priority,
+            order,
+            note: None,
+            focused,
+        };
+        // A company topic outscores the focus topic, but the focus topic goes first.
+        let techs = [
+            t(0.97, 0, false, 0),
+            t(0.73, 0, true, 1),
+            t(0.5, 0, false, 2),
+        ];
+        assert_eq!(new_work_order(&techs), [1, 0, 2]);
+        // A focus topic past its goal still waits for techniques with open goals.
+        let techs = [
+            t(0.97, 0, false, 0),
+            t(0.73, 3, true, 1),
+            t(0.99, 3, false, 2),
+        ];
+        assert_eq!(new_work_order(&techs), [0, 1, 2]);
     }
 
     #[test]
