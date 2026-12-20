@@ -4,6 +4,7 @@ import Icon from "../components/Icon.astro";
 import Base from "../layouts/Base.astro";
 import { FAMILIES, VARIANT_NAMES, flavorTokens, type Flavor } from "../lib/flavors";
 import { LANG_ORDER, LANGS } from "../lib/langs";
+import { ISSUES_URL } from "../lib/github";
 import { ROUTES } from "../lib/routes";
 
 
@@ -37,6 +38,7 @@ const account = [
         <span class="sep when-in"></span>
         {account.map(([id, label]) => <a class="when-in" href={`#${id}`}>{label}</a>)}
         <a href="#data">Your data</a>
+        <a href="#feedback">Feedback</a>
       </nav>
       <div>
         <section class="grp" aria-labelledby="goals">
@@ -248,6 +250,20 @@ const account = [
             <div class="row">
               <div><div class="lbl" id="imp-l">Import</div><div class="desc">Merge an <code>events.jsonl</code> from the CLI or another browser, or an account export. Nothing you already have is overwritten</div></div>
               <div class="ctl"><label class="btn btn-secondary btn-sm file-btn"><Icon name="upload" />Choose file<input type="file" accept=".jsonl,.json,.ndjson,application/json" data-import aria-labelledby="imp-l" /></label></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="grp" aria-labelledby="feedback">
+          <h2 id="feedback">Feedback</h2>
+          <div class="panel">
+            <div class="row">
+              <div><div class="lbl">Send feedback</div><div class="desc">A bug, a confusing screen, or something you wish myleet did. It goes privately to the person who builds it</div></div>
+              <div class="ctl"><button class="btn btn-secondary btn-sm" type="button" data-open-feedback><Icon name="message-square" />Send feedback</button></div>
+            </div>
+            <div class="row">
+              <div><div class="lbl">Report an issue on GitHub</div><div class="desc">myleet is open source. Issues there are public, so leave out anything personal</div></div>
+              <div class="ctl"><a class="btn btn-secondary btn-sm" href={ISSUES_URL} target="_blank" rel="noopener"><Icon name="github" />Open an issue</a></div>
             </div>
           </div>
         </section>

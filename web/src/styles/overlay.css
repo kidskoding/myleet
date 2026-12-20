@@ -44,3 +44,11 @@ dialog.dlg.is-closing::backdrop { animation: fade var(--dur-fast) var(--ease-out
 .toast .icon-btn:hover { background: color-mix(in srgb, var(--wall-ink) 12%, transparent); color: var(--wall-ink); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .toast { animation-name: fade; } }
+
+/* Send feedback (lib/ui/feedback.ts) */
+.feedback-dlg { --dlg-w: 520px; }
+.feedback-dlg .fb-msg { height: auto; min-height: 132px; padding: var(--space-2) var(--space-3); resize: vertical; line-height: 1.5; }
+.feedback-dlg .help code { font-size: inherit; overflow-wrap: anywhere; }
+.feedback-dlg .fb-reply { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; margin-top: var(--space-2); font-size: var(--text-sm); color: var(--ink-2); cursor: pointer; }
+.feedback-dlg .fb-reply input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.feedback-dlg .fb-alt { margin-top: var(--space-3); font-size: var(--text-sm); color: var(--ink-3); }

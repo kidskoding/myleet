@@ -124,6 +124,7 @@ logged in (`bunx wrangler login`).
    bunx wrangler secret put GITHUB_CLIENT_SECRET
    bunx wrangler secret put GOOGLE_CLIENT_SECRET
    bunx wrangler secret put RESEND_API_KEY
+   bunx wrangler secret put FEEDBACK_TO
    openssl rand -base64 32 | bunx wrangler secret put CALENDAR_TOKEN_KEY
    ```
 
@@ -142,6 +143,7 @@ logged in (`bunx wrangler login`).
 | `GITHUB_CLIENT_SECRET` | secret     | GitHub OAuth app secret                   |
 | `GOOGLE_CLIENT_SECRET` | secret     | Google OAuth client secret                |
 | `RESEND_API_KEY`       | secret     | Resend API key                            |
+| `FEEDBACK_TO`          | secret     | Optional; where feedback is emailed       |
 | `CALENDAR_TOKEN_KEY`   | secret     | Base64 of 32 bytes; seals calendar tokens |
 | `DB`                   | D1 binding | Accounts, sessions, settings, progress    |
 | `STATEMENTS`           | KV binding | Statement cache and rate-limit counters   |

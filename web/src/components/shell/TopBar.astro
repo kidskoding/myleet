@@ -1,4 +1,5 @@
 ---
+import { REPO_URL } from "../../lib/github";
 import { ROUTES } from "../../lib/routes";
 import Icon from "../Icon.astro";
 import type { IconName } from "../../lib/ui/icons";
@@ -28,6 +29,7 @@ const links: { key: NavKey; href: string; label: string; icon: IconName }[] = [
   </nav>
   <div class="topbar-end">
     <a class="btn btn-ghost btn-sm exit-home when-out" href={ROUTES.home}><Icon name="arrow-left" /><span data-exit-label>Back to home</span></a>
+    <a class="gh-link" href={REPO_URL} target="_blank" rel="noopener" aria-label="myleet on GitHub"><Icon name="github" /><span class="gh-count" data-gh-count hidden></span></a>
     <button class="search-trigger" type="button" data-open-palette aria-label="Search and commands" aria-keyshortcuts="Control+K Meta+K">
       <Icon name="search" /><span class="label">Search</span><kbd data-mod-k>Ctrl K</kbd>
     </button>

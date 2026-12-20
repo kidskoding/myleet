@@ -6,6 +6,7 @@ pub mod account;
 pub mod calendar;
 pub mod calsync;
 pub mod code;
+pub mod feedback;
 pub mod gcal;
 pub mod leetcode;
 pub mod magic;
