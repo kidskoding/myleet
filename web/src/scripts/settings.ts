@@ -4,15 +4,22 @@ import {
   deleteAccount,
   resetProgress,
   fetchMe,
+  fetchProviders,
   initials,
   listSessions,
   patchMe,
   revokeSession,
+  sendCode,
+  setPassword,
+  signInMethods,
   startOAuth,
+  verifyCode,
   type Me,
   type Provider,
   type SessionInfo,
 } from "../lib/account";
+import { codeDigits, parseCode } from "../lib/code";
+import { passwordProblem, recentSignIn } from "../lib/password";
 import { FAMILIES, familyOf, flavorName, isFlavor, isLight } from "../lib/flavors";
 import { readPrefs, readTheme, setFamily, setMode, setTheme, updatePrefs, type Prefs } from "../lib/prefs";
 import { exportEvents, importEvents, mergeEvents, readEvents } from "../lib/progress";
@@ -96,12 +103,15 @@ function paintAppearance(): void {
 const PROVIDERS: { id: Provider; label: string; icon: IconName; add: string }[] = [
   { id: "github", label: "GitHub", icon: "github", add: "Connect GitHub" },
   { id: "google", label: "Google", icon: "google", add: "Connect Google" },
-  { id: "email", label: "Email link", icon: "mail", add: "" },
+  { id: "email", label: "Email code", icon: "mail", add: "" },
 ];
 
-function paintMethods(): void {
+async function paintMethods(): Promise<void> {
   const el = $("[data-methods]");
   if (!el || !me) return;
+  // Passwords sign in beside emailed codes, so they show where email sign-in is set up.
+  const passwords = signInMethods(await fetchProviders()).email;
+  if (!me) return;
   const have = new Set(me.providers);
   render(
     el,
@@ -109,20 +119,26 @@ function paintMethods(): void {
       const on = have.has(p.id);
       const detail = on
         ? p.id === "email"
-          ? `${me?.user.email}, one-time sign-in links`
+          ? `${me?.user.email}, one-time sign-in codes`
           : `Connected, ${me?.user.email}`
         : p.id === "email"
-          ? "Sign in with a one-time link sent to your email, so there's no password to remember"
+          ? "Sign in with a one-time code sent to your email, whether or not you have a password"
           : `Uses ${me?.user.email}. Accounts link by verified email`;
       const action = on
-        ? have.size === 1
+        ? have.size + (passwords && me?.password ? 1 : 0) === 1
           ? html`<span class="text-small text-muted">Only method</span>`
           : html`<span class="text-small text-muted">Connected</span>`
         : p.id === "email"
           ? html`<span class="text-small text-muted">Available</span>`
           : html`<button class="btn btn-secondary btn-sm" type="button" data-connect="${p.id}">${p.add}</button>`;
       return html`<div class="meth"><span class="ic">${icon(p.icon)}</span><div><strong>${p.label}</strong><span class="d">${detail}</span></div>${action}</div>`;
-    })}
+    })}${
+      passwords
+        ? html`<div class="meth"><span class="ic">${icon("key-round")}</span><div><strong>Password</strong><span class="d">${
+            me.password ? `You can sign in with ${me.user.email} and your password` : "Add a password to sign in without waiting for an email"
+          }</span></div><button class="btn btn-secondary btn-sm" type="button" data-password>${me.password ? "Change password" : "Add password"}</button></div>`
+        : ""
+    }
     <div class="row"><div class="note" style="grid-column:1/-1">${icon("lock")}<span>Sign-in methods link to the same account when they share a verified email. To stop using one, sign out of its sessions below</span></div></div>`,
   );
 }
@@ -274,6 +290,231 @@ async function importFile(file: File): Promise<void> {
   toast(`Imported ${added} events`);
 }
 
+/** When this device's session began, or null when the list can't be read (the Worker decides then). */
+async function signedInAt(): Promise<number | null> {
+  try {
+    return (await listSessions()).sessions.find((s) => s.current)?.created_at ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function passwordFlow(): Promise<void> {
+  if (!me) return;
+  const account = me;
+  const had = !!account.password;
+  const at = await signedInAt();
+  const recent = at !== null && recentSignIn(at, Date.now());
+  const providers = await fetchProviders();
+  const d = document.createElement("dialog");
+  d.className = "dlg pw-dlg";
+  d.style.setProperty("--dlg-w", "460px");
+  d.setAttribute("aria-labelledby", "pw-h");
+  d.setAttribute("aria-describedby", "pw-d");
+  const title = had ? "Change your password" : "Add a password";
+  const field = (id: string, label: string, auto: string, help?: string) =>
+    html`<div class="field"><label for="${id}">${label}</label><div class="pw-wrap"><input class="input" id="${id}" type="password" autocomplete="${auto}" aria-describedby="${id}-err${help ? ` ${id}-help` : ""}" /><button class="icon-btn pw-eye" type="button" data-eye aria-label="Show password" aria-pressed="false">${icon("eye")}</button></div>${
+      help ? html`<p class="help" id="${id}-help">${help}</p>` : ""
+    }<p class="err" id="${id}-err" hidden></p></div>`;
+
+  const reauth = (note?: string) => {
+    const again = signInMethods(providers).oauth.filter((p) => account.providers.includes(p));
+    const name = { github: "GitHub", google: "Google" } as const;
+    render(
+      d,
+      html`<div class="dlg-head"><h2 id="pw-h">Sign in again first</h2></div>
+      <div class="dlg-body"><p id="pw-d">${note ?? "You signed in on this device more than 10 minutes ago. Sign in again so we know it's you, and then you can add a password here for the next 10 minutes"}</p></div>
+      <div class="dlg-actions"><button class="btn btn-secondary" type="button" data-cancel>Cancel</button>${again.map(
+        (p) => html`<button class="btn btn-primary" type="button" data-again="${p}">Sign in again with ${name[p]}</button>`,
+      )}${!again.length && providers.email ? html`<button class="btn btn-primary" type="button" data-link>Email me a code</button>` : ""}</div>`,
+    );
+    d.querySelector("[data-cancel]")?.addEventListener("click", () => closeDialog(d));
+    d.querySelectorAll<HTMLElement>("[data-again]").forEach((b) =>
+      b.addEventListener("click", () => startOAuth(b.dataset.again as "github" | "google", `${ROUTES.settings}#signin`)),
+    );
+    d.querySelector<HTMLButtonElement>("[data-link]")?.addEventListener("click", async (e) => {
+      const b = e.currentTarget as HTMLButtonElement;
+      b.setAttribute("aria-busy", "true");
+      try {
+        await sendCode(account.user.email);
+        codeStep();
+      } catch (err) {
+        reauth(
+          err instanceof ApiError && err.status === 429
+            ? "We've sent this address a lot of emails in the last hour. Wait a little, then try again"
+            : "We couldn't send the code. Check your connection and try again",
+        );
+      }
+    });
+    d.querySelector<HTMLElement>("[data-cancel]")?.focus();
+  };
+
+  // Entering an emailed sign-in code opens a fresh session, which is all the 10-minute rule asks.
+  let wrongs = 0;
+  const codeStep = (fieldError?: string) => {
+    render(
+      d,
+      html`<div class="dlg-head"><h2 id="pw-h">Enter the code</h2></div>
+      <form novalidate><div class="dlg-body">
+        <p id="pw-d">We sent a 6-digit code to ${account.user.email}. It works once and lasts 10 minutes</p>
+        <div class="field"><label for="pw-code">Code</label><input class="input code-input" id="pw-code" type="text" inputmode="numeric" autocomplete="one-time-code" spellcheck="false" autocapitalize="off" placeholder="000000" aria-invalid="${fieldError ? "true" : "false"}" aria-describedby="pw-code-err" /><p class="err" id="pw-code-err" role="alert"></p></div>
+        <button class="btn btn-ghost" type="button" data-resend>Send a new code</button>
+      </div><div class="dlg-actions"><button class="btn btn-secondary" type="button" data-cancel>Cancel</button><button class="btn btn-primary" type="submit" data-confirm>Continue</button></div></form>`,
+    );
+    const input = d.querySelector<HTMLInputElement>("#pw-code");
+    const f = d.querySelector("form");
+    const confirm = d.querySelector<HTMLButtonElement>("[data-confirm]");
+    if (fieldError) {
+      requestAnimationFrame(() => {
+        const err = d.querySelector<HTMLElement>("#pw-code-err");
+        if (err) err.textContent = fieldError;
+      });
+    }
+    d.querySelector("[data-cancel]")?.addEventListener("click", () => closeDialog(d));
+    d.querySelector<HTMLButtonElement>("[data-resend]")?.addEventListener("click", async (e) => {
+      const b = e.currentTarget as HTMLButtonElement;
+      b.setAttribute("aria-busy", "true");
+      b.disabled = true;
+      try {
+        await sendCode(account.user.email);
+        wrongs = 0;
+        codeStep();
+        toast(`Sent a new code to ${account.user.email}. The earlier one no longer works`);
+      } catch {
+        codeStep("We couldn't send the code. Check your connection and try again");
+      }
+    });
+    input?.addEventListener("input", () => {
+      const digits = codeDigits(input.value);
+      if (digits !== input.value) input.value = digits;
+      if (digits.length === 6) f?.requestSubmit();
+    });
+    input?.focus();
+    let checking = false;
+    f?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = parseCode(input?.value ?? "");
+      if (checking) return;
+      if (!code) return codeStep("Enter the 6-digit code from the email");
+      checking = true;
+      if (input) input.readOnly = true;
+      if (confirm) {
+        confirm.setAttribute("aria-busy", "true");
+        confirm.textContent = "Checking the code";
+      }
+      try {
+        await verifyCode(account.user.email, code, "signin");
+        form(false);
+      } catch (err) {
+        const tries = err instanceof ApiError && err.status === 400 ? err.triesLeft : undefined;
+        if (tries === 0) {
+          reauth(
+            wrongs > 0
+              ? "Too many wrong tries, so this code no longer works. Send a new one to keep going"
+              : "This code has expired. Send a new one to keep going",
+          );
+        } else if (tries !== undefined) {
+          wrongs += 1;
+          codeStep(`That code isn't right. You have ${tries === 1 ? "1 try" : `${tries} tries`} left`);
+        } else {
+          codeStep("We couldn't reach myleet. Check your connection and try again");
+        }
+      }
+    });
+  };
+
+
+  const form = (needCurrent: boolean, error?: string) => {
+    render(
+      d,
+      html`<div class="dlg-head"><h2 id="pw-h">${title}</h2></div>
+      <form novalidate><div class="dlg-body">
+        <p id="pw-d">${
+          had
+            ? needCurrent
+              ? "Enter your current password, then choose a new one"
+              : "Choose a new password. You signed in a few minutes ago, so you don't need the old one"
+            : `You'll sign in with ${account.user.email} and this password. Emailed codes and your other sign-in methods keep working`
+        }</p>
+        ${error ? html`<p class="auth-alert" role="alert">${icon("circle-alert")}<span>${error}</span></p>` : ""}
+        ${needCurrent ? field("pw-cur", "Current password", "current-password") : ""}
+        ${field("pw-new", "New password", "new-password", "At least 10 characters. A long phrase is easy to remember and hard to guess")}
+      </div><div class="dlg-actions"><button class="btn btn-secondary" type="button" data-cancel>Cancel</button><button class="btn btn-primary" type="submit" data-save>${had ? "Change password" : "Add password"}</button></div></form>`,
+    );
+    const cur = d.querySelector<HTMLInputElement>("#pw-cur");
+    const next = d.querySelector<HTMLInputElement>("#pw-new");
+    const bad = (input: HTMLInputElement | null, msg: string | null) => {
+      if (!input) return;
+      input.setAttribute("aria-invalid", msg ? "true" : "false");
+      const err = d.querySelector<HTMLElement>(`#${input.id}-err`);
+      if (err) {
+        err.hidden = !msg;
+        err.textContent = msg ?? "";
+      }
+    };
+    d.querySelector("[data-cancel]")?.addEventListener("click", () => closeDialog(d));
+    d.querySelectorAll<HTMLButtonElement>("[data-eye]").forEach((eye) =>
+      eye.addEventListener("click", () => {
+        const input = eye.previousElementSibling as HTMLInputElement;
+        const show = input.type === "password";
+        input.type = show ? "text" : "password";
+        eye.setAttribute("aria-pressed", String(show));
+        eye.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        render(eye, icon(show ? "eye-off" : "eye"));
+      }),
+    );
+    (cur ?? next)?.focus();
+    d.querySelector("form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (cur && !cur.value) {
+        bad(cur, "Enter your current password");
+        return cur.focus();
+      }
+      bad(cur, null);
+      const problem = passwordProblem(next?.value ?? "");
+      bad(next, problem);
+      if (problem) return next?.focus();
+      const save = d.querySelector<HTMLButtonElement>("[data-save]");
+      save?.setAttribute("aria-busy", "true");
+      if (save) save.disabled = true;
+      try {
+        await setPassword(next?.value ?? "", cur?.value || undefined);
+        me = { ...account, password: true };
+        void fetchMe(true);
+        closeDialog(d);
+        toast(had ? "Password changed" : "Password added. Next time you can sign in with it");
+        void paintMethods();
+      } catch (err) {
+        const code = err instanceof ApiError ? err.code : undefined;
+        if (code === "reauth") return reauth();
+        if (code === "current_password") return form(true, "Enter your current password to change it");
+        if (code === "wrong_password") {
+          const typed = next?.value ?? "";
+          form(true);
+          const n = d.querySelector<HTMLInputElement>("#pw-new");
+          if (n) n.value = typed;
+          const c = d.querySelector<HTMLInputElement>("#pw-cur");
+          bad(c, "That isn't your current password");
+          return c?.focus();
+        }
+        form(
+          needCurrent,
+          err instanceof ApiError && err.status === 429
+            ? "That's a lot of password tries. Wait 15 minutes, then try again"
+            : err instanceof ApiError && err.status === 400
+              ? "Use 10 to 128 characters for your new password"
+              : "We couldn't reach the server, so your password didn't change. Try again in a moment",
+        );
+      }
+    });
+  };
+
+  if (!had && !recent && at !== null) reauth();
+  else form(had && !recent);
+  d.addEventListener("close", () => d.remove());
+  document.body.append(d);
+  openDialog(d);
+}
 // Back would otherwise restore Settings from the cache with the dialog open and the button spinning.
 const reloadOnRestore = (): void => window.addEventListener("pageshow", (e) => e.persisted && location.reload(), { once: true });
 
@@ -426,6 +667,7 @@ function onClick(e: MouseEvent): void {
   else if (t.closest("[data-export-local]")) void exportLocal();
   else if (t.closest("[data-delete]")) deleteFlow();
   else if (t.closest("[data-reset]")) resetFlow();
+  else if (t.closest("[data-password]")) void passwordFlow();
 }
 
 function onInput(e: Event): void {
@@ -468,7 +710,7 @@ async function init(): Promise<void> {
   }
   if (me) {
     paintProfile();
-    paintMethods();
+    void paintMethods();
     void paintSessions();
   }
 }

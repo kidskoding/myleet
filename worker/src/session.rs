@@ -12,7 +12,7 @@ pub const CAL_STATE_COOKIE: &str = "__Host-myleet_cal_state";
 pub const CAL_FIND_COOKIE: &str = "__Host-myleet_cal_find";
 pub const SESSION_TTL_SECS: u64 = 30 * 86_400;
 pub const STATE_TTL_SECS: u64 = 600;
-/// Session and magic-link tokens are this many random bytes, sent as hex.
+/// Session tokens are this many random bytes, sent as hex.
 pub const TOKEN_BYTES: usize = 32;
 const MAX_USER_AGENT_CHARS: usize = 200;
 
@@ -20,7 +20,7 @@ pub fn sha256_hex(data: &[u8]) -> String {
     hex(&Sha256::digest(data))
 }
 
-/// The D1 key for a session or magic-link token.
+/// The D1 key for a session token.
 pub fn token_hash(token: &str) -> String {
     sha256_hex(token.as_bytes())
 }

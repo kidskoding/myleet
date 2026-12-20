@@ -47,7 +47,7 @@ web-dev: export wasm
 
 # the whole site and API on http://localhost:8787 with a local database, signed in as the demo
 # learner (tools/demo/seed.py, reset on every run). Sign out to test as a guest; the sign-in page
-# then offers the demo learner again, and with no email key other sign-in links print here.
+# then offers the demo learner again, and with no email key sign-in codes print here.
 # Edits need a rerun (use web-dev for quick UI work). Fire the LeetCode cron with:
 #   curl -X POST 'http://localhost:8787/cdn-cgi/local/explorer/api/local/scheduled?worker=myleet' -H 'content-type: application/json' -d '{"cron":"0 */3 * * *"}'
 dev: web-build

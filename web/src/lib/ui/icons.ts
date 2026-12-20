@@ -48,7 +48,6 @@ import {
   Cloud,
   Globe,
   Laptop,
-  Link2Off,
   Lock,
   MailCheck,
   Smartphone,
@@ -76,6 +75,9 @@ import {
   RotateCcw,
   Scale,
   TrendingUp,
+  Eye,
+  EyeOff,
+  KeyRound,
 } from "lucide-static";
 import { esc, raw, type SafeHtml } from "./html";
 
@@ -92,7 +94,6 @@ const ICONS = {
   cloud: Cloud,
   globe: Globe,
   laptop: Laptop,
-  "link-off": Link2Off,
   lock: Lock,
   "mail-check": MailCheck,
   smartphone: Smartphone,
@@ -165,6 +166,9 @@ const ICONS = {
   "rotate-ccw": RotateCcw,
   scale: Scale,
   "trending-up": TrendingUp,
+  eye: Eye,
+  "eye-off": EyeOff,
+  "key-round": KeyRound,
 } as const;
 
 export type IconName = keyof typeof ICONS;
