@@ -2479,7 +2479,6 @@ async fn github_stars(app: &App) -> Result<Response> {
     if stars.is_none() {
         let headers = Headers::new();
         headers.set("User-Agent", "myleet")?;
-        headers.set("Accept", "application/vnd.github+json")?;
         match send(feedback::REPO_API, Method::Get, headers, None).await {
             Ok(body) => stars = feedback::parse_stars(&body),
             Err(e) => console_warn!("github stars: {e}"),
@@ -2492,8 +2491,9 @@ async fn github_stars(app: &App) -> Result<Response> {
         }
     }
     let mut res = Response::from_json(&serde_json::json!({ "stars": stars }))?;
+    let age = if stars.is_some() { 3600 } else { 60 };
     res.headers_mut()
-        .set("Cache-Control", "public, max-age=3600")?;
+        .set("Cache-Control", &format!("public, max-age={age}"))?;
     Ok(res)
 }
 
