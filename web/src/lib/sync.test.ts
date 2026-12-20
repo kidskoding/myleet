@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { memoryStorage } from "./memory-storage";
 import { appendEvent, clearEvents, readEvents, resetProgressStore, type PutOutcome, type RemoteProgress, type SyncTransport } from "./progress";
-import { awaitingFirstPull, clearDevice, createSyncer, decideLater, deferredMerge, discardDeviceAndPull, firstSync, isLinked, mergeIntoAccount, signOutDevice, unlinkDevice } from "./sync";
+import { awaitingFirstPull, clearDevice, createSyncer, decideLater, deferredMerge, discardDeviceAndPull, firstSync, isLinked, mergeIntoAccount, signOutDevice, syncNotice, unlinkDevice } from "./sync";
 
 const ev = (t: string, problem = "two-sum") => JSON.stringify({ t, kind: "passed", problem, attempt: t, mode: "practice" });
 const A = ev("2026-11-14T10:00:00Z");
@@ -142,6 +142,46 @@ describe("createSyncer", () => {
     s.request(true);
     await new Promise((r) => setTimeout(r, 20));
     expect(states).toEqual([true, false]);
+  });
+});
+
+describe("syncNotice", () => {
+  it("shows on a failed sync, comes back after a page swap, and clears once a sync succeeds", async () => {
+    const shown: boolean[] = [];
+    let up = false;
+    const notice = syncNotice(
+      () => ((up = true), shown.push(true)),
+      () => ((up = false), shown.push(false)),
+    );
+    notice.repaint();
+    expect(shown).toEqual([]);
+
+    let fail = true;
+    let firstDone = false;
+    const s = createSyncer(
+      async () => {
+        if (fail) throw new Error("down");
+        firstDone = true;
+      },
+      (st) => notice.report(st.ok),
+      5,
+    );
+    s.request(true);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(up).toBe(true);
+    // A page swap empties the banner area; the notice goes back up.
+    up = false;
+    notice.repaint();
+    expect(up).toBe(true);
+
+    fail = false;
+    s.request(true);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(firstDone).toBe(true);
+    expect(up).toBe(false);
+    notice.repaint();
+    expect(up).toBe(false);
+    expect(shown).toEqual([true, true, false]);
   });
 });
 

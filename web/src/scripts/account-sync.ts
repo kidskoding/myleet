@@ -1,12 +1,12 @@
 // Signed-in housekeeping: link this device's progress on first sign-in (merge if both
 // sides have history), keep progress and settings synced, report sync trouble.
-import { fetchMe, fromServer, googleState, isDefaultServer, patchMe, pushGoogleSessions, putPlan, toServer, type Me, type ServerSettings } from "../lib/account";
+import { fromServer, googleState, isDefaultServer, patchMe, pushGoogleSessions, putPlan, toServer, type Me, type ServerSettings } from "../lib/account";
 import { GCAL_KEY, GCAL_SENT, mergeGoogle, upcoming } from "../lib/google-calendar";
 import { DEFAULT_ACCENT, DEFAULT_NIGHT } from "../lib/flavors";
 import { adoptAppearance, onPrefsChange, planSettings, readAppearance, readPrefs, readTheme, resolvedTheme, updatePrefs } from "../lib/prefs";
 import { apiTransport, readEvents, readMeta, syncProgress, type SyncTransport } from "../lib/progress";
 import { publicSummary } from "../lib/summary";
-import { clearDevice, createSyncer, discardDeviceAndPull, firstSync, heldByOther, isLinked, mergeIntoAccount } from "../lib/sync";
+import { clearDevice, createSyncer, discardDeviceAndPull, firstSync, heldByOther, isLinked, mergeIntoAccount, syncNotice } from "../lib/sync";
 import { takePending } from "../lib/access";
 import { loadTrainer, type TrainerApi } from "../lib/trainer";
 import { html } from "../lib/ui/html";
@@ -225,21 +225,7 @@ export async function startAccountSync(me: Me): Promise<void> {
   // account's settings have landed, and the change goes up like any other.
   window.dispatchEvent(new Event("myleet:account-prefs"));
 
-  const syncer = createSyncer(
-    async () => {
-      if (!navigator.onLine || !isLinked(user)) return;
-      const before = await readEvents();
-      const after = await import("../lib/progress").then((m) => m.syncProgress(t));
-      if (after !== before) window.dispatchEvent(new Event("myleet:synced"));
-      await uploadPlan().catch(() => undefined);
-    },
-    (s) => {
-      if (s.ok) hideBanner("sync");
-      else syncFailed(() => syncer.request(true));
-    },
-  );
-
-  try {
+  const linkDevice = async () => {
     const r = await firstSync(t, user);
     // Guest work moves into the account without a question: merging keeps both histories.
     if (r.kind === "merge") {
@@ -251,12 +237,33 @@ export async function startAccountSync(me: Me): Promise<void> {
     if (r.kind === "uploaded" || r.kind === "merge" || (pending !== null && pending !== "calendar-sync")) toast("Saved to your account");
     if (r.kind !== "deferred") void uploadPlan().catch(() => undefined);
     void syncLeetcode();
-  } catch {
-    syncFailed(() => {
-      started = false;
-      void fetchMe(true).then((m) => m && startAccountSync(m));
-    });
-  }
+  };
+  let firstDone = false;
+  const notice = syncNotice(
+    () => syncFailed(() => syncer.request(true)),
+    () => hideBanner("sync"),
+  );
+  // The first sync runs through the syncer too, so Retry, coming back online or a later
+  // sync can finish it, and its success clears the banner.
+  const syncer = createSyncer(
+    async () => {
+      if (!navigator.onLine) return;
+      if (!firstDone) {
+        await linkDevice();
+        firstDone = true;
+        return;
+      }
+      if (!isLinked(user)) return;
+      const before = await readEvents();
+      const after = await import("../lib/progress").then((m) => m.syncProgress(t));
+      if (after !== before) window.dispatchEvent(new Event("myleet:synced"));
+      await uploadPlan().catch(() => undefined);
+    },
+    (s) => notice.report(s.ok),
+  );
+  syncer.request(true);
+  // A client-side page change swaps out the banner area; the banner comes back while sync still fails.
+  document.addEventListener("astro:after-swap", () => notice.repaint());
 
   addEventListener("myleet:progress", () => syncer.request());
   addEventListener("online", () => syncer.request(true));
