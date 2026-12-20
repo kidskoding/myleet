@@ -81,11 +81,14 @@ pub fn resend_body(from: &str, to: &str, code: &str, purpose: Purpose) -> String
         "Enter it on the page where you asked for it. It works once and expires in {minutes} \
          minutes."
     );
-    let text = format!("{intro}\n\n{code}\n\n{lasts} {ignore}");
+    let footer = "Please do not reply to this email. This inbox is not monitored. For help, use \
+                  Send feedback on myleet.dev.";
+    let text = format!("{intro}\n\n{code}\n\n{lasts} {ignore}\n\n{footer}");
     let html = format!(
         "<p>{intro}</p>\
          <p style=\"font-size:32px;font-weight:700;letter-spacing:6px;font-family:monospace\">\
-         {code}</p><p>{lasts} {ignore}</p>"
+         {code}</p><p>{lasts} {ignore}</p>\
+         <p style=\"font-size:12px;color:#6c6f85\">{footer}</p>"
     );
     serde_json::json!({
         "from": from,
@@ -138,6 +141,9 @@ mod tests {
             let text = body["text"].as_str().unwrap();
             assert!(text.contains("\n\n042917\n\n") && text.contains("expires in 10 minutes"));
             assert!(text.contains("ignore this email") && !text.contains("http"));
+            assert!(
+                text.contains("Please do not reply to this email. This inbox is not monitored.")
+            );
             assert!(body["html"].as_str().unwrap().contains("042917</p>"));
         }
         let signup = resend_body("f", "a@b.co", "042917", Purpose::SignUp);

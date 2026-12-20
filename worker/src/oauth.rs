@@ -320,7 +320,7 @@ mod tests {
             Some("gh"),
             Some("123.apps.googleusercontent.com"),
             Some("re_abc"),
-            Some("myleet <login@myleet.dev>"),
+            Some("myleet <noreply@myleet.dev>"),
         );
         assert!(all.github && all.google && all.email);
         assert!(!providers(Some("gh"), None, Some("re_abc"), None).email);

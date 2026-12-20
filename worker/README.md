@@ -115,7 +115,7 @@ logged in (`bunx wrangler login`).
 7. **Set up Resend** for sign-in code email: add and verify your sending domain at
    [resend.com](https://resend.com), create an API key with sending access, and set
    `EMAIL_FROM` in `wrangler.jsonc` to an address on that domain, for example
-   `myleet <login@myleet.dev>`.
+   `myleet <noreply@myleet.dev>`.
 
 8. **Set the secrets.** Each command prompts for the value; secrets never go in the
    repo:

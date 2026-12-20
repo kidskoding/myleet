@@ -149,7 +149,7 @@ mod tests {
     #[test]
     fn email_sets_reply_to_only_when_agreed() {
         let mut m = Mail {
-            from: "myleet <login@myleet.dev>",
+            from: "myleet <noreply@myleet.dev>",
             to: "me@example.com",
             reply_to: None,
             message: "<b>hi</b>",
