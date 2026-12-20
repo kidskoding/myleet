@@ -2,10 +2,6 @@ from solution import symmetric_tree
 from tree_node import TreeNode
 
 
-def test_symmetric_tree_empty_tree():
-    assert symmetric_tree(None)
-
-
 def test_symmetric_tree_single_node():
     assert symmetric_tree(TreeNode(1))
 

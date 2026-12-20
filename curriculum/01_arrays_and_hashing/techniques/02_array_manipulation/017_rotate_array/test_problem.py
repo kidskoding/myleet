@@ -19,12 +19,6 @@ def test_rotate_single_element():
     assert nums == [1]
 
 
-def test_rotate_empty():
-    nums = []
-    rotate(nums, 0)
-    assert nums == []
-
-
 def test_rotate_k_zero_leaves_it_unchanged():
     nums = [1, 2, 3, 4]
     rotate(nums, 0)

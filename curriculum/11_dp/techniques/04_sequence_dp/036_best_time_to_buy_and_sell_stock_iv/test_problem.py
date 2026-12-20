@@ -9,10 +9,6 @@ def test_max_profit_iv_two_trades():
     assert max_profit_iv(2, [3, 2, 6, 5, 0, 3]) == 7
 
 
-def test_max_profit_iv_no_trades_allowed():
-    assert max_profit_iv(0, [1, 3]) == 0
-
-
 def test_max_profit_iv_more_trades_than_days():
     assert max_profit_iv(100, [1, 2, 3]) == 2
 

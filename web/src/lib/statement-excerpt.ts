@@ -4,7 +4,7 @@
 import { leetcodeSlug } from "../components/workspace/statement";
 import { excerpt } from "./diagnostic";
 
-async function json(url: string): Promise<{ prompt?: string; markdown?: string }> {
+async function json(url: string): Promise<{ prompt?: string; starter?: string; markdown?: string }> {
   const res = await fetch(url, { credentials: "same-origin" });
   return res.ok && (res.headers.get("content-type") ?? "").includes("json") ? await res.json() : {};
 }
@@ -12,9 +12,11 @@ async function json(url: string): Promise<{ prompt?: string; markdown?: string }
 /** Rendered HTML, or "" when neither source has the statement. Never throws. */
 export async function statementExcerpt(id: string, url: string): Promise<string> {
   try {
-    const own = (await json(`/data/problems/${encodeURIComponent(id)}.json`)).prompt?.trim();
+    const files = await json(`/data/problems/${encodeURIComponent(id)}.json`);
+    const own = files.prompt?.trim();
     const slug = leetcodeSlug(url);
-    const md = own || (slug ? (await json(`/api/statement?slug=${encodeURIComponent(slug)}`)).markdown : "");
+    const lc = !own && slug ? (await json(`/api/statement?slug=${encodeURIComponent(slug)}`)).markdown : "";
+    const md = own || (lc ? (await import("../components/workspace/pythonize")).pythonize(lc, files.starter ?? "") : "");
     const text = md ? excerpt(md) : "";
     if (!text) return "";
     const { renderMarkdown } = await import("../components/workspace/markdown");

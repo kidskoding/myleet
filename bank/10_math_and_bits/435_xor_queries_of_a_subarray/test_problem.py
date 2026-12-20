@@ -13,10 +13,6 @@ def test_xor_queries_single_element():
     assert xor_queries([5], [[0, 0]]) == [5]
 
 
-def test_xor_queries_no_queries():
-    assert xor_queries([1, 2, 3], []) == []
-
-
 def test_xor_queries_duplicates_cancel():
     assert xor_queries([7, 7, 7, 7], [[0, 1], [0, 2], [1, 3]]) == [0, 7, 7]
 

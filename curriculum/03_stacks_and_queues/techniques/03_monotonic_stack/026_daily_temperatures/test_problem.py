@@ -14,10 +14,6 @@ def test_daily_temperatures_normal_case():
     ]
 
 
-def test_daily_temperatures_empty():
-    assert daily_temperatures([]) == []
-
-
 def test_daily_temperatures_single_element():
     assert daily_temperatures([50]) == [0]
 

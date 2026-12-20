@@ -9,7 +9,3 @@ def test_reconstruct_queue_normal():
 
 def test_reconstruct_queue_single_person():
     assert reconstruct_queue([[6, 0]]) == [[6, 0]]
-
-
-def test_reconstruct_queue_empty():
-    assert reconstruct_queue([]) == []

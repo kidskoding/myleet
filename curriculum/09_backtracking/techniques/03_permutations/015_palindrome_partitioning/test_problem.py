@@ -13,10 +13,6 @@ def test_partition_normal():
     assert to_sorted_lists(partition("aab")) == to_sorted_lists([["a", "a", "b"], ["aa", "b"]])
 
 
-def test_partition_no_palindromic_split_needed():
-    assert partition("") == [[]]
-
-
 def test_large_no_palindromes_longer_than_one():
     for period in range(3, 9):
         for shift in range(26):

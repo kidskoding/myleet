@@ -16,6 +16,7 @@ use crate::account::{self, MePatch, PublicSummary, Resolution, Settings, Setting
 use crate::calendar;
 use crate::calsync::{self, EventMap, Op, Remote};
 use crate::code::{self, Purpose};
+use crate::feedback;
 use crate::gcal;
 use crate::leetcode::{self, Outcome};
 use crate::magic;
@@ -29,8 +30,8 @@ use crate::session::{self, CAL_FIND_COOKIE, CAL_STATE_COOKIE, SESSION_COOKIE, ST
 use crate::statement::{self, Cached};
 use crate::sync::{self, Write};
 
-// v3: the Custom Judge section is dropped and subscripts keep their index, so older entries are refetched.
-const STATEMENT_KEY_PREFIX: &str = "stmt:v3:";
+// v4: example blocks keep their lines and superscripts stay one token, so older entries are refetched.
+const STATEMENT_KEY_PREFIX: &str = "stmt:v4:";
 const USER_AGENT: &str = "myleet (personal study tool)";
 const USER_ID_BYTES: usize = 16;
 const SMALL_BODY_BYTES: usize = 16 * 1024;
@@ -195,6 +196,8 @@ async fn route(req: &mut Request, app: &App, origin: Option<&str>) -> Result<Res
         (Method::Get, "/api/reports") => get_reports(req, app).await,
         (Method::Get, "/api/reports/company") => get_company_reports(req, app).await,
         (Method::Post, "/api/reports") => post_report(req, app).await,
+        (Method::Post, "/api/feedback") => post_feedback(req, app).await,
+        (Method::Get, "/api/github-stars") => github_stars(app).await,
         (Method::Get, "/api/push/key") => push_key(app).await,
         (Method::Put, "/api/push") => put_push(req, app).await,
         (Method::Delete, "/api/push") => delete_push(req, app).await,
@@ -1822,6 +1825,7 @@ async fn delete_me(req: &Request, app: &App) -> Result<Response> {
     };
     db.batch(vec![
         by_user("reports", "user_id")?,
+        by_user("feedback", "user_id")?,
         by_user("calendar_feeds", "user_id")?,
         by_user("calendar_links", "user_id")?,
         by_user("leetcode_solves", "user_id")?,
@@ -2379,6 +2383,118 @@ async fn post_report(req: &mut Request, app: &App) -> Result<Response> {
     .run()
     .await?;
     reports_body(&db, &r.problem, Some(&c.user_id)).await
+}
+
+#[derive(Deserialize)]
+struct EmailRow {
+    email: String,
+}
+
+/// `POST /api/feedback`: stores a message from the feedback dialog, guest or signed in, and
+/// emails it on when `RESEND_API_KEY` and `FEEDBACK_TO` are both set.
+async fn post_feedback(req: &mut Request, app: &App) -> Result<Response> {
+    let f = match read_json::<feedback::Feedback>(req, SMALL_BODY_BYTES).await? {
+        Ok(f) => f,
+        Err(res) => return Ok(res),
+    };
+    let message = match feedback::check(&f) {
+        Ok(m) => m.to_string(),
+        Err(e) => return json_error(e, 400),
+    };
+    let me = current(req, app).await?;
+    let now = now_ms();
+    let mut limits = vec![(
+        magic::rate_key("feedback-ip", &client_ip(req)?, now / 1000),
+        feedback::PER_IP_LIMIT,
+    )];
+    if let Some(c) = &me {
+        limits.push((
+            magic::rate_key("feedback", &c.user_id, now / 1000),
+            feedback::PER_USER_LIMIT,
+        ));
+    }
+    if !rate_limit(app, &limits).await? {
+        return json_error("too much feedback at once; try again later", 429);
+    }
+    let db = app.db()?;
+    let user_id = me.as_ref().map(|c| c.user_id.as_str());
+    let email = match (user_id, f.reply) {
+        (Some(id), true) => db
+            .prepare("SELECT email FROM users WHERE id = ?1")
+            .bind(&[text(id)])?
+            .first::<EmailRow>(None)
+            .await?
+            .map(|r| r.email),
+        _ => None,
+    };
+    let user_agent =
+        feedback::clip_user_agent(&req.headers().get("User-Agent")?.unwrap_or_default());
+    db.prepare(
+        "INSERT INTO feedback (id, user_id, email, page, message, user_agent, created_at) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+    )
+    .bind(&[
+        text(&random_hex(USER_ID_BYTES)?),
+        opt_text(user_id),
+        opt_text(email.as_deref()),
+        text(&f.page),
+        text(&message),
+        text(&user_agent),
+        num(now),
+    ])?
+    .run()
+    .await?;
+    let key = app.env.secret("RESEND_API_KEY").ok().map(|v| v.to_string());
+    let to = app.env.secret("FEEDBACK_TO").ok().map(|v| v.to_string());
+    if let (Some(key), Some(to)) = (key, to) {
+        let headers = Headers::new();
+        headers.set("Authorization", &format!("Bearer {key}"))?;
+        headers.set("Content-Type", "application/json")?;
+        let body = feedback::resend_body(&feedback::Mail {
+            from: &app.var("EMAIL_FROM")?,
+            to: &to,
+            reply_to: email.as_deref(),
+            message: &message,
+            page: &f.page,
+            user_id,
+            user_agent: &user_agent,
+        });
+        // Stored already, so a failed email only loses the notification.
+        if let Err(e) = send(magic::RESEND_URL, Method::Post, headers, Some(body)).await {
+            console_warn!("feedback email failed: {e}");
+        }
+    }
+    json(&serde_json::json!({ "sent": true }), 201)
+}
+
+/// `GET /api/github-stars`: the repo's star count, cached in KV for an hour. `null` when GitHub
+/// does not answer, so the link still shows without a number.
+async fn github_stars(app: &App) -> Result<Response> {
+    let kv = app.env.kv("STATEMENTS")?;
+    let mut stars = kv
+        .get(feedback::STARS_KEY)
+        .text()
+        .await?
+        .and_then(|s| s.parse::<u64>().ok());
+    if stars.is_none() {
+        let headers = Headers::new();
+        headers.set("User-Agent", "myleet")?;
+        headers.set("Accept", "application/vnd.github+json")?;
+        match send(feedback::REPO_API, Method::Get, headers, None).await {
+            Ok(body) => stars = feedback::parse_stars(&body),
+            Err(e) => console_warn!("github stars: {e}"),
+        }
+        if let Some(n) = stars {
+            kv.put(feedback::STARS_KEY, n.to_string())?
+                .expiration_ttl(feedback::STARS_TTL_SECS)
+                .execute()
+                .await?;
+        }
+    }
+    let mut res = Response::from_json(&serde_json::json!({ "stars": stars }))?;
+    res.headers_mut()
+        .set("Cache-Control", "public, max-age=3600")?;
+    Ok(res)
 }
 
 #[derive(Deserialize)]

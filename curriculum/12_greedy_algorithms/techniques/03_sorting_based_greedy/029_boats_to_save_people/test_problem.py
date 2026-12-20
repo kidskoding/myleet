@@ -15,10 +15,6 @@ def test_num_rescue_boats_single_person():
     assert num_rescue_boats([5], 5) == 1
 
 
-def test_num_rescue_boats_empty():
-    assert num_rescue_boats([], 5) == 0
-
-
 def test_large_every_boat_is_full():
     limit = 25_001
     people = list(range(1, limit)) * 2

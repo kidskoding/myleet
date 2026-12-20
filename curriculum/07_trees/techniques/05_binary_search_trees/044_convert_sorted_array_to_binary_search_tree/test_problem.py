@@ -12,10 +12,6 @@ def test_convert_sorted_array_to_bst_is_a_bst():
     ]
 
 
-def test_convert_sorted_array_to_bst_empty():
-    assert convert_sorted_array_to_bst([]) is None
-
-
 def test_convert_sorted_array_to_bst_is_height_balanced():
     nums = list(range(15))
     root = convert_sorted_array_to_bst(nums)

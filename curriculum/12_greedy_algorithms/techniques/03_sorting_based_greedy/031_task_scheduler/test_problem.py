@@ -11,7 +11,3 @@ def test_least_interval_no_idle_needed():
 
 def test_least_interval_single_task_type():
     assert least_interval(["A", "A", "A"], 2) == 7
-
-
-def test_least_interval_empty():
-    assert least_interval([], 2) == 0

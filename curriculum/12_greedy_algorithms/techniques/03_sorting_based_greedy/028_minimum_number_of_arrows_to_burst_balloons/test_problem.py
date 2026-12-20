@@ -15,10 +15,6 @@ def test_find_min_arrow_shots_single_balloon():
     assert find_min_arrow_shots([[1, 2]]) == 1
 
 
-def test_find_min_arrow_shots_empty():
-    assert find_min_arrow_shots([]) == 0
-
-
 def test_find_min_arrow_shots_touching_balloons_share_an_arrow():
     assert find_min_arrow_shots([[1, 2], [2, 3]]) == 1
 

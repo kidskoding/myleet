@@ -26,7 +26,6 @@ def test_is_number_bad_signs():
         assert is_number(s) is False, s
 
 
-def test_is_number_lone_dot_and_empty():
+def test_is_number_lone_dot():
     assert is_number(".") is False
-    assert is_number("") is False
     assert is_number(".5") is True

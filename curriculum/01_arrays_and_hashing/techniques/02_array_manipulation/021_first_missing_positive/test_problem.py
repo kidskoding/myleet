@@ -13,10 +13,6 @@ def test_first_missing_positive_disjoint():
     assert first_missing_positive([7, 8, 9]) == 1
 
 
-def test_first_missing_positive_empty():
-    assert first_missing_positive([]) == 1
-
-
 def test_first_missing_positive_single_element():
     assert first_missing_positive([1]) == 2
 

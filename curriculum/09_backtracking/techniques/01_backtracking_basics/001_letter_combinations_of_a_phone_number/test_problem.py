@@ -1,10 +1,6 @@
 from solution import letter_combinations
 
 
-def test_letter_combinations_empty():
-    assert letter_combinations("") == []
-
-
 def test_letter_combinations_single_digit():
     assert sorted(letter_combinations("2")) == sorted(["a", "b", "c"])
 

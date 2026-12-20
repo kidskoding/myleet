@@ -29,6 +29,8 @@ describe("renderMarkdown", () => {
     expect(renderMarkdown("return *the* `k^th` *largest element*")).toContain("<code class=\"nw\">k<sup>th</sup></code>");
     expect(renderMarkdown("`2^(32 - k)` and `(x1 - x2)^2`")).toContain("<code class=\"nw\">2<sup>32 - k</sup></code> and <code class=\"nw\">(x1 - x2)<sup>2</sup></code>");
     expect(renderMarkdown("```\nx = a^b\n```")).toContain("x = a^b");
+    expect(renderMarkdown("the `queries[i]^th` and `⌊n / 2⌋^th` node")).toContain("<code class=\"nw\">queries[i]<sup>th</sup></code> and <code class=\"nw\">⌊n / 2⌋<sup>th</sup></code>");
+    expect(renderMarkdown("`a ^ b` is XOR")).toContain("a ^ b");
   });
 
   it("writes LeetCode's token*\\_i* as a subscript", () => {
@@ -119,6 +121,11 @@ describe("renderMarkdown", () => {
     const html = renderMarkdown("**Input:** nums = \\[2,7\\], target = 9\n**Output:** \\[0,1\\]\n**Explanation:** Because nums\\[0\\] + nums\\[1\\] == 9, we return \\[0, 1\\].");
     expect(html).toContain('<div class="stmt-example"><div class="ex-row"><span class="ex-k">Input</span><div class="ex-code"><span class="ln">nums = [2,7], target = 9</span>');
     expect(html).toContain('<span class="ex-k">Explanation</span><div class="ex-v">Because nums[0] + nums[1] == 9, we return [0, 1].</div>');
+  });
+
+  it("keeps the lines of a worked explanation apart", () => {
+    const html = renderMarkdown(["**Input:** arr = [1,1,2], target = 4", "**Output:** 20", "**Explanation:**", "Enumerating by the values:", "(1, 2, 5) occurs 8 times;", "(1, 3, 4) occurs 8 times."].join("\n"));
+    expect(html).toContain('<span class="ex-k">Explanation</span><div class="ex-v">Enumerating by the values:<br>(1, 2, 5) occurs 8 times;<br>(1, 3, 4) occurs 8 times.</div>');
   });
 
   it("marks a bold-only paragraph as a label and leaves bold inside a sentence alone", () => {

@@ -7,7 +7,19 @@ const CUSTOM_JUDGE: &str = "<strong>Custom Judge:</strong>";
 
 /// Everything the CLI and the Worker do to statement HTML before it becomes markdown.
 pub fn tidy(html: &str) -> String {
-    examples_as_code(&subscripts(&drop_custom_judge(html)))
+    // LeetCode pads some superscripts with zero-width spaces, and writes some labels with
+    // the colon or a line break on the wrong side of the bold, which hides the label.
+    let html = html
+        .replace(['\u{200b}', '\u{feff}'], "")
+        .replace("&#8203;", "")
+        .replace("<b>", "<strong>")
+        .replace("</b>", "</strong>")
+        .replace("</strong><strong>", "")
+        .replace(": \n</strong>", ":</strong>\n")
+        .replace(":\n</strong>", ":</strong>\n")
+        .replace(": </strong>", ":</strong> ")
+        .replace("</strong>:", ":</strong>");
+    examples_as_code(&superscripts(&subscripts(&drop_custom_judge(&html))))
 }
 
 /// Drops LeetCode's "Custom Judge" section: Java pseudocode for its own grader, which
@@ -49,6 +61,51 @@ fn subscripts(html: &str) -> String {
             out.push(')');
         }
         rest = &after[j + "</sub>".len()..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// `10<sup>4</sup>` reads as `10^4` and `k<sup>th</sup>` as `k^th`, which the web app shows as
+/// superscripts again. A superscript right after a code span moves inside it, so `i^th` stays
+/// one token, and one with spaces is bracketed: `2^(32 - k)`.
+fn superscripts(html: &str) -> String {
+    let mut out = String::with_capacity(html.len());
+    let mut rest = html;
+    while let Some(i) = rest.find("<sup>") {
+        let after = &rest[i + "<sup>".len()..];
+        let Some(j) = after.find("</sup>") else {
+            break;
+        };
+        out.push_str(&rest[..i]);
+        rest = &after[j + "</sup>".len()..];
+        let inner = strip_tags(&after[..j]);
+        let inner = inner.trim();
+        if inner.is_empty() {
+            out.push_str(&after[..j]);
+            continue;
+        }
+        let alone = out.ends_with("<code>") && rest.starts_with("</code>");
+        if alone {
+            out.truncate(out.len() - "<code>".len());
+            rest = &rest["</code>".len()..];
+        }
+        let after_code = !alone && out.ends_with("</code>");
+        if after_code {
+            out.truncate(out.len() - "</code>".len());
+        }
+        out.push('^');
+        if inner.contains(char::is_whitespace) && !(inner.starts_with('(') && inner.ends_with(')'))
+        {
+            out.push('(');
+            out.push_str(inner);
+            out.push(')');
+        } else {
+            out.push_str(inner);
+        }
+        if after_code {
+            out.push_str("</code>");
+        }
     }
     out.push_str(rest);
     out
@@ -101,44 +158,69 @@ fn io_spans_as_code(html: &str) -> String {
     out
 }
 
-/// One paragraph per `<strong>Label:</strong>` line; continuation lines join the one
-/// before. `None` when the block has no labels.
-fn labelled(inner: &str) -> Option<String> {
-    let mut paras: Vec<(bool, String, String)> = Vec::new();
-    for line in inner.lines().map(str::trim).filter(|l| !l.is_empty()) {
-        let label = line
-            .strip_prefix("<strong>")
-            .and_then(|l| l.split_once("</strong>"));
-        match label {
-            Some((name, value)) if name.ends_with(':') => {
-                let code = matches!(name, "Input:" | "Output:");
-                paras.push((code, name.to_string(), value.trim().to_string()));
-            }
-            _ => {
-                let (_, _, value) = paras.last_mut()?;
-                value.push(' ');
-                value.push_str(line);
-            }
-        }
-    }
-    if paras.is_empty() {
+/// `("Input:", "nums = [1]")` for a labelled example line. LeetCode sometimes leaves
+/// "Explanation:" unbolded or misspells it ("Explaination:").
+fn label(line: &str) -> Option<(&str, &str)> {
+    let (name, value) = line
+        .strip_prefix("<strong>")
+        .and_then(|l| l.split_once("</strong>"))
+        .or_else(|| {
+            line.split_at_checked("Explanation:".len())
+                .filter(|(n, _)| *n == "Explanation:")
+        })?;
+    let name = name.trim();
+    if !name.ends_with(':') {
         return None;
     }
-    Some(
-        paras
-            .into_iter()
-            .map(|(code, name, value)| {
-                if code {
-                    format!(
-                        "<p><strong>{name}</strong> <code>{}</code></p>",
-                        strip_tags(&value)
-                    )
-                } else {
-                    format!("<p><strong>{name}</strong> {value}</p>")
-                }
-            })
-            .collect(),
-    )
+    let name = if name.starts_with("Expla") {
+        "Explanation:"
+    } else {
+        name
+    };
+    Some((name, value.trim()))
+}
+
+/// One paragraph per `<strong>Label:</strong> value` line, the Input and Output values as
+/// code. When a value runs onto more lines (a design problem's calls, a worked explanation)
+/// the `<pre>` stays so its lines stay apart, with only tags inside code values dropped.
+/// `None` when the block does not start with a label.
+fn labelled(inner: &str) -> Option<String> {
+    let lines: Vec<&str> = inner
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect();
+    label(lines.first()?)?;
+    let one_line = lines.iter().all(|l| label(l).is_some());
+    let mut out = String::from(if one_line { "" } else { "<pre>\n" });
+    let mut code = false;
+    for line in lines {
+        let Some((name, value)) = label(line) else {
+            out.push_str(&if code {
+                strip_tags(line)
+            } else {
+                line.to_string()
+            });
+            out.push('\n');
+            continue;
+        };
+        code = matches!(name, "Input:" | "Output:");
+        let value = if code {
+            strip_tags(value)
+        } else {
+            value.to_string()
+        };
+        out.push_str(&match (one_line, code) {
+            (true, true) => format!("<p><strong>{name}</strong> <code>{value}</code></p>"),
+            (true, false) => format!("<p><strong>{name}</strong> {value}</p>"),
+            (false, _) if value.is_empty() => format!("<strong>{name}</strong>\n"),
+            (false, _) => format!("<strong>{name}</strong> {value}\n"),
+        });
+    }
+    if !one_line {
+        out.push_str("</pre>");
+    }
+    Some(out)
 }
 
 fn strip_tags(s: &str) -> String {
@@ -188,13 +270,62 @@ mod tests {
 
     #[test]
     fn pre_examples_become_labelled_paragraphs_with_code_values() {
-        let html = "<pre>\n<strong>Input:</strong> beginWord = &quot;hit&quot;, wordList = [&quot;hot&quot;]\n<strong>Output:</strong> 5\n<strong>Explanation:</strong> One sequence is &quot;hit&quot; -&gt; &quot;hot&quot;,\nwhich is 2 words long.\n</pre>";
+        let html = "<pre>\n<strong>Input:</strong> beginWord = &quot;hit&quot;, wordList = [&quot;hot&quot;]\n<strong>Output:</strong> 5\n<strong>Explanation: </strong>One sequence is &quot;hit&quot; -&gt; &quot;hot&quot;.\n</pre>";
         assert_eq!(
-            examples_as_code(html),
+            tidy(html),
             "<p><strong>Input:</strong> <code>beginWord = &quot;hit&quot;, wordList = [&quot;hot&quot;]</code></p>\
              <p><strong>Output:</strong> <code>5</code></p>\
-             <p><strong>Explanation:</strong> One sequence is &quot;hit&quot; -&gt; &quot;hot&quot;, which is 2 words long.</p>"
+             <p><strong>Explanation:</strong> One sequence is &quot;hit&quot; -&gt; &quot;hot&quot;.</p>"
         );
+    }
+
+    #[test]
+    fn multi_line_example_values_keep_their_pre_and_lines() {
+        let snapshot = "<pre>\n<strong>Input:</strong> [&quot;SnapshotArray&quot;,&quot;snap&quot;]\n[[3],[]]\n<strong>Output:</strong> [null,0]\n<strong>Explanation: </strong>\nSnapshotArray snapshotArr = new SnapshotArray(3);\nsnapshotArr.snap();  // Take a snapshot, return snap_id = 0</pre>";
+        assert_eq!(
+            tidy(snapshot),
+            "<pre>\n<strong>Input:</strong> [&quot;SnapshotArray&quot;,&quot;snap&quot;]\n[[3],[]]\n<strong>Output:</strong> [null,0]\n<strong>Explanation:</strong>\nSnapshotArray snapshotArr = new SnapshotArray(3);\nsnapshotArr.snap();  // Take a snapshot, return snap_id = 0\n</pre>"
+        );
+        let worked = "<pre>\n<strong>Input:</strong> nums = [7,<strong>1</strong>,5]\n<strong>Output:</strong> 20\nExplanation: (1, 2, 5) occurs 8 times;\n(1, 3, <b>4</b>) occurs 8 times.\n</pre>";
+        assert_eq!(
+            tidy(worked),
+            "<pre>\n<strong>Input:</strong> nums = [7,1,5]\n<strong>Output:</strong> 20\n<strong>Explanation:</strong> (1, 2, 5) occurs 8 times;\n(1, 3, <strong>4</strong>) occurs 8 times.\n</pre>"
+        );
+        assert_eq!(
+            tidy("<pre><strong>Output:</strong> 1\n<strong>Explaination:</strong> swap</pre>"),
+            "<p><strong>Output:</strong> <code>1</code></p><p><strong>Explanation:</strong> swap</p>"
+        );
+        assert_eq!(
+            tidy(
+                "<pre><strong>Output</strong>: 1\n<strong>Explanation: \n</strong>One way:\n0 -&gt; 3</pre>"
+            ),
+            "<pre>\n<strong>Output:</strong> 1\n<strong>Explanation:</strong>\nOne way:\n0 -&gt; 3\n</pre>"
+        );
+    }
+
+    #[test]
+    fn superscripts_stay_one_token() {
+        assert_eq!(
+            tidy(
+                "<code>1 &lt;= n &lt;= 10<sup>4</sup></code>, the k<sup>th</sup> and 2<sup>32 - k</sup>"
+            ),
+            "<code>1 &lt;= n &lt;= 10^4</code>, the k^th and 2^(32 - k)"
+        );
+        assert_eq!(
+            tidy("the <code>i</code><sup>th</sup> query"),
+            "the <code>i^th</code> query"
+        );
+        assert_eq!(
+            tidy("the j<code><sup>th</sup></code> worker"),
+            "the j^th worker"
+        );
+        assert_eq!(
+            tidy(
+                "the <code>i<sup>\u{200b}\u{200b}th</sup></code>\u{200b} user and n &lt;=<sup> </sup>26"
+            ),
+            "the <code>i^th</code> user and n &lt;= 26"
+        );
+        assert_eq!(tidy("2<sup>31"), "2<sup>31");
     }
 
     #[test]

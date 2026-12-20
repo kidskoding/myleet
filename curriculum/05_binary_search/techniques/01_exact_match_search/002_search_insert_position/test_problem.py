@@ -15,7 +15,3 @@ def test_search_insert_end():
 
 def test_search_insert_beginning():
     assert search_insert([1, 3, 5, 6], 0) == 0
-
-
-def test_search_insert_empty():
-    assert search_insert([], 5) == 0

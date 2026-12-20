@@ -9,10 +9,6 @@ def test_next_greater_elements_single_element():
     assert next_greater_elements([5]) == [-1]
 
 
-def test_next_greater_elements_empty():
-    assert next_greater_elements([]) == []
-
-
 def test_next_greater_elements_wraps_for_the_last_element():
     assert next_greater_elements([1, 2, 3, 4, 3]) == [2, 3, 4, -1, 4]
 

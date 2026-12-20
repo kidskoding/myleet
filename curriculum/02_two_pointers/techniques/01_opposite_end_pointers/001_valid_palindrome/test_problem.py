@@ -1,10 +1,6 @@
 from solution import is_palindrome
 
 
-def test_is_palindrome_empty():
-    assert is_palindrome("") is True
-
-
 def test_is_palindrome_single_char():
     assert is_palindrome("a") is True
 

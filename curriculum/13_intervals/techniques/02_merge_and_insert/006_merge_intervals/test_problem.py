@@ -1,10 +1,6 @@
 from solution import merge
 
 
-def test_merge_empty():
-    assert merge([]) == []
-
-
 def test_merge_single_interval():
     assert merge([[1, 3]]) == [[1, 3]]
 

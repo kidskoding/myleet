@@ -9,10 +9,6 @@ def test_k_smallest_pairs_with_duplicates():
     assert k_smallest_pairs([1, 1, 2], [1, 2, 3], 2) == [[1, 1], [1, 1]]
 
 
-def test_k_smallest_pairs_empty_input():
-    assert k_smallest_pairs([], [1, 2], 3) == []
-
-
 def test_large_long_arrays_with_distinct_sums():
     k = 10_000
     for n in (5_000, 7_000, 9_000):

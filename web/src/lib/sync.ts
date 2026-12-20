@@ -142,6 +142,21 @@ export function unlinkDevice(): void {
   set(LATER, null);
 }
 
+/** Keeps a failed sync's notice up, across page swaps too, until a later sync succeeds. */
+export function syncNotice(show: () => void, hide: () => void): { report(ok: boolean): void; repaint(): void } {
+  let failing = false;
+  return {
+    report(ok) {
+      failing = !ok;
+      if (ok) hide();
+      else show();
+    },
+    repaint() {
+      if (failing) show();
+    },
+  };
+}
+
 export function createSyncer(
   run: () => Promise<unknown>,
   onState: (s: { ok: boolean; error?: unknown }) => void,

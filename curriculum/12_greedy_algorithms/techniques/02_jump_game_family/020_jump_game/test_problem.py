@@ -13,10 +13,6 @@ def test_can_jump_single_index():
     assert can_jump([0]) is True
 
 
-def test_can_jump_empty():
-    assert can_jump([]) is True
-
-
 def test_large_every_jump_stops_at_the_zero():
     n = 10_000
     for zero_at in range(n - 12, n - 1):

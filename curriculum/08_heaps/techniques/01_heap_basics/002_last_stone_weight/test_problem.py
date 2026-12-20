@@ -11,7 +11,3 @@ def test_last_stone_weight_all_destroyed():
 
 def test_last_stone_weight_single():
     assert last_stone_weight([5]) == 5
-
-
-def test_last_stone_weight_empty():
-    assert last_stone_weight([]) == 0

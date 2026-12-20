@@ -230,32 +230,14 @@ struct Question {
     content: Option<String>,
 }
 
-/// Superscripts become ^n so 10<sup>4</sup> reads as 10^4 in a terminal.
 pub fn to_markdown(html: &str) -> Result<String, String> {
-    let html = myleet_core::statement::tidy(&replace_sup(html)).replace("&nbsp;", " ");
+    let html = myleet_core::statement::tidy(html).replace("&nbsp;", " ");
     let md = htmd::convert(&html).map_err(|e| e.to_string())?;
     let md = collapse_blank_runs(md.trim());
     if md.is_empty() {
         return Err("empty statement".to_string());
     }
     Ok(md + "\n")
-}
-
-fn replace_sup(html: &str) -> String {
-    let mut out = String::with_capacity(html.len());
-    let mut rest = html;
-    while let Some(i) = rest.find("<sup>") {
-        let after = &rest[i + "<sup>".len()..];
-        let Some(j) = after.find("</sup>") else {
-            break;
-        };
-        out.push_str(&rest[..i]);
-        out.push('^');
-        out.push_str(&after[..j]);
-        rest = &after[j + "</sup>".len()..];
-    }
-    out.push_str(rest);
-    out
 }
 
 fn collapse_blank_runs(s: &str) -> String {
@@ -472,9 +454,5 @@ mod tests {
     #[test]
     fn markdown_collapses_blank_runs() {
         assert_eq!(collapse_blank_runs("a\n\n\n\nb\nc"), "a\n\nb\nc");
-        assert_eq!(
-            replace_sup("10<sup>4</sup> and 2<sup>31"),
-            "10^4 and 2<sup>31"
-        );
     }
 }

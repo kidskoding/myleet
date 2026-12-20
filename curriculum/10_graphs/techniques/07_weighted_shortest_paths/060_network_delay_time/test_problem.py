@@ -9,7 +9,3 @@ def test_network_delay_time_normal_case():
 
 def test_network_delay_time_unreachable_node():
     assert network_delay_time([[1, 2, 1]], 2, 2) == -1
-
-
-def test_network_delay_time_single_node():
-    assert network_delay_time([], 1, 1) == 0

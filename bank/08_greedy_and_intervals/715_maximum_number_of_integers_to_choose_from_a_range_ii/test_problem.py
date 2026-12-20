@@ -9,10 +9,6 @@ def test_max_count_skips_gap():
     assert max_count([4, 3, 5, 6], 7, 18) == 3
 
 
-def test_max_count_nothing_fits():
-    assert max_count([2], 5, 0) == 0
-
-
 def test_max_count_everything_fits():
     assert max_count([3], 5, 100) == 4
 

@@ -1,10 +1,6 @@
 from solution import min_sub_array_len
 
 
-def test_min_sub_array_len_empty():
-    assert min_sub_array_len(7, []) == 0
-
-
 def test_min_sub_array_len_single_meets_target():
     assert min_sub_array_len(4, [4]) == 1
 

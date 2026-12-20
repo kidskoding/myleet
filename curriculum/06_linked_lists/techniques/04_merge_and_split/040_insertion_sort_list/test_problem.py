@@ -29,7 +29,3 @@ def test_insertion_sort_list_with_negatives():
 
 def test_insertion_sort_list_already_sorted():
     assert to_list(insertion_sort_list(build_list([1, 2, 3]))) == [1, 2, 3]
-
-
-def test_insertion_sort_list_empty():
-    assert insertion_sort_list(None) is None

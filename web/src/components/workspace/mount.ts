@@ -1162,7 +1162,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       stmt.replaceChildren(h("div", { class: "stmt-note" }, "This problem's statement lives on LeetCode", h("div", { class: "row" }, lc)));
       return;
     }
-    const res = await fetchStatement(slug);
+    const res = await fetchStatement(slug, data.starter);
     if (res.kind === "ok") {
       stmt.innerHTML = res.html;
       return;

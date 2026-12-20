@@ -13,7 +13,8 @@ export function leetcodeSlug(url: string): string | null {
   return /leetcode\.com\/problems\/([a-z0-9-]+)/i.exec(url)?.[1] ?? null;
 }
 
-export async function fetchStatement(slug: string): Promise<StatementResult> {
+/** `starter` is the problem's starter.py, which the Java in LeetCode's statement is rewritten to match. */
+export async function fetchStatement(slug: string, starter: string): Promise<StatementResult> {
   try {
     const res = await fetch(`/api/statement?slug=${encodeURIComponent(slug)}`, { credentials: "same-origin" });
     if (!res.ok || !(res.headers.get("content-type") ?? "").includes("json")) return { kind: "error" };
@@ -21,8 +22,8 @@ export async function fetchStatement(slug: string): Promise<StatementResult> {
     if (body.status === "premium") return { kind: "premium" };
     if (body.status === "none") return { kind: "none" };
     if (body.status === "offline" || !body.markdown) return { kind: "offline" };
-    const { renderMarkdown } = await import("./markdown");
-    return { kind: "ok", html: renderMarkdown(body.markdown) };
+    const [{ renderMarkdown }, { pythonize }] = await Promise.all([import("./markdown"), import("./pythonize")]);
+    return { kind: "ok", html: renderMarkdown(pythonize(body.markdown, starter)) };
   } catch {
     return { kind: navigator.onLine === false ? "offline" : "error" };
   }
