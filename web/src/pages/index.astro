@@ -66,7 +66,7 @@ const ruleIcon = (s: string, cls: string) =>
       <section class="intro" aria-labelledby="l-h">
         <h1 id="l-h">Personalized LeetCode prep</h1>
         <div class="copy">
-          <p>A practice plan for LeetCode and data structures and algorithms, built from <strong>what you already know</strong>. Tell it about an upcoming interview, the companies you want to crack, or the topics you want to improve, and it keeps adjusting to what you're strong and weak at</p>
+          <p>A practice plan built from <strong>what you already know</strong> that adjusts to your strengths, weak spots, and goals</p>
           <p class="sub">Solve real problems in your browser. We bring each one back on a schedule built around what you forget</p>
         </div>
         <div class="actions">
@@ -182,10 +182,10 @@ answer: [0, 1]</code></pre>
             </svg>
           </figure>
           <ul class="rules">
-            <li><Fragment set:html={ruleIcon(ArrowUpRight, "up")} /><div><strong>Levels up</strong><span>Every test passes with no hint and no peek at the solution, inside the <strong>25-minute target</strong></span></div></li>
-            <li><Fragment set:html={ruleIcon(CornerLeftDown, "down")} /><div><strong>Back to level 1</strong><span>Using a hint, looking at the solution, going over time, or giving up sends it back to level 1, so you'll see it again tomorrow. The attempt stays in your history</span></div></li>
-            <li><Fragment set:html={ruleIcon(Equal, "same")} /><div><strong>Same day doesn't count</strong><span>Solving it again the same day keeps its level. Come back on a later day to move it up</span></div></li>
-            <li><Fragment set:html={ruleIcon(CheckCheck, "done")} /><div><strong>Mastered at level 4</strong><span>It gets there with a clean pass a week after its level 3 review. After that it still checks in 14 days later, then every 30 days, so it stays fresh</span></div></li>
+            <li><Fragment set:html={ruleIcon(ArrowUpRight, "up")} /><div><strong>Levels up</strong><span>Pass every test inside the <strong>25-minute target</strong>, with no hints and no peeking at the solution</span></div></li>
+            <li><Fragment set:html={ruleIcon(CornerLeftDown, "down")} /><div><strong>Back to level 1</strong><span>A hint, a look at the solution, going over time, or giving up sends it back. You'll see it again tomorrow</span></div></li>
+            <li><Fragment set:html={ruleIcon(Equal, "same")} /><div><strong>Same day doesn't count</strong><span>Solving it again the same day keeps its level. Come back another day to move it up</span></div></li>
+            <li><Fragment set:html={ruleIcon(CheckCheck, "done")} /><div><strong>Mastered at level 4</strong><span>A clean pass a week after its level 3 review. It still checks in 14 days later, then every 30 days</span></div></li>
           </ul>
         </div>
       </div>
@@ -258,7 +258,7 @@ answer: [0, 1]</code></pre>
             ))
           }
         </div>
-        <p class="disclaim">Add the companies you'd like to work at to your goals to see how ready you are for each one. Once you add an interview date, the weeks before it go to that company's topics</p>
+        <p class="disclaim">Add companies to your goals to see how ready you are for each. Add an interview date and the weeks before it go to that company's topics</p>
       </section>
 
       <section class="close" aria-labelledby="close-h">
