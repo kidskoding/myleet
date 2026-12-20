@@ -16,21 +16,21 @@ Two identical strings are zero edits apart, so they return `False`.
 
 ```
 Input: s = "ab", t = "acb"
-Output: true
+Output: True
 ```
 
 **Example 2:**
 
 ```
 Input: s = "", t = ""
-Output: false
+Output: False
 ```
 
 **Example 3:**
 
 ```
 Input: s = "ab", t = "ba"
-Output: false
+Output: False
 ```
 
 **Constraints:**

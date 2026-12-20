@@ -223,27 +223,30 @@ export function renderResults(
           test ? "Step through this test" : "Step through",
         )
       : null;
+  // The untouched starter is a state to begin from, not a set of failures, so it reads neutral.
   const head = green
     ? h("div", { class: "tsum ok", role: "status" }, h("span", { class: "big" }, `All ${r.total} tests passed`), h("span", { class: "muted", "data-ago": o.ranAt }, ms), stepBtn())
-    : h(
-        "div",
-        { class: "tsum bad", role: "status" },
-        h("span", { class: "big" }, r.notStarted ? "Not started yet" : `${r.passed} of ${r.total} passed`),
-        h("span", { class: "muted", "data-ago": o.ranAt }, r.notStarted ? "Every test hit NotImplementedError. Replace the raise line with your code to get started" : `${agoText(o.ranAt)}, ${ms}`),
-        r.notStarted ? null : stepBtn(),
-        r.notStarted ? null : h("button", { class: `btn btn-ghost btn-sm${o.onStep ? "" : " grow"}`, onclick: o.onNext }, "Next failure ", h("kbd", {}, "F8")),
-      );
+    : r.notStarted
+      ? h("div", { class: "tsum idle", role: "status" }, h("span", { class: "big" }, "Not started yet"), h("span", { class: "muted" }, "Every test hit NotImplementedError. Replace the raise line with your code to get started"))
+      : h(
+          "div",
+          { class: "tsum bad", role: "status" },
+          h("span", { class: "big" }, `${r.passed} of ${r.total} passed`),
+          h("span", { class: "muted", "data-ago": o.ranAt }, `${agoText(o.ranAt)}, ${ms}`),
+          stepBtn(),
+          h("button", { class: `btn btn-ghost btn-sm${o.onStep ? "" : " grow"}`, onclick: o.onNext }, "Next failure ", h("kbd", {}, "F8")),
+        );
 
   const rows: HTMLElement[] = [];
   failing.forEach((t, i) => {
     const f = fails.find((x) => x.test === t.name);
     const det = h(
       "details",
-      { class: "trow", "data-s": "fail", open: i === 0 && !r.notStarted },
+      { class: "trow", "data-s": r.notStarted ? "todo" : "fail", open: i === 0 && !r.notStarted },
       h(
         "summary",
         {},
-        h("span", { class: "st", html: icon("x", 15, "icon-sm") }),
+        h("span", { class: "st", html: icon(r.notStarted ? "circle-dashed" : "x", 15, "icon-sm") }),
         h("span", { class: "tname", title: t.name }, t.name),
         h("span", { class: "tms" }, f?.line ? h("button", { onclick: (e: Event) => (e.preventDefault(), o.onJump(f.line!)), "aria-label": `Jump to line ${f.line}` }, `Line ${f.line}`) : ""),
       ),

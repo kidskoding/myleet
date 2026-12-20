@@ -55,6 +55,9 @@ pub struct Insight {
     pub icon: String,
     /// Plain text with `**bold**` around the two facts.
     pub text: String,
+    /// The local hour (0 to 23) a `clean_hour` insight is about, so the Plan can set it against your windows.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hour: Option<u32>,
 }
 
 /// "9 pm", "9:30 am", "12 pm"; minutes after midnight, 1440 reads as "12 am".
@@ -309,6 +312,7 @@ pub fn insights(
         let dir = if w1.1 < w0.1 { "down" } else { "up" };
         out.push(Insight {
             kind: "hints".into(),
+            hour: None,
             icon: if dir == "down" { "trending-down" } else { "trending-up" }.into(),
             text: format!(
                 "You needed help on **{} of {} {tech} attempts** this week, {dir} from {} of {} the week before",
@@ -368,6 +372,7 @@ pub fn insights(
         let when = range(h * 60, h * 60 + 60);
         out.push(Insight {
             kind: "clean_hour".into(),
+            hour: Some(*h),
             icon: "clock-3".into(),
             text: format!(
                 "Your cleanest hour is **{when}**{mostly}. In that hour, {k} of your {n} attempts were clean passes"
@@ -388,12 +393,14 @@ pub fn insights(
             if f64::from(m) <= 0.6 * f64::from(t) {
                 out.push(Insight {
                     kind: "review_pace".into(),
+                    hour: None,
                     icon: "gauge".into(),
                     text: format!("Reviews take you **{m} min** against a {t} min target, so a session fits more of them"),
                 });
             } else if f64::from(m) >= 1.2 * f64::from(t) {
                 out.push(Insight {
                     kind: "review_pace".into(),
+                    hour: None,
                     icon: "gauge".into(),
                     text: format!(
                         "Reviews take you **{m} min**, over the {t} min target, so the plan sizes your sessions by your own time"
@@ -412,6 +419,7 @@ pub fn insights(
     if this > 0 && last > 0 && this != last {
         out.push(Insight {
             kind: "volume".into(),
+            hour: None,
             icon: "calendar-check".into(),
             text: format!(
                 "You made **{}** this week, compared with {} the week before",
@@ -430,18 +438,20 @@ pub fn insights(
     };
     let ((n1, m1), (n0, m0)) = (week(0, 6), week(7, 13));
     if n1 >= MIN_HOUR_ATTEMPTS && n0 >= MIN_HOUR_ATTEMPTS {
-        // Cross-multiplied so the rates compare without rounding.
-        let dir = match (m1 * n0).cmp(&(m0 * n1)) {
-            std::cmp::Ordering::Less => "down from",
-            std::cmp::Ordering::Greater => "up from",
-            std::cmp::Ordering::Equal => "the same rate as",
+        // Weeks differ in size, so the copy compares rates, cross-multiplied to skip rounding.
+        let (rate, up) = match (m1 * n0).cmp(&(m0 * n1)) {
+            std::cmp::Ordering::Less => ("a lower rate than", false),
+            std::cmp::Ordering::Greater => ("a higher rate than", true),
+            std::cmp::Ordering::Equal => ("the same rate as", false),
         };
         out.push(Insight {
             kind: "not_clean".into(),
-            icon: if dir == "up from" { "trending-up" } else { "trending-down" }.into(),
+            hour: None,
+            icon: if up { "trending-up" } else { "trending-down" }.into(),
             text: format!(
-                "This week **{m1} of your {n1} attempts** {}n't clean, {dir} {m0} of {n0} the week before",
-                if m1 == 1 { "was" } else { "were" }
+                "This week **{m1} of your {n1} attempts** {}n't clean. That's {rate} the week before, when {m0} of {n0} {}n't",
+                if m1 == 1 { "was" } else { "were" },
+                if m0 == 1 { "was" } else { "were" }
             ),
         });
     }
@@ -607,7 +617,7 @@ mod tests {
             .expect("clean rate");
         assert_eq!(
             rate.text,
-            "This week **1 of your 5 attempts** wasn't clean, down from 3 of 5 the week before"
+            "This week **1 of your 5 attempts** wasn't clean. That's a lower rate than the week before, when 3 of 5 weren't"
         );
         // Too little data in either week stays quiet.
         let few = insights(&c, &events[..events.len() - 6], now, &chicago(), 10);

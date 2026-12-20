@@ -23,7 +23,7 @@ Return `True` if `abbr` is a valid abbreviation of `word`, otherwise `False`.
 
 ```
 Input: word = "internationalization", abbr = "i12iz4n"
-Output: true
+Output: True
 ```
 
 `i` + 12 letters + `iz` + 4 letters + `n` rebuilds the word.
@@ -32,7 +32,7 @@ Output: true
 
 ```
 Input: word = "apple", abbr = "a2e"
-Output: false
+Output: False
 ```
 
 `a` + 2 letters + `e` describes a 4-letter word.

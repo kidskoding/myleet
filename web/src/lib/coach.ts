@@ -222,20 +222,29 @@ export const milestoneLine = (n: number) => `You've now reached ${n} clean passe
 /** "Friday" for a `YYYY-MM-DD`. */
 export const weekdayOf = (day: string): string => new Date(`${day}T12:00:00`).toLocaleDateString("en-US", { weekday: "long" });
 
-/** "You've practiced 3 days in a row", or "You're on a 12-day streak, and Sunday is your rest day", from 2 days on; silent otherwise, never a warning. */
+/**
+ * "You've practiced 3 days in a row", or "You're on a 12-day streak, counting Sunday, November 15 as
+ * your rest day", from 2 days on; silent otherwise, never a warning. Rest days are past days the streak
+ * skipped, not a fixed weekday, so the plan can still schedule that weekday.
+ */
 export function momentum(streak: number, rests: string[] = []): string | null {
   if (streak < 2) return null;
   if (!rests.length) return `You've practiced ${streak} days in a row, so keep that rhythm going`;
-  return rests.length === 1 ? `You're on a ${streak}-day streak, and ${weekdayOf(rests[0] ?? "")} is your rest day` : `You're on a ${streak}-day streak, with a rest day each week`;
+  const day = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  return rests.length === 1 ? `You're on a ${streak}-day streak, counting ${day(rests[0] ?? "")} as your rest day` : `You're on a ${streak}-day streak, with a rest day each week`;
 }
 
 /** The wrap-up when nothing is left today. */
-export function wrapUp(done: { clean: number; total: number; minutes: number }, tomorrow: { technique: string | null; reviews: number } | null = null): string {
+export function wrapUp(done: { clean: number; total: number; minutes: number }, tomorrow: { technique: string | null; reviews: number } | null = null, reading: { techniques: string[]; minutes: number } | null = null): string {
   const parts: string[] = [];
-  if (done.total) {
+  const left = reading?.techniques.length
+    ? `${reading.techniques.length === 1 ? "One note is" : `${num(reading.techniques.length).replace(/^./, (ch) => ch.toUpperCase())} notes are`} left today, on ${andList(reading.techniques.map(midSentence))}, about ${Math.round(reading.minutes)} minutes of reading.`
+    : null;
+  if (left && !done.total) parts.push(left);
+  else if (done.total) {
     const clean = done.clean === done.total ? (done.total === 1 ? "cleanly" : "all cleanly") : done.clean ? `${num(done.clean)} of them cleanly` : "";
     parts.push(`You worked through ${num(done.total)} ${done.total === 1 ? "problem" : "problems"} today${clean ? `, ${clean}` : ""}${done.minutes >= 1 ? `${clean ? "," : ""} in about ${Math.round(done.minutes)} minutes` : ""}${done.clean === done.total ? "!" : "."}`);
-    parts.push("Nothing else is due until tomorrow, so the rest of the day is yours.");
+    parts.push(left ?? "Nothing else is due until tomorrow, so the rest of the day is yours.");
     const t = tomorrow;
     if (t?.technique) parts.push(`Tomorrow we'll pick up ${midSentence(t.technique)}${t.reviews ? `, after ${t.reviews === 1 ? "a quick review" : `${num(t.reviews)} quick reviews`}` : ""}.`);
     else if (t?.reviews) parts.push(`Tomorrow starts with ${t.reviews === 1 ? "one review" : `${num(t.reviews)} reviews`}.`);

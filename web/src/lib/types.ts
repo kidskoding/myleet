@@ -384,6 +384,8 @@ export interface Insight {
   icon: string;
   /** `**bold**` marks the two facts. */
   text: string;
+  /** The local hour (0 to 23) of a `clean_hour` insight. */
+  hour?: number;
 }
 
 export interface Habits {
@@ -473,7 +475,6 @@ export interface Plan {
     best_hour: number | null;
     review_minutes?: number | null;
     sample?: number;
-    habit?: string | null;
   };
   days: PlanDay[];
   forecast: Forecast[];

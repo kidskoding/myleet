@@ -71,7 +71,7 @@ const ruleIcon = (s: string, cls: string) =>
         </div>
         <div class="actions">
           <a class="btn btn-primary btn-lg" href={ROUTES.diagnostic}>Find your level</a>
-          <a class="btn btn-secondary btn-lg when-out" href={ROUTES.signin}>Sign in</a><a class="btn btn-secondary btn-lg when-in" href={ROUTES.today}>Open Today</a>
+          <a class="btn btn-secondary btn-lg when-out" href={`${ROUTES.signin}?mode=signin`}>Sign in</a><a class="btn btn-secondary btn-lg when-in" href={ROUTES.today}>Open Today</a>
           <small>It's free, takes about 15 minutes, and works without an account</small>
         </div>
       </section>
@@ -268,7 +268,7 @@ answer: [0, 1]</code></pre>
           <p class="lede">Eight multiple-choice questions and up to three short coding problems show us which patterns you already know. Afterward, make a free account to keep the plan we build from your answers</p>
           <div class="actions">
             <a class="btn btn-primary btn-lg" href={ROUTES.diagnostic}>Find your level</a>
-            <a class="btn btn-secondary btn-lg when-out" href={ROUTES.signin}>Sign in</a><a class="btn btn-secondary btn-lg when-in" href={ROUTES.today}>Open Today</a>
+            <a class="btn btn-secondary btn-lg when-out" href={`${ROUTES.signin}?mode=signin`}>Sign in</a><a class="btn btn-secondary btn-lg when-in" href={ROUTES.today}>Open Today</a>
           </div>
         </div>
         <div class="l2 preview" role="img" aria-label="Example result: arrays and hashing strong, sliding window shaky, graphs is where to start">

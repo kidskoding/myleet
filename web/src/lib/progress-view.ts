@@ -51,6 +51,17 @@ export function moduleRows(cat: Catalog, states: Record<string, State>): ModuleR
   return cat.modules.filter((m) => !m.bank).map((module) => ({ module, ...count(moduleIds(cat, module), states) }));
 }
 
+/** Modules with any activity, most recently practiced first, and how many of them `limit` left out. */
+export function recentModules(cat: Catalog, states: Record<string, State>, limit: number): { rows: ModuleRow[]; hidden: number } {
+  const last = (m: Module) => Math.max(0, ...moduleIds(cat, m).map((id) => states[id]?.last_ms ?? 0));
+  const touched = moduleRows(cat, states)
+    .filter((r) => r.mastered + r.climbing + r.started > 0)
+    .map((r) => ({ r, t: last(r.module) }))
+    .sort((a, b) => b.t - a.t)
+    .map((x) => x.r);
+  return { rows: touched.slice(0, limit), hidden: Math.max(0, touched.length - limit) };
+}
+
 const active = (heat: Record<string, number>, day: string) => (heat[day] ?? 0) > 0;
 
 /** Longest run of consecutive practised days. */

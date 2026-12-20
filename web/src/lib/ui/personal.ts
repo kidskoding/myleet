@@ -202,6 +202,8 @@ const lvlVar = (l: SkillLevel) => `var(--lvl-${levelIndex(l)})`;
  */
 export function whatThisChanges(fb: AttemptFeedback, opts: { href?: string } = {}): SafeHtml {
   const moved = fb.after !== fb.before;
+  // A level move outranks the clean-rate trend, so the chips and the label never disagree
+  const shown = moved && fb.trend ? (levelIndex(fb.after) > levelIndex(fb.before) ? "improving" : "slipping") : fb.trend;
   return html`<div class="upd" role="status">
     <h3>${icon("crosshair")}What this changes</h3>
     <p>${fb.text}</p>
@@ -209,7 +211,7 @@ export function whatThisChanges(fb: AttemptFeedback, opts: { href?: string } = {
       ${moved ? html`<span class="lv lv-from" style="--lvl:${raw(lvlVar(fb.before))}">${LEVEL_WORD[fb.before]}</span>${icon("arrow-right")}` : ""}
       <span class="lv${moved ? " lv-to" : ""}" style="--lvl:${raw(lvlVar(fb.after))}">${LEVEL_WORD[fb.after]}</span>
       ${moved ? "" : html`<span class="text-muted">Same level as before</span>`}
-      <span class="shift-end">${trend(fb.trend, 1)}${opts.href ? html`<a class="link text-small" href="${opts.href}">See ${sentenceCase(fb.technique_title)}</a>` : ""}</span>
+      <span class="shift-end">${trend(shown, 1)}${opts.href ? html`<a class="link text-small" href="${opts.href}">See ${sentenceCase(fb.technique_title)}</a>` : ""}</span>
     </div>
   </div>`;
 }

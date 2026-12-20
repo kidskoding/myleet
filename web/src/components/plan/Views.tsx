@@ -4,7 +4,7 @@ import { cachedMe } from "../../lib/account";
 import { attempts, parseEvents } from "../../lib/attempts";
 import { companyLogo } from "../../lib/company-logos";
 import { topicName } from "../../lib/goals";
-import { forecastLead, headCopy, INSIGHTS_EMPTY, onTrackLine, paceLine } from "../../lib/plan-copy";
+import { forecastLead, headCopy, INSIGHTS_EMPTY, onTrackLine, paceLine, withHourAdvice } from "../../lib/plan-copy";
 import { standing, unplannedDay } from "../../lib/plan-progress";
 import { readPrefs } from "../../lib/prefs";
 import { ROUTES } from "../../lib/routes";
@@ -35,7 +35,6 @@ import {
   startHref,
   STATUS_TEXT,
   STICKY_NOTES,
-  withHabit,
   type Ctx,
   type Milestone,
 } from "./model";
@@ -521,7 +520,7 @@ export function You(p: { c: Ctx }) {
   const pace = p.c.plan.pace;
   const sample = pace.sample ?? 0;
   const own = sample >= 5;
-  const ins = p.c.habits?.insights ?? [];
+  const ins = (p.c.habits?.insights ?? []).map((i) => withHourAdvice(i, p.c.plan.days));
   const cell = (v: number | null | undefined, label: string) => (
     <div>
       <b>
@@ -544,7 +543,7 @@ export function You(p: { c: Ctx }) {
           {cell(pace.new_minutes.medium, "Medium")}
           {cell(pace.new_minutes.hard, "Hard")}
         </div>
-        <p class="fineprint">{withHabit(paceLine(pace, readPrefs().timeTargets), own ? pace.habit : null)}</p>
+        <p class="fineprint">{paceLine(pace, readPrefs().timeTargets)}</p>
       </section>
       <section class="panel" aria-labelledby="in-h">
         <div class="section-head" style={{ margin: "0" }}>

@@ -4,7 +4,7 @@ import { setRow, SET_FOLD } from "../components/companies/rows";
 import { parseEvents } from "../lib/attempts";
 import { companySlug, loadCatalog, type LoadedCatalog } from "../lib/catalog";
 import { companyLogo } from "../lib/company-logos";
-import { entryState, FOCUS_TEXT, focusNext, focusOrder, lastCleanSet, leans, perDay, readiness, type Readiness } from "../lib/companies";
+import { dropShared, entryState, FOCUS_TEXT, focusNext, focusOrder, lastCleanSet, leans, perDay, readiness, topicReadiness, type Readiness } from "../lib/companies";
 import { sentenceCase } from "../lib/display";
 import { isDue, statusTag } from "../lib/learn";
 import { daysUntil, shortDate } from "../lib/plan";
@@ -29,6 +29,8 @@ interface Ctx {
   states: Record<string, State>;
   clean: Set<string>;
   skills: Skill[];
+  /** Module id to LeetCode solves, from a connected profile. */
+  leetcode: Record<string, number>;
   now: number;
   /** problem id to reporter count, from "I was asked this" reports. */
   reported: Map<string, number>;
@@ -59,6 +61,11 @@ function readyBar(r: Readiness, label: string): SafeHtml {
 
 const readyLabel = (r: Readiness) => `${r.ready} of ${r.tracked} problems ready: ${r.mastered} mastered, ${r.climbing} leveling up, ${r.started} started`;
 
+// Readiness needs the trainer: without it every count would be a false zero.
+const topicsOf = (c: Ctx, p: Playlist) => (c.t ? topicReadiness(p, c.cat.catalog, c.skills, c.leetcode) : { ready: 0, total: 0 });
+const NO_TRAINER = "Your progress didn't load, so readiness can't be shown. Reload the page to try again";
+const topicBar = (t: { ready: number; total: number }) => bar([{ value: t.ready / Math.max(1, t.total) }], `${t.ready} of ${t.total} topics ready`);
+
 /** This company's techniques in the order your plan picks them: what you need most, weighted by how much the set uses it. */
 const focusOf = (c: Ctx, p: Playlist) => focusOrder(leans(p, c.cat.catalog, c.states, c.clean, c.skills), c.skills);
 
@@ -79,6 +86,7 @@ function renderPinned(c: Ctx): void {
     $("[data-pin-list]"),
     html`${shown.map((p) => {
       const r = readiness(p, c.cat.catalog, c.states, c.clean, c.now);
+      const tp = topicsOf(c, p);
       const next = nextEntry(c, p);
       const nm = next ? c.cat.byId.get(next) : undefined;
       const mod = nm ? c.cat.catalog.modules[nm.module] : undefined;
@@ -88,8 +96,14 @@ function renderPinned(c: Ctx): void {
       const left = date ? daysUntil(date) : null;
       const end = left !== null ? tag("outline", left === 0 ? "Interview today" : `Interview in ${plural(left, "day")}`, { dot: false }) : html`<span></span>`;
       return html`<li><a class="pin" href="${ROUTES.companies}/${companySlug(p.id)}">
-        <div><div class="name">${companyLogo(companySlug(p.id))}<span>${p.title}</span></div><div class="grp">${p.group}, ${plural(p.entries.length, "problem")}</div></div>
-        <div class="ready"><b>${r.ready}</b> of ${r.tracked} problems ready${readyBar(r, readyLabel(r))}</div>
+        <div><div class="name">${companyLogo(companySlug(p.id), "", p.title)}<span>${p.title}</span></div><div class="grp">${p.group}, ${plural(p.entries.length, "problem")}</div></div>
+        <div class="ready">${
+          tp.total
+            ? html`<b>${tp.ready}</b> of ${plural(tp.total, "topic")} ready${topicBar(tp)}<small>${r.ready} of ${r.tracked} problems ready</small>`
+            : c.t
+              ? html`<b>${r.ready}</b> of ${r.tracked} problems ready${readyBar(r, readyLabel(r))}`
+              : html`<small>Progress didn't load</small>`
+        }</div>
         <div class="next">${next ? html`Next for you<strong>${c.cat.byId.get(next)?.title ?? next}</strong>${top ? html`<small>${sentenceCase(top.title)}, ${FOCUS_TEXT[top.tag].toLowerCase()}</small>` : ""}` : "Every problem is ready"}</div>
         ${end}</a></li>`;
     })}${list.length > 5 ? html`<li class="pin-more">and ${list.length - 5} more</li>` : ""}`,
@@ -204,17 +218,25 @@ function renderReadiness(c: Ctx, p: Playlist): void {
   const left = date ? daysUntil(date) : null;
   const pace = perDay(r.tracked - r.ready, left);
   const all = r.ready === r.tracked && r.tracked > 0;
+  const tp = topicsOf(c, p);
+  // Topics lead, as on Today and Plan; problems are the detail under them.
+  const problems = html`<div class="big"><b>${r.ready}</b><span class="text-secondary">of ${r.tracked} problems ready</span></div>`;
+  if (!c.t) {
+    render($("[data-readiness]"), html`<h2 id="rd">Readiness</h2><p class="sub">${NO_TRAINER}</p>`);
+    return;
+  }
   render(
     $("[data-readiness]"),
     html`<h2 id="rd">Readiness</h2>
       ${nextEntry(c, p) ? html`<a class="btn btn-primary" href="${companyProblemHref(nextEntry(c, p)!, companySlug(p.id))}">${r.unseen === r.tracked ? "Start practicing" : "Continue practicing"}</a>` : ""}
-      <div class="big"><b>${r.ready}</b><span class="text-secondary">of ${r.tracked} problems ready</span></div>
+      ${tp.total ? html`<div class="big"><b>${tp.ready}</b><span class="text-secondary">of ${plural(tp.total, "topic")} ready</span></div>${topicBar(tp)}` : ""}
+      <div class="${tp.total ? "probs" : ""}">${tp.total ? html`<p class="sub"><b>${r.ready}</b> of ${r.tracked} problems ready</p>` : problems}
       ${readyBar(r, readyLabel(r))}
-      <div class="keys"><span><i style="background:var(--pass-solid)"></i>${r.mastered} mastered</span><span><i style="background:var(--ink)"></i>${r.climbing} leveling up</span><span><i style="background:var(--line-strong)"></i>${r.started} started</span><span>${r.unseen} not started</span></div>
+      <div class="keys"><span><i style="background:var(--pass-solid)"></i>${r.mastered} mastered</span><span><i style="background:var(--ink)"></i>${r.climbing} leveling up</span><span><i style="background:var(--line-strong)"></i>${r.started} started</span><span>${r.unseen} not started</span></div></div>
       <p class="f">${
         all
           ? `Every problem in this set is ready. Keep it sharp with a ${p.title} mock`
-          : `Ready means mastered or leveling up with a clean last pass${pace !== null && date && left !== null ? `. You have ${plural(left, "day")} until ${shortDate(date)}, and about ${plural(pace, `${p.title} problem`)} a day gets the whole set ready` : ""}`
+          : `${tp.total ? `A topic is ready once you're solid on every technique ${p.title} uses in it. ` : ""}A problem is ready when it's mastered, or leveling up with a clean last pass${pace !== null && date && left !== null ? `. You have ${plural(left, "day")} until ${shortDate(date)}, and about ${plural(pace, `${p.title} problem`)} a day gets every problem in the set ready` : ""}`
       }</p>`,
   );
 }
@@ -268,27 +290,33 @@ function renderInPlan(c: Ctx, p: Playlist): void {
     .filter((x) => x.picks.length > 0)
     .slice(0, 4);
   const fc = plan.forecast.filter((f) => f.companies.includes(p.title)).slice(0, 4);
+  // This page is the company's list, and the foot gives the date, so neither repeats per entry.
+  const whys = dropShared(
+    sessions.map(({ picks }) => picks[0]?.reason ?? ""),
+    (s) => s.startsWith(`It's on the ${p.title} list`),
+  );
+  const by = plan.interview_date ? shortDate(plan.interview_date) : "the end of the plan";
   render(
     el,
     html`<h2 id="ip">In your plan</h2>
       ${
         sessions.length
           ? html`<ol class="ses">${sessions.map(
-              ({ s, picks }) =>
-                html`<li><span class="d">${sessionDay(s.start_ms)}<span class="tm">${sessionTime(s.start_ms)}</span></span><span>${picks.map((x, i) => html`${i ? ", " : ""}<a class="ti" href="${sessionHref(x.problem, localDay(new Date(s.start_ms)))}">${x.title}</a>`)}<span class="why">${picks[0]?.reason.replace(/\.$/, "") ?? ""}</span></span></li>`,
+              ({ s, picks }, k) =>
+                html`<li><span class="d">${sessionDay(s.start_ms)}<span class="tm">${sessionTime(s.start_ms)}</span></span><span>${picks.map((x, i) => html`${i ? ", " : ""}<a class="ti" href="${sessionHref(x.problem, localDay(new Date(s.start_ms)))}">${x.title}</a>`)}<span class="why">${whys[k] ?? ""}</span></span></li>`,
             )}</ol>`
           : html`<p class="text-small text-secondary" style="margin-top:var(--space-2)">Your next sessions don't have ${p.title} problems yet, because reviews and other techniques come first right now</p>`
       }
       ${
         fc.length
-          ? html`<div class="fc">${fc.map((f) => {
+          ? html`<h3 class="fc-h">Problems started per technique</h3><p class="fc-k">The solid part is where you are now, and the lighter part is what the plan adds by ${by}</p><div class="fc">${fc.map((f) => {
               const goal = Math.max(1, f.goal);
               return html`<div class="fc-row"><span class="nm">${sentenceCase(f.title)}</span>
                 ${paceStatus(f)}
-                <div class="bar" role="img" aria-label="${sentenceCase(f.title)}: ${f.started_now} started now, ${f.projected} ${plan.interview_date ? "by the date" : "by the end of the plan"}, ${f.goal} planned">${raw(
+                <div class="bar" role="img" aria-label="${sentenceCase(f.title)}: ${f.started_now} started now, ${f.projected} by ${by}, ${f.goal} planned">${raw(
                   `<span class="c" style="width:${Math.min(100, (f.started_now / goal) * 100).toFixed(1)}%"></span><span class="p" style="width:${Math.max(0, Math.min(100, ((f.projected - f.started_now) / goal) * 100)).toFixed(1)}%"></span>`,
                 )}</div>
-                <span class="detail">${f.started_now} started. ${f.projected >= f.goal ? `Plan goal of ${f.goal} reached` : `${f.projected} of ${f.goal} by ${plan.interview_date ? shortDate(plan.interview_date) : "the end of the plan"}`}</span></div>`;
+                <span class="detail">${f.started_now} started. ${f.projected >= f.goal ? `Plan goal of ${f.goal} reached` : `${f.projected} of ${f.goal} by ${by}`}</span></div>`;
             })}</div>`
           : ""
       }
@@ -375,6 +403,7 @@ async function load(): Promise<void> {
   let t: TrainerApi | null = null;
   let states: Record<string, State> = {};
   let skills: Skill[] = [];
+  let leetcode: Record<string, number> = {};
   const now = Date.now();
   try {
     t = await loadTrainer();
@@ -382,12 +411,13 @@ async function load(): Promise<void> {
       states = t.states(events);
       recordStats(t.stats(events, { now }));
       skills = t.skills(events, planSettings()).techniques;
+      leetcode = Object.fromEntries((t.leetcode(events)?.modules ?? []).map((m) => [m.id, m.solved]));
     }
   } catch {
     // Without the trainer the pages still list every set; progress fills in on the next load.
   }
   const target = (id: string) => cat.byId.get(id)?.time_target_secs ?? 1500;
-  ctx = { cat, t, events, states, clean: lastCleanSet(parseEvents(events), target), skills, now, reported: new Map() };
+  ctx = { cat, t, events, states, clean: lastCleanSet(parseEvents(events), target), skills, leetcode, now, reported: new Map() };
   rerender();
   void loadReported();
 }

@@ -174,8 +174,9 @@
 /* The card is already sunk, so code chips sit one step up to stay visible */
 .learn .pcheck .pc-statement .prose code { background: var(--line); }
 /* A statement taller than the box fades at the cut, so it reads as scrollable */
+/* Longhands on purpose: the minifier folds `animation` plus `animation-timeline` into one shorthand that Chrome drops */
 @supports (animation-timeline: scroll()) {
-  .learn .pcheck .pc-statement::after { content: ""; position: sticky; bottom: 0; display: block; height: 48px; margin-top: -48px; background: linear-gradient(transparent, var(--surface-sunk)); pointer-events: none; opacity: 0; animation: pc-more linear both; animation-timeline: scroll(nearest block); }
+  .learn .pcheck .pc-statement::after { content: ""; position: sticky; bottom: 0; display: block; height: 48px; margin-top: -48px; background: linear-gradient(transparent, var(--surface-sunk)); pointer-events: none; opacity: 0; animation-name: pc-more; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(nearest block); }
   @keyframes pc-more { from { opacity: 1; } 90% { opacity: 1; } to { opacity: 0; } }
 }
 /* Like the workspace statement: LeetCode's emphasis reads as weight, never italics. */

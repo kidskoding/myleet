@@ -431,9 +431,6 @@ pub struct Pace {
     /// Passes the medians come from.
     #[serde(default)]
     pub sample: usize,
-    /// "You pass most problems between 9 and 10 pm."
-    #[serde(default)]
-    pub habit: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -688,12 +685,6 @@ fn pace_of(c: &Catalog, attempts: &[Attempt], tz: &TimeZone) -> Pace {
         // max_by_key keeps the last maximum; reverse so ties go to the earliest hour.
         pace.best_hour = (0..24u32).rev().max_by_key(|&h| hours[h as usize]);
     }
-    pace.habit = pace.best_hour.map(|h| {
-        format!(
-            "Most of your passes come between {}, so that's a good time to practice.",
-            crate::habits::range(h * 60, h * 60 + 60).replacen(" to ", " and ", 1)
-        )
-    });
     pace
 }
 
@@ -1023,7 +1014,9 @@ impl Ctx<'_> {
             self.review_minutes(p),
             reason,
         );
-        let mut label = crate::schedule::mastery_stage(s.rung).to_string();
+        let mut label =
+            crate::schedule::mastery_stage(s.rung, days_between(s.last, self.today).max(0))
+                .to_string();
         label[..1].make_ascii_uppercase();
         it.chips.push(chip("repeat", label));
         it

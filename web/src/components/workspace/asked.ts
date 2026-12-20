@@ -22,7 +22,7 @@ export function mountAsked(root: HTMLElement): void {
   const signedIn = document.documentElement.dataset["auth"] === "in";
   open.hidden = !signedIn;
   signin.hidden = signedIn;
-  $<HTMLAnchorElement>(signin, "a").href = `${ROUTES.signin}?next=${encodeURIComponent(location.pathname)}`;
+  $<HTMLAnchorElement>(signin, "a").href = `${ROUTES.signin}?mode=signin&next=${encodeURIComponent(location.pathname)}`;
 
   let companies: Pick<Playlist, "id" | "title" | "group">[] = [];
   let state: Reports = { counts: [], mine: [] };

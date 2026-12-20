@@ -7,7 +7,7 @@ import { attempts, parseEvents } from "./attempts";
 import { missedMinutes, recordPlanned, standing, type Standing } from "./plan-progress";
 import { andList, fmtM, isoDay, midSentence } from "./schedule";
 import type { Prefs } from "./prefs";
-import type { Availability, Forecast, Habits, Plan } from "./types";
+import type { Availability, Forecast, Habits, Insight, Plan } from "./types";
 
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 /** Small counts as words, larger ones as digits. */
@@ -130,6 +130,21 @@ export function paceLine(pace: Plan["pace"], targets: Record<"easy" | "medium" |
   const gap = mins - target;
   const vs = Math.abs(gap) <= 1 ? `right on the ${target}-minute target` : gap < -5 ? `well under the ${target}-minute target` : gap < 0 ? `a bit faster than the ${target}-minute target` : gap <= 5 ? `a little over the ${target}-minute target` : `over the ${target}-minute target, so sessions leave room for that`;
   return `You solve ${level}s in about ${mins} minutes, ${vs}`;
+}
+
+/**
+ * The Plan's one time-of-day recommendation, on the cleanest-hour insight: whether that hour
+ * sits inside the windows the plan practices in. Other insights pass through unchanged.
+ */
+export function withHourAdvice(ins: Insight, days: Plan["days"]): Insight {
+  if (ins.kind !== "clean_hour" || ins.hour === undefined) return ins;
+  const from = ins.hour * 60;
+  const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const inside = days.some((d) => !d.off && d.windows.some((w) => mins(w.start) <= from && mins(w.end) >= from + 60));
+  return {
+    ...ins,
+    text: `${ins.text}. ${inside ? `${clock(ins.hour)} is already one of your practice times, so it's the best slot for new problems` : `${clock(ins.hour)} isn't one of your practice times yet, so if your week has room, a session then is the best slot for new problems`}`,
+  };
 }
 
 export const INSIGHTS_EMPTY =
