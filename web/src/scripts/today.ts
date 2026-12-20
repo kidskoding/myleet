@@ -170,7 +170,7 @@ function checkinOffer(c: Ctx): SafeHtml | null {
   const cp = c.t.checkpoint(c.events);
   if (cp.suggest_through <= 0) return null;
   return html`<li class="checkin"><span class="t">Check-in on modules 1 to ${cp.suggest_through}</span>
-    <p>Let's see how everything you've covered holds up when it's all mixed together. The set takes about 45 minutes, and the results show what needs more practice without changing your review schedule</p>
+    <p>This mixed set draws on everything you've covered. It takes about 45 minutes and shows what needs more practice, without changing your review schedule</p>
     <div class="actions"><button class="btn btn-secondary btn-sm" type="button" data-checkin-start="${cp.suggest_through}">Start the check-in</button><button class="btn btn-ghost btn-sm" type="button" data-checkin-snooze="${cp.suggest_through}">Not now</button></div></li>`;
 }
 
@@ -327,7 +327,7 @@ function drillPanel(c: Ctx, d: PatternDrill | null): SafeHtml {
       <div class="ready-bar" role="meter" aria-label="${streakText(d)}" aria-valuemin="0" aria-valuemax="${d.need}" aria-valuenow="${d.streak}"><span style="width:${pct}%"></span></div>
       ${
         n && href
-          ? html`<p class="tip">${note ? "Your last two tries weren't clean, so the note is worth a reread before the next one" : `Next is ${n.problem.title}. ${n.reason}`}</p>
+          ? html`<p class="tip">${note ? "Your last two tries weren't clean. Reread the note before the next one" : `Next is ${n.problem.title}. ${n.reason}`}</p>
           <div class="actions">${note ? html`<a class="btn btn-secondary btn-sm" href="${note}">Read the note</a>` : ""}<a class="btn ${note ? "btn-ghost" : "btn-secondary"} btn-sm" href="${href}">${n.problem.title}, ${mins} min</a><button class="btn btn-ghost btn-sm" type="button" data-drill-stop="${drillKey(d)}">Stop the drill</button></div>`
           : html`<div class="actions"><a class="btn btn-secondary btn-sm" href="${ROUTES.skills}">Pick another pattern</a></div>`
       }</li></ul></section>`;
@@ -414,7 +414,7 @@ function budgetPanel(b: Budget, planned: number, planMode: boolean, now: Date): 
     <div class="budget"><div class="seg seg-block" role="group" aria-labelledby="tb">${opts.map(
       (o) => html`<button type="button" data-budget="${o.id}" aria-pressed="${o.id === b ? "true" : "false"}">${o.label}</button>`,
     )}</div></div>
-    <p class="fineprint">${planMode ? "This only changes today's plan. With less time, new problems drop off before reviews do, and practicing even one problem keeps your streak going" : "With less time, new problems drop off before reviews do. Practicing even one problem keeps your streak going"}</p></section>`;
+    <p class="fineprint">${planMode ? "This only changes today. With less time, new problems drop off before reviews do, and one problem still keeps your streak" : "With less time, new problems drop off before reviews do. One problem still keeps your streak"}</p></section>`;
 }
 
 /** `planned` is the plan's minutes for it, shown beside the time target when they differ, so the day's total adds up. */
@@ -990,7 +990,7 @@ function banners(practised: number, days: number, sample: boolean): void {
         const planned = readRemindPlan()?.days.some((d) => d.sessions.length);
         await enablePush();
         updatePrefs({ reminders: { on: true, time: "19:00" } });
-        toast(planned ? `Reminders are on. We'll nudge you ${fmtM(readPrefs().reminders.lead)} before each planned session, and you can change that in Settings` : "Reminders are on. We'll nudge you at 7 pm on days you haven't practiced, and you can change that in Settings");
+        toast(planned ? `Reminders are on. We'll nudge you ${fmtM(readPrefs().reminders.lead)} before each planned session` : "Reminders are on. We'll nudge you at 7 pm on days you haven't practiced");
       } else toast("Your browser blocked notifications. You can allow them for myleet in the browser's site settings");
       hideBanner("remind");
       dismiss("remind");

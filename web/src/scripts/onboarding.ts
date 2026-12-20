@@ -109,7 +109,7 @@ function goalsStep(error?: string): SafeHtml {
 function leetcodeStep(): SafeHtml {
   return html`${head("leetcode")}<section class="q" aria-labelledby="q3b">
     <h1 id="q3b">Connect your <span class="co-inline">${raw(brandIcon("leetcode", 30))}LeetCode</span></h1>
-    <p class="sub">This step is optional. If you already practice on LeetCode, we'll start your plan with the topics you've done least there and bring your recent solves back as quick reviews</p>
+    <p class="sub">If you already use LeetCode, we'll start with the topics you've done least there and bring back your recent solves as reviews. You can skip this</p>
     <div class="ob-lc" data-lc-host></div>
     <div class="next"><button class="btn btn-primary btn-lg" type="button" data-continue>Continue</button></div>
   </section>`;
@@ -127,7 +127,7 @@ function whenStep(): SafeHtml {
   seedWindows();
   return html`${head("when")}<section class="q ob-when" aria-labelledby="q5w">
     <h1 id="q5w">When can you practice?</h1>
-    <p class="sub">Pick a pattern below, or drag across the grid to mark the hours you're usually free. We'll only schedule practice inside those hours, and you can change them any time</p>
+    <p class="sub">Pick a pattern, or drag across the grid to mark when you're usually free. We'll only schedule practice in those hours</p>
     <div data-when-editor></div>
     <div class="next"><button class="btn btn-primary btn-lg" type="button" data-continue>Build my plan ${kbd("enter")}</button><span class="hint">Need a day off? You can add days off in Settings</span></div>
   </section>`;

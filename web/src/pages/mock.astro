@@ -16,7 +16,7 @@ const svg = (s: string, size = 16) => s.replace("<svg", `<svg class="icon" width
     <div class="mock-layout" data-view="setup">
       <section aria-labelledby="mk-title">
         <h1 id="mk-title">Mock interview</h1>
-        <p class="lede" data-mock-intro>Practice a coding interview with one timer for the whole round. Hints and technique labels stay hidden until you finish, so you choose the approach yourself</p>
+        <p class="lede" data-mock-intro>Run a mock interview with one timer for the whole round. Hints and technique labels stay hidden until you finish</p>
 
         <form class="setup" data-setup novalidate>
           <fieldset>
@@ -50,7 +50,7 @@ const svg = (s: string, size = 16) => s.replace("<svg", `<svg class="icon" width
           <p class="mk-err" data-setup-err role="alert" hidden></p>
           <div class="go">
             <button class="btn btn-primary btn-lg" type="submit" data-start>Start the round <kbd>enter</kbd></button>
-            <p>Focus mode turns on and the top bar hides so nothing distracts you. You can end the round any time from the round menu</p>
+            <p>Focus mode hides the top bar. You can end the round any time from the round menu</p>
           </div>
         </form>
       </section>
@@ -127,7 +127,7 @@ const svg = (s: string, size = 16) => s.replace("<svg", `<svg class="icon" width
       <form method="dialog" data-check-form>
         <div class="dlg-head"><h2 id="sc-title" data-sc-title></h2></div>
         <div class="dlg-body">
-          <p>Be honest with yourself about how well you explained your approach. Your answers stay private, and they help us choose your next practice problems</p>
+          <p>Rate how well you explained your approach. Only you see your answers, and they help pick your next problems</p>
           <div class="checks" data-checks></div>
         </div>
         <div class="dlg-actions"><button class="btn btn-primary" type="submit" data-check-next disabled>See results <kbd>enter</kbd></button></div>
