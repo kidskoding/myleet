@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Builds the site and deploys it. Workers Builds runs it from worker/ (Settings > Build):
 #   bash ../tools/deploy.sh           on master: migrates production's database and deploys
-#   bash ../tools/deploy.sh preview   on any other branch: migrates the Previews' database, resets
-#                                     its demo learner, and creates or updates the branch's Preview
+#   bash ../tools/deploy.sh preview   on any other branch: migrates the Previews' database and
+#                                     creates or updates the branch's Preview
 # Its image has bun and uv but no Rust, so the Rust tools are installed first; in the devenv
 # shell they are already on PATH and those steps are skipped.
 set -euo pipefail
@@ -29,9 +29,6 @@ cd worker
 bun install --frozen-lockfile
 if [ "${1:-}" = preview ]; then
   bunx wrangler d1 migrations apply DB --remote --config wrangler.preview-migrations.jsonc
-  demo=$(mktemp --suffix .sql)
-  python3 ../tools/demo/seed.py ../web/public/data/catalog.json "$demo"
-  bunx wrangler d1 execute DB --remote --yes --file "$demo" --config wrangler.preview-migrations.jsonc
   bunx wrangler preview
 else
   bunx wrangler d1 migrations apply DB --remote

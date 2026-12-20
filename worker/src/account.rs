@@ -37,7 +37,7 @@ const RESERVED_USERNAMES: &[&str] = &[
 ];
 
 /// Lowercased address, or `None` if it is not plausibly deliverable. Deliberately
-/// loose: the magic link itself proves the address works.
+/// loose: the emailed code itself proves the address works.
 pub fn normalize_email(raw: &str) -> Option<String> {
     let email = raw.trim().to_ascii_lowercase();
     let (local, domain) = email.split_once('@')?;

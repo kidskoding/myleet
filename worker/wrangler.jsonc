@@ -41,7 +41,7 @@
     }
   ],
 
-  // Statement cache and magic-link rate-limit counters.
+  // Statement cache and sign-in rate-limit counters.
   "kv_namespaces": [{ "binding": "STATEMENTS", "id": "39c7aef4210a474fa881da6d0cd499f3" }],
 
   // Public values only. Secrets are set with `bunx wrangler secret put <NAME>`:
@@ -65,12 +65,12 @@
   // Every branch but master gets a Preview of this Worker at <branch>-myleet.<subdomain>.workers.dev
   // (Workers Builds runs `tools/deploy.sh preview`). Previews inherit nothing above, so bindings and
   // vars are repeated here on preview-only resources; routes and crons stay production's. The
-  // Worker serves a Preview at its own address and offers the demo learner sign-in there.
+  // Worker serves a Preview at its own address, with GitHub and Google sign-in.
   "previews": {
     // Keeps each Preview's logs and exceptions in the dashboard (Workers > myleet > Logs), so a
     // Preview that answers "Worker threw exception" shows the stack that threw.
     "observability": { "enabled": true },
-    // Shared by every Preview, reset to the demo learner on each push. Migrated with
+    // Shared by every Preview and migrated on each push with
     // wrangler.preview-migrations.jsonc, which must name the same database.
     "d1_databases": [
       {
@@ -89,7 +89,10 @@
       "GITHUB_CLIENT_ID": "Ov23lifOFJZIw2RR9RMi",
       "GOOGLE_CLIENT_ID": "733376621529-ciu4sa3ce1gf6ap54o8r2u9qb68vpfp6.apps.googleusercontent.com",
       "EMAIL_FROM": "myleet <login@myleet.dev>",
-      "PREVIEW_DEMO": "on"
-    }
+      "PREVIEW": "on"
+    },
+    // Sign-in on a Preview takes the GitHub or Google profile from production once, through
+    // this binding to the deployed Worker; a plain fetch of myleet.dev times out (relay.rs).
+    "services": [{ "binding": "PRODUCTION", "service": "myleet" }]
   }
 }

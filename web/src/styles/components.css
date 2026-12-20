@@ -439,13 +439,14 @@ dialog.auth { --dlg-w: 440px; margin-top: auto; margin-bottom: auto; }
 .auth-panel h1, .auth-panel h2 { font-size: var(--text-lg); padding-right: var(--space-8); }
 .auth-close { position: absolute; top: var(--space-4); right: var(--space-4); }
 .auth-sub { margin-top: var(--space-2); color: var(--ink-2); font-size: var(--text-sm); }
-.auth-sub strong { color: var(--ink); }
+.auth-sub strong { color: var(--ink); overflow-wrap: anywhere; }
 .auth-alert { display: flex; gap: var(--space-2); align-items: flex-start; margin-top: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); background: var(--fail-soft); color: var(--ink); font-size: var(--text-sm); }
 .auth-alert .icon { color: var(--fail); margin-top: 1px; }
 .auth-alert[role="status"] { background: var(--surface-sunk); }
 .auth-alert[role="status"] .icon { color: var(--ink-2); }
 .auth-stack { display: grid; gap: var(--space-3); margin-top: var(--space-6); }
 form.auth-stack { margin-top: 0; }
+form.auth-stack.code-form { margin-top: var(--space-5); }
 .provider { justify-content: flex-start; gap: var(--space-3); padding: 0 var(--space-4); --h: 46px; font-size: var(--text-base); }
 .provider .icon { width: 20px; height: 20px; }
 .provider .spinner { margin-left: auto; }
@@ -456,6 +457,11 @@ form.auth-stack { margin-top: 0; }
 .auth-later { margin-top: var(--space-4); display: flex; justify-content: center; }
 .auth-swap { margin-top: var(--space-4); display: flex; justify-content: center; }
 .auth-row { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+@media (max-width: 480px) { .auth-row { flex-direction: column; } .auth-row .btn { width: 100%; } }
+.auth-alt { justify-self: center; margin-top: calc(-1 * var(--space-1)); }
+.pw-wrap { position: relative; }
+.pw-wrap .input { padding-right: 52px; }
+.pw-eye { position: absolute; top: 0; bottom: 0; right: 6px; margin: auto 0; }
 .big-icon { width: 44px; height: 44px; border-radius: var(--radius-md); display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: var(--space-5); }
 .big-icon.bad { background: var(--fail-soft); color: var(--fail); }
 .big-icon.ok { background: var(--pass-soft); color: var(--pass); }
@@ -1001,3 +1007,5 @@ details.overlap summary { cursor: pointer; color: var(--accent); font-weight: 60
   .pg-t { min-height: 44px; }
   .pg-more > summary { display: inline-flex; align-items: center; min-height: 44px; }
 }
+.code-input { font-family: var(--font-code); font-size: var(--text-xl); letter-spacing: 0.35em; text-indent: 0.35em; text-align: center; font-variant-numeric: tabular-nums; }
+.code-input::placeholder { color: var(--ink-3); }
