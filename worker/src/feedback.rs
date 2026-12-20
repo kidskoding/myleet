@@ -129,7 +129,10 @@ mod tests {
 
     #[test]
     fn reads_the_star_count() {
-        assert_eq!(parse_stars(r#"{"label":"stars","message":"42","value":"42"}"#), Some(42));
+        assert_eq!(
+            parse_stars(r#"{"label":"stars","message":"42","value":"42"}"#),
+            Some(42)
+        );
         assert_eq!(parse_stars(r#"{"value":"1.2k"}"#), None);
         assert_eq!(parse_stars(r#"{"message": "rate limited"}"#), None);
         assert_eq!(parse_stars("not json"), None);
