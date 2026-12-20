@@ -5,6 +5,7 @@ import { highlight, KIND_ORDER, search, type Hit, type PaletteItem, type Palette
 import { FLAVORS, flavorName, flavorTokens } from "../lib/flavors";
 import { setMode, setTheme, updatePrefs } from "../lib/prefs";
 import { companyLogo } from "../lib/company-logos";
+import { ISSUES_URL } from "../lib/github";
 import { ROUTES } from "../lib/routes";
 import { kbd } from "../lib/ui/bits";
 import { html, render, type SafeHtml } from "../lib/ui/html";
@@ -66,6 +67,8 @@ function commands(): Command[] {
     { key: "cmd:review", kind: "command", title: "Review calendar", icon: "calendar-check", href: ROUTES.calendar },
     { key: "cmd:settings", kind: "command", title: "Settings", keywords: "go to settings account", icon: "settings", href: ROUTES.settings, keys: ["g", ","] },
     ...appearanceCommands(),
+    { key: "cmd:feedback", kind: "command", title: "Send feedback", hint: "a bug, an idea, or a question", keywords: "report bug contact help", icon: "message-square", run: () => import("../lib/ui/feedback").then((m) => m.openFeedback()) },
+    { key: "cmd:issue", kind: "command", title: "Report an issue on GitHub", keywords: "bug github issue", icon: "github", run: () => void window.open(ISSUES_URL, "_blank", "noopener") },
     { key: "cmd:shortcuts", kind: "command", title: "Keyboard shortcuts", icon: "keyboard", keys: ["?"], run: () => import("./shortcuts").then((m) => m.openShortcuts()) },
     { key: "cmd:plan", kind: "command", title: "Edit goals", hint: "interviews, dream companies, focus topics, and daily time", keywords: "edit my plan", icon: "target", href: ROUTES.goals },
     { key: "cmd:warmup", kind: "command", title: "Take the diagnostic", hint: "find your level", icon: "flag", href: ROUTES.diagnostic },

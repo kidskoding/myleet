@@ -6,6 +6,7 @@ import { afterSignIn, needsSetup, signinHref } from "../lib/gate";
 import { applyFontPrefs, applyMotionPref, applyTheme, readPrefs } from "../lib/prefs";
 import { disablePush, enablePush, pushOn, pushSupported, syncPush } from "../lib/push";
 import { readRemindPlan, reminderSchedule, reminderSupport, showReminder } from "../lib/reminders";
+import { ISSUES_URL, paintStars, REPO_URL } from "../lib/github";
 import { ROUTES } from "../lib/routes";
 import { localDay, readStreak, STREAK_MILESTONES, streakNow } from "../lib/streak";
 import { html } from "../lib/ui/html";
@@ -36,6 +37,7 @@ function dialogOpen(): boolean {
 
 export const openPalette = () => import("./palette").then((m) => m.openPalette());
 export const openShortcuts = () => import("./shortcuts").then((m) => m.openShortcuts());
+export const openFeedback = () => import("../lib/ui/feedback").then((m) => m.openFeedback());
 export const openSignIn = (error?: string) =>
   import("./auth-ui").then((m) => m.openSignIn(error ? { error } : { mode: "signin" }));
 
@@ -78,6 +80,7 @@ document.addEventListener("click", (e) => {
   const t = e.target as Element;
   if (t.closest("[data-open-palette]")) void openPalette();
   else if (t.closest("[data-open-shortcuts]")) void openShortcuts();
+  else if (t.closest("[data-open-feedback]")) void openFeedback();
   else if (t.closest("[data-signin]")) {
     e.preventDefault();
     void openSignIn();
@@ -107,8 +110,12 @@ function toggleAccountMenu(btn: HTMLElement | null): void {
     <a role="menuitem" href="${ROUTES.settings}">${icon("settings")}Settings</a>
     ${me ? html`<a role="menuitem" href="/u/${me.user.username}">${icon("user")}Public profile</a>` : ""}
     <button role="menuitem" type="button" data-open-shortcuts>${icon("keyboard")}Keyboard shortcuts</button>
+    <hr /><button role="menuitem" type="button" data-open-feedback>${icon("message-square")}Send feedback</button>
+    <a role="menuitem" href="${ISSUES_URL}" target="_blank" rel="noopener">${icon("circle-alert")}Report an issue on GitHub</a>
+    <a role="menuitem" href="${REPO_URL}" target="_blank" rel="noopener">${icon("github")}myleet on GitHub<span class="meta" data-gh-count hidden></span></a>
     <hr /><button role="menuitem" type="button" data-signout>${icon("log-out")}Sign out</button>`.value;
   document.body.append(menu);
+  paintStars(menu);
   const r = btn.getBoundingClientRect();
   menu.style.top = `${r.bottom + 6}px`;
   menu.style.right = `${Math.max(8, innerWidth - r.right)}px`;
@@ -404,6 +411,7 @@ function onPage(): void {
   paintExit();
   paintStreak();
   paintOnline();
+  if (document.body.dataset.shell === "public") paintStars($(".topbar") ?? document);
   closeMenu();
   document.querySelectorAll("img.co-logo").forEach(settleLogo);
   const bar = $(".topbar");
