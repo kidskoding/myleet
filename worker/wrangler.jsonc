@@ -59,7 +59,7 @@
     "LEGACY_ORIGIN": "https://myleet.anirudhkonidala.workers.dev",
     "GITHUB_CLIENT_ID": "Ov23lifOFJZIw2RR9RMi",
     "GOOGLE_CLIENT_ID": "733376621529-ciu4sa3ce1gf6ap54o8r2u9qb68vpfp6.apps.googleusercontent.com",
-    "EMAIL_FROM": "myleet <login@myleet.dev>"
+    "EMAIL_FROM": "myleet <noreply@myleet.dev>"
   },
 
   // Every branch but master gets a Preview of this Worker at <branch>-myleet.<subdomain>.workers.dev
@@ -88,7 +88,7 @@
       "LEGACY_ORIGIN": "https://myleet.anirudhkonidala.workers.dev",
       "GITHUB_CLIENT_ID": "Ov23lifOFJZIw2RR9RMi",
       "GOOGLE_CLIENT_ID": "733376621529-ciu4sa3ce1gf6ap54o8r2u9qb68vpfp6.apps.googleusercontent.com",
-      "EMAIL_FROM": "myleet <login@myleet.dev>",
+      "EMAIL_FROM": "myleet <noreply@myleet.dev>",
       "PREVIEW": "on"
     },
     // Sign-in on a Preview takes the GitHub or Google profile from production once, through
