@@ -42,7 +42,7 @@ function reminderGroup(): SafeHtml {
   const status = s === "granted" ? html`<span class="status-ok">${icon("check")}Allowed</span>` : s === "denied" ? html`<span class="status-off">Blocked</span>` : s === "unsupported" ? html`<span class="status-off">Not available here</span>` : "";
   const note =
     p.reminders.on && s === "denied"
-      ? "Notifications are blocked for this site, so reminders can't show. Allow them in your browser's site settings (the icon left of the address), then come back. Reminders stay on and start once allowed"
+      ? "Notifications are blocked for this site. Allow them in your browser's site settings (the icon left of the address), and reminders start right away"
       : s === "unsupported"
         ? "This browser can't show notifications here. On iPhone and iPad, add myleet to your Home Screen first (Share, then Add to Home Screen), then turn reminders on from the app"
         : "";

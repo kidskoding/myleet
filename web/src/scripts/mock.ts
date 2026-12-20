@@ -229,7 +229,7 @@ function paintHistory(): void {
           const when = new Date(m.start).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
           return html`<li><a href="/mock?r=${m.id}"><span class="when">${when}</span><span class="what">${plural(m.problems.length, "problem")}, ${sourceLabel(m)}, ${mins} min${m.timeUp ? ", time up" : ""}</span><span class="score">${solved}<small> / ${m.problems.length}</small></span></a></li>`;
         })}</ol>`
-      : html`<p class="empty-hist">You haven't finished a mock interview yet. Two problems make a good first round, with practice at choosing an approach and pacing yourself without technique labels</p>`,
+      : html`<p class="empty-hist">You haven't finished a mock interview yet. Two problems make a good first round</p>`,
   );
 }
 

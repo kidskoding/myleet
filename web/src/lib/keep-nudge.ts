@@ -18,6 +18,6 @@ export function keepNudge(evs: Ev[], today: string, lastShown: string | null): s
   const n = solvedBefore(evs, today);
   if (!n) return null;
   return n === 1
-    ? "Welcome back! The problem you solved on an earlier visit is saved only in this browser. Make a free account to keep it, and we'll bring it back when it's due for review"
-    : `Welcome back! The ${n} problems you've solved are saved only in this browser. Make a free account to keep them, and we'll bring each one back when it's due for review`;
+    ? "Welcome back! Your earlier solve is saved only in this browser. Make a free account to keep it, and we'll bring it back when it's due"
+    : `Welcome back! The ${n} problems you've solved are saved only in this browser. Make a free account to keep them, and we'll bring each one back when it's due`;
 }

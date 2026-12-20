@@ -268,7 +268,7 @@ export function currentNote(c: Ctx): PlanNote | null {
     pool.push({
       kind: "no_date" as PlanNote["kind"],
       title: "Your next four weeks",
-      body: "Your plan covers the next four weeks and adjusts as you practice. Add target companies to work toward, or an interview date if you have one. Both are optional",
+      body: "Your plan covers the next four weeks and adjusts as you practice. Add target companies, or an interview date if you have one",
       actions: [{ kind: "change_plan", label: "Edit goals" }],
     });
   return pool.find((n) => !noteDismissed(n)) ?? null;
