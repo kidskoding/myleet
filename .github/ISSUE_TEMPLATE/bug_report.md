@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something on myleet is broken or behaves wrong
+about: Something on myleet is broken or doesn't work the way it should
 labels: bug
 ---
 

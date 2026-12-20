@@ -14,7 +14,7 @@ let dlg: HTMLDialogElement | undefined;
 
 function errorText(status: number): string {
   if (status === 429) return "That's a lot of feedback in one hour. Please try again later";
-  if (status === 400) return "That message didn't go through. Check it isn't empty and try again";
+  if (status === 400) return "That message didn't go through. Make sure it isn't empty, then try again";
   return "We couldn't send that. Your message is still here, so try again in a moment";
 }
 
@@ -36,7 +36,7 @@ export function openFeedback(): void {
       render(
         d,
         html`<div class="dlg-head"><h2 id="fb-h" tabindex="-1">Thanks for the feedback</h2></div>
-          <div class="dlg-body"><p>The person who builds myleet reads every message${reply ? ", and can write back to you by email" : ""}</p></div>
+          <div class="dlg-body"><p>The person who builds myleet reads every message${reply ? ", and can reply to you by email" : ""}</p></div>
           <div class="dlg-actions"><button class="btn btn-primary" type="button" data-close>Done</button></div>`,
       );
       d.querySelector("[data-close]")?.addEventListener("click", () => closeDialog(d));
@@ -52,9 +52,9 @@ export function openFeedback(): void {
           <div class="field">
             <label for="fb-msg">What broke, what's confusing, or what you wish myleet did</label>
             <textarea class="input fb-msg" id="fb-msg" rows="6" maxlength="${MAX_CHARS}" ${busy ? "disabled" : ""} aria-describedby="fb-page">${text}</textarea>
-            <p class="help" id="fb-page">The page you're on (<code>${page}</code>) is sent with it</p>
+            <p class="help" id="fb-page">We'll include the page you're on (<code>${page}</code>) with your message</p>
           </div>
-          ${me ? html`<label class="fb-reply"><input type="checkbox" data-reply ${reply ? "checked" : ""} ${busy ? "disabled" : ""} /><span>You can email me back at ${me.user.email}</span></label>` : ""}
+          ${me ? html`<label class="fb-reply"><input type="checkbox" data-reply ${reply ? "checked" : ""} ${busy ? "disabled" : ""} /><span>It's OK to reply to me at ${me.user.email}</span></label>` : ""}
           ${s.error ? html`<p class="auth-alert" role="alert">${icon("circle-alert")}<span>${s.error}</span></p>` : ""}
           <p class="fb-alt">Prefer a public thread? <a href="${ISSUES_URL}" target="_blank" rel="noopener">Report an issue on GitHub</a></p>
         </div>
