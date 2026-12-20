@@ -67,7 +67,7 @@ const ruleIcon = (s: string, cls: string) =>
         <h1 id="l-h">Personalized LeetCode prep</h1>
         <div class="copy">
           <p>A practice plan for LeetCode and data structures and algorithms, built from <strong>what you already know</strong>. Tell it about an upcoming interview, the companies you want to crack, or the topics you want to improve, and it keeps adjusting to what you're strong and weak at</p>
-          <p class="sub">You solve real problems right in your browser. Each one comes back the next day, then after about 3, 7, 14, and 30 days as you keep solving it cleanly. Topics you tend to forget come back sooner, and the ones that stick wait longer</p>
+          <p class="sub">Solve real problems in your browser. Each one comes back after 1, 3, 7, 14, and 30 days, and sooner for topics you tend to forget</p>
         </div>
         <div class="actions">
           <a class="btn btn-primary btn-lg" href={ROUTES.diagnostic}>Find your level</a>
@@ -156,7 +156,7 @@ answer: [0, 1]</code></pre>
     <section class="band on-wall" aria-labelledby="ladder-h">
       <div class="lwrap">
         <h2 id="ladder-h">A problem comes back until you can solve it cold</h2>
-        <p class="lede">Solving a problem once won't carry you through an interview a month from now. What sticks is solving it again on later days until the pattern feels automatic, and we'll schedule those repeats for you. Each time you pass on your own within the time target, the problem moves up a level and waits a little longer before it comes back</p>
+        <p class="lede">Each time you solve it on your own within the time target, it moves up a level and waits longer before coming back</p>
         <div class="topo">
           <figure>
             <svg viewBox="-40 0 680 300" role="img" aria-labelledby="topo-t topo-d">
@@ -195,7 +195,7 @@ answer: [0, 1]</code></pre>
       <section class="notes" aria-labelledby="notes-h">
         <div>
           <h2 id="notes-h">Learn each pattern, then practice</h2>
-          <p class="lede">{modules.length} modules arranged by interview pattern, with notes you read in order. Each note starts from the brute-force answer that tries everything, shows why it's too slow, and then works up to the faster idea step by step</p>
+          <p class="lede">{modules.length} modules, one per pattern. Each note starts from the brute force and works up to the faster idea</p>
           <ul>
             {
               featured.map((m) => (
@@ -234,8 +234,8 @@ answer: [0, 1]</code></pre>
       </section>
 
       <section class="companies" aria-labelledby="co-h">
-        <h2 id="co-h">Practice for a company once you know the basics</h2>
-        <p class="lede">Practice the problems asked most often at 250+ companies, grouped by company</p>
+        <h2 id="co-h">Practice by company</h2>
+        <p class="lede">The problems asked most often at 250+ companies, most-asked first</p>
         <div class="groups">
           {
             groups.map((g, gi) => (
@@ -265,7 +265,7 @@ answer: [0, 1]</code></pre>
         <div class="mesh" aria-hidden="true"></div>
         <div>
           <h2 id="close-h">Find out where to start</h2>
-          <p class="lede">Eight multiple-choice questions and up to three short coding problems show us which patterns you already know. Afterward, make a free account to keep the plan we build from your answers</p>
+          <p class="lede">Answer 8 multiple-choice questions and up to 3 short coding problems, and we'll build your plan. A free account keeps it</p>
           <div class="actions">
             <a class="btn btn-primary btn-lg" href={ROUTES.diagnostic}>Find your level</a>
             <a class="btn btn-secondary btn-lg when-out" href={ROUTES.signin}>Sign in</a><a class="btn btn-secondary btn-lg when-in" href={ROUTES.today}>Open Today</a>
