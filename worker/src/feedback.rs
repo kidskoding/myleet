@@ -10,15 +10,18 @@ pub const MAX_USER_AGENT_CHARS: usize = 512;
 pub const PER_IP_LIMIT: u32 = 10;
 pub const PER_USER_LIMIT: u32 = 10;
 
-pub const REPO_API: &str = "https://api.github.com/repos/kidskoding/myleet";
+/// shields.io, because GitHub's API rate-limits the shared Cloudflare egress IPs.
+pub const REPO_API: &str = "https://img.shields.io/github/stars/kidskoding/myleet.json";
 pub const STARS_KEY: &str = "github:stars";
 pub const STARS_TTL_SECS: u64 = 3600;
 
 pub fn parse_stars(body: &str) -> Option<u64> {
     serde_json::from_str::<serde_json::Value>(body)
         .ok()?
-        .get("stargazers_count")?
-        .as_u64()
+        .get("value")?
+        .as_str()?
+        .parse()
+        .ok()
 }
 
 #[derive(Debug, Deserialize)]
@@ -126,7 +129,8 @@ mod tests {
 
     #[test]
     fn reads_the_star_count() {
-        assert_eq!(parse_stars(r#"{"stargazers_count": 42}"#), Some(42));
+        assert_eq!(parse_stars(r#"{"label":"stars","message":"42","value":"42"}"#), Some(42));
+        assert_eq!(parse_stars(r#"{"value":"1.2k"}"#), None);
         assert_eq!(parse_stars(r#"{"message": "rate limited"}"#), None);
         assert_eq!(parse_stars("not json"), None);
     }
