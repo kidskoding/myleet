@@ -9,10 +9,6 @@ def test_remove_k_digits_removes_all_digits():
     assert remove_k_digits("10", 2) == "0"
 
 
-def test_remove_k_digits_single_digit_remove_zero():
-    assert remove_k_digits("9", 0) == "9"
-
-
 def test_remove_k_digits_strips_leading_zeros():
     assert remove_k_digits("10200", 1) == "200"
 

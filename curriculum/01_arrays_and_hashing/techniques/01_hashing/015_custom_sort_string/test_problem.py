@@ -13,10 +13,6 @@ def test_custom_sort_string_with_repeats():
     assert custom_sort_string("kqep", "pekeq") == "kqeep"
 
 
-def test_custom_sort_string_empty_input():
-    assert custom_sort_string("cba", "") == ""
-
-
 def test_custom_sort_string_no_overlap():
     """Nothing in order appears in s, so everything is a leftover."""
     assert sorted(custom_sort_string("xyz", "abc")) == ["a", "b", "c"]

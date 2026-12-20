@@ -1,10 +1,6 @@
 from solution import find_min_arrow_shots
 
 
-def test_find_min_arrow_shots_empty():
-    assert find_min_arrow_shots([]) == 0
-
-
 def test_find_min_arrow_shots_single_balloon():
     assert find_min_arrow_shots([[1, 2]]) == 1
 

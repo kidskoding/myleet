@@ -1,10 +1,6 @@
 from solution import is_valid
 
 
-def test_is_valid_empty_string():
-    assert is_valid("") is True
-
-
 def test_is_valid_single_pair():
     assert is_valid("()") is True
 

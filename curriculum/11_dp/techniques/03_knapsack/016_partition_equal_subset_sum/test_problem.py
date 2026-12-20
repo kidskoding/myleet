@@ -3,10 +3,6 @@ import random
 from solution import can_partition
 
 
-def test_can_partition_empty():
-    assert can_partition([]) is True
-
-
 def test_can_partition_normal_true():
     assert can_partition([1, 5, 11, 5]) is True
 

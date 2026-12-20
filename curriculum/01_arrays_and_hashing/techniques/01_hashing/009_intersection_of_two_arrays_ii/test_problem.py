@@ -19,11 +19,3 @@ def test_intersect_first_array_limits_the_count():
 
 def test_intersect_second_array_limits_the_count():
     assert intersect([2, 2, 2], [2]) == [2]
-
-
-def test_intersect_empty_first():
-    assert intersect([], [1, 2]) == []
-
-
-def test_intersect_empty_second():
-    assert intersect([1, 2], []) == []

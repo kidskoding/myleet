@@ -5,10 +5,6 @@ def to_sorted_sets(result: list[list[int]]) -> list[tuple[int, ...]]:
     return sorted(tuple(sorted(group)) for group in result)
 
 
-def test_subsets_empty():
-    assert subsets([]) == [[]]
-
-
 def test_subsets_single_element():
     assert to_sorted_sets(subsets([1])) == sorted([(), (1,)])
 

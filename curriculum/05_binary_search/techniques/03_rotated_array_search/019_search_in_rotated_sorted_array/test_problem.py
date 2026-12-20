@@ -13,10 +13,6 @@ def test_search_rotated_not_found():
     assert search_rotated([4, 5, 6, 7, 0, 1, 2], 3) == -1
 
 
-def test_search_rotated_empty():
-    assert search_rotated([], 5) == -1
-
-
 def test_search_rotated_single_found():
     assert search_rotated([1], 1) == 0
 

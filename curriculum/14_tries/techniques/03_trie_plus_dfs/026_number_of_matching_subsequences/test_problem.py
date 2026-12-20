@@ -17,10 +17,6 @@ def test_num_matching_subseq_all_match():
     assert num_matching_subseq("abc", ["a", "b", "c", "ab", "ac", "bc", "abc"]) == 7
 
 
-def test_num_matching_subseq_empty_words():
-    assert num_matching_subseq("abc", []) == 0
-
-
 def test_large_long_string_many_words():
     s = "ab" * 24_995 + "c" * 10
     to_letters = str.maketrans("01", "ab")

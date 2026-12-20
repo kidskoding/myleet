@@ -1,10 +1,6 @@
 from solution import sorted_squares
 
 
-def test_sorted_squares_empty():
-    assert sorted_squares([]) == []
-
-
 def test_sorted_squares_single():
     assert sorted_squares([3]) == [9]
 

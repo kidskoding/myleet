@@ -15,10 +15,11 @@ const SUB = /\*\\_([^*\s\\]+)\*/;
 const HEAD = /^\*\*(Example\b[^*\n]*?):?\*\*[ \t]*$/;
 const ROW = /^\*\*(Input|Output|Explanation)\b:?\*\*:?[ \t]*(.*)$/;
 const STOP = /^(?:\*\*(?:Example|Constraints|Note|Follow)|#{1,6}\s)/i;
-// An explanation written as statements (`timeMap.get("foo", 1); // return "bar"`) stays code.
-const STATEMENT = /;\s*(?:\/\/.*)?$/;
+// An explanation written as statements stays code: LeetCode's Java (`timeMap.get("foo", 1); // "bar"`)
+// or the Python pythonize.ts writes (`time_map.get("foo", 1)  # "bar"`).
+const STATEMENT = /;\s*(?:\/\/.*)?$|^\w+(?:\.\w+|\s*=\s*\w+)\(.*\)\s*(?:#.*)?$/;
 
-type Part = { kind: "code"; label: string; lines: string[] } | { kind: "prose"; label: string; tokens: Token[] } | { kind: "md"; tokens: Token[] };
+type Part = { kind: "code"; label: string; lines: string[] } | { kind: "prose"; label: string; lines: Token[][] } | { kind: "md"; tokens: Token[] };
 interface ExampleToken {
   type: "example";
   raw: string;
@@ -32,7 +33,7 @@ function codeLine(raw: string): string {
     .replace(new RegExp(SUB.source, "g"), "<sub>$1</sub>")
     .replace(/\\([\\`*_{}[\]()#+\-.!|~])/g, "$1")
     .replace(/`/g, "")
-    .replace(/[ \t]{2,}(?=\/\/)/, " ");
+    .replace(/[ \t]{2,}(?=\/\/|#)/, " ");
   return `<span class="ln">${html}</span>`;
 }
 
@@ -89,7 +90,9 @@ const md = new Marked({
           if (!label) return { kind: "md", tokens: this.lexer.blockTokens(lines.join("\n"), []) };
           const code = label !== "Explanation" || (lines.length > 0 && lines.every((l) => !l.trim() || STATEMENT.test(l.trim())));
           if (code) return { kind: "code", label, lines: lines.filter((l) => l.trim()) };
-          return { kind: "prose", label, tokens: this.lexer.inline(lines.map((l) => l.trim()).join(" "), []) };
+          // LeetCode breaks a worked explanation into lines on purpose ("(1, 2, 5) occurs 8 times;"), so they stay apart.
+          const prose = lines.map((l) => l.trim()).filter(Boolean);
+          return { kind: "prose", label, lines: prose.map((l) => this.lexer.inline(l, [])) };
         });
         return { type: "example", raw: pieces.slice(0, last + 2).join(""), head: head?.[1] ?? null, parts };
       },
@@ -100,7 +103,7 @@ const md = new Marked({
           const label = `<span class="ex-k">${p.label}</span>`;
           return p.kind === "code"
             ? `<div class="ex-row">${label}<div class="ex-code">${p.lines.map(codeLine).join("")}</div></div>`
-            : `<div class="ex-row">${label}<div class="ex-v">${this.parser.parseInline(p.tokens)}</div></div>`;
+            : `<div class="ex-row">${label}<div class="ex-v">${p.lines.map((l) => this.parser.parseInline(l)).join("<br>")}</div></div>`;
         });
         return `<div class="stmt-example">${head ? `<p class="ex-h">${escapeHtml(head)}</p>` : ""}${body.join("")}</div>\n`;
       },
@@ -138,7 +141,7 @@ export function renderMarkdown(src: string): string {
   // LeetCode bolds a lone period ("elements**.**"), which markdown can't open after a letter, so the stars would show
   const html = md.parse(src.replace(/\*\*([.,;:!?])\*\*/g, "$1"), { async: false });
   // The Worker writes 10<sup>4</sup> as 10^4, inline code included; a fenced code block keeps its carets.
-  return html.replace(/(<pre>[\s\S]*?<\/pre>)|([\w)])\^(-?\w+|\([^()<>]*\))/g, (m, block: string | undefined, base: string, exp: string) =>
+  return html.replace(/(<pre>[\s\S]*?<\/pre>)|([\w)\]⌋])\^(-?\w+|\([^()<>]*\))/g, (m, block: string | undefined, base: string, exp: string) =>
     block ? m : `${base}<sup>${exp.replace(/^\((.*)\)$/, "$1")}</sup>`,
   );
 }

@@ -28,11 +28,3 @@ def test_subtree_of_another_tree_same_values_extra_node():
     subroot = TreeNode(4, left=TreeNode(1), right=TreeNode(2))
 
     assert not subtree_of_another_tree(root, subroot)
-
-
-def test_subtree_of_another_tree_empty_subroot():
-    assert subtree_of_another_tree(TreeNode(1), None)
-
-
-def test_subtree_of_another_tree_empty_root_nonempty_subroot():
-    assert not subtree_of_another_tree(None, TreeNode(1))

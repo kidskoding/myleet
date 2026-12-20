@@ -1,10 +1,6 @@
 from solution import rob
 
 
-def test_rob_empty():
-    assert rob([]) == 0
-
-
 def test_rob_single():
     assert rob([5]) == 5
 

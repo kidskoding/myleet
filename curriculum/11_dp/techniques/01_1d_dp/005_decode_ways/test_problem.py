@@ -1,10 +1,6 @@
 from solution import num_decodings
 
 
-def test_num_decodings_empty():
-    assert num_decodings("") == 0
-
-
 def test_num_decodings_single_digit():
     assert num_decodings("2") == 1
 

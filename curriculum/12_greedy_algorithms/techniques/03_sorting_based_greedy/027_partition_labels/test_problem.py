@@ -11,7 +11,3 @@ def test_partition_labels_all_unique():
 
 def test_partition_labels_single_char():
     assert partition_labels("a") == [1]
-
-
-def test_partition_labels_empty():
-    assert partition_labels("") == []

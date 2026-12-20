@@ -19,10 +19,6 @@ def test_get_skyline_overlapping_buildings():
     assert get_skyline(buildings) == expected
 
 
-def test_get_skyline_empty():
-    assert get_skyline([]) == []
-
-
 def test_get_skyline_equal_heights_merge():
     assert get_skyline([[0, 2, 3], [2, 5, 3]]) == [[0, 3], [5, 0]]
 

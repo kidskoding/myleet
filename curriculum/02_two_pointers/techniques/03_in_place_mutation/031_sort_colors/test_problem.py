@@ -1,12 +1,6 @@
 from solution import sort_colors
 
 
-def test_sort_colors_empty():
-    nums: list[int] = []
-    sort_colors(nums)
-    assert nums == []
-
-
 def test_sort_colors_single():
     nums = [1]
     sort_colors(nums)

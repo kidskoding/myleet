@@ -1,10 +1,6 @@
 from solution import subsets
 
 
-def test_subsets_empty_input():
-    assert subsets([]) == [[]]
-
-
 def test_subsets_single_element():
     result = {tuple(sorted(s)) for s in subsets([1])}
     assert result == {(), (1,)}

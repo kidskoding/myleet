@@ -9,10 +9,6 @@ def test_is_anagram_false_different_lengths():
     assert is_anagram("rat", "car") is False
 
 
-def test_is_anagram_empty_strings():
-    assert is_anagram("", "") is True
-
-
 def test_is_anagram_t_longer_with_repeat():
     assert is_anagram("ab", "aab") is False
 

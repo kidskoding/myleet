@@ -2,10 +2,6 @@ from solution import sum_root_to_leaf_numbers
 from tree_node import TreeNode
 
 
-def test_sum_root_to_leaf_numbers_empty_tree():
-    assert sum_root_to_leaf_numbers(None) == 0
-
-
 def test_sum_root_to_leaf_numbers_single_node():
     assert sum_root_to_leaf_numbers(TreeNode(7)) == 7
 

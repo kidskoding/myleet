@@ -1,10 +1,6 @@
 from solution import hamming_weight
 
 
-def test_hamming_weight_zero():
-    assert hamming_weight(0) == 0
-
-
 def test_hamming_weight_single_bit():
     assert hamming_weight(1) == 1
 

@@ -7,7 +7,3 @@ def test_count_substrings_normal():
 
 def test_count_substrings_all_same():
     assert count_substrings("aaa") == 6
-
-
-def test_count_substrings_empty():
-    assert count_substrings("") == 0

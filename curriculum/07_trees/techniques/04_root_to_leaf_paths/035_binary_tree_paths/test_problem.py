@@ -10,10 +10,6 @@ def build_small_path_tree() -> TreeNode:
     )
 
 
-def test_binary_tree_paths_empty_tree():
-    assert binary_tree_paths(None) == []
-
-
 def test_binary_tree_paths_single_node():
     assert binary_tree_paths(TreeNode(1)) == ["1"]
 

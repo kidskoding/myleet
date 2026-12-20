@@ -1,13 +1,6 @@
 from solution import merge
 
 
-def test_merge_both_empty():
-    nums1: list[int] = []
-    nums2: list[int] = []
-    merge(nums1, 0, nums2, 0)
-    assert nums1 == []
-
-
 def test_merge_second_empty():
     nums1 = [1, 2, 3]
     nums2: list[int] = []

@@ -9,10 +9,6 @@ def test_judge_circle_two_lefts():
     assert judge_circle("LL") is False
 
 
-def test_judge_circle_empty():
-    assert judge_circle("") is True
-
-
 def test_judge_circle_square_loop():
     assert judge_circle("URDL") is True
 

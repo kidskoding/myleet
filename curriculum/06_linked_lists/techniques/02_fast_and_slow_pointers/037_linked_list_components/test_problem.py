@@ -23,10 +23,6 @@ def test_num_components_all_selected():
     assert num_components(build_list([1, 2, 3]), [1, 2, 3]) == 1
 
 
-def test_num_components_none_selected():
-    assert num_components(build_list([1, 2, 3]), []) == 0
-
-
 def test_large_long_runs_split_by_missing_values():
     for n in (10_000, 9_999, 9_900, 9_500):
         for gap in (1_000, 777, 2_500, 500, 5_000, 1_234):

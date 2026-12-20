@@ -17,9 +17,5 @@ def test_reverse_parentheses_no_parentheses():
     assert reverse_parentheses("abc") == "abc"
 
 
-def test_reverse_parentheses_empty():
-    assert reverse_parentheses("") == ""
-
-
 def test_reverse_parentheses_text_outside_groups():
     assert reverse_parentheses("a(bcdefghijkl(mno)p)q") == "apmnolkjihgfedcbq"

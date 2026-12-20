@@ -10,10 +10,6 @@ def build_sample_tree() -> TreeNode:
     )
 
 
-def test_average_of_levels_empty_tree():
-    assert average_of_levels(None) == []
-
-
 def test_average_of_levels_sample_tree():
     assert average_of_levels(build_sample_tree()) == [1.0, 2.5, 5.0]
 

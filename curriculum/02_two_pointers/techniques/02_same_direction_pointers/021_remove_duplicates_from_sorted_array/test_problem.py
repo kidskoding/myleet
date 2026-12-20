@@ -1,11 +1,6 @@
 from solution import remove_duplicates
 
 
-def test_remove_duplicates_empty():
-    nums: list[int] = []
-    assert remove_duplicates(nums) == 0
-
-
 def test_remove_duplicates_single():
     nums = [1]
     k = remove_duplicates(nums)

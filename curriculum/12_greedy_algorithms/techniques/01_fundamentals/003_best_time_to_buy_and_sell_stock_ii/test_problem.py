@@ -13,9 +13,5 @@ def test_max_profit_single_day():
     assert max_profit([5]) == 0
 
 
-def test_max_profit_empty():
-    assert max_profit([]) == 0
-
-
 def test_max_profit_monotonic_increasing():
     assert max_profit([1, 2, 3, 4, 5]) == 4

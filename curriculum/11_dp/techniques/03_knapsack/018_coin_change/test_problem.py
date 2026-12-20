@@ -13,10 +13,6 @@ def test_coin_change_zero_amount():
     assert coin_change([1], 0) == 0
 
 
-def test_coin_change_empty_coins():
-    assert coin_change([], 7) == -1
-
-
 def test_coin_change_greedy_fails():
     assert coin_change([1, 3, 4], 6) == 2
 

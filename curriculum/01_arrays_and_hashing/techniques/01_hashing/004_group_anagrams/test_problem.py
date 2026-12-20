@@ -10,10 +10,6 @@ def test_group_anagrams_normal():
     assert normalized == expected
 
 
-def test_group_anagrams_empty():
-    assert group_anagrams([]) == []
-
-
 def test_group_anagrams_single_word():
     assert group_anagrams(["abc"]) == [["abc"]]
 

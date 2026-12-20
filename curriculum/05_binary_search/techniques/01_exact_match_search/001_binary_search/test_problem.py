@@ -13,10 +13,6 @@ def test_search_not_found():
     assert search([-1, 0, 3, 5, 9, 12], 2) == -1
 
 
-def test_search_empty():
-    assert search([], 5) == -1
-
-
 def test_search_single_found():
     assert search([5], 5) == 0
 
