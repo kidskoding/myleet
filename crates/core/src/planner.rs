@@ -88,6 +88,9 @@ const REINFORCE_GAP_DAYS: i64 = 3;
 /// Days between dream-company bank problems, counted from the last bank attempt.
 const BANK_GAP_DAYS: i64 = 7;
 const KEEP_SHARP_REST_DAYS: i64 = 3;
+/// New problems a depth topic is budgeted in triage.
+const PROBLEMS_PER_DEPTH: usize = 3;
+const MAX_DEPTH_TOPICS: usize = 6;
 const ORDER_WEIGHT: f64 = 0.3;
 const MIN_PACE_SAMPLES: usize = 2;
 const MIN_HOUR_SAMPLES: usize = 3;
@@ -499,6 +502,9 @@ pub struct Plan {
     /// Unseen hard problems the job answer holds back; read by `notes`.
     #[serde(skip)]
     pub held_back: usize,
+    /// The technique today's new work goes to outside interview prep; read by `notes`.
+    #[serde(skip)]
+    pub current: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -527,11 +533,11 @@ pub struct PrepCover {
 }
 
 impl PrepCover {
-    /// Topics ready now or by the interview.
+    /// Topics mastered, or done with their triage work by the interview.
     pub fn covered(&self) -> usize {
         self.topics
             .iter()
-            .filter(|t| t.status == "ready" || t.ready_by.is_some())
+            .filter(|t| t.status == "mastered" || t.ready_by.is_some())
             .count()
     }
 }
@@ -541,9 +547,10 @@ impl PrepCover {
 pub struct PrepTopic {
     pub module: String,
     pub title: String,
-    /// `ready` (solid already), `started` or `new`.
+    /// Its triage class: `mastered` (reviews only), `depth` or `warmup`.
     pub status: String,
-    /// The day the plan gets it to ready, when that's before the interview.
+    /// The day its triage work is done (today when there is none), when that's before the
+    /// interview.
     pub ready_by: Option<String>,
     /// The first day the plan practices it before the interview.
     #[serde(default)]
@@ -559,7 +566,8 @@ pub struct PrepTopic {
 /// A re-plan note: what changed, in counts, and what it means for the date.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Note {
-    /// `missed`, `away`, `great_day`, `over_budget`, `cram`, `date_passed`, `backlog`, `job`.
+    /// `missed`, `away`, `great_day`, `over_budget`, `cram`, `date_passed`, `resume`,
+    /// `backlog`, `job`, `triage`.
     pub kind: String,
     /// The bold first sentence.
     pub title: String,
@@ -716,12 +724,10 @@ struct TechQ {
     skill: usize,
     queue: VecDeque<usize>,
     goal: usize,
-    started: usize,
     placed: usize,
     priority: f64,
     order: usize,
     note: Option<(String, String)>,
-    focused: bool,
     /// Where it stands now, then as the simulation moves it forward.
     stage: Stage,
     rank: QueueRank,
@@ -766,24 +772,6 @@ fn current_technique(techs: &[TechQ]) -> Option<usize> {
     (0..techs.len())
         .filter(|&i| open(&techs[i]))
         .min_by_key(|&i| (!techs[i].attempted, techs[i].rank, techs[i].order))
-}
-
-/// Techniques with new work, in the order they get new problems: open goals first, and
-/// among those the learner's focus topics before anything a priority score ranks higher.
-fn new_work_order(techs: &[TechQ]) -> Vec<usize> {
-    let below = |t: &TechQ| t.started + t.placed < t.goal;
-    let mut order: Vec<usize> = (0..techs.len())
-        .filter(|&i| !techs[i].queue.is_empty())
-        .collect();
-    order.sort_by(|&a, &b| {
-        let (x, y) = (&techs[a], &techs[b]);
-        below(y)
-            .cmp(&below(x))
-            .then(y.focused.cmp(&x.focused))
-            .then(y.priority.total_cmp(&x.priority))
-            .then(x.order.cmp(&y.order))
-    });
-    order
 }
 
 /// One clean simulated attempt: a Solid technique reaches the gate after `SURE_ATTEMPTS`
@@ -883,13 +871,11 @@ fn preps_for(c: &Catalog, settings: &Settings, today: Date, leads: &[i64]) -> Ve
     out
 }
 
-/// One technique a company's list leans on, worked toward ready during prep.
+/// One technique a company's list leans on, worked on during prep as its module's class says.
 struct TopicQ {
     /// Index into `techs` (and `Report::techniques`).
     ti: usize,
     module: usize,
-    /// Problems this technique alone would need; its module takes the most of these.
-    need: usize,
     /// Never practiced here or on LeetCode: the note and a warm-up come first.
     ramp: bool,
     note_done: bool,
@@ -903,17 +889,18 @@ struct TopicQ {
     from_leetcode: bool,
 }
 
-/// One checkbox: a module the list leans on, ready once its weakest technique there is.
+/// One checkbox: a module the list leans on, classed by triage.
 struct ModQ {
     module: usize,
-    /// Problems still to place before it counts as ready.
+    class: TriageClass,
+    /// Problems still to place for its class: a depth topic's budget until it reads Solid,
+    /// a warm-up's one problem, none for a mastered one.
     need: usize,
     weight: usize,
     placed: usize,
     ready_by: Option<Date>,
     /// The first day the plan practices it.
     first: Option<Date>,
-    ready_now: bool,
     started: bool,
     from_leetcode: bool,
 }
@@ -938,6 +925,72 @@ enum Step {
 enum Undo {
     Note(usize),
     Problem(usize, usize, bool),
+}
+
+/// A company topic's part in the prep window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum TriageClass {
+    /// Every technique in it is Mastered: reviews only.
+    Mastered,
+    /// Among the weakest the list leans on hardest: new work until it reads Solid.
+    Depth,
+    /// One problem, so nothing in the interview is completely new.
+    Warmup,
+}
+
+impl TriageClass {
+    fn status(self) -> &'static str {
+        match self {
+            TriageClass::Mastered => "mastered",
+            TriageClass::Depth => "depth",
+            TriageClass::Warmup => "warmup",
+        }
+    }
+}
+
+/// A module on an interview's checklist, as triage weighs it.
+struct TopicState {
+    module: String,
+    /// List problems in it.
+    weight: usize,
+    /// Mean mastery of the techniques the list touches there.
+    mastery: f64,
+    mastered: bool,
+}
+
+/// Depth topics: `clamp((slots - warm-ups) / PROBLEMS_PER_DEPTH, 1, MAX_DEPTH_TOPICS)`, where
+/// the `open` topics not going deep are the warm-ups, so the largest depth count that fits.
+fn triage_depth_count(slots: usize, open: usize) -> usize {
+    if open == 0 {
+        return 0;
+    }
+    (slots.saturating_sub(open) / (PROBLEMS_PER_DEPTH - 1))
+        .clamp(1, MAX_DEPTH_TOPICS)
+        .min(open)
+}
+
+/// Classes each topic (given in reading order) for an interview's prep window: depth goes
+/// to the highest `weight x (1 - mastery)`, ties to the earlier topic.
+fn triage(topics: &[TopicState], new_slots: usize) -> Vec<(String, TriageClass)> {
+    let rank = |i: usize| topics[i].weight as f64 * (1.0 - topics[i].mastery);
+    let mut open: Vec<usize> = (0..topics.len()).filter(|&i| !topics[i].mastered).collect();
+    let k = triage_depth_count(new_slots, open.len());
+    open.sort_by(|&a, &b| rank(b).total_cmp(&rank(a)).then(a.cmp(&b)));
+    let depth: HashSet<usize> = open.into_iter().take(k).collect();
+    topics
+        .iter()
+        .enumerate()
+        .map(|(i, t)| {
+            let class = if t.mastered {
+                TriageClass::Mastered
+            } else if depth.contains(&i) {
+                TriageClass::Depth
+            } else {
+                TriageClass::Warmup
+            };
+            (t.module.clone(), class)
+        })
+        .collect()
 }
 
 /// The interview a day prepares for: the soonest one after it whose prep has started.
@@ -1802,12 +1855,10 @@ fn build_with(
                 .filter(|&pi| !holds_back(settings.job, &c.problems()[pi], s.level()))
                 .collect(),
             goal,
-            started: s.seen,
             placed: 0,
             priority: priority(&skill_need, r, prox, i as f64 / n_tech),
             order: i,
             note,
-            focused,
             stage: m.map_or(Stage::Learning, |m| m.stage),
             rank: match focus_rank.iter().position(|&m| m == s.module) {
                 Some(at) => QueueRank::Focus(at),
@@ -1835,6 +1886,31 @@ fn build_with(
             ((s.module, s.technique), i)
         })
         .collect();
+    let new_today = states
+        .values()
+        .filter(|st| st.first_finished.is_some_and(|f| local_day(f, tz) == today))
+        .count() as u32;
+    // New-problem slots in an interview's prep window: its practice days before the
+    // review-only tail, at `new_per_day` each.
+    let window_slots = |pp: &Prep| -> usize {
+        let mut n = 0;
+        let mut d = add_days(pp.date, -pp.lead).max(today);
+        while d < pp.date {
+            let budget = edits.caps.get(&d).copied().unwrap_or(settings.budget_on(d));
+            let left = upcoming
+                .iter()
+                .find(|u| **u >= d)
+                .map(|u| days_between(d, *u));
+            if !days_off.contains(&d) && budget > 0 && left.is_none_or(|l| l > REVIEW_ONLY_DAYS) {
+                n += settings
+                    .new_per_day
+                    .saturating_sub(if d == today { new_today } else { 0 })
+                    as usize;
+            }
+            d = add_days(d, 1);
+        }
+        n
+    };
     // Each interview's list as topic checkboxes (the techniques it leans on, ready once
     // your level there reaches solid), plus the whole list in order for after they're done.
     let mut prep_topics: Vec<Vec<TopicQ>> = Vec::new();
@@ -1868,11 +1944,9 @@ fn build_with(
                         && lc
                             .as_ref()
                             .is_some_and(|i| i.strong(&c.modules[s.module].id));
-                    let need = if from_leetcode { 0 } else { need_of(s.level()) };
                     topics.push(TopicQ {
                         ti,
                         module: s.module,
-                        need,
                         ramp: s.evidence.attempts == 0 && !from_leetcode,
                         note_done: false,
                         warm_done: false,
@@ -1898,29 +1972,63 @@ fn build_with(
         }
         let mut mods: Vec<ModQ> = Vec::new();
         for t in &topics {
+            let solid = techs[t.ti].stage != Stage::Learning;
             match mods.iter_mut().find(|m| m.module == t.module) {
                 Some(m) => {
-                    m.need = m.need.max(t.need);
+                    m.need = m.need.max(usize::from(!solid));
                     m.weight += t.weight;
                     m.started |= t.started;
-                    m.from_leetcode &= t.from_leetcode || t.need == 0;
+                    m.from_leetcode &= t.from_leetcode || solid;
                 }
                 None => mods.push(ModQ {
                     module: t.module,
-                    need: t.need,
+                    class: TriageClass::Warmup,
+                    need: usize::from(!solid),
                     weight: t.weight,
                     placed: 0,
                     ready_by: None,
                     first: None,
-                    ready_now: false,
                     started: t.started,
                     from_leetcode: t.from_leetcode,
                 }),
             }
         }
-        for m in &mut mods {
-            m.ready_now = m.need == 0;
-            m.from_leetcode &= m.ready_now;
+        let mut reading: Vec<usize> = (0..mods.len()).collect();
+        reading.sort_by_key(|&i| mods[i].module);
+        let states: Vec<TopicState> = reading
+            .iter()
+            .map(|&i| {
+                let m = &mods[i];
+                let ms: Vec<f64> = topics
+                    .iter()
+                    .filter(|t| t.module == m.module)
+                    .map(|t| report.techniques[techs[t.ti].skill].mastery)
+                    .collect();
+                let mut own = techs
+                    .iter()
+                    .filter(|t| t.queued && report.techniques[t.skill].module == m.module);
+                TopicState {
+                    module: c.modules[m.module].id.clone(),
+                    weight: m.weight,
+                    mastery: ms.iter().sum::<f64>() / ms.len().max(1) as f64,
+                    mastered: own.clone().next().is_some()
+                        && own.all(|t| t.stage == Stage::Mastered),
+                }
+            })
+            .collect();
+        for (&i, (_, class)) in reading.iter().zip(triage(&states, window_slots(pp))) {
+            let m = &mut mods[i];
+            m.class = class;
+            // `need` read 1 for a topic with a technique still Learning.
+            m.need = match class {
+                TriageClass::Mastered => 0,
+                TriageClass::Depth => m.need * PROBLEMS_PER_DEPTH,
+                TriageClass::Warmup => 1,
+            };
+            m.from_leetcode &= m.need == 0 && class != TriageClass::Mastered;
+            if m.need == 0 && class != TriageClass::Mastered {
+                m.ready_by = Some(today);
+            }
         }
         mods.sort_by_key(|m| std::cmp::Reverse(m.weight));
         prep_topics.push(topics);
@@ -1965,10 +2073,6 @@ fn build_with(
         .filter(|a| a.outcome == Outcome::Pass && a.mode == mode::PRACTICE)
         .filter(|a| last_ck_time.is_none_or(|s| a.end.unwrap_or(a.start) > s))
         .count();
-    let new_today = states
-        .values()
-        .filter(|st| st.first_finished.is_some_and(|f| local_day(f, tz) == today))
-        .count() as u32;
     let used_today: u32 = attempts
         .iter()
         .filter(|a| a.end.is_some_and(|e| local_day(e, tz) == today))
@@ -1984,6 +2088,7 @@ fn build_with(
     let mut day = today;
     // Whether the last day with practice time had new work, for short days' turns.
     let mut last_had_new = new_today > 0;
+    let mut current_title = None;
     while day < end {
         let off = days_off.contains(&day);
         let mut windows: Vec<(u32, u32)> = Vec::new();
@@ -2068,6 +2173,12 @@ fn build_with(
             t.new_today = false;
         }
         let current_now = current_technique(&techs);
+        if day == today && prep_on(&preps, day).is_none() {
+            current_title = current_now.map(|i| {
+                let s = &report.techniques[techs[i].skill];
+                c.modules[s.module].techniques[s.technique].title.clone()
+            });
+        }
         let mut used = 0;
         // The first item of a day may run past the budget, or a long problem could
         // never be planned on a short budget.
@@ -2203,7 +2314,7 @@ fn build_with(
             });
         }
 
-        // 4. New problems: the mastery queue's current technique, or the prep window's list.
+        // 4. New problems: the mastery queue's current technique, or the prep window's triage.
         let mut placed_new = 0;
         let active = prep_on(&preps, day);
         let mut prep_undo: Vec<(usize, Undo)> = Vec::new();
@@ -2217,10 +2328,65 @@ fn build_with(
                     .new_per_day
                     .saturating_sub(if day == today { new_today } else { 0 })
                     as usize;
-            let order = new_work_order(&techs);
-            // Before an interview with a company, its topics come first and stand alone:
-            // the least-covered topic each time, so every one gets reached, then the
-            // rest of its list. Other companies and the curriculum wait.
+            // An unseen check on a technique at the gate; inside prep, only on a list problem.
+            let mut check_pick = (0..techs.len())
+                .filter(|&i| {
+                    let t = &techs[i];
+                    t.queued
+                        && t.stage == Stage::Gate
+                        && !t.new_today
+                        && t.check_after.is_none_or(|d| d <= day)
+                })
+                .filter_map(|i| {
+                    // A dream company's problem first, most asked first, then queue order.
+                    let (_, _, pi) = techs[i]
+                        .queue
+                        .iter()
+                        .enumerate()
+                        .filter(|&(_, pi)| {
+                            techs[i].unseen.contains(pi)
+                                && !today_problems.contains(pi)
+                                && active.is_none_or(|a| preps[a].has(*pi))
+                        })
+                        .map(|(at, &pi)| (asked.get(&pi).copied().unwrap_or(usize::MAX), at, pi))
+                        .min()?;
+                    Some((techs[i].rank, techs[i].order, i, pi))
+                })
+                .min();
+            let place_check = |ti: usize,
+                               pi: usize,
+                               used: &mut u32,
+                               techs: &mut [TechQ],
+                               chosen: &mut Vec<Chosen>| {
+                let p = &c.problems()[pi];
+                let m = ctx.new_minutes(p);
+                if !fits(*used, m) {
+                    return false;
+                }
+                *used += m;
+                techs[ti].queue.retain(|&q| q != pi);
+                techs[ti].new_today = true;
+                chosen.push(Chosen {
+                    item: PlanItem {
+                        kind: ItemKind::New,
+                        tag: Tag::Unseen,
+                        problem: Some(p.id.clone()),
+                        title: p.title.clone(),
+                        technique: None,
+                        minutes: m,
+                        reason: reason::check(techs[ti].check_after.is_some()),
+                        note: None,
+                        chips: vec![chip("eye-off", "Topic hidden".into())],
+                        check: true,
+                    },
+                    effect: Effect::Check(ti, pi),
+                });
+                true
+            };
+            // Before an interview with a company, its topics stand alone, as triage classed
+            // them: depth topics get their problems and warm-ups their one, the least-covered
+            // topic each time so every one gets reached. Mastered topics get reviews only.
+            // Other companies and the curriculum wait.
             if let Some(a) = active {
                 // The list fills the time reviews leave, not the usual new-per-day count.
                 let mut mods_today: HashSet<usize> = HashSet::new();
@@ -2301,6 +2467,7 @@ fn build_with(
                             follow != Some(*i),
                             mods_today.contains(&t.module),
                             mod_placed(t.module, topics),
+                            techs[t.ti].stage != Stage::Learning,
                             std::cmp::Reverse(mods[modq(t.module, mods)].weight),
                             t.placed,
                             std::cmp::Reverse(t.weight),
@@ -2392,10 +2559,24 @@ fn build_with(
                         });
                         continue;
                     }
-                    // Every topic reached or out of room: the rest of the list, in order.
+                    // Every topic's work placed or out of room: an unseen check on a list
+                    // problem, then the rest of the list in order, except in topics that
+                    // are mastered or only get their warm-up.
+                    if let Some((_, _, ti, pi)) = check_pick.take()
+                        && !today_problems.contains(&pi)
+                        && place_check(ti, pi, &mut used, &mut techs, &mut chosen)
+                    {
+                        placed_new += 1;
+                        today_problems.insert(pi);
+                        continue;
+                    }
                     prep_qs[a].retain(|pi| !sim.contains_key(pi));
                     let Some(at) = prep_qs[a].iter().position(|&pi| {
+                        let m = c.problems()[pi].module;
                         !today_problems.contains(&pi)
+                            && prep_mods[a]
+                                .iter()
+                                .all(|q| q.module != m || q.class == TriageClass::Depth)
                             && fits(used, ctx.new_minutes(&c.problems()[pi]))
                     }) else {
                         break;
@@ -2418,161 +2599,97 @@ fn build_with(
                     });
                 }
             }
-            let listing = active
-                .is_some_and(|a| !prep_qs[a].is_empty() || prep_mods[a].iter().any(|m| m.need > 0));
-            let below = |t: &TechQ| t.started + t.placed < t.goal;
-            // While a goal is open, spare minutes go to drills, not past-goal techniques.
-            let any_below = order.iter().any(|&i| below(&techs[i]));
-            // With no interview prep running, new work goes to one technique at a time:
-            // each new problem takes the current one to Solid, so the next opens.
-            let mut goal_order = order.into_iter().filter(|_| !listing && active.is_some());
-            // With no interview prep running, an unseen check on a technique at the gate.
-            let check_pick = (0..techs.len())
-                .filter(|&i| {
-                    let t = &techs[i];
-                    t.queued
-                        && t.stage == Stage::Gate
-                        && !t.new_today
-                        && t.check_after.is_none_or(|d| d <= day)
-                })
-                .filter_map(|i| {
-                    // A dream company's problem first, most asked first, then queue order.
-                    let (_, _, pi) = techs[i]
-                        .queue
-                        .iter()
-                        .enumerate()
-                        .filter(|&(_, pi)| {
-                            techs[i].unseen.contains(pi) && !today_problems.contains(pi)
-                        })
-                        .map(|(at, &pi)| (asked.get(&pi).copied().unwrap_or(usize::MAX), at, pi))
-                        .min()?;
-                    Some((techs[i].rank, techs[i].order, i, pi))
-                })
-                .min()
-                .filter(|_| active.is_none());
-            // Outside prep, the first slot goes to the current technique, unless it is the
-            // only one and a check wants it; then the check and one reinforcement problem
-            // for a technique that reads Solid short of the gate; then more current work.
-            for round in 0..2 {
-                let cap = match (round, active) {
-                    (0, None) => slots
-                        .saturating_sub(usize::from(check_pick.is_some()))
-                        .min(1),
-                    _ => slots,
-                };
-                loop {
-                    let ti = if active.is_some() {
-                        match goal_order.next() {
-                            Some(ti) => ti,
-                            None => break,
-                        }
+            if active.is_none() {
+                // Outside prep, the first slot goes to the current technique, unless it is
+                // the only one and a check wants it; then the check and one reinforcement
+                // problem for a technique that reads Solid short of the gate; then more
+                // current work.
+                for round in 0..2 {
+                    let cap = if round == 0 {
+                        slots
+                            .saturating_sub(usize::from(check_pick.is_some()))
+                            .min(1)
                     } else {
-                        match current_technique(&techs) {
-                            Some(ti) => ti,
-                            None => break,
-                        }
+                        slots
                     };
-                    if placed_new >= cap || (active.is_some() && any_below && !below(&techs[ti])) {
-                        break;
-                    }
-                    let Some(&pi) = techs[ti].queue.front() else {
-                        continue;
-                    };
-                    let p = &c.problems()[pi];
-                    let m = ctx.new_minutes(p);
-                    let note_m = if techs[ti].note.is_some() {
-                        NOTE_MINUTES
-                    } else {
-                        0
-                    };
-                    if !fits(used, m + note_m) {
-                        if active.is_none() {
+                    while placed_new < cap {
+                        let Some(ti) = current_technique(&techs) else {
+                            break;
+                        };
+                        let Some(&pi) = techs[ti].queue.front() else {
+                            break;
+                        };
+                        let p = &c.problems()[pi];
+                        let m = ctx.new_minutes(p);
+                        let note_m = if techs[ti].note.is_some() {
+                            NOTE_MINUTES
+                        } else {
+                            0
+                        };
+                        if !fits(used, m + note_m) {
                             break;
                         }
-                        continue;
-                    }
-                    techs[ti].new_today = true;
-                    if let Some((path, reason)) = &techs[ti].note {
-                        chosen.push(Chosen {
-                            item: ctx.reread(p, path, reason),
-                            effect: Effect::Note(ti),
-                        });
-                    }
-                    used += m + note_m;
-                    techs[ti].queue.pop_front();
-                    placed_new += 1;
-                    today_problems.insert(pi);
-                    chosen.push(Chosen {
-                        item: ctx.new_item(p, &weak_mods),
-                        effect: Effect::New(Some(ti), pi),
-                    });
-                }
-                if round == 1 || active.is_some() {
-                    break;
-                }
-                let check = check_pick.filter(|_| placed_new < slots);
-                if let Some((_, _, ti, pi)) = check {
-                    let p = &c.problems()[pi];
-                    let m = ctx.new_minutes(p);
-                    if fits(used, m) {
-                        used += m;
-                        placed_new += 1;
-                        techs[ti].queue.retain(|&q| q != pi);
                         techs[ti].new_today = true;
-                        today_problems.insert(pi);
-                        let retry = techs[ti].check_after.is_some();
-                        chosen.push(Chosen {
-                            item: PlanItem {
-                                kind: ItemKind::New,
-                                tag: Tag::Unseen,
-                                problem: Some(p.id.clone()),
-                                title: p.title.clone(),
-                                technique: None,
-                                minutes: m,
-                                reason: reason::check(retry),
-                                note: None,
-                                chips: vec![chip("eye-off", "Topic hidden".into())],
-                                check: true,
-                            },
-                            effect: Effect::Check(ti, pi),
-                        });
-                    }
-                }
-                let reinforce = (0..techs.len())
-                    .filter(|&i| {
-                        let t = &techs[i];
-                        t.queued
-                            && t.stage == Stage::Solid
-                            && !t.new_today
-                            && t.last_new
-                                .is_none_or(|d| days_between(d, day) >= REINFORCE_GAP_DAYS)
-                            && t.queue
-                                .front()
-                                .is_some_and(|pi| !today_problems.contains(pi))
-                    })
-                    // The one that has waited longest.
-                    .min_by_key(|&i| (techs[i].last_new, techs[i].rank, techs[i].order));
-                if let Some(ti) = reinforce.filter(|_| placed_new < slots) {
-                    let pi = techs[ti].queue[0];
-                    let p = &c.problems()[pi];
-                    let note_m = techs[ti].note.as_ref().map_or(0, |_| NOTE_MINUTES);
-                    let m = ctx.new_minutes(p) + note_m;
-                    if fits(used, m) {
-                        used += m;
                         if let Some((path, reason)) = &techs[ti].note {
                             chosen.push(Chosen {
                                 item: ctx.reread(p, path, reason),
                                 effect: Effect::Note(ti),
                             });
                         }
+                        used += m + note_m;
                         techs[ti].queue.pop_front();
-                        techs[ti].new_today = true;
                         placed_new += 1;
                         today_problems.insert(pi);
                         chosen.push(Chosen {
                             item: ctx.new_item(p, &weak_mods),
                             effect: Effect::New(Some(ti), pi),
                         });
+                    }
+                    if round == 1 {
+                        break;
+                    }
+                    if let Some((_, _, ti, pi)) = check_pick.take().filter(|_| placed_new < slots)
+                        && place_check(ti, pi, &mut used, &mut techs, &mut chosen)
+                    {
+                        placed_new += 1;
+                        today_problems.insert(pi);
+                    }
+                    let reinforce = (0..techs.len())
+                        .filter(|&i| {
+                            let t = &techs[i];
+                            t.queued
+                                && t.stage == Stage::Solid
+                                && !t.new_today
+                                && t.last_new
+                                    .is_none_or(|d| days_between(d, day) >= REINFORCE_GAP_DAYS)
+                                && t.queue
+                                    .front()
+                                    .is_some_and(|pi| !today_problems.contains(pi))
+                        })
+                        // The one that has waited longest.
+                        .min_by_key(|&i| (techs[i].last_new, techs[i].rank, techs[i].order));
+                    if let Some(ti) = reinforce.filter(|_| placed_new < slots) {
+                        let pi = techs[ti].queue[0];
+                        let p = &c.problems()[pi];
+                        let note_m = techs[ti].note.as_ref().map_or(0, |_| NOTE_MINUTES);
+                        let m = ctx.new_minutes(p) + note_m;
+                        if fits(used, m) {
+                            used += m;
+                            if let Some((path, reason)) = &techs[ti].note {
+                                chosen.push(Chosen {
+                                    item: ctx.reread(p, path, reason),
+                                    effect: Effect::Note(ti),
+                                });
+                            }
+                            techs[ti].queue.pop_front();
+                            techs[ti].new_today = true;
+                            placed_new += 1;
+                            today_problems.insert(pi);
+                            chosen.push(Chosen {
+                                item: ctx.new_item(p, &weak_mods),
+                                effect: Effect::New(Some(ti), pi),
+                            });
+                        }
                     }
                 }
             }
@@ -2802,7 +2919,7 @@ fn build_with(
                         let m = report.techniques[techs[*ti].skill].module;
                         prep_mods[a]
                             .iter()
-                            .any(|q| q.module == m && !q.ready_now)
+                            .any(|q| q.module == m && q.class != TriageClass::Mastered)
                             .then_some(m)
                     }
                     _ => None,
@@ -3111,18 +3228,11 @@ fn build_with(
                     .map(|m| PrepTopic {
                         module: c.modules[m.module].id.clone(),
                         title: c.modules[m.module].title.clone(),
-                        status: if m.ready_now {
-                            "ready"
-                        } else if m.started {
-                            "started"
-                        } else {
-                            "new"
-                        }
-                        .into(),
+                        status: m.class.status().into(),
                         ready_by: m.ready_by.map(|d| d.to_string()),
                         practiced_by: m.first.map(|d| d.to_string()),
                         from_leetcode: m.from_leetcode,
-                        why: if m.ready_now {
+                        why: if m.class == TriageClass::Mastered {
                             None
                         } else {
                             topic_why(
@@ -3201,6 +3311,7 @@ fn build_with(
             dream,
             prep,
             readiness,
+            current: current_title,
             held_back: report
                 .techniques
                 .iter()
@@ -3544,6 +3655,41 @@ fn notes(
             ],
         });
     }
+    // Back from an interview with no prep running: the first plan with no practice since.
+    let target = |id: &str| c.problem(id).map_or(SignedDuration::ZERO, target_of);
+    let attempts = schedule::attempts(events, target);
+    let past = settings
+        .interviews
+        .iter()
+        .filter_map(|i| Some((i.date.parse::<Date>().ok()?, i)))
+        .filter(|(d, _)| *d < today)
+        .max_by_key(|(d, _)| *d);
+    if let Some((d, iv)) = past
+        && plan.prep.is_none()
+        && let Some(tech) = &plan.current
+        && !attempts
+            .iter()
+            .any(|a| a.end.is_some_and(|e| local_day(e, tz) > d))
+    {
+        let who = iv
+            .company
+            .as_deref()
+            .and_then(|s| company_name(c, s))
+            .map_or("Your interview".to_string(), |n| {
+                format!("Your {n} interview")
+            });
+        out.push(Note {
+            kind: "resume".into(),
+            title: format!(
+                "{who} is done, so you're back on {}",
+                skills::mid_sentence(tech)
+            ),
+            body:
+                "New problems go to it again until it's solid, and your reviews carry on as before"
+                    .into(),
+            actions: Vec::new(),
+        });
+    }
     if let Some(n) = plan.summary.days_left.filter(|n| *n < CRAM_DAYS) {
         let left = if n == 1 {
             "1 day to go.".to_string()
@@ -3565,8 +3711,6 @@ fn notes(
         });
     }
 
-    let target = |id: &str| c.problem(id).map_or(SignedDuration::ZERO, target_of);
-    let attempts = schedule::attempts(events, target);
     let finished_on = |d: Date| {
         attempts
             .iter()
@@ -3746,6 +3890,62 @@ fn notes(
             ),
             actions: Vec::new(),
         });
+    }
+    if let Some(pc) = &plan.prep {
+        let depth: Vec<String> = pc
+            .topics
+            .iter()
+            .filter(|t| t.status == TriageClass::Depth.status())
+            .map(|t| skills::mid_sentence(&t.title))
+            .collect();
+        let warm = pc
+            .topics
+            .iter()
+            .filter(|t| t.status == TriageClass::Warmup.status())
+            .count();
+        let mastered = pc
+            .topics
+            .iter()
+            .filter(|t| t.status == TriageClass::Mastered.status())
+            .count();
+        if !depth.is_empty() {
+            let (them, they) = if depth.len() == 1 {
+                ("it", "it's")
+            } else {
+                ("them", "they're")
+            };
+            let warm = match warm {
+                0 => None,
+                1 => Some("The other topic on its list gets one warm-up problem".to_string()),
+                n => Some(format!(
+                    "The other {n} topics on its list get one warm-up problem each"
+                )),
+            };
+            let kept = match mastered {
+                0 => None,
+                1 => Some("the one you've mastered stays on reviews"),
+                _ => Some("the ones you've mastered stay on reviews"),
+            };
+            let body = match (warm, kept) {
+                (Some(w), Some(k)) => format!("{w}, and {k}"),
+                (Some(w), None) => w,
+                (None, Some(_)) => "Topics you've mastered stay on reviews".to_string(),
+                (None, None) => {
+                    "That's every topic on its list, so each one gets several new problems"
+                        .to_string()
+                }
+            };
+            out.push(Note {
+                kind: "triage".into(),
+                title: format!(
+                    "The plan focuses on {}, since {} leans on {them} and {they} your weakest",
+                    and_list(&depth),
+                    pc.company
+                ),
+                body,
+                actions: Vec::new(),
+            });
+        }
     }
     if plan.held_back > 0 {
         let n = plan.held_back;
@@ -3995,7 +4195,7 @@ fn prep_short_note(
     let practiced = pc
         .topics
         .iter()
-        .all(|t| t.status == "ready" || t.practiced_by.is_some());
+        .all(|t| t.status == "mastered" || t.practiced_by.is_some());
     Ok(Some(Note {
         kind: "over_budget".into(),
         title: if total == 1 {
@@ -4649,45 +4849,6 @@ mod tests {
         );
     }
 
-    #[test]
-    fn focus_topics_get_new_work_before_higher_priority_techniques() {
-        let t = |priority: f64, started: usize, focused: bool, order: usize| TechQ {
-            skill: order,
-            queue: VecDeque::from([order]),
-            goal: 3,
-            started,
-            placed: 0,
-            priority,
-            order,
-            note: None,
-            focused,
-            stage: Stage::Learning,
-            rank: QueueRank::Rest,
-            queued: true,
-            regressed: false,
-            sim_attempts: 0,
-            new_today: false,
-            attempted: false,
-            last_new: None,
-            check_after: None,
-            unseen: HashSet::new(),
-        };
-        // A company topic outscores the focus topic, but the focus topic goes first.
-        let techs = [
-            t(0.97, 0, false, 0),
-            t(0.73, 0, true, 1),
-            t(0.5, 0, false, 2),
-        ];
-        assert_eq!(new_work_order(&techs), [1, 0, 2]);
-        // A focus topic past its goal still waits for techniques with open goals.
-        let techs = [
-            t(0.97, 0, false, 0),
-            t(0.73, 3, true, 1),
-            t(0.99, 3, false, 2),
-        ];
-        assert_eq!(new_work_order(&techs), [0, 1, 2]);
-    }
-
     /// The fixture plus w-1 to w-3 in alpha/two, b-1 and b-2 in beta/three, and a mixed
     /// practice module (mx-1, mx-2) after the bank.
     fn queue_json() -> serde_json::Value {
@@ -4914,12 +5075,10 @@ mod tests {
             skill: order,
             queue: VecDeque::from([order]),
             goal: 3,
-            started: 0,
             placed: 0,
             priority: 0.0,
             order,
             note: None,
-            focused: false,
             stage,
             rank,
             queued: true,
@@ -5543,8 +5702,8 @@ mod tests {
         );
         assert!(!new[0].1.reason.contains("Stripe"), "{}", new[0].1.reason);
         assert_eq!(new[0].1.chips[0].text, "On the Meta list");
-        // Once the list runs out, the curriculum fills the rest.
-        assert!(ids.len() > 2, "new work carries on after the list");
+        // After the interview, the mastery queue's new work comes back.
+        assert!(ids.len() > 2, "new work carries on after the interview");
 
         // A later interview's list takes over on the plan's own days once it's 3 weeks out.
         let later = settings(
@@ -5840,7 +5999,14 @@ mod tests {
     fn plan_json_round_trips() {
         let p = run(&[], &Settings::default(), at(11, 14, 8));
         let back: Plan = serde_json::from_str(&serde_json::to_string(&p).unwrap()).unwrap();
-        assert_eq!(back, p);
+        // `current` is for the notes only and never sent.
+        assert_eq!(
+            Plan {
+                current: p.current.clone(),
+                ..back
+            },
+            p
+        );
     }
 
     #[test]
@@ -6386,7 +6552,7 @@ mod tests {
             1,
             "two-sum's module; the logger is list-only"
         );
-        assert_eq!(pc.topics[0].status, "new");
+        assert_eq!(pc.topics[0].status, "depth");
         assert_eq!(pc.covered(), 0, "{pc:?}");
         let note = fixes(&c, &[], &s, at(11, 16, 8), &chicago())
             .unwrap()
@@ -6463,13 +6629,14 @@ mod tests {
 
     #[test]
     fn a_topic_you_already_know_is_ready_from_the_start() {
-        // Clean solves of two-sum put beta/three at solid or better.
+        // Clean solves of two-sum, beta/three's only problem, master it: reviews only.
         let events: Vec<Event> = (0..4)
             .flat_map(|d| pass("two-sum", &format!("a{d}"), at(11, 2 + d * 3, 9), 10))
             .collect();
         let s = settings(r#"{"interviews":[{"date":"2026-11-21","company":"meta"}]}"#);
         let pc = run(&events, &s, at(11, 16, 8)).prep.unwrap();
-        assert_eq!(pc.topics[0].status, "ready", "{pc:?}");
+        assert_eq!(pc.topics[0].status, "mastered", "{pc:?}");
+        assert_eq!(pc.covered(), 1);
     }
 
     #[test]
@@ -6580,6 +6747,261 @@ mod tests {
         assert_ne!(t.status, "ready", "{t:?}");
         let why = t.why.as_deref().expect("a reason");
         assert!(why.contains("review"), "{why}");
+    }
+
+    const TRIAGE_TITLES: [&str; 8] = [
+        "Arrays",
+        "Strings",
+        "Graphs",
+        "Trees",
+        "Heaps",
+        "Stacks",
+        "Intervals",
+        "Tries",
+    ];
+
+    /// Eight one-technique modules, `m0` to `m7`, with four problems each (`m0-1` to
+    /// `m0-4`). Meta's list leans on them 4, 4, 3, 3, 2, 2, 1 and 1 times.
+    fn triage_catalog() -> Catalog {
+        let mut v: serde_json::Value = serde_json::from_str(crate::testutil::GOOD_JSON).unwrap();
+        let module = v["modules"][1].clone();
+        let mut entries = Vec::new();
+        for (n, title) in TRIAGE_TITLES.iter().enumerate() {
+            let mut m = module.clone();
+            m["id"] = serde_json::json!(format!("m{n}"));
+            m["title"] = serde_json::json!(title);
+            m["number"] = serde_json::json!(3 + n);
+            m["techniques"][0]["id"] = serde_json::json!(format!("t{n}"));
+            m["techniques"][0]["title"] = serde_json::json!(format!("{title} basics"));
+            m["techniques"][0]["problems"] = serde_json::json!([]);
+            v["modules"].as_array_mut().unwrap().push(m);
+            let weight = [4, 4, 3, 3, 2, 2, 1, 1][n];
+            for k in 1..=4 {
+                let id = format!("m{n}-{k}");
+                add_problem(&mut v, &id, 3 + n, 0);
+                let i = v["problems"].as_array().unwrap().len() - 1;
+                let url = format!("https://leetcode.com/problems/{id}/");
+                v["problems"][i]["url"] = serde_json::json!(url);
+                v["problems"][i]["leetcode"] = serde_json::json!(5000 + i);
+                if k <= weight {
+                    entries.push(serde_json::json!({"title": id, "url": url, "problem": i}));
+                }
+            }
+        }
+        v["playlists"][0]["entries"] = serde_json::json!(entries);
+        Catalog::from_json(&v.to_string(), std::path::PathBuf::new()).unwrap()
+    }
+
+    /// Arrays and Strings (the heaviest topics) practiced to Strong, plus alpha's two
+    /// problems, so eight problems are seen and a mock can run.
+    fn triage_events() -> Vec<Event> {
+        [
+            reps(&["m0-1", "m0-2", "m0-3", "p-one"], &[1, 2, 5, 12], 8),
+            reps(&["m1-1", "m1-2", "m1-3", "p-two"], &[1, 2, 5, 12], 13),
+        ]
+        .concat()
+    }
+
+    /// Meta on Dec 6, planned on Monday Nov 16: 18 days with new work before the last
+    /// two review-only days.
+    fn triage_plan() -> Plan {
+        let s =
+            settings(r#"{"interviews":[{"date":"2026-12-06","company":"meta"}],"new_per_day":2}"#);
+        run_on(&triage_catalog(), &triage_events(), &s, at(11, 16, 8))
+    }
+
+    fn status_of<'a>(p: &'a Plan, module: &str) -> &'a str {
+        p.prep
+            .as_ref()
+            .unwrap()
+            .topics
+            .iter()
+            .find(|t| t.module == module)
+            .map(|t| t.status.as_str())
+            .unwrap_or_else(|| panic!("{module} on the checklist"))
+    }
+
+    /// New items in a module before a date.
+    fn new_in(c: &Catalog, p: &Plan, module: usize, before: &str) -> usize {
+        all_items(p)
+            .into_iter()
+            .filter(|(d, i)| {
+                *d < before
+                    && i.kind == ItemKind::New
+                    && i.problem
+                        .as_deref()
+                        .and_then(|id| c.problem(id))
+                        .is_some_and(|q| q.module == module)
+            })
+            .count()
+    }
+
+    #[test]
+    fn triage_depth_by_weight_times_weakness() {
+        let c = triage_catalog();
+        let e = triage_events();
+        let now = at(11, 16, 8);
+        let tz = chicago();
+        let target = |id: &str| c.problem(id).map_or(SignedDuration::ZERO, target_of);
+        let states = schedule::compute(&e, target, |id| c.problem(id).map(|p| p.module), &tz);
+        let report = skills::assess(&c, &e, &states, now, &tz);
+        let weights = [4.0, 4.0, 3.0, 3.0, 2.0, 2.0, 1.0, 1.0];
+        let mut rank: Vec<(f64, usize)> = (0..8)
+            .map(|n| {
+                (
+                    weights[n] * (1.0 - report.get(3 + n, 0).unwrap().mastery),
+                    n,
+                )
+            })
+            .collect();
+        rank.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+        // 18 days at 2 a day is 36 slots; with 8 topics, k depth topics leave 8 - k
+        // warm-ups, and the largest k with 3k + (8 - k) <= 36 is past the cap of 6.
+        let k = 6;
+        let depth: HashSet<usize> = rank[..k].iter().map(|x| x.1).collect();
+        let p = triage_plan();
+        for n in 0..8 {
+            let want = if depth.contains(&n) {
+                "depth"
+            } else {
+                "warmup"
+            };
+            assert_eq!(status_of(&p, &format!("m{n}")), want, "m{n}: {rank:?}");
+        }
+        // The two heaviest topics are strong already, so the lighter, weaker ones go deep.
+        assert_eq!(status_of(&p, "m0"), "warmup");
+        assert_eq!(status_of(&p, "m1"), "warmup");
+        assert_eq!(triage_depth_count(18 * 2, 8), 6);
+        assert_eq!(triage_depth_count(18, 8), 5, "2k <= 18 - 8");
+        assert_eq!(triage_depth_count(3, 8), 1, "at least one");
+        assert_eq!(triage_depth_count(36, 2), 2, "never more than the topics");
+    }
+
+    #[test]
+    fn triage_warmup_once() {
+        let c = triage_catalog();
+        let p = triage_plan();
+        for n in [0, 1] {
+            assert_eq!(status_of(&p, &format!("m{n}")), "warmup");
+            assert_eq!(new_in(&c, &p, 3 + n, "2026-12-04"), 1, "m{n}");
+        }
+        // Every depth topic gets more than one new problem.
+        for n in 2..8 {
+            assert!(new_in(&c, &p, 3 + n, "2026-12-04") > 1, "m{n}");
+        }
+    }
+
+    #[test]
+    fn triage_keeps_mock_and_review_only() {
+        let p = triage_plan();
+        let items = all_items(&p);
+        assert!(
+            items
+                .iter()
+                .any(|(d, i)| *d == "2026-12-03" && i.kind == ItemKind::Mock),
+            "the Meta mock 3 days before"
+        );
+        assert!(
+            !items
+                .iter()
+                .any(|(d, i)| ("2026-12-04".."2026-12-07").contains(d)
+                    && matches!(i.kind, ItemKind::New | ItemKind::Note)),
+            "no new work in the last 2 days"
+        );
+    }
+
+    #[test]
+    fn triage_note_names_depth_topics() {
+        let p = triage_plan();
+        let depth: Vec<String> = p
+            .prep
+            .as_ref()
+            .unwrap()
+            .topics
+            .iter()
+            .filter(|t| t.status == "depth")
+            .map(|t| skills::mid_sentence(&t.title))
+            .collect();
+        assert_eq!(depth.len(), 6);
+        let n = p
+            .notes
+            .iter()
+            .find(|n| n.kind == "triage")
+            .expect("a triage note");
+        assert!(n.title.contains(&and_list(&depth)), "{}", n.title);
+        assert!(n.title.contains(", and "), "Oxford comma: {}", n.title);
+        assert!(n.title.contains("Meta"), "{}", n.title);
+        assert!(!n.title.ends_with('.') && !n.body.ends_with('.'), "{n:?}");
+        assert!(!n.title.contains('\u{2014}') && !n.body.contains('\u{2014}'));
+    }
+
+    #[test]
+    fn triage_mastered_topics_review_only() {
+        let mut v = queue_json();
+        for id in ["b-3", "b-4"] {
+            add_problem(&mut v, id, 1, 0);
+        }
+        let entries = v["playlists"][0]["entries"].as_array_mut().unwrap();
+        for (id, i) in [("b-3", 12), ("b-4", 13)] {
+            entries.push(serde_json::json!({
+                "title": id,
+                "url": format!("https://leetcode.com/problems/{id}"),
+                "problem": i,
+            }));
+        }
+        let c = Catalog::from_json(&v.to_string(), std::path::PathBuf::new()).unwrap();
+        assert_eq!(c.problems()[13].id, "b-4");
+        // Beta reaches the gate, then b-2 opened with the topic hidden passes clean.
+        let mut e = reps(&["two-sum", "b-1"], &[1, 2, 5, 12], 9);
+        let mut check = pass("b-2", "chk", at(10, 13, 9), 5);
+        check[0].data.insert("topic_shown".into(), "0".into());
+        e.extend(check);
+        let now = at(11, 16, 8);
+        assert_eq!(mastery_of(&c, &e, now)[2].stage, Stage::Mastered);
+        let s =
+            settings(r#"{"interviews":[{"date":"2026-12-01","company":"meta"}],"new_per_day":2}"#);
+        let p = run_on(&c, &e, &s, now);
+        assert_eq!(status_of(&p, "beta"), "mastered");
+        assert_eq!(new_in(&c, &p, 1, "2026-12-01"), 0);
+        assert!(
+            all_items(&p).iter().any(|(d, i)| *d < "2026-12-01"
+                && i.kind == ItemKind::Review
+                && matches!(i.problem.as_deref(), Some("two-sum" | "b-1" | "b-2"))),
+            "it still gets reviews"
+        );
+    }
+
+    #[test]
+    fn resumes_after_interview() {
+        // Meta was yesterday, and two-sum got its prep before it.
+        let c = queue_catalog();
+        let e = pass("two-sum", "a", at(11, 15, 9), 10);
+        let s =
+            settings(r#"{"interviews":[{"date":"2026-11-21","company":"meta"}],"new_per_day":1}"#);
+        let p = run_on(&c, &e, &s, at(11, 22, 8));
+        assert!(p.prep.is_none());
+        let first = new_today(&p);
+        assert!(
+            matches!(first.first().map(String::as_str), Some("p-one" | "p-two")),
+            "new work is back on alpha/one: {first:?}"
+        );
+        let n = p
+            .notes
+            .iter()
+            .find(|n| n.kind == "resume")
+            .expect("a resume note");
+        assert_eq!(
+            n.title,
+            "Your Meta interview is done, so you're back on one"
+        );
+        assert!(!n.body.ends_with('.'), "{}", n.body);
+        // Once you practice after it, the note has said its piece.
+        let later = [e.clone(), pass("p-one", "b", at(11, 22, 19), 10)].concat();
+        let p = run_on(&c, &later, &s, at(11, 23, 8));
+        assert!(p.notes.iter().all(|n| n.kind != "resume"), "{:?}", p.notes);
+        // No interview, no note.
+        let p = run_on(&c, &e, &Settings::default(), at(11, 22, 8));
+        assert!(p.notes.iter().all(|n| n.kind != "resume"));
     }
 
     #[test]
