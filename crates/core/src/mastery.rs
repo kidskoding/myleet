@@ -39,6 +39,9 @@ pub struct TechMastery {
     pub last_check_at: Option<Timestamp>,
     /// Curriculum problems never attempted here nor solved on LeetCode.
     pub unseen: Vec<usize>,
+    /// Read Solid or above after one of its finished attempts here, so a Learning
+    /// stage now is a relapse, not a first climb.
+    pub was_solid: bool,
 }
 
 /// The attempt was opened without its topic on screen. Events from before the key
@@ -138,8 +141,19 @@ pub fn derive(
                 failed_checks: 0,
                 last_check_at: None,
                 unseen,
+                was_solid: true,
             };
             if m.stage == Stage::Learning {
+                let key = (s.module, s.technique);
+                // Nothing reads Solid before a pass, so the replay starts at the first one.
+                m.was_solid = finished
+                    .iter()
+                    .filter(|(_, p)| (p.module, p.technique) == key)
+                    .skip_while(|(a, _)| a.outcome != Outcome::Pass)
+                    .filter_map(|(a, _)| a.end)
+                    .any(|end| {
+                        skill_before(end + SignedDuration::from_nanos(1), key).0 >= Level::Solid
+                    });
                 return m;
             }
             // Walk the technique's attempts from its first possible check. A passed check
@@ -473,6 +487,18 @@ mod tests {
         }
         assert_eq!(two(&e, day(17)).stage, Stage::Learning);
         e
+    }
+
+    #[test]
+    fn was_solid_remembers_a_relapse() {
+        assert!(two(&relapsed(), day(17)).was_solid);
+        let mut e = gave_up("w-1", day(1));
+        e.extend(gave_up("w-2", day(2)));
+        let m = two(&e, day(3));
+        assert_eq!(m.stage, Stage::Learning);
+        assert!(!m.was_solid);
+        assert!(!two(&[], day(3)).was_solid);
+        assert!(two(&clean("w-1", day(1)), day(2)).was_solid);
     }
 
     #[test]
