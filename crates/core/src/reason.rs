@@ -229,6 +229,18 @@ pub fn leetcode_clause(days_ago: i64) -> String {
     format!("you solved this on LeetCode {when}, so let's see if it stuck")
 }
 
+/// Why a check problem is here, without naming its technique or module.
+pub fn check(retry: bool) -> String {
+    let lead = if retry {
+        "Here's another cold try at a technique you've practiced a lot"
+    } else {
+        "You've practiced this technique enough to try a problem cold"
+    };
+    format!(
+        "{lead}. It won't say which technique it uses, so spotting that is part of the practice"
+    )
+}
+
 /// An interview this close is worth naming even without a company.
 const NEAR_DAYS: i64 = 14;
 
@@ -240,6 +252,21 @@ mod tests {
         Facts {
             tech: "hashing".into(),
             ..Facts::default()
+        }
+    }
+
+    #[test]
+    fn check_reason_hides_topic() {
+        let (first, retry) = (check(false), check(true));
+        assert!(!first.is_empty() && !retry.is_empty() && first != retry);
+        for s in [first, retry] {
+            assert!(!s.ends_with('.'), "{s}");
+            let lower = s.to_lowercase();
+            for word in [
+                "hash", "window", "pointer", "stack", "tree", "graph", "search", "heap",
+            ] {
+                assert!(!lower.contains(word), "{s}");
+            }
         }
     }
 

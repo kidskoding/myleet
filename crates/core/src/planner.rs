@@ -7,10 +7,12 @@
 //! fills, in order: due reviews (most overdue first), a mock interview when one is
 //! due, a check-in, new problems (one technique at a time from the mastery queue: focus
 //! topics weakest first, then what dream companies lean on, then reading order; inside an
-//! interview's prep window, its list and coverage goals instead), one targeted drill from
-//! the skill model, then keep-sharp drills on days with nothing new. Load never passes the
-//! budget; whatever does not fit rolls to the next day. The plan is recomputed from
-//! the real history every time, so a missed day simply moves its work forward.
+//! interview's prep window, its list and coverage goals instead), then outside prep at most
+//! one unseen check on a technique at the gate and one problem for a technique that reads
+//! Solid short of it, one targeted drill from the skill model, then keep-sharp drills on
+//! days with nothing new. Load never passes the budget; whatever does not fit rolls to
+//! the next day. The plan is recomputed from the real history every time, so a missed
+//! day simply moves its work forward.
 //! Same inputs, same plan: no randomness and every sort has a total order.
 
 use std::cmp::Reverse;
@@ -78,6 +80,10 @@ const NEAR_DAYS: i64 = 14;
 /// Days ahead at which the interview starts weighting company relevance up.
 const PROXIMITY_DAYS: f64 = 60.0;
 const KEEP_SHARP_PER_DAY: usize = 2;
+/// Days before another unseen check after a failed one.
+const CHECK_RETRY_DAYS: i64 = 3;
+/// Days between new problems for a technique that reads Solid but is short of the gate.
+const REINFORCE_GAP_DAYS: i64 = 3;
 const KEEP_SHARP_REST_DAYS: i64 = 3;
 const ORDER_WEIGHT: f64 = 0.3;
 const MIN_PACE_SAMPLES: usize = 2;
@@ -361,6 +367,9 @@ pub struct PlanItem {
     /// Up to three short reasons, most specific first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub chips: Vec<Chip>,
+    /// An unseen check: the UI hides `technique` and opens the workspace with the topic hidden.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub check: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -719,6 +728,14 @@ struct TechQ {
     sim_attempts: u32,
     /// Given a new problem on the day being simulated: it reads Solid once that fits.
     new_today: bool,
+    /// Has attempts here, so a Learning technique keeps the current spot over higher ranks.
+    attempted: bool,
+    /// The day it last got a new problem, for spacing reinforcement problems.
+    last_new: Option<Date>,
+    /// No check before this day, after a failed one.
+    check_after: Option<Date>,
+    /// Problems never touched here or on LeetCode: the only ones a check may use.
+    unseen: HashSet<usize>,
 }
 
 /// Queue position: focus topics weakest first, then what dream companies lean on, then the rest.
@@ -731,19 +748,19 @@ enum QueueRank {
 
 /// Index into `techs` of the technique that gets new work now: the first by (rank, order)
 /// still Learning, never a relapsed one, with a problem left to start and none started
-/// today in the simulation. A technique keeps
-/// the spot until it reads Solid, since ranks only move when focus or companies change.
+/// today in the simulation. One that already has attempts goes ahead of rank order, so
+/// it keeps the spot until it reads Solid even when focus needs reorder the ranks.
 fn current_technique(techs: &[TechQ]) -> Option<usize> {
+    let open = |t: &TechQ| {
+        t.queued
+            && t.stage == Stage::Learning
+            && !t.regressed
+            && !t.queue.is_empty()
+            && !t.new_today
+    };
     (0..techs.len())
-        .filter(|&i| {
-            let t = &techs[i];
-            t.queued
-                && t.stage == Stage::Learning
-                && !t.regressed
-                && !t.queue.is_empty()
-                && !t.new_today
-        })
-        .min_by_key(|&i| (techs[i].rank, techs[i].order))
+        .filter(|&i| open(&techs[i]))
+        .min_by_key(|&i| (!techs[i].attempted, techs[i].rank, techs[i].order))
 }
 
 /// Techniques with new work, in the order they get new problems: open goals first, and
@@ -785,6 +802,8 @@ enum Effect {
     New(Option<usize>, usize),
     Drill(usize),
     Note(usize),
+    /// An unseen check on the technique's problem: clean in the simulation, so Mastered.
+    Check(usize, usize),
     Mock,
     Checkpoint,
     Action(usize),
@@ -982,6 +1001,22 @@ impl Ctx<'_> {
             reason,
             note: None,
             chips: Vec::new(),
+            check: false,
+        }
+    }
+
+    fn reread(&self, p: &Problem, path: &str, reason: &str) -> PlanItem {
+        PlanItem {
+            kind: ItemKind::Note,
+            tag: self.weak_or(p, Tag::Progress),
+            problem: None,
+            title: format!("Re-read: {}", self.c.technique_of(p).title),
+            technique: Some(self.c.technique_of(p).title.clone()),
+            minutes: NOTE_MINUTES,
+            reason: reason.to_string(),
+            note: Some(path.to_string()),
+            chips: vec![chip("book-open", "Re-read the note first".into())],
+            check: false,
         }
     }
 
@@ -1616,11 +1651,34 @@ fn build_with(
         .max(1) as f64;
     // The company you meet next counts double until that interview.
     let focus = next_company(settings).and_then(|slug| company_name(c, slug));
-    let stages: HashMap<(usize, usize), (Stage, bool)> =
+    let stages: HashMap<(usize, usize), mastery::TechMastery> =
         mastery::derive(c, events, &report, now, tz)
             .into_iter()
-            .map(|m| ((m.module, m.technique), (m.stage, m.was_solid)))
+            .map(|m| ((m.module, m.technique), m))
             .collect();
+    let mut first_open: HashMap<&str, Timestamp> = HashMap::new();
+    for e in events.iter().filter(|e| e.kind == kind::OPENED) {
+        let t = first_open.entry(e.problem.as_str()).or_insert(e.time);
+        *t = (*t).min(e.time);
+    }
+    // Each dream-company problem's best place on a list, for picking check problems.
+    let mut asked: HashMap<usize, usize> = HashMap::new();
+    for pl in c.playlists.iter().filter(|pl| {
+        settings
+            .target_companies
+            .iter()
+            .any(|s| s == company_slug(&pl.id) || *s == pl.id)
+    }) {
+        for (at, pi) in pl
+            .entries
+            .iter()
+            .enumerate()
+            .filter_map(|(at, e)| Some((at, e.problem?)))
+        {
+            let best = asked.entry(pi).or_insert(at);
+            *best = (*best).min(at);
+        }
+    }
     // Focus topics are worked one after the other, the weakest first.
     let mean_need = |m: usize| {
         let ts: Vec<f64> = report
@@ -1683,6 +1741,13 @@ fn build_with(
             .iter()
             .find(|a| a.kind == ActionKind::ReadNote)
             .and_then(|a| a.note.clone().map(|n| (n, a.reason.clone())));
+        let m = stages.get(&(s.module, s.technique));
+        let last_new = c.modules[s.module].techniques[s.technique]
+            .problems
+            .iter()
+            .filter_map(|&pi| first_open.get(c.problems()[pi].id.as_str()))
+            .map(|&t| local_day(t, tz))
+            .max();
         techs.push(TechQ {
             skill: i,
             queue: s
@@ -1698,20 +1763,23 @@ fn build_with(
             order: i,
             note,
             focused,
-            stage: stages
-                .get(&(s.module, s.technique))
-                .map_or(Stage::Learning, |x| x.0),
+            stage: m.map_or(Stage::Learning, |m| m.stage),
             rank: match focus_rank.iter().position(|&m| m == s.module) {
                 Some(at) => QueueRank::Focus(at),
                 None if weighted > 0 => QueueRank::Company(Reverse((r * 1000.0).round() as u64)),
                 None => QueueRank::Rest,
             },
-            queued: stages.contains_key(&(s.module, s.technique)),
-            regressed: stages
-                .get(&(s.module, s.technique))
-                .is_some_and(|&(st, was)| st == Stage::Learning && was),
+            queued: m.is_some(),
+            regressed: m.is_some_and(|m| m.stage == Stage::Learning && m.was_solid),
             sim_attempts: 0,
             new_today: false,
+            attempted: s.evidence.attempts > 0,
+            last_new,
+            check_after: m
+                .filter(|m| m.failed_checks > 0)
+                .and_then(|m| m.last_check_at)
+                .map(|t| add_days(local_day(t, tz), CHECK_RETRY_DAYS)),
+            unseen: m.map_or_else(HashSet::new, |m| m.unseen.iter().copied().collect()),
         });
     }
     let tech_of: HashMap<(usize, usize), usize> = techs
@@ -2054,6 +2122,7 @@ fn build_with(
                     reason,
                     note: None,
                     chips: vec![chip("timer", "Timed like the real thing".into())],
+                    check: false,
                 },
                 effect: Effect::Mock,
             });
@@ -2082,6 +2151,7 @@ fn build_with(
                     },
                     note: None,
                     chips: vec![chip("list-checks", "Is it sticking?".into())],
+                    check: false,
                 },
                 effect: Effect::Checkpoint,
             });
@@ -2216,6 +2286,7 @@ fn build_with(
                                     reason,
                                     note: Some(path),
                                     chips: vec![chip("book-open", "Re-read the note first".into())],
+                                    check: false,
                                 },
                                 None => PlanItem {
                                     kind: ItemKind::Note,
@@ -2233,6 +2304,7 @@ fn build_with(
                                         .as_ref()
                                         .map(|n| n.to_string_lossy().replace('\\', "/")),
                                     chips: vec![chip("book-open", "Read the note first".into())],
+                                    check: false,
                                 },
                             };
                             chosen.push(Chosen {
@@ -2342,17 +2414,7 @@ fn build_with(
                 techs[ti].new_today = true;
                 if let Some((path, reason)) = &techs[ti].note {
                     chosen.push(Chosen {
-                        item: PlanItem {
-                            kind: ItemKind::Note,
-                            tag: ctx.weak_or(p, Tag::Progress),
-                            problem: None,
-                            title: format!("Re-read: {}", c.technique_of(p).title),
-                            technique: Some(c.technique_of(p).title.clone()),
-                            minutes: NOTE_MINUTES,
-                            reason: reason.clone(),
-                            note: Some(path.clone()),
-                            chips: vec![chip("book-open", "Re-read the note first".into())],
-                        },
+                        item: ctx.reread(p, path, reason),
                         effect: Effect::Note(ti),
                     });
                 }
@@ -2364,6 +2426,97 @@ fn build_with(
                     item: ctx.new_item(p, &weak_mods),
                     effect: Effect::New(Some(ti), pi),
                 });
+            }
+        }
+
+        // Then, with no interview prep running, one unseen check on a technique at the gate
+        // and one new problem for a technique that reads Solid but is short of it.
+        if !review_only && active.is_none() && new_left {
+            let check = (0..techs.len())
+                .filter(|&i| {
+                    let t = &techs[i];
+                    t.queued
+                        && t.stage == Stage::Gate
+                        && !t.new_today
+                        && t.check_after.is_none_or(|d| d <= day)
+                })
+                .filter_map(|i| {
+                    // A dream company's problem first, most asked first, then queue order.
+                    let (_, _, pi) = techs[i]
+                        .queue
+                        .iter()
+                        .enumerate()
+                        .filter(|&(_, pi)| {
+                            techs[i].unseen.contains(pi) && !today_problems.contains(pi)
+                        })
+                        .map(|(at, &pi)| (asked.get(&pi).copied().unwrap_or(usize::MAX), at, pi))
+                        .min()?;
+                    Some((techs[i].rank, techs[i].order, i, pi))
+                })
+                .min();
+            if let Some((_, _, ti, pi)) = check {
+                let p = &c.problems()[pi];
+                let m = ctx.new_minutes(p);
+                if fits(used, m) {
+                    used += m;
+                    placed_new += 1;
+                    techs[ti].queue.retain(|&q| q != pi);
+                    techs[ti].new_today = true;
+                    today_problems.insert(pi);
+                    let retry = techs[ti].check_after.is_some();
+                    chosen.push(Chosen {
+                        item: PlanItem {
+                            kind: ItemKind::New,
+                            tag: Tag::Check,
+                            problem: Some(p.id.clone()),
+                            title: p.title.clone(),
+                            technique: None,
+                            minutes: m,
+                            reason: reason::check(retry),
+                            note: None,
+                            chips: vec![chip("eye-off", "Topic hidden".into())],
+                            check: true,
+                        },
+                        effect: Effect::Check(ti, pi),
+                    });
+                }
+            }
+            let reinforce = (0..techs.len())
+                .filter(|&i| {
+                    let t = &techs[i];
+                    t.queued
+                        && t.stage == Stage::Solid
+                        && !t.new_today
+                        && t.last_new
+                            .is_none_or(|d| days_between(d, day) >= REINFORCE_GAP_DAYS)
+                        && t.queue
+                            .front()
+                            .is_some_and(|pi| !today_problems.contains(pi))
+                })
+                // The one that has waited longest.
+                .min_by_key(|&i| (techs[i].last_new, techs[i].rank, techs[i].order));
+            if let Some(ti) = reinforce {
+                let pi = techs[ti].queue[0];
+                let p = &c.problems()[pi];
+                let note_m = techs[ti].note.as_ref().map_or(0, |_| NOTE_MINUTES);
+                let m = ctx.new_minutes(p) + note_m;
+                if fits(used, m) {
+                    used += m;
+                    if let Some((path, reason)) = &techs[ti].note {
+                        chosen.push(Chosen {
+                            item: ctx.reread(p, path, reason),
+                            effect: Effect::Note(ti),
+                        });
+                    }
+                    techs[ti].queue.pop_front();
+                    techs[ti].new_today = true;
+                    placed_new += 1;
+                    today_problems.insert(pi);
+                    chosen.push(Chosen {
+                        item: ctx.new_item(p, &weak_mods),
+                        effect: Effect::New(Some(ti), pi),
+                    });
+                }
             }
         }
 
@@ -2589,6 +2742,15 @@ fn build_with(
         let mut chosen: Vec<Option<Chosen>> = chosen.into_iter().map(Some).collect();
         for ch in chosen.iter_mut().skip(fitted).rev() {
             if let Some(Chosen {
+                effect: Effect::Check(ti, pi),
+                ..
+            }) = ch
+            {
+                techs[*ti].queue.push_front(*pi);
+                ch.take();
+                continue;
+            }
+            if let Some(Chosen {
                 effect: Effect::New(ti, pi),
                 ..
             }) = ch.take()
@@ -2644,6 +2806,7 @@ fn build_with(
                         }
                         if let Some(ti) = ti {
                             let t = &mut techs[ti];
+                            t.last_new = Some(day);
                             if t.stage == Stage::Learning {
                                 t.stage = Stage::Solid;
                                 t.regressed = false;
@@ -2658,6 +2821,19 @@ fn build_with(
                         passes_since += 1;
                     }
                     Effect::Note(ti) => techs[ti].note = None,
+                    Effect::Check(ti, pi) => {
+                        sim.insert(
+                            pi,
+                            Sim {
+                                rung: 0,
+                                due: add_days(day, RUNGS[0]),
+                                last: day,
+                            },
+                        );
+                        techs[ti].stage = Stage::Mastered;
+                        techs[ti].last_new = Some(day);
+                        passes_since += 1;
+                    }
                     Effect::Drill(pi) => {
                         if let Some(st) = sim.get_mut(&pi) {
                             st.last = day;
@@ -4072,8 +4248,8 @@ mod tests {
 
     #[test]
     fn a_missed_pattern_check_brings_the_note_back_before_the_next_problem() {
-        // Technique one is still the current one (Learning), so it gets the next new problem.
-        let mut events = gave_up("p-three", "a", at(10, 1, 19));
+        // Technique one reads Solid, so its next problem is a reinforcement one.
+        let mut events = pass("p-one", "a", at(10, 1, 19), 5);
         events.push(ev(
             at(10, 2, 19),
             kind::PATTERN_CHECK,
@@ -4319,6 +4495,10 @@ mod tests {
             regressed: false,
             sim_attempts: 0,
             new_today: false,
+            attempted: false,
+            last_new: None,
+            check_after: None,
+            unseen: HashSet::new(),
         };
         // A company topic outscores the focus topic, but the focus topic goes first.
         let techs = [
@@ -4574,6 +4754,10 @@ mod tests {
             regressed: false,
             sim_attempts: 0,
             new_today: false,
+            attempted: false,
+            last_new: None,
+            check_after: None,
+            unseen: HashSet::new(),
         }
     }
 
@@ -4598,6 +4782,279 @@ mod tests {
             t.stage = Stage::Gate;
         }
         assert_eq!(current_technique(&techs), None);
+    }
+
+    /// `ids` passed cleanly on each October day in `days`, from `h` o'clock an hour apart.
+    fn reps(ids: &[&str], days: &[i8], h: i8) -> Vec<Event> {
+        let mut out = Vec::new();
+        for &d in days {
+            for (i, p) in ids.iter().enumerate() {
+                out.extend(pass(p, &format!("{p}-{d}"), at(10, d, h + i as i8), 10));
+            }
+        }
+        out
+    }
+
+    fn mastery_of(c: &Catalog, e: &[Event], now: Timestamp) -> Vec<crate::mastery::TechMastery> {
+        let tz = chicago();
+        let target = |id: &str| c.problem(id).map_or(SignedDuration::ZERO, target_of);
+        let states = schedule::compute(e, target, |id| c.problem(id).map(|p| p.module), &tz);
+        let report = skills::assess(c, e, &states, now, &tz);
+        crate::mastery::derive(c, e, &report, now, &tz)
+    }
+
+    fn checks(p: &Plan) -> Vec<(&str, &PlanItem)> {
+        all_items(p).into_iter().filter(|(_, i)| i.check).collect()
+    }
+
+    /// Checks on alpha/two's problems; beta can reach the gate later in the simulation.
+    fn two_checks(p: &Plan) -> Vec<(&str, &PlanItem)> {
+        checks(p)
+            .into_iter()
+            .filter(|(_, i)| matches!(i.problem.as_deref(), Some("w-3" | "p-three")))
+            .collect()
+    }
+
+    /// alpha/two (w-1 to w-3, p-three) at the gate, with w-3 and p-three unseen.
+    fn two_at_gate() -> Vec<Event> {
+        reps(&["w-1", "w-2"], &[1, 2, 5, 12], 9)
+    }
+
+    #[test]
+    fn check_placed_for_gate_technique() {
+        let c = queue_catalog();
+        let e = two_at_gate();
+        let now = at(10, 14, 8);
+        assert_eq!(mastery_of(&c, &e, now)[1].stage, Stage::Gate);
+        let p = run_on(&c, &e, &settings(r#"{"new_per_day":1}"#), now);
+        let cs = two_checks(&p);
+        assert_eq!(cs.len(), 1, "{cs:?}");
+        let (date, item) = cs[0];
+        assert_eq!(
+            (item.kind, item.tag, item.technique.as_deref()),
+            (ItemKind::New, Tag::Check, None)
+        );
+        assert!(matches!(item.problem.as_deref(), Some("w-3" | "p-three")));
+        for name in ["Two", "two", "Alpha", "alpha"] {
+            assert!(!item.reason.contains(name), "{}", item.reason);
+            assert!(
+                item.chips.iter().all(|ch| !ch.text.contains(name)),
+                "{:?}",
+                item.chips
+            );
+        }
+        assert!(
+            !all_items(&p).iter().any(|(d, i)| {
+                *d == date
+                    && !i.check
+                    && i.kind == ItemKind::New
+                    && i.technique.as_deref() == Some("Two")
+            }),
+            "no new problem from the checked technique that day"
+        );
+    }
+
+    #[test]
+    fn one_check_per_day() {
+        let c = queue_catalog();
+        let e = [two_at_gate(), reps(&["two-sum", "b-1"], &[1, 2, 5, 12], 14)].concat();
+        let now = at(10, 14, 8);
+        let m = mastery_of(&c, &e, now);
+        assert_eq!((m[1].stage, m[2].stage), (Stage::Gate, Stage::Gate));
+        let p = run_on(&c, &e, &settings(r#"{"new_per_day":1}"#), now);
+        let cs = checks(&p);
+        assert_eq!(cs.len(), 2, "{cs:?}");
+        assert_ne!(cs[0].0, cs[1].0);
+    }
+
+    #[test]
+    fn check_prefers_dream_company_problem() {
+        let mut v = queue_json();
+        let entries = v["playlists"][0]["entries"].as_array_mut().unwrap();
+        for (id, i) in [("w-3", 7), ("p-three", 2)] {
+            entries.push(serde_json::json!({
+                "title": id,
+                "url": format!("https://leetcode.com/problems/{id}"),
+                "problem": i,
+            }));
+        }
+        let c = Catalog::from_json(&v.to_string(), std::path::PathBuf::new()).unwrap();
+        assert_eq!(c.problems()[7].id, "w-3");
+        let e = two_at_gate();
+        let now = at(10, 14, 8);
+        let check = |s: &str| {
+            checks(&run_on(&c, &e, &settings(s), now))[0]
+                .1
+                .problem
+                .clone()
+                .unwrap()
+        };
+        assert_eq!(check(r#"{"new_per_day":1}"#), "p-three");
+        assert_eq!(
+            check(r#"{"new_per_day":1,"target_companies":["meta"]}"#),
+            "w-3"
+        );
+    }
+
+    #[test]
+    fn check_skips_leetcode_solved() {
+        let c = queue_catalog();
+        let mut e = two_at_gate();
+        let t = at(10, 13, 9);
+        e.push(ev(
+            t,
+            kind::LEETCODE_SOLVED,
+            "p-three",
+            "lc-p-three",
+            &[("solved_at", &t.as_second().to_string())],
+        ));
+        let now = at(10, 14, 8);
+        let m = mastery_of(&c, &e, now);
+        assert_eq!(m[1].stage, Stage::Gate);
+        let p = run_on(&c, &e, &settings(r#"{"new_per_day":1}"#), now);
+        let cs = two_checks(&p);
+        assert_eq!(cs.len(), 1, "{cs:?}");
+        assert_eq!(cs[0].1.problem.as_deref(), Some("w-3"));
+    }
+
+    #[test]
+    fn check_retry_waits() {
+        let c = queue_catalog();
+        let mut e = two_at_gate();
+        // A first try on w-3 with the topic hidden, solved but well past its time target.
+        let mut slow = pass("w-3", "cold", at(10, 13, 9), 40);
+        slow[0].data.insert("topic_shown".into(), "0".into());
+        e.extend(slow);
+        let now = at(10, 14, 8);
+        let m = mastery_of(&c, &e, now);
+        assert_eq!((m[1].stage, m[1].failed_checks), (Stage::Gate, 1));
+        let p = run_on(&c, &e, &settings(r#"{"new_per_day":1}"#), now);
+        let cs = two_checks(&p);
+        assert_eq!(cs.len(), 1, "{cs:?}");
+        assert_eq!(cs[0].1.problem.as_deref(), Some("p-three"));
+        let retry = add_days(local_day(at(10, 13, 9), &chicago()), CHECK_RETRY_DAYS).to_string();
+        assert!(cs[0].0 >= retry.as_str(), "{} is before {retry}", cs[0].0);
+    }
+
+    #[test]
+    fn reinforce_solid_technique() {
+        let c = many_catalog();
+        // alpha/two reads Solid on two recent attempts; alpha/one is current.
+        let e = reps(&["w-1", "w-2"], &[13], 9);
+        let now = at(10, 14, 8);
+        assert_eq!(mastery_of(&c, &e, now)[1].stage, Stage::Solid);
+        let p = run_on(
+            &c,
+            &e,
+            &settings(r#"{"new_per_day":1,"daily_minutes":180}"#),
+            now,
+        );
+        assert_eq!(
+            new_today(&p),
+            ["p-one"],
+            "the current technique keeps its new problem"
+        );
+        let items = all_items(&p);
+        let reinforce: Vec<&str> = items
+            .iter()
+            .filter(|(_, i)| {
+                !i.check && i.kind == ItemKind::New && i.technique.as_deref() == Some("Two")
+            })
+            .map(|(d, _)| *d)
+            .collect();
+        assert!(!reinforce.is_empty());
+        let days: Vec<Date> = reinforce.iter().map(|d| d.parse().unwrap()).collect();
+        assert!(days_between(local_day(at(10, 13, 9), &chicago()), days[0]) >= REINFORCE_GAP_DAYS);
+        assert!(
+            days.windows(2)
+                .all(|w| days_between(w[0], w[1]) >= REINFORCE_GAP_DAYS),
+            "{days:?}"
+        );
+        for d in &p.days {
+            let news: Vec<&PlanItem> = d
+                .sessions
+                .iter()
+                .flat_map(|s| &s.items)
+                .filter(|i| i.kind == ItemKind::New && !i.check)
+                .collect();
+            assert!(
+                news.len() <= 2,
+                "{}: one current and one reinforcement at most",
+                d.date
+            );
+        }
+        let first = p.days.iter().find(|d| d.date == reinforce[0]).unwrap();
+        let news: Vec<&PlanItem> = first
+            .sessions
+            .iter()
+            .flat_map(|s| &s.items)
+            .filter(|i| i.kind == ItemKind::New)
+            .collect();
+        assert_eq!(
+            news.len(),
+            2,
+            "the reinforcement comes on top of the current technique's"
+        );
+    }
+
+    #[test]
+    fn check_respects_job_hold() {
+        // alpha/two holds p-three (Hard) and w-1 to w-5.
+        let c = crate::testutil::wide_catalog();
+        // Solid, not Strong: p-three waits for an intern, so its checks use the others.
+        let e = reps(&["w-1", "w-2"], &[13], 9);
+        let now = at(10, 14, 8);
+        assert_eq!(mastery_of(&c, &e, now)[1].stage, Stage::Solid);
+        let s = settings(r#"{"new_per_day":1,"daily_minutes":180,"job":"internship"}"#);
+        let p = run_on(&c, &e, &s, now);
+        assert!(
+            all_items(&p)
+                .iter()
+                .all(|(_, i)| i.problem.as_deref() != Some("p-three") || i.kind != ItemKind::New),
+            "no new p-three"
+        );
+        let cs = checks(&p);
+        assert!(
+            cs.iter()
+                .any(|(_, i)| i.problem.as_deref().is_some_and(|id| id.starts_with("w-"))),
+            "{cs:?}"
+        );
+    }
+
+    #[test]
+    fn current_stays_while_a_focus_turns_weaker() {
+        let c = queue_catalog();
+        let s = settings(r#"{"focus_topics":["alpha","beta"],"new_per_day":1}"#);
+        let now = at(10, 14, 8);
+        // alpha/one is mid-way: p-one passed slowly with a hint, still Learning.
+        let mut e = pass("p-one", "a", at(10, 12, 19), 40);
+        e.insert(
+            1,
+            ev(
+                at(10, 12, 19) + SignedDuration::from_mins(10),
+                kind::HINT_REVEALED,
+                "p-one",
+                "a",
+                &[],
+            ),
+        );
+        let m = mastery_of(&c, &e, now);
+        assert_eq!(m[0].stage, Stage::Learning);
+        let tz = chicago();
+        let target = |id: &str| c.problem(id).map_or(SignedDuration::ZERO, target_of);
+        let states = schedule::compute(&e, target, |id| c.problem(id).map(|p| p.module), &tz);
+        let r = skills::assess(&c, &e, &states, now, &tz);
+        let mean = |m: usize| {
+            let ts: Vec<f64> = r
+                .techniques
+                .iter()
+                .filter(|s| s.module == m)
+                .map(Skill::need)
+                .collect();
+            ts.iter().sum::<f64>() / ts.len() as f64
+        };
+        assert!(mean(1) > mean(0), "beta reads weaker, so it ranks first");
+        assert_eq!(first_new(&run_on(&c, &e, &s, now)), "p-two");
     }
 
     #[test]
@@ -4628,6 +5085,7 @@ mod tests {
             reason: String::new(),
             note: None,
             chips: Vec::new(),
+            check: false,
         };
         let mut items = vec![
             it(ItemKind::Review, "r1"),

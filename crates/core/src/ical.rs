@@ -193,6 +193,7 @@ pub(crate) mod tests {
             reason: "Why".into(),
             note: None,
             chips: vec![],
+            check: false,
         };
         let s = Session {
             id: "2026-12-17-1".into(),
