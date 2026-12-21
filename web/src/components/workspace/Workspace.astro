@@ -6,6 +6,7 @@ import "./workspace.css";
 import { highlightLines } from "../../lib/editor/highlight";
 import { serverPython } from "../../lib/editor/treesitter/server";
 import type { ProblemMeta } from "../../lib/types";
+import { hideTopicAtBoot } from "../../lib/topic-boot";
 import { icon } from "./icons";
 
 interface Props {
@@ -37,7 +38,7 @@ const data = JSON.stringify({ meta: problem, starter, moduleTitle, techniqueTitl
       <a class="icon-btn" href={backHref} data-back aria-label="Back to Today" set:html={icon("arrow-left")} />
       <div class="crumbs">
         <h1 class="t" id="ptitle" title={problem.title} style={`view-transition-name: p-${problem.id}`}>{problem.title}</h1>
-        <div class="s"><span class="tag tag-new" data-tag hidden>New</span><span class="reason" data-crumb>{crumb}</span><span class="yourpace" data-pace hidden></span></div>
+        <div class="s"><span class="tag tag-new" data-tag hidden>New</span><span class="reason" data-crumb>{crumb}</span><script is:inline set:html={`(${hideTopicAtBoot})(document.currentScript.previousElementSibling, location.search)`} /><span class="yourpace" data-pace hidden></span></div>
       </div>
     </div>
 

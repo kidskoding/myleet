@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { memoryStorage } from "../../lib/memory-storage";
 import { readPrefs } from "../../lib/prefs";
 import type { Interview, Plan, PlanDay, PlanItem } from "../../lib/types";
-import { changeLines, dayHeadline, fitHour, roadOf, type Draft } from "./model";
+import { changeLines, dayHeadline, fitHour, roadOf, startHref, type Draft } from "./model";
 
 beforeEach(() => {
   globalThis.localStorage = memoryStorage();
@@ -64,5 +64,12 @@ describe("Plan view model", () => {
     expect(lines).toEqual(["Set the interview for Dec 1", "Added META on Dec 1", "Added GOOGLE to your dream companies", "Daily time from 1 h to 1 h 30 on weekdays"]);
     // A preset names itself instead of listing the time it sets.
     expect(changeLines(before, { ...draft, preset: 30 }, names, () => null, "2026-11-24")[0]?.text).toBe("Switched to the 30-day plan");
+  });
+});
+
+describe("startHref", () => {
+  it("starts a session whose first problem is a check with the topic hidden", () => {
+    const items = [{ kind: "new", tag: "new", problem: "two-sum", title: "Two Sum", technique: null, minutes: 25, reason: "x", check: true }] as PlanItem[];
+    expect(startHref({ items } as unknown as Parameters<typeof startHref>[0], "2026-12-21")).toBe("/p/two-sum?session=2026-12-21&check=1");
   });
 });

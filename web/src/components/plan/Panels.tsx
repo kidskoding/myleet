@@ -3,7 +3,7 @@ import { companyLogo } from "../../lib/company-logos";
 import { topicName } from "../../lib/goals";
 import { drawerLede, changePreview } from "../../lib/plan-copy";
 import { pacingInterview, planSettings, readPrefs, updatePrefs } from "../../lib/prefs";
-import { noteHref, ROUTES, sessionHref } from "../../lib/routes";
+import { noteHref, planItemHref, ROUTES } from "../../lib/routes";
 import { addDays, clock, DAY_SHORT, fmtM, minuteOf, span, weekdayIndex } from "../../lib/schedule";
 import type { PlanSession } from "../../lib/types";
 import { kbd, plural } from "../../lib/ui/bits";
@@ -34,7 +34,7 @@ function SessionPop(p: { s: PlanState; id: string; move: boolean }) {
         const len = lenOf(ses);
         const isToday = d.date === c.plan.start && d.sessions[0] === ses;
         const done = isMock(ses) ? mockDone(ses) : null;
-        const itemHref = (i: PlanSession["items"][number]) => (i.problem ? sessionHref(i.problem, d.date) : i.note ? noteHref(i.note) : i.kind === "mock" ? ROUTES.mock : ROUTES.today);
+        const itemHref = (i: PlanSession["items"][number]) => (i.problem ? planItemHref({ problem: i.problem, check: i.check }, d.date) : i.note ? noteHref(i.note) : i.kind === "mock" ? ROUTES.mock : ROUTES.today);
         return (
           <>
             <div class="pop-head">

@@ -58,6 +58,7 @@ import { spacingNote, stripShared } from "../../lib/sheet-note";
 import { signupHref } from "../../lib/access";
 import { backTarget } from "../../lib/back-target";
 import { companyPracticeContext, topicHidden, type PracticeContext } from "../../lib/practice-context";
+import { TOPIC_HIDDEN } from "../../lib/topic-boot";
 import { ROUTES, skillHref } from "../../lib/routes";
 import { sentenceCase } from "../../lib/display";
 import { drillKey, drillLine, drillNextHref, isRunning, PATTERN_PARAM, streakSentence, streakText } from "../../lib/pattern-drill";
@@ -209,8 +210,9 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   if (exam) for (const el of $$(root, "[data-exam-hide]")) el.hidden = true;
   if (interview || !meta.hints.length && !meta.key_idea) for (const el of $$(root, "[data-exam-hide-hints]")) el.hidden = true;
   const crumb = $(root, "[data-crumb]");
-  const topicText = crumb.textContent ?? "";
-  if (hideTopic) crumb.textContent = interview ? "The technique stays hidden until the reveal" : "The topic stays hidden until you finish";
+  // The boot script may already have hidden it (Workspace.astro), keeping the topic in data-topic.
+  const topicText = crumb.dataset["topic"] ?? crumb.textContent ?? "";
+  crumb.textContent = hideTopic ? (interview ? "The technique stays hidden until the reveal" : TOPIC_HIDDEN) : topicText;
   if (interview) $(root, "[data-interview-tag]").hidden = false;
   /** False while the topic is hidden; the result sheet reveals it. */
   let topicShown = !hideTopic;
@@ -274,7 +276,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
         return events;
       },
       now: () => Date.now(),
-    }, { topicShown: !hideTopic });
+    }, { topicShown });
   let attempt = newAttempt();
 
   // Background loads never block typing.

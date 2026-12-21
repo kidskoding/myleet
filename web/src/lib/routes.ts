@@ -37,6 +37,9 @@ export const checkHref = (id: string): string => `/p/${encodeURIComponent(id)}?c
 /** Opens a problem as part of a planned session (`/p/<id>?session=YYYY-MM-DD`). */
 export const sessionHref = (id: string, day: string): string => `/p/${encodeURIComponent(id)}?session=${day}`;
 
+/** A planned problem's link; an unseen check opens with the topic hidden, or the check is spent. */
+export const planItemHref = (i: { problem: string; check?: boolean | undefined }, day: string): string => `${sessionHref(i.problem, day)}${i.check ? "&check=1" : ""}`;
+
 export const planDayHref = (day: string): string => `${ROUTES.plan}#${day}`;
 
 export const skillHref = (moduleId: string, techniqueId: string): string => `${ROUTES.skills}#${moduleId}/${techniqueId}`;

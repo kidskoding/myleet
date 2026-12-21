@@ -5,7 +5,7 @@ import { mockHref, readHistory } from "../../lib/mock";
 import { catchUp, topicsMoved, weekFocus, weekRecap, weeklyCheckin } from "../../lib/plan-copy";
 import { standing, type DayStatus, type PastDay } from "../../lib/plan-progress";
 import { pacingInterview, readPrefs, type Prefs } from "../../lib/prefs";
-import { noteHref, ROUTES, sessionHref } from "../../lib/routes";
+import { noteHref, planItemHref, ROUTES } from "../../lib/routes";
 import {
   addDays,
   andList,
@@ -217,7 +217,7 @@ export const mockDone = (s: PlanSession) => readHistory().find((r) => r.session 
 
 export function startHref(s: PlanSession, day: string): string {
   const first = s.items.find((i) => i.problem);
-  if (first?.problem) return sessionHref(first.problem, day);
+  if (first?.problem) return planItemHref({ problem: first.problem, check: first.check }, day);
   if (isMock(s)) return mockLink(s);
   const note = s.items.find((i) => i.note)?.note;
   return note ? noteHref(note) : ROUTES.today;
