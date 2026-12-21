@@ -893,8 +893,8 @@ struct TopicQ {
 struct ModQ {
     module: usize,
     class: TriageClass,
-    /// Problems still to place for its class: a depth topic's budget until it reads Solid,
-    /// a warm-up's one problem, none for a mastered one.
+    /// A warm-up's one problem, until placed. A depth topic is done once none of its
+    /// techniques reads Learning in the simulation; a mastered one has nothing to do.
     need: usize,
     weight: usize,
     placed: usize,
@@ -924,7 +924,8 @@ enum Step {
 
 enum Undo {
     Note(usize),
-    Problem(usize, usize, bool),
+    /// Topic, problem, whether it was the ramp's warm-up, whether it took the module's need.
+    Problem(usize, usize, bool, bool),
 }
 
 /// A company topic's part in the prep window.
@@ -956,6 +957,8 @@ struct TopicState {
     /// Mean mastery of the techniques the list touches there.
     mastery: f64,
     mastered: bool,
+    /// Has a technique still Learning: only such a topic can go deep.
+    learning: bool,
 }
 
 /// Depth topics: `clamp((slots - warm-ups) / PROBLEMS_PER_DEPTH, 1, MAX_DEPTH_TOPICS)`, where
@@ -970,13 +973,17 @@ fn triage_depth_count(slots: usize, open: usize) -> usize {
 }
 
 /// Classes each topic (given in reading order) for an interview's prep window: depth goes
-/// to the highest `weight x (1 - mastery)`, ties to the earlier topic.
+/// to the highest `weight x (1 - mastery)` among topics with a technique still Learning,
+/// ties to the earlier topic.
 fn triage(topics: &[TopicState], new_slots: usize) -> Vec<(String, TriageClass)> {
     let rank = |i: usize| topics[i].weight as f64 * (1.0 - topics[i].mastery);
-    let mut open: Vec<usize> = (0..topics.len()).filter(|&i| !topics[i].mastered).collect();
-    let k = triage_depth_count(new_slots, open.len());
-    open.sort_by(|&a, &b| rank(b).total_cmp(&rank(a)).then(a.cmp(&b)));
-    let depth: HashSet<usize> = open.into_iter().take(k).collect();
+    let open = topics.iter().filter(|t| !t.mastered).count();
+    let k = triage_depth_count(new_slots, open);
+    let mut weak: Vec<usize> = (0..topics.len())
+        .filter(|&i| !topics[i].mastered && topics[i].learning)
+        .collect();
+    weak.sort_by(|&a, &b| rank(b).total_cmp(&rank(a)).then(a.cmp(&b)));
+    let depth: HashSet<usize> = weak.into_iter().take(k).collect();
     topics
         .iter()
         .enumerate()
@@ -1975,7 +1982,6 @@ fn build_with(
             let solid = techs[t.ti].stage != Stage::Learning;
             match mods.iter_mut().find(|m| m.module == t.module) {
                 Some(m) => {
-                    m.need = m.need.max(usize::from(!solid));
                     m.weight += t.weight;
                     m.started |= t.started;
                     m.from_leetcode &= t.from_leetcode || solid;
@@ -1983,7 +1989,7 @@ fn build_with(
                 None => mods.push(ModQ {
                     module: t.module,
                     class: TriageClass::Warmup,
-                    need: usize::from(!solid),
+                    need: 0,
                     weight: t.weight,
                     placed: 0,
                     ready_by: None,
@@ -2013,22 +2019,20 @@ fn build_with(
                     mastery: ms.iter().sum::<f64>() / ms.len().max(1) as f64,
                     mastered: own.clone().next().is_some()
                         && own.all(|t| t.stage == Stage::Mastered),
+                    learning: topics
+                        .iter()
+                        .any(|t| t.module == m.module && techs[t.ti].stage == Stage::Learning),
                 }
             })
             .collect();
         for (&i, (_, class)) in reading.iter().zip(triage(&states, window_slots(pp))) {
             let m = &mut mods[i];
             m.class = class;
-            // `need` read 1 for a topic with a technique still Learning.
-            m.need = match class {
-                TriageClass::Mastered => 0,
-                TriageClass::Depth => m.need * PROBLEMS_PER_DEPTH,
-                TriageClass::Warmup => 1,
-            };
-            m.from_leetcode &= m.need == 0 && class != TriageClass::Mastered;
-            if m.need == 0 && class != TriageClass::Mastered {
-                m.ready_by = Some(today);
-            }
+            m.need = usize::from(class == TriageClass::Warmup);
+            m.from_leetcode &= class == TriageClass::Warmup
+                && topics
+                    .iter()
+                    .all(|t| t.module != m.module || techs[t.ti].stage != Stage::Learning);
         }
         mods.sort_by_key(|m| std::cmp::Reverse(m.weight));
         prep_topics.push(topics);
@@ -2384,14 +2388,17 @@ fn build_with(
                 true
             };
             // Before an interview with a company, its topics stand alone, as triage classed
-            // them: depth topics get their problems and warm-ups their one, the least-covered
-            // topic each time so every one gets reached. Mastered topics get reviews only.
-            // Other companies and the curriculum wait.
+            // them: each warm-up's one problem and depth topics until no technique reads
+            // Learning, the least-covered topic each time so every one gets reached; then
+            // spare room goes to depth topics in turn, warm-ups' Learning techniques and the
+            // rest of the list. Mastered topics get reviews only. Other companies and the
+            // curriculum wait.
             if let Some(a) = active {
                 // The list fills the time reviews leave, not the usual new-per-day count.
                 let mut mods_today: HashSet<usize> = HashSet::new();
                 // A note is read right before its warm-up, not stacked with other notes.
                 let mut follow: Option<usize> = None;
+                let mut checked: Option<usize> = None;
                 loop {
                     let topics = &mut prep_topics[a];
                     let step_of = |t: &TopicQ, techs: &[TechQ]| -> Option<Step> {
@@ -2454,26 +2461,55 @@ fn build_with(
                             .position(|x| x.module == m)
                             .expect("every topic has its module")
                     };
-                    let mut cands: Vec<(usize, Step)> = topics
+                    // 0: a depth topic's Learning technique, or a warm-up's one problem.
+                    // 1: more for depth topics, in turn. 2: a warm-up topic's Learning
+                    // technique. Never a mastered topic, nor the technique checked today.
+                    let tier = |t: &TopicQ, techs: &[TechQ]| {
+                        let m = &mods[modq(t.module, mods)];
+                        let learning = techs[t.ti].stage == Stage::Learning;
+                        if Some(t.ti) == checked {
+                            return None;
+                        }
+                        match m.class {
+                            TriageClass::Mastered => None,
+                            TriageClass::Depth if learning && !techs[t.ti].new_today => Some(0),
+                            TriageClass::Depth => Some(1),
+                            TriageClass::Warmup if m.need > 0 => Some(0),
+                            TriageClass::Warmup if learning => Some(2),
+                            TriageClass::Warmup => None,
+                        }
+                    };
+                    let mut cands: Vec<(u8, usize, Step)> = topics
                         .iter()
                         .enumerate()
-                        .filter(|(_, t)| mods[modq(t.module, mods)].need > 0)
-                        .filter_map(|(i, t)| step_of(t, &techs).map(|st| (i, st)))
-                        .filter(|(_, st)| fits(used, minutes(st)))
+                        .filter_map(|(i, t)| Some((tier(t, &techs)?, i, step_of(t, &techs)?)))
+                        .filter(|(_, _, st)| fits(used, minutes(st)))
                         .collect();
-                    cands.sort_by_key(|(i, _)| {
+                    cands.sort_by_key(|(tr, i, _)| {
                         let t = &topics[*i];
                         (
                             follow != Some(*i),
+                            *tr,
                             mods_today.contains(&t.module),
                             mod_placed(t.module, topics),
-                            techs[t.ti].stage != Stage::Learning,
                             std::cmp::Reverse(mods[modq(t.module, mods)].weight),
                             t.placed,
                             std::cmp::Reverse(t.weight),
                         )
                     });
-                    if let Some((i, st)) = cands.into_iter().next() {
+                    // Past the triage work, one unseen check on a list problem first.
+                    if cands.first().is_none_or(|c| c.0 > 0 && follow != Some(c.1))
+                        && let Some((_, _, ti, pi)) = check_pick.take()
+                        && !today_problems.contains(&pi)
+                        && !techs[ti].new_today
+                        && place_check(ti, pi, &mut used, &mut techs, &mut chosen)
+                    {
+                        checked = Some(ti);
+                        placed_new += 1;
+                        today_problems.insert(pi);
+                        continue;
+                    }
+                    if let Some((_, i, st)) = cands.into_iter().next() {
                         follow = matches!(st, Step::Note).then_some(i);
                         let t = &mut topics[i];
                         mods_today.insert(t.module);
@@ -2538,17 +2574,19 @@ fn build_with(
                         t.placed += 1;
                         let at = modq(t.module, mods);
                         let mq = &mut mods[at];
-                        mq.need -= 1;
+                        let took = mq.need > 0;
+                        mq.need = mq.need.saturating_sub(1);
                         mq.placed += 1;
                         prep_own[a] += 1;
                         if day < preps[a].date {
                             mq.first.get_or_insert(day);
                         }
-                        if mq.need == 0 && day < preps[a].date {
+                        if took && mq.need == 0 && day < preps[a].date {
                             mq.ready_by = Some(day);
                         }
                         techs[ti].queue.retain(|&q| q != pi);
-                        prep_undo.push((chosen.len(), Undo::Problem(i, pi, warm)));
+                        techs[ti].new_today = true;
+                        prep_undo.push((chosen.len(), Undo::Problem(i, pi, warm, took)));
                         let p = &c.problems()[pi];
                         used += ctx.new_minutes(p);
                         placed_new += 1;
@@ -2559,25 +2597,20 @@ fn build_with(
                         });
                         continue;
                     }
-                    // Every topic's work placed or out of room: an unseen check on a list
-                    // problem, then the rest of the list in order, except in topics that
-                    // are mastered or only get their warm-up.
-                    if let Some((_, _, ti, pi)) = check_pick.take()
-                        && !today_problems.contains(&pi)
-                        && place_check(ti, pi, &mut used, &mut techs, &mut chosen)
-                    {
-                        placed_new += 1;
-                        today_problems.insert(pi);
-                        continue;
-                    }
+                    // Out of topic work or room: the rest of the list in order, outside
+                    // mastered topics and the technique checked today.
                     prep_qs[a].retain(|pi| !sim.contains_key(pi));
                     let Some(at) = prep_qs[a].iter().position(|&pi| {
-                        let m = c.problems()[pi].module;
+                        let p = &c.problems()[pi];
                         !today_problems.contains(&pi)
                             && prep_mods[a]
                                 .iter()
-                                .all(|q| q.module != m || q.class == TriageClass::Depth)
-                            && fits(used, ctx.new_minutes(&c.problems()[pi]))
+                                .all(|q| q.module != p.module || q.class != TriageClass::Mastered)
+                            && checked.is_none_or(|ti| {
+                                let s = &report.techniques[techs[ti].skill];
+                                (s.module, s.technique) != (p.module, p.technique)
+                            })
+                            && fits(used, ctx.new_minutes(p))
                     }) else {
                         break;
                     };
@@ -2887,12 +2920,12 @@ fn build_with(
                             m.first = None;
                         }
                     }
-                    Undo::Problem(i, pi, warm) => {
+                    Undo::Problem(i, pi, warm, took) => {
                         let t = &mut prep_topics[a][i];
                         t.placed -= 1;
                         prep_own[a] -= 1;
                         if let Some(m) = prep_mods[a].iter_mut().find(|m| m.module == t.module) {
-                            m.need += 1;
+                            m.need += usize::from(took);
                             m.placed -= 1;
                             if m.ready_by == Some(day) {
                                 m.ready_by = None;
@@ -3097,6 +3130,20 @@ fn build_with(
             });
         }
         space_checks(c, &mut sessions);
+        // A depth topic is done the day none of its techniques reads Learning any more.
+        for b in (0..preps.len()).filter(|&b| day < preps[b].date) {
+            for m in prep_mods[b]
+                .iter_mut()
+                .filter(|m| m.class == TriageClass::Depth && m.ready_by.is_none())
+            {
+                if prep_topics[b]
+                    .iter()
+                    .all(|t| t.module != m.module || techs[t.ti].stage != Stage::Learning)
+                {
+                    m.ready_by = Some(day);
+                }
+            }
+        }
         // The bank problem stays last, whatever the session's reordering did.
         if let Some(id) = bank_today.map(|pi| c.problems()[pi].id.as_str())
             && let Some(items) = sessions.last_mut().map(|s| &mut s.items)
@@ -3273,7 +3320,17 @@ fn build_with(
             need: if pp.date > end {
                 0
             } else {
-                prep_mods[i].iter().map(|m| m.need).sum()
+                prep_mods[i]
+                    .iter()
+                    .map(|m| match m.class {
+                        TriageClass::Depth => prep_topics[i]
+                            .iter()
+                            .filter(|t| t.module == m.module && m.ready_by.is_none())
+                            .filter(|t| techs[t.ti].stage == Stage::Learning)
+                            .count(),
+                        _ => m.need,
+                    })
+                    .sum()
             },
             placed: prep_own[i],
             days: prep_days[i],
@@ -3599,6 +3656,8 @@ const BACKLOG_REVIEWS: usize = 20;
 const CRAM_DAYS: i64 = 7;
 const GREAT_DAY_EXTRA: usize = 2;
 const AWAY_DAYS: i64 = 3;
+/// Days after an interview its "back on" line can still show.
+const RESUME_NOTE_DAYS: i64 = 7;
 
 /// What changed since yesterday's plan, newest first. Never adds load or blame; each
 /// note says what moved, in counts, and what it means for the date.
@@ -3666,29 +3725,39 @@ fn notes(
         .max_by_key(|(d, _)| *d);
     if let Some((d, iv)) = past
         && plan.prep.is_none()
+        && days_between(d, today) <= RESUME_NOTE_DAYS
         && let Some(tech) = &plan.current
         && !attempts
             .iter()
             .any(|a| a.end.is_some_and(|e| local_day(e, tz) > d))
     {
-        let who = iv
-            .company
-            .as_deref()
-            .and_then(|s| company_name(c, s))
-            .map_or("Your interview".to_string(), |n| {
-                format!("Your {n} interview")
-            });
-        out.push(Note {
+        let tech = skills::mid_sentence(tech);
+        // The "how did it go?" note for the same interview carries the line instead.
+        if let Some(n) = out
+            .iter_mut()
+            .find(|n| n.kind == "date_passed" && interview == Some(d))
+        {
+            n.body = format!(
+                "You're back on {tech}, so new problems go to it until it's solid. {}",
+                n.body
+            );
+        } else {
+            let who = iv
+                .company
+                .as_deref()
+                .and_then(|s| company_name(c, s))
+                .map_or("Your interview".to_string(), |n| {
+                    format!("Your {n} interview")
+                });
+            out.push(Note {
             kind: "resume".into(),
-            title: format!(
-                "{who} is done, so you're back on {}",
-                skills::mid_sentence(tech)
-            ),
+            title: format!("{who} is done, so you're back on {tech}"),
             body:
                 "New problems go to it again until it's solid, and your reviews carry on as before"
                     .into(),
             actions: Vec::new(),
         });
+        }
     }
     if let Some(n) = plan.summary.days_left.filter(|n| *n < CRAM_DAYS) {
         let left = if n == 1 {
@@ -3939,7 +4008,7 @@ fn notes(
                 kind: "triage".into(),
                 title: format!(
                     "The plan focuses on {}, since {} leans on {them} and {they} your weakest",
-                    and_list(&depth),
+                    top_three(&depth),
                     pc.company
                 ),
                 body,
@@ -4125,6 +4194,16 @@ pub fn fixes(
         out.note = prep_note;
     }
     Ok(out)
+}
+
+/// "a, b, and c", or the first three and "and N more".
+fn top_three(xs: &[String]) -> String {
+    match xs {
+        [a, b, c, rest @ ..] if !rest.is_empty() => {
+            format!("{a}, {b}, {c}, and {} more", rest.len())
+        }
+        _ => and_list(xs),
+    }
 }
 
 /// When the plan can't fit the interview company's list before the date: the weekday
@@ -6687,6 +6766,20 @@ mod tests {
             p["url"] = serde_json::json!(format!("https://leetcode.com/problems/alpha-{i}"));
             problems.push(p);
         }
+        // Beta 3 to 5 make up a second Beta technique, so Beta needs two days to leave
+        // Learning at one new problem a day.
+        let mut four = v["modules"][1]["techniques"][0].clone();
+        four["id"] = serde_json::json!("four");
+        four["title"] = serde_json::json!("Four");
+        four["number"] = serde_json::json!(2);
+        four["problems"] = serde_json::json!([]);
+        v["modules"][1]["techniques"]
+            .as_array_mut()
+            .unwrap()
+            .push(four);
+        for i in 3..6 {
+            v["problems"][base + i]["technique"] = serde_json::json!(1);
+        }
         let entries = v["playlists"][0]["entries"].as_array_mut().unwrap();
         for i in 0..6 {
             entries.push(serde_json::json!({
@@ -6712,14 +6805,16 @@ mod tests {
             )
             .unwrap()
         };
-        // Days off fill most of the usual three weeks.
-        let off: Vec<String> = (0..19)
-            .map(|i| add_days(Date::constant(2026, 11, 30), i).to_string())
+        // Days off fill most of the usual three weeks, and the days before them.
+        let off: Vec<String> = (0..12)
+            .map(|i| add_days(Date::constant(2026, 11, 17), i).to_string())
+            .chain((0..19).map(|i| add_days(Date::constant(2026, 11, 30), i).to_string()))
             .collect();
         let p = go(&format!(
-            r#"{{"interviews":[{{"date":"2026-12-20","company":"meta"}}],"new_per_day":1,"daily_minutes":20,"focus_topics":["alpha"],"days_off":{off:?}}}"#
+            r#"{{"interviews":[{{"date":"2026-12-20","company":"meta"}}],"new_per_day":1,"daily_minutes":45,"focus_topics":["alpha"],"days_off":{off:?}}}"#
         ));
-        // One free day in the window can't make Beta solid, so its prep starts now.
+        // One free day in the window can't get both Beta techniques past Learning, so its
+        // prep starts now.
         let r = &p.readiness[0];
         assert!(r.early, "{r:?}");
         assert_eq!(r.starts, "2026-11-16");
@@ -6728,7 +6823,7 @@ mod tests {
 
         // With the days free, three weeks are enough and prep starts on time.
         let p = go(
-            r#"{"interviews":[{"date":"2026-12-20","company":"meta"}],"new_per_day":1,"daily_minutes":20,"focus_topics":["alpha"]}"#,
+            r#"{"interviews":[{"date":"2026-12-20","company":"meta"}],"new_per_day":1,"daily_minutes":45,"focus_topics":["alpha"]}"#,
         );
         let r = &p.readiness[0];
         assert!(!r.early, "{r:?}");
@@ -6744,7 +6839,7 @@ mod tests {
         let s = settings(r#"{"interviews":[{"date":"2026-11-25","company":"meta"}]}"#);
         let p = run(&events, &s, at(11, 16, 8));
         let t = &p.readiness[0].topics[0];
-        assert_ne!(t.status, "ready", "{t:?}");
+        assert_ne!(t.status, "mastered", "{t:?}");
         let why = t.why.as_deref().expect("a reason");
         assert!(why.contains("review"), "{why}");
     }
@@ -6805,8 +6900,9 @@ mod tests {
     /// Meta on Dec 6, planned on Monday Nov 16: 18 days with new work before the last
     /// two review-only days.
     fn triage_plan() -> Plan {
-        let s =
-            settings(r#"{"interviews":[{"date":"2026-12-06","company":"meta"}],"new_per_day":2}"#);
+        let s = settings(
+            r#"{"interviews":[{"date":"2026-12-06","company":"meta"}],"new_per_day":2,"daily_minutes":90}"#,
+        );
         run_on(&triage_catalog(), &triage_events(), &s, at(11, 16, 8))
     }
 
@@ -6877,6 +6973,7 @@ mod tests {
         assert_eq!(triage_depth_count(36, 2), 2, "never more than the topics");
     }
 
+    /// Warm-up topics' other problems are all seen here, so spare room never reaches them.
     #[test]
     fn triage_warmup_once() {
         let c = triage_catalog();
@@ -6928,8 +7025,13 @@ mod tests {
             .iter()
             .find(|n| n.kind == "triage")
             .expect("a triage note");
-        assert!(n.title.contains(&and_list(&depth)), "{}", n.title);
-        assert!(n.title.contains(", and "), "Oxford comma: {}", n.title);
+        assert!(n.title.contains(&top_three(&depth)), "{}", n.title);
+        assert!(
+            n.title.contains(&format!("{}, and 3 more", depth[2])),
+            "the top three, then a count: {}",
+            n.title
+        );
+        assert_eq!(top_three(&depth[..3]), and_list(&depth[..3]));
         assert!(n.title.contains("Meta"), "{}", n.title);
         assert!(!n.title.ends_with('.') && !n.body.ends_with('.'), "{n:?}");
         assert!(!n.title.contains('\u{2014}') && !n.body.contains('\u{2014}'));
@@ -6973,11 +7075,13 @@ mod tests {
 
     #[test]
     fn resumes_after_interview() {
-        // Meta was yesterday, and two-sum got its prep before it.
+        // Meta was yesterday, and two-sum got its prep before it. Stripe is the next
+        // interview, too far off for its prep to have started.
         let c = queue_catalog();
         let e = pass("two-sum", "a", at(11, 15, 9), 10);
-        let s =
-            settings(r#"{"interviews":[{"date":"2026-11-21","company":"meta"}],"new_per_day":1}"#);
+        let s = settings(
+            r#"{"interviews":[{"date":"2026-11-21","company":"meta"},{"date":"2027-01-20","company":"stripe"}],"new_per_day":1}"#,
+        );
         let p = run_on(&c, &e, &s, at(11, 22, 8));
         assert!(p.prep.is_none());
         let first = new_today(&p);
@@ -6985,6 +7089,7 @@ mod tests {
             matches!(first.first().map(String::as_str), Some("p-one" | "p-two")),
             "new work is back on alpha/one: {first:?}"
         );
+        assert!(p.notes.iter().all(|n| n.kind != "date_passed"));
         let n = p
             .notes
             .iter()
@@ -6999,9 +7104,165 @@ mod tests {
         let later = [e.clone(), pass("p-one", "b", at(11, 22, 19), 10)].concat();
         let p = run_on(&c, &later, &s, at(11, 23, 8));
         assert!(p.notes.iter().all(|n| n.kind != "resume"), "{:?}", p.notes);
+        // A week on, it no longer shows.
+        let p = run_on(&c, &e, &s, at(11, 29, 8));
+        assert!(p.notes.iter().all(|n| n.kind != "resume"), "{:?}", p.notes);
         // No interview, no note.
         let p = run_on(&c, &e, &Settings::default(), at(11, 22, 8));
         assert!(p.notes.iter().all(|n| n.kind != "resume"));
+    }
+
+    #[test]
+    fn resume_line_joins_the_how_did_it_go_note() {
+        // Meta was the last interview, so its "how did it go?" note shows and carries the line.
+        let c = queue_catalog();
+        let e = pass("two-sum", "a", at(11, 15, 9), 10);
+        let s =
+            settings(r#"{"interviews":[{"date":"2026-11-21","company":"meta"}],"new_per_day":1}"#);
+        let p = run_on(&c, &e, &s, at(11, 22, 8));
+        assert!(p.notes.iter().all(|n| n.kind != "resume"), "{:?}", p.notes);
+        let n = p
+            .notes
+            .iter()
+            .find(|n| n.kind == "date_passed")
+            .expect("a how did it go note");
+        assert!(
+            n.body
+                .starts_with("You're back on one, so new problems go to it until it's solid. "),
+            "{}",
+            n.body
+        );
+        // Past a week, the note is just the question.
+        let p = run_on(&c, &e, &s, at(11, 29, 8));
+        let n = p.notes.iter().find(|n| n.kind == "date_passed").unwrap();
+        assert!(!n.body.contains("back on"), "{}", n.body);
+    }
+
+    #[test]
+    fn depth_needs_a_learning_technique() {
+        let t = |m: &str, weight, mastery, learning| TopicState {
+            module: m.into(),
+            weight,
+            mastery,
+            mastered: false,
+            learning,
+        };
+        // Heavy and weakest, but nothing in it reads Learning: it warms up instead.
+        let topics = [
+            t("a", 4, 0.3, false),
+            t("b", 1, 0.0, true),
+            t("c", 1, 0.0, true),
+        ];
+        let classes: Vec<TriageClass> = triage(&topics, 3).into_iter().map(|x| x.1).collect();
+        assert_eq!(
+            classes,
+            [TriageClass::Warmup, TriageClass::Depth, TriageClass::Warmup]
+        );
+        // Not a single topic Learning: no depth at all.
+        let solid = [t("a", 4, 0.3, false), t("b", 1, 0.6, false)];
+        assert!(
+            triage(&solid, 36)
+                .iter()
+                .all(|x| x.1 == TriageClass::Warmup)
+        );
+    }
+
+    #[test]
+    fn triage_fills_prep_days_while_work_is_left() {
+        let c = triage_catalog();
+        let p = triage_plan();
+        let items = all_items(&p);
+        let topic = |id: &str| c.problem(id).is_some_and(|q| q.module >= 3);
+        let placed: HashMap<&str, &str> = items
+            .iter()
+            .filter(|(_, i)| i.kind == ItemKind::New)
+            .filter_map(|(d, i)| Some((i.problem.as_deref()?, *d)))
+            .collect();
+        let unseen = |id: &str| !triage_events().iter().any(|e| e.problem == id);
+        let new_minutes = items
+            .iter()
+            .find(|(_, i)| i.kind == ItemKind::New)
+            .map(|(_, i)| i.minutes)
+            .unwrap();
+        for d in p.days.iter().filter(|d| d.date.as_str() < "2026-12-04") {
+            // Company-topic problems not yet placed by the end of this day.
+            let left = c
+                .problems()
+                .iter()
+                .filter(|q| topic(&q.id) && unseen(&q.id))
+                .any(|q| {
+                    placed
+                        .get(q.id.as_str())
+                        .is_none_or(|pd| *pd > d.date.as_str())
+                });
+            let has_new = d
+                .sessions
+                .iter()
+                .flat_map(|s| &s.items)
+                .any(|i| i.kind == ItemKind::New);
+            let room = d.minutes + new_minutes <= d.cap;
+            assert!(
+                !(left && room) || has_new,
+                "{} has room and work left but no new problem",
+                d.date
+            );
+        }
+        // A depth topic is never covered before its first problem leaves Learning.
+        for t in &p.prep.as_ref().unwrap().topics {
+            if t.status != "depth" {
+                continue;
+            }
+            let first = items
+                .iter()
+                .filter(|(_, i)| i.kind == ItemKind::New)
+                .filter(|(_, i)| {
+                    i.problem
+                        .as_deref()
+                        .and_then(|id| c.problem(id))
+                        .is_some_and(|q| c.modules[q.module].id == t.module)
+                })
+                .map(|(d, _)| *d)
+                .next();
+            match (&t.ready_by, first) {
+                (Some(r), Some(f)) => assert!(r.as_str() >= f, "{t:?}"),
+                (Some(_), None) => panic!("covered with no practice: {t:?}"),
+                _ => {}
+            }
+        }
+    }
+
+    #[test]
+    fn prep_check_never_shares_a_day_with_its_technique() {
+        // alpha/two at the gate with its unseen problems on Meta's list, and alpha/one
+        // Learning, so alpha goes deep and a check on alpha/two can run in the window.
+        let mut v = queue_json();
+        let entries = v["playlists"][0]["entries"].as_array_mut().unwrap();
+        for (id, i) in [("p-one", 0), ("p-two", 1), ("w-3", 7), ("p-three", 2)] {
+            entries.push(serde_json::json!({
+                "title": id,
+                "url": format!("https://leetcode.com/problems/{id}"),
+                "problem": i,
+            }));
+        }
+        let c = Catalog::from_json(&v.to_string(), std::path::PathBuf::new()).unwrap();
+        let e = two_at_gate();
+        let now = at(10, 14, 8);
+        let s = settings(
+            r#"{"interviews":[{"date":"2026-10-30","company":"meta"}],"new_per_day":3,"daily_minutes":180}"#,
+        );
+        let p = run_on(&c, &e, &s, now);
+        let items = all_items(&p);
+        let cs: Vec<_> = items.iter().filter(|(_, i)| i.check).collect();
+        assert!(!cs.is_empty(), "a check inside the window");
+        for (date, _) in cs {
+            assert!(
+                !items.iter().any(|(d, i)| d == date
+                    && !i.check
+                    && i.kind == ItemKind::New
+                    && i.technique.as_deref() == Some("Two")),
+                "{date}: new work on the checked technique"
+            );
+        }
     }
 
     #[test]
