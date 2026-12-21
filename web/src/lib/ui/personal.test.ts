@@ -14,6 +14,13 @@ describe("whatThisChanges", () => {
     expect(whatThisChanges(fb({})).value).toContain("Holding steady");
     expect(whatThisChanges(fb({ before: "new", after: "solid", trend: null })).value).toContain("Too early to tell");
   });
+  it("reports a mastery instead of a steady level", () => {
+    const v = whatThisChanges(fb({ text: "Sliding window stays at strong" }), { mastered: true }).value;
+    expect(v).toContain("Mastered");
+    expect(v).not.toContain("Holding steady");
+    expect(v).not.toContain("Same level as before");
+    expect(v).not.toContain("stays at strong");
+  });
 });
 
 describe("reasonTag", () => {

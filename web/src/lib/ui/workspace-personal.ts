@@ -8,7 +8,7 @@ import { daysUntil } from "../plan";
 import { nextInterview, planSettings, readPrefs } from "../prefs";
 import { planDayHref, problemHref, ROUTES, skillHref } from "../routes";
 import { missLink, type LearnLink } from "../learn-links";
-import { EDGE, nextReason, planChange, resultNote, type ResultKind } from "../sheet-note";
+import { checkMissNote, EDGE, masteredLine, nextReason, planChange, resultNote, type ResultKind } from "../sheet-note";
 import { addDays, localDay } from "../streak";
 import { EXTRA_NEW_FOR_LONG_DAY, plannedToday, readBudget, readSkipped, UNSEEN } from "../today";
 import type { TrainerApi } from "../trainer";
@@ -41,7 +41,7 @@ export function renderReason(el: HTMLElement, c: Ctx): void {
 }
 
 /** "What this changes": the skill model before and after the attempt just recorded. */
-export function renderChanges(el: HTMLElement, c: Ctx): void {
+export function renderChanges(el: HTMLElement, c: Ctx & { mastered?: boolean }): void {
   try {
     const last = attempts(parseEvents(c.events))
       .filter((a) => a.problem === c.problem && a.end !== null)
@@ -49,7 +49,7 @@ export function renderChanges(el: HTMLElement, c: Ctx): void {
       .at(-1);
     if (!last) return;
     const fb = c.trainer.attemptFeedback(c.events, last.id);
-    if (fb) render(el, whatThisChanges(fb, { href: skillHref(fb.module, fb.technique) }));
+    if (fb) render(el, whatThisChanges(fb, { href: skillHref(fb.module, fb.technique), mastered: !!c.mastered }));
   } catch {
     // The result sheet stands on its own.
   }
@@ -65,10 +65,14 @@ export interface ResultAttempt {
   targetMins: number;
   /** A slow pass's expected and measured growth. */
   speed?: { expected: string; measured: string | null } | null;
+  /** The run was an unseen check. */
+  check?: boolean;
 }
 
 export interface ResultExtras {
   note: string | null;
+  /** A passed unseen check that mastered its technique: `masteredLine`. */
+  mastered: { title: string; line: string } | null;
   change: string | null;
   next: { href: string; title: string; reason: string } | null;
   /** Nothing is left today: the warm wrap-up, a way to see tomorrow, and one optional extra. */
@@ -119,7 +123,7 @@ export async function resultExtras(c: Ctx & { snapshot: Plan | null; attempt: Re
   };
   const technique = techTitle(c.problem);
   const prefs = readPrefs().plan;
-  const out: ResultExtras = { note: null, change: null, next: null, end: null, guest: false, learn: null, marks: companyMarks(catalog.playlists, [...prefs.companies, ...prefs.interviews.map((i) => i.company)]) };
+  const out: ResultExtras = { note: null, mastered: null, change: null, next: null, end: null, guest: false, learn: null, marks: companyMarks(catalog.playlists, [...prefs.companies, ...prefs.interviews.map((i) => i.company)]) };
 
   let plan: Plan | null = null;
   try {
@@ -170,6 +174,10 @@ export async function resultExtras(c: Ctx & { snapshot: Plan | null; attempt: Re
       stopped,
       now,
     });
+    if (c.attempt.check && c.attempt.kind === "miss") out.note = checkMissNote();
+    // shortcut: `mastering` is null inside interview prep, so the moment shows only outside it; read it from skills when that matters.
+    const won = c.attempt.check && c.attempt.kind === "clean" ? plan?.mastering?.mastered.find((m) => m.checked_with === c.problem) : undefined;
+    if (won) out.mastered = masteredLine(won, catalog.playlists);
     if (signedIn()) out.change = planChange(c.snapshot, plan, technique);
     if (c.attempt.kind === "miss" && meta) {
       const notePath = catalog.modules[meta.module]?.techniques[meta.technique]?.note ?? null;

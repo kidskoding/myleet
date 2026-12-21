@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { memoryStorage } from "./memory-storage";
-import { catchUp, checkinDay, drawerLede, headCopy, milestonesLine, onTrackLine, paceLine, proseMinutes, weekRecap, weeklyCheckin, withHourAdvice } from "./plan-copy";
+import { catchUp, checkinDay, drawerLede, headCopy, masteringReviews, masteringStep, milestonesLine, onTrackLine, paceLine, proseMinutes, weekRecap, weeklyCheckin, withHourAdvice } from "./plan-copy";
 import { recordPlanned, standing, unplannedDay } from "./plan-progress";
 import type { Availability, Plan } from "./types";
 
@@ -72,6 +72,21 @@ describe("Plan copy", () => {
     );
     expect(milestonesLine([])).toBeNull();
     expect(milestonesLine(undefined)).toBeNull();
+  });
+
+  it("says what moves the current technique to its next step", () => {
+    const p = (state: "unseen" | "learning") => ({ id: "x", title: "X", state });
+    expect(masteringStep({ stage: "learning", problems: [p("unseen")] })).toBe("A few clean solves on its first problems will make it solid");
+    expect(masteringStep({ stage: "learning", problems: [p("learning"), p("unseen")] })).toBe("A few more clean solves will make it solid");
+    expect(masteringStep({ stage: "solid", problems: [] })).toBe("It's solid now, and a few more clean solves will make it strong");
+    expect(masteringStep({ stage: "gate", problems: [] })).toMatch(/haven't seen yet confirms/);
+  });
+
+  it("counts the reviews waiting in the technique", () => {
+    expect(masteringReviews(0)).toBeNull();
+    expect(masteringReviews(1)).toBe("One of its problems is due for a review");
+    expect(masteringReviews(3)).toBe("Three of its problems are due for a review");
+    expect(masteringReviews(12)).toBe("12 of its problems are due for a review");
   });
 
   it("says the sessions kept and the pace", () => {

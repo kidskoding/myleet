@@ -28,7 +28,7 @@ import { checkHref, noteHref, planDayHref, problemHref, ROUTES, skillHref } from
 import { actionHref, inPlanOn } from "../lib/skills-view";
 import { addDays, localDay, readStreak, recordStats, streakNow } from "../lib/streak";
 import { planStatus, spreadDays } from "../lib/plan-copy";
-import { backlogLine, reviewCount, milestone, milestoneLine, momentum, onThisDay, personalCards, reviewWhy, todaySummary, wrapUp, type Card } from "../lib/coach";
+import { backlogLine, masteringLine, reviewCount, milestone, milestoneLine, momentum, onThisDay, personalCards, reviewWhy, todaySummary, wrapUp, type Card } from "../lib/coach";
 import {
   BUDGETS,
   EXTRA_NEW_FOR_LONG_DAY,
@@ -57,7 +57,7 @@ import { html, render, type SafeHtml } from "../lib/ui/html";
 import { icon } from "../lib/ui/icons";
 import { displayRung, ladder, RUNG_DAYS } from "../lib/ui/ladder";
 import { bannerDismissed, errorPanel, hideBanner, showBanner, toast } from "../lib/ui/overlay";
-import { dismissNote, noteDismissed, replanNote, restoreNote, trend, whyChips } from "../lib/ui/personal";
+import { dismissNote, noteDismissed, reasonTag as planTag, replanNote, restoreNote, trend, whyChips } from "../lib/ui/personal";
 
 const CHECKIN_KEY = "myleet:checkin";
 /** Above this many due reviews, Today shows only the most overdue ones. */
@@ -406,25 +406,29 @@ function budgetPanel(b: Budget, planned: number, planMode: boolean, now: Date): 
 function nextUp(c: Ctx, e: TodayEntry, day = "", planned?: number): SafeHtml {
   const m = meta(c.cat, e.problem);
   const item = planItem(c, e.problem);
-  const href = item?.check ? checkHref(e.problem) : problemHref(e.problem, e.kind === "practice" ? "drill" : undefined);
-  const [k, label] = reasonTag(e, true);
-  const rung = displayRung(e.state.rung);
-  const cap =
-    e.state.last_ms !== null
+  const check = item?.check === true;
+  const href = check ? checkHref(e.problem) : problemHref(e.problem, e.kind === "practice" ? "drill" : undefined);
+  const [k, label] = check ? (["outline", "Unseen check"] as const) : reasonTag(e, true);
+  // A check is a problem the learner hasn't seen, so no review history or due state shows for it.
+  const rung = displayRung(check ? 0 : e.state.rung);
+  const cap = check
+    ? "You haven't tried this one yet"
+    : e.state.last_ms !== null
       ? `You last solved it ${ago(e.state.last_ms, c.now)}`
       : e.state.attempts > 0
         ? "You've started this one but haven't solved it yet"
         : "You haven't tried this one yet";
-  return html`<article class="l2 nextup" aria-labelledby="nu-title">
+  const title = m?.title ?? e.problem;
+  return html`<article class="l2 nextup${title.length >= 40 ? " nu-long" : ""}" aria-labelledby="nu-title">
     <div>
       ${day ? html`<p class="day">${day}</p>` : ""}<div class="tags">${tag(k, label)}</div>
-      <h2 id="nu-title"><a href="${href}" style="view-transition-name:p-${e.problem}">${m?.title ?? e.problem}</a></h2>
-      <div class="meta"><span class="mod-name">${m && !item?.check ? html`${modChip(m.module)}${where(c.cat, m)}` : ""}</span>${m ? diff(m.difficulty) : ""}<span>${icon("timer")} ${planned !== undefined && planned !== targetMins(m) ? html`<span class="fig">${planned} min</span> planned, ` : ""}<span class="fig">${targetMins(m)}:00</span> target</span></div>
+      <h2 id="nu-title"><a href="${href}" style="view-transition-name:p-${e.problem}">${title}</a></h2>
+      <div class="meta">${m && !check ? html`<span class="mod-name">${modChip(m.module)}${where(c.cat, m)}</span>` : ""}${m ? diff(m.difficulty) : ""}<span>${icon("timer")} ${planned !== undefined && planned !== targetMins(m) ? html`<span class="fig">${planned} min</span> planned, ` : ""}<span class="fig">${targetMins(m)}:00</span> target</span></div>
       ${whyChips(item?.chips)}
     </div>
-    <div class="rail">${ladder({ rung, size: "xl", due: e.kind === "review", draw: true, w: 340, h: 156 })}<p class="cap">${cap}</p></div>
+    <div class="rail">${ladder({ rung, size: "xl", due: !check && e.kind === "review", draw: true, w: 340, h: 156 })}<p class="cap">${cap}</p></div>
     <div class="why">
-      <p><strong class="why-lead">Why this one:</strong> ${markCompanies((e.kind === "review" ? reviewWhy(e, c.skills ?? null, c.now) : item ? item.reason : e.kind === "practice" ? "Extra practice on a topic you've worked on, and it doesn't change your review schedule" : e.why ? sentence(e.why) : "It's next in your curriculum").replace(/\.$/, ""), marks(c))}</p>
+      <p><strong class="why-lead">Why this one:</strong> ${markCompanies((check && item ? item.reason : e.kind === "review" ? reviewWhy(e, c.skills ?? null, c.now) : item ? item.reason : e.kind === "practice" ? "Extra practice on a topic you've worked on, and it doesn't change your review schedule" : e.why ? sentence(e.why) : "It's next in your curriculum").replace(/\.$/, ""), marks(c))}</p>
       <button class="btn btn-ghost" type="button" data-skip="${e.problem}" aria-keyshortcuts="x">Skip for today ${kbd("x")}</button>
       <a class="btn btn-primary btn-lg" href="${href}" data-start aria-keyshortcuts="s">Start ${kbd("s")}</a>
     </div>
@@ -433,18 +437,17 @@ function nextUp(c: Ctx, e: TodayEntry, day = "", planned?: number): SafeHtml {
 
 function entryRow(c: Ctx, e: TodayEntry): SafeHtml {
   const m = meta(c.cat, e.problem);
-  const [k, label] = reasonTag(e);
   const item = planItem(c, e.problem);
   const why = (item?.reason ?? (e.why ? sentence(e.why) : "")).replace(/\.$/, "");
   const check = item?.check === true;
   return queueRow({
     href: check ? checkHref(e.problem) : problemHref(e.problem, e.kind === "practice" ? "drill" : undefined),
     title: m?.title ?? e.problem,
-    ...(m && !check ? { mod: m.module } : {}),
-    tag: tag(k, label),
-    sub: m && !check ? where(c.cat, m) : "",
+    ...(check ? { lead: html`<span class="mod-chip mod-hidden" aria-hidden="true">${icon("eye-off")}</span>` } : m ? { mod: m.module } : {}),
+    tag: check ? planTag("unseen") : tag(...reasonTag(e)),
+    sub: check ? "Topic hidden" : m ? where(c.cat, m) : "",
     ...(why ? { why } : {}),
-    ladder: { rung: displayRung(e.state.rung), due: e.kind === "review" },
+    ladder: check ? { rung: displayRung(0), due: false } : { rung: displayRung(e.state.rung), due: e.kind === "review" },
     ...(m ? { difficulty: m.difficulty } : {}),
     mins: `${item?.minutes ?? targetMins(m)}m`,
     vt: `p-${e.problem}`,
@@ -781,7 +784,8 @@ function paint(c: Ctx): void {
   const statusHtml = html`${check ? replanNote({ kind: "checkin" as PlanNote["kind"], title: check.title, body: check.body }, { marks: marks(c), link: html`<a class="btn btn-ghost btn-sm" href="${ROUTES.plan}">Open check-in</a>` }) : ""}${slip ? replanNote({ kind: "catch_up" as PlanNote["kind"], title: slip.title, body: slip.body, actions: [{ kind: "spread", label: "Spread it over 3 days", value: slip.minutes }] }, { marks: marks(c), link: html`<a class="btn btn-ghost btn-sm" href="${ROUTES.plan}">See the plan</a>` }) : ""}`;
   // The check-in already says how the week went, so the on-track line waits for another day.
   // During interview prep the checklist speaks for the plan; the pace line would repeat it.
-  const trackLine = check || c.plan?.prep?.topics.length ? "" : status?.line || "";
+  // Outside prep, where the plan stands on its current technique takes the pace line's place.
+  const trackLine = check || c.plan?.prep?.topics.length ? "" : (c.sample ? null : masteringLine(c.plan?.mastering, !!c.plan?.days[0]?.sessions.some((s) => s.items.some((i) => i.check)))) ?? status?.line ?? "";
 
   // With a plan for today, Today is that plan: its problems in its order, so the two
   // pages never disagree. The queue below only runs when today has no planned problems.

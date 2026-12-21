@@ -263,12 +263,12 @@ export function planChange(before: Plan | null, after: Plan | null, technique: s
 /** A failed unseen check: no red mark, just that another one comes. */
 export const checkMissNote = (): string => "Not quite yet. You'll get another unseen one in a few days";
 
-/** The mastered moment. `company` resolves to its set's title through `playlists`; an unknown slug is left out. */
-export function masteredLine(m: MasteredTech, playlists: { id: string; title: string }[]): string {
+/** The mastered moment: `title` heads the sheet, `line` supports it. `company` resolves to its set's title through `playlists`; an unknown slug is left out. */
+export function masteredLine(m: MasteredTech, playlists: { id: string; title: string }[]): { title: string; line: string } {
   const tech = midSentence(m.technique_title);
-  if (!m.checked_with) return `You've mastered ${tech}. It's strong, and you've worked through all of its problems`;
+  if (!m.checked_with) return { title: `You've mastered ${tech}`, line: "It's strong, and you've worked through all of its problems" };
   const co = m.company ? playlists.find((p) => companySlug(p.id) === m.company)?.title : undefined;
-  return `You've mastered ${tech}! You confirmed it on ${co ? `an unseen problem from ${co}'s set` : "a problem you'd never seen"}`;
+  return { title: `You've mastered ${tech}!`, line: `You proved it on ${co ? `an unseen problem from ${co}'s set` : "a problem you'd never seen"}` };
 }
 
 /** The line under an interviewer follow-up once it's answered: right or not, then why. */

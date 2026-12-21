@@ -131,6 +131,17 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 .wbar .crumbs .s .tag { margin-right: var(--space-2); }
 .wbar .crumbs .s { font-size: var(--text-xs); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; gap: var(--space-2); align-items: center; min-height: 22px; }
 .wbar .crumbs .reason { overflow: hidden; text-overflow: ellipsis; }
+/* A hidden topic reads as held back on purpose: a lock, in the bar's quiet ink */
+.wbar .crumbs [data-veiled] { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-3); }
+.wbar .crumbs [data-veiled]::before { content: ""; width: 12px; height: 12px; flex: none; background: currentColor; -webkit-mask: var(--lock) center / contain no-repeat; mask: var(--lock) center / contain no-repeat;
+  --lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='11' x='3' y='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E"); }
+/* The reveal: the topic resolves out of a blur in the bar and on the sheet at the same moment */
+@keyframes wsx-unveil { from { opacity: 0; filter: blur(6px); transform: translateY(2px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .wbar .crumbs [data-revealed], .result .reveal strong { animation: wsx-unveil var(--dur-slow) var(--ease-out-expo) both; }
+  .result .reveal strong { display: inline-block; animation-delay: 120ms; }
+}
+@media (prefers-reduced-motion: reduce) { .wbar .crumbs [data-revealed] { animation: wsx-fade var(--dur-base) var(--ease-out) both; } }
 .wbar .crumbs .yourpace { color: var(--ink-3); flex: none; }
 .wbar .crumbs .yourpace::before { content: "·"; margin-right: var(--space-2); }
 .wbar .crumbs .yourpace b { color: var(--ink); font-weight: 650; }
@@ -483,6 +494,23 @@ html:has(.wsx), body:has(.wsx) { height: 100%; overflow: hidden; }
 .result .txt > h2 + p { margin-top: var(--space-2); color: var(--ink); font-size: var(--text-base); max-width: 60ch; }
 .result p strong { color: var(--ink); font-weight: 650; }
 .result .mtag { margin-left: var(--space-2); vertical-align: 4px; }
+.result .txt > h2 + .reveal + p { margin-top: var(--space-2); color: var(--ink); font-size: var(--text-base); max-width: 60ch; }
+.result .reveal { margin-top: var(--space-1); }
+/* The mastered moment heads the sheet: a green mark on the heading, under a fuller green pool */
+.result.is-mastery { background: radial-gradient(90% 150% at 0% 100%, color-mix(in srgb, var(--pass-solid) 24%, transparent), transparent 64%), var(--surface-raised); }
+.result h2.mastery { display: flex; gap: var(--space-2); align-items: flex-start; }
+.result h2.mastery .mk { flex: none; display: grid; place-items: center; width: 1.1em; height: 1.1em; margin-top: 0.02em; border-radius: 50%; background: var(--pass-solid); color: var(--surface-raised); }
+.result h2.mastery .mk .icon { width: 0.7em; height: 0.7em; stroke-width: 3; }
+.result .txt > h2 + .mastery-line { margin-top: var(--space-2); color: var(--ink); font-size: var(--text-base); max-width: 56ch; text-wrap: pretty; }
+@media (prefers-reduced-motion: no-preference) {
+  /* After the sheet lands: the mark settles in, its tick draws, then the words resolve */
+  .result h2.mastery .mk { animation: wsx-pop var(--dur-slow) var(--ease-spring) 280ms both; }
+  .result h2.mastery .mk path { stroke-dasharray: 24; animation: wsx-tick var(--dur-slow) var(--ease-out) 420ms both; }
+  .result h2.mastery > span:last-child, .result .mastery-line { animation: wsx-unveil var(--dur-slow) var(--ease-out-expo) 360ms both; }
+  .result .mastery-line { animation-delay: 480ms; }
+  @keyframes wsx-tick { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+}
+@media (prefers-reduced-motion: reduce) { .result h2.mastery, .result .mastery-line { animation: wsx-fade var(--dur-base) var(--ease-out) both; } }
 .result { pointer-events: auto; }
 /* "What this changes" (this page doesn't load components.css): one compact card */
 .result .upd { margin-top: var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunk); display: grid; gap: var(--space-2); }

@@ -95,6 +95,8 @@ export interface MountOptions {
   practiceContext?: PracticeContext;
   /** Hides the module and technique until the result sheet, and records `topic_shown` "0" (interview mode always does). */
   topicHidden?: boolean;
+  /** An unseen check (`?check=1`): its sheet can say the technique is mastered. */
+  check?: boolean;
   /** The pattern drill (module/technique) this problem was opened from. */
   patternDrill?: string;
   /**
@@ -102,7 +104,7 @@ export interface MountOptions {
    * plug in here). Without them the workspace writes a plain reason line and pace line.
    */
   renderReason?: (el: HTMLElement, ctx: { problem: string; events: string; trainer: TrainerApi }) => void;
-  renderChanges?: (el: HTMLElement, ctx: { problem: string; events: string; trainer: TrainerApi; before: State | undefined; after: State | undefined }) => void;
+  renderChanges?: (el: HTMLElement, ctx: { problem: string; events: string; trainer: TrainerApi; before: State | undefined; after: State | undefined; mastered: boolean }) => void;
   /** The plan before an attempt is recorded, so the result sheet can say what changed. */
   snapshot?: (ctx: { problem: string; events: string; trainer: TrainerApi }) => Plan | null;
   /** The personal note, plan change and next problem for the result sheet (practice mode). */
@@ -174,7 +176,7 @@ export async function mountFromPage(personal: Pick<MountOptions, "renderReason" 
   }
   const pattern = !context && (mode === "practice" || mode === "drill") ? q.get(PATTERN_PARAM) : null;
   const hidden = mode === "practice" && topicHidden(q, !!context);
-  void mountWorkspace(root, { mode, backHref, ...personal, ...(context ? { practiceContext: context } : {}), ...(pattern ? { patternDrill: pattern } : {}), ...(hidden ? { topicHidden: true } : {}) });
+  void mountWorkspace(root, { mode, backHref, ...personal, ...(context ? { practiceContext: context } : {}), ...(pattern ? { patternDrill: pattern } : {}), ...(hidden ? { topicHidden: true } : {}), ...(mode === "practice" && q.get("check") === "1" ? { check: true } : {}) });
 }
 
 export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {}): Promise<void> {
@@ -213,6 +215,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   // The boot script may already have hidden it (Workspace.astro), keeping the topic in data-topic.
   const topicText = crumb.dataset["topic"] ?? crumb.textContent ?? "";
   crumb.textContent = hideTopic ? (interview ? "The technique stays hidden until the reveal" : TOPIC_HIDDEN) : topicText;
+  crumb.toggleAttribute("data-veiled", hideTopic && !interview);
   if (interview) $(root, "[data-interview-tag]").hidden = false;
   /** False while the topic is hidden; the result sheet reveals it. */
   let topicShown = !hideTopic;
@@ -950,7 +953,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const fell = to < from || (to === 1 && from > 1);
     const retried = green && mode === "practice" && missedAt !== null && sameDay(missedAt, Date.now());
     if (!green) {
-      title = "Not this time";
+      title = opts.check && mode === "practice" ? "That was an unseen check" : "Not this time";
       body = `It goes back to level 1 and comes back ${back} for another try, and the reference solution is open in the Solution tab if you want to study it`;
     } else if (mode === "drill") {
       title = attempt.assisted || over ? "Drill done" : `Still sharp${timed ? `, done in ${clock}` : ""}`;
@@ -988,7 +991,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     let extras: ResultExtras | null = null;
     if (mode === "practice" && opts.resultExtras && trainer) {
       const kind = !green ? "miss" : attempt.hints > 0 || attempt.peeks > 0 || attempt.restarts > 0 ? "hint" : slowPass ? "slow" : over ? "over" : "clean";
-      const attemptFacts: ResultAttempt = { kind, passed: r.passed, total: r.total, failing: stripShared(lastFails.map((f) => f.test), r.tests.map((t) => t.name)), reviewDays: green && kind === "clean" ? days : 1, targetMins: Math.round(targetMs / 60_000), speed: slowPass ? { expected: slowPass.expected, measured: slowPass.measured } : null };
+      const attemptFacts: ResultAttempt = { kind, passed: r.passed, total: r.total, failing: stripShared(lastFails.map((f) => f.test), r.tests.map((t) => t.name)), reviewDays: green && kind === "clean" ? days : 1, targetMins: Math.round(targetMs / 60_000), speed: slowPass ? { expected: slowPass.expected, measured: slowPass.measured } : null, check: !!opts.check };
       // Capped so a slow plan build never delays the sheet.
       extras = await Promise.race([
         opts.resultExtras({ problem: id, events, trainer, snapshot, attempt: attemptFacts }).catch(() => null),
@@ -1004,7 +1007,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     extras = kept.extras;
     // "What this changes" (diagnosis update) mounts here when the shared renderer is present.
     const changes = h("div", { class: "changes", "data-changes": "" });
-    if (opts.renderChanges && trainer && kept.changes) opts.renderChanges(changes, { problem: id, events, trainer, before, after });
+    if (opts.renderChanges && trainer && kept.changes) opts.renderChanges(changes, { problem: id, events, trainer, before, after, mastered: !!extras?.mastered });
     const clean = green && mode === "practice" && !retried && !over && attempt.hints === 0 && attempt.peeks === 0 && attempt.restarts === 0 && !slowPass;
     const followUp = clean && attempt.id ? followUpFor(attempt.id) : null;
     const lad = h("span", { class: "ladder" });
@@ -1029,15 +1032,29 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       // Enter now belongs to the focused retry button.
       next.querySelector("kbd")?.remove();
     }
+    const revealTopic = hideTopic && !interview && !topicShown;
+    const revealed = revealTopic ? `The topic was ${[data.techniqueTitle, data.moduleTitle].filter(Boolean).join(", from ")}` : null;
+    // The mastered moment replaces the problem's own headline and note, which would count this one solve
+    const won = extras?.mastered ?? null;
+    if (won) title = won.title.replace(/!$/, "");
+    const spoken = won ? won.line : [revealed, extras?.note ?? body].filter(Boolean).join(". ");
     const sheet = h(
       "div",
-      { class: "result", role: "status", "aria-live": "polite" },
+      { class: `result${won ? " is-mastery" : ""}`, role: "status", "aria-live": "polite" },
       lad,
       h(
         "div",
         { class: "txt" },
-        h("h2", {}, title, mastered ? h("span", { class: "tag tag-pass mtag" }, "Mastered") : null),
-        extras?.note ? h("p", { html: markCompanies(extras.note, extras.marks).value }) : h("p", {}, body),
+        // The mastered heading names the technique, so it stands in for the reveal.
+        won
+          ? h("h2", { class: "mastery" }, h("span", { class: "mk", "aria-hidden": "true", html: icon("check", 16) }), h("span", {}, won.title))
+          : h("h2", {}, title, mastered ? h("span", { class: "tag tag-pass mtag" }, "Mastered") : null),
+        won
+          ? h("p", { class: "mastery-line" }, won.line)
+          : revealTopic
+            ? h("p", { class: "reveal" }, "The topic was ", h("strong", {}, data.techniqueTitle || data.moduleTitle), data.techniqueTitle && data.moduleTitle ? `, from ${data.moduleTitle}` : "")
+            : null,
+        won ? null : extras?.note ? h("p", { html: markCompanies(extras.note, extras.marks).value }) : h("p", {}, body),
         extras?.change ? h("p", { class: "adapt", html: markCompanies(extras.change, extras.marks).value }) : null,
         pd && !drillNext ? h("p", { class: "adapt" }, drillLine(pd)) : null,
         end ? h("p", { class: "endnote" }, end.text) : null,
@@ -1068,20 +1085,22 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       for (const el of [sheet, ...sheet.children]) sheetFit.observe(el);
       resultOpen = true;
       root.toggleAttribute("data-sheet", true);
-      if (hideTopic && !interview) {
+      if (hideTopic && !interview && !topicShown) {
         crumb.textContent = topicText;
+        crumb.removeAttribute("data-veiled");
+        crumb.toggleAttribute("data-revealed", true);
         topicShown = true;
       }
       if (fell && green) renderLadder(lad, { rung: to, size: "lg", fell: from });
       else if (!green) renderLadder(lad, { rung: to, size: "lg", fell: from > 1 ? from : 0 });
       else if (mode === "drill") renderLadder(lad, { rung: to, size: "lg" });
       else setTimeout(() => climb(lad, from, to, { size: "lg" }), reduce ? 0 : 560);
-      lad.setAttribute("aria-label", `${title}. ${extras?.note ?? body}`);
+      lad.setAttribute("aria-label", `${title}. ${spoken}`);
       (retry ?? next).focus({ preventScroll: true });
       void Promise.allSettled(sheet.getAnimations({ subtree: true }).map((a) => a.finished)).then(() => sheet.classList.add("is-in"));
     };
     show();
-    announce(`${title}. ${extras?.note ?? body}`);
+    announce(`${title}. ${spoken}`);
   }
 
   /** The interviewer follow-up after a clean pass, or null when the problem has none to ask now. */

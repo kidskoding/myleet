@@ -7,7 +7,7 @@ import { attempts, parseEvents } from "./attempts";
 import { missedMinutes, recordPlanned, standing, type Standing } from "./plan-progress";
 import { andList, fmtM, isoDay, midSentence } from "./schedule";
 import type { Prefs } from "./prefs";
-import type { Availability, Habits, Insight, Milestone, Plan } from "./types";
+import type { Availability, Habits, Insight, Mastering, Milestone, Plan } from "./types";
 
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 /** Small counts as words, larger ones as digits. */
@@ -295,4 +295,17 @@ export function topicsMoved(events: string, today: string, topicOf?: (problem: s
     if (t) n.set(t, (n.get(t) ?? 0) + 1);
   }
   return [...n.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t);
+}
+
+/** The "Now mastering" card's line on what moves the technique to its next step. */
+export function masteringStep(m: Pick<Mastering, "stage" | "problems">): string {
+  if (m.stage === "gate") return "A clean first solve on one of its problems you haven't seen yet confirms you've mastered it";
+  if (m.stage === "solid") return "It's solid now, and a few more clean solves will make it strong";
+  return m.problems.some((p) => p.state !== "unseen") ? "A few more clean solves will make it solid" : "A few clean solves on its first problems will make it solid";
+}
+
+/** "Two of its problems are due for a review". Null with none due. */
+export function masteringReviews(n: number): string | null {
+  if (n <= 0) return null;
+  return n === 1 ? "One of its problems is due for a review" : `${count(n).replace(/^./, (c) => c.toUpperCase())} of its problems are due for a review`;
 }

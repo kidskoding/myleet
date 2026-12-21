@@ -191,6 +191,10 @@ describe("masteringLine", () => {
   it("says when the technique is just starting", () => {
     expect(masteringLine(m({ focus: false, problems: [{ id: "a", title: "A", state: "unseen" }] }))).toBe("You're starting BFS on grids, in graphs. A few clean solves on its first problems will make it solid");
   });
+  it("names no topic at the gate on a day with an unseen check", () => {
+    expect(masteringLine(m({ stage: "gate" }), true)).not.toContain("BFS");
+    expect(masteringLine(m({ stage: "gate" }))).toContain("BFS on grids");
+  });
   it("says nothing without a mastering block, so a guest keeps the guest line", () => {
     expect(masteringLine(null)).toBeNull();
     expect(masteringLine(undefined)).toBeNull();

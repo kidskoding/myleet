@@ -49,6 +49,8 @@ export interface QueueRowOpts {
   href: string;
   /** 0-based module index: the row leads with its module chip. */
   mod?: number;
+  /** Takes the module chip's place when the row must not name its module. */
+  lead?: SafeHtml;
   title: string;
   tag?: SafeHtml;
   sub: string;
@@ -67,8 +69,9 @@ export interface QueueRowOpts {
 /** Fixed furniture in a fixed order: title / tag + sub / ladder / difficulty / minutes. */
 export function queueRow(o: QueueRowOpts): SafeHtml {
   const extra = Object.entries(o.attrs ?? {}).map(([k, v]) => html` ${k}="${v}"`);
-  return html`<li><a class="qrow${o.done ? " done-row" : ""}${o.mod !== undefined ? " has-mod" : ""}" href="${o.href}"${extra}>
-    ${o.mod !== undefined ? modChip(o.mod) : ""}<div class="qmain"><div class="title"${o.vt ? raw(` style="view-transition-name:${o.vt}"`) : ""}>${o.title}</div><div class="sub">${o.tag ?? ""}<span>${o.sub}</span></div>${o.why ? html`<span class="why">${o.why}</span>` : ""}</div>
+  const lead = o.mod !== undefined ? modChip(o.mod) : o.lead;
+  return html`<li><a class="qrow${o.done ? " done-row" : ""}${lead ? " has-mod" : ""}" href="${o.href}"${extra}>
+    ${lead ?? ""}<div class="qmain"><div class="title"${o.vt ? raw(` style="view-transition-name:${o.vt}"`) : ""}>${o.title}</div><div class="sub">${o.tag ?? ""}<span>${o.sub}</span></div>${o.why ? html`<span class="why">${o.why}</span>` : ""}</div>
     <span class="ladder-cell">${o.ladder ? ladder(o.ladder) : ""}</span>${o.difficulty ? diff(o.difficulty, { label: false }) : raw("<span></span>")}<span class="mins">${o.mins ?? ""}</span></a></li>`;
 }
 

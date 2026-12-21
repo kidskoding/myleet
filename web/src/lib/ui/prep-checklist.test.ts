@@ -47,7 +47,7 @@ describe("prepChecklist", () => {
     const html = String(prepChecklist({ ...pc, topics: [topic("Trees", { status: "started", practiced_by: day(0), why: "2 of your tries there failed on edge cases" })] }, []));
     expect(html).toContain(">continues today<");
     expect(html).not.toContain("more from");
-    expect(html).toMatch(/title="Practice continues today but won&#39;t be solid by [^"]*"/);
+    expect(html).toMatch(/title="Practice continues today and carries on after [^"]*"/);
     expect(html.match(/failed on edge cases/g)).toHaveLength(2);
   });
 });
@@ -65,12 +65,38 @@ describe("prepChecklist triage statuses", () => {
 
   it("gives a warm-up topic a warm-up date, not a solid one", () => {
     const t = rows([topic("Heaps", { status: "warmup", ready_by: day(4), practiced_by: day(4) })]);
-    expect(t).toContain("Warm-up by");
+    expect(t).toContain("One warm-up problem on");
+    expect(t).toContain("Each topic gets a warm-up problem before");
     expect(t).not.toContain("Solid by");
   });
 
   it("calls a topic ready from LeetCode history ready", () => {
     expect(rows([topic("Arrays", { status: "warmup", ready_by: day(0), from_leetcode: true })])).toContain("Ready, based on your LeetCode history");
+  });
+
+  it("splits depth topics from warm-ups in the lead", () => {
+    const t = rows([topic("Graphs", { status: "depth", ready_by: day(10), practiced_by: day(1) }), topic("Heaps", { status: "warmup", ready_by: day(4), practiced_by: day(4) })]);
+    expect(t).toContain("The plan takes one topic to Solid and gives one other a warm-up problem before");
+  });
+
+  it("names how many get solid when others only start, and writes that count as a word", () => {
+    const t = rows([topic("Arrays", { status: "mastered" }), topic("Graphs", { status: "depth", ready_by: day(10), practiced_by: day(1) }), topic("Trees", { practiced_by: day(3) }), topic("Heaps", { practiced_by: day(6) })]);
+    expect(t).toContain("The plan makes one topic solid by");
+    expect(t).not.toContain("the rest");
+    expect(t).toMatch(/Practice on two more topics starts before \w+ \d+ and carries on after it/);
+  });
+
+  it("draws warm-ups apart from topics going to Solid in the bar", () => {
+    const html = String(prepChecklist({ ...base, topics: [topic("Heaps", { status: "warmup", ready_by: day(4) }), topic("Graphs", { status: "depth", ready_by: day(10) })] }, []));
+    expect(html).toContain('class="pg-soon" style="width:50%"');
+    expect(html).toContain('class="pg-warm" style="width:50%"');
+  });
+
+  it("says a topic with no room waits, without a warning", () => {
+    const html = String(prepChecklist({ ...base, topics: [topic("Tries", { status: "warmup" })] }, []));
+    expect(html).toContain("one topic waits until after");
+    expect(html).not.toContain("no room");
+    expect(html).not.toContain("won&#39;t");
   });
 
   it("still renders the statuses of plans made before topic mastery", () => {

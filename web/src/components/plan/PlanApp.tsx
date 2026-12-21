@@ -15,6 +15,7 @@ import { icon } from "../../lib/ui/icons";
 import { errorPanel, toast } from "../../lib/ui/overlay";
 import { dismissNote } from "../../lib/ui/personal";
 import { ROUTES } from "../../lib/routes";
+import MasteringCard from "./Mastering";
 import { colsNow, currentNote, GCAL_LANDED, isMock, mockDone, mockLink, type Ctx } from "./model";
 import { createMover } from "./move";
 import { ChangeDialog, DayMenu, Drawer, Inspector } from "./Panels";
@@ -353,6 +354,10 @@ export default function PlanApp() {
                     Check-in
                   </span>
                   <span>
+                    <i class="lg-unseen" />
+                    Unseen check
+                  </span>
+                  <span>
                     <i style={{ background: "var(--window)", "box-shadow": "inset 0 0 0 1px var(--window-edge)" }} />
                     Your windows
                   </span>
@@ -369,6 +374,9 @@ export default function PlanApp() {
                   <>
                     <div class="route">
                       <Road s={s} c={c} />
+                      <Show when={c.plan.mastering} keyed>
+                        {(m) => <MasteringCard m={m} />}
+                      </Show>
                     </div>
                     <You c={c} />
                   </>

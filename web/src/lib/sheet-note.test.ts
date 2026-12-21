@@ -168,12 +168,12 @@ describe("unseen checks", () => {
     expect(checkMissNote()).toBe("Not quite yet. You'll get another unseen one in a few days");
   });
   it("celebrates a passed check, with the company whose set the problem is on", () => {
-    expect(masteredLine({ ...tech, company: "google" }, playlists)).toBe("You've mastered BFS on grids! You confirmed it on an unseen problem from Google's set");
-    expect(masteredLine(tech, playlists)).toBe("You've mastered BFS on grids! You confirmed it on a problem you'd never seen");
-    expect(masteredLine({ ...tech, company: "nowhere" }, playlists)).toBe("You've mastered BFS on grids! You confirmed it on a problem you'd never seen");
+    expect(masteredLine({ ...tech, company: "google" }, playlists)).toEqual({ title: "You've mastered BFS on grids!", line: "You proved it on an unseen problem from Google's set" });
+    expect(masteredLine(tech, playlists)).toEqual({ title: "You've mastered BFS on grids!", line: "You proved it on a problem you'd never seen" });
+    expect(masteredLine({ ...tech, company: "nowhere" }, playlists)).toEqual({ title: "You've mastered BFS on grids!", line: "You proved it on a problem you'd never seen" });
   });
   it("explains a mastery reached with no unseen problem left", () => {
-    expect(masteredLine({ ...tech, checked_with: null }, playlists)).toBe("You've mastered BFS on grids. It's strong, and you've worked through all of its problems");
+    expect(masteredLine({ ...tech, checked_with: null }, playlists)).toEqual({ title: "You've mastered BFS on grids", line: "It's strong, and you've worked through all of its problems" });
   });
 });
 

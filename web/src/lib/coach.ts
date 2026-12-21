@@ -153,8 +153,10 @@ function summaryText({ items, skills, daysLeft, now, leetcodeWeak, focus, prep, 
  * Where the learner is in the technique the plan is mastering, for Today. Null outside it (interview
  * prep, or a guest with no plan), so the caller keeps its own line.
  */
-export function masteringLine(m: Mastering | null | undefined): string | null {
+/** `checkToday`: today holds an unseen check, which never shows its topic, so a gate line names none. */
+export function masteringLine(m: Mastering | null | undefined, checkToday = false): string | null {
   if (!m) return null;
+  if (m.stage === "gate" && checkToday) return "The topic you're mastering is strong now, and a clean solve on a problem you've never seen confirms you've mastered it";
   const tech = midSentence(m.technique_title);
   const where = `${tech}, in ${midSentence(m.module_title)}${m.focus ? ", the topic you asked to focus on" : ""}.`;
   const started = m.problems.filter((p) => p.state !== "unseen").length;

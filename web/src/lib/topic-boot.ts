@@ -11,5 +11,6 @@ export function hideTopicAtBoot(crumb: { textContent: string | null; dataset: Re
   if (mode && mode !== "practice") return;
   if (q.get("check") !== "1" && !(q.get("company") && q.get("topic") !== "1")) return;
   crumb.dataset["topic"] = crumb.textContent ?? "";
+  crumb.dataset["veiled"] = "";
   crumb.textContent = "The topic stays hidden until you finish";
 }

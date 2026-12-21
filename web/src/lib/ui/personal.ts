@@ -151,18 +151,20 @@ const lvlVar = (l: SkillLevel) => `var(--lvl-${levelIndex(l)})`;
  * The diagnosis update in the result sheet: the core's sentence, the level shift (or "No
  * change for this topic") and the trend. `role="status"` so it is announced once.
  */
-export function whatThisChanges(fb: AttemptFeedback, opts: { href?: string } = {}): SafeHtml {
+export function whatThisChanges(fb: AttemptFeedback, opts: { href?: string; mastered?: boolean } = {}): SafeHtml {
   const moved = fb.after !== fb.before;
   // A level move outranks the clean-rate trend, so the chips and the label never disagree
   const shown = moved && fb.trend ? (levelIndex(fb.after) > levelIndex(fb.before) ? "improving" : "slipping") : fb.trend;
+  // Mastery sits above the levels, so a steady level would read as nothing happening
+  const text = opts.mastered ? `${LEVEL_WORD[fb.after]} is the top level, and passing a problem you'd never seen at that level makes the topic mastered` : fb.text;
   return html`<div class="upd" role="status">
     <h3>${icon("crosshair")}What this changes</h3>
-    <p>${fb.text}</p>
+    <p>${text}</p>
     <div class="shift">
-      ${moved ? html`<span class="lv lv-from" style="--lvl:${raw(lvlVar(fb.before))}">${LEVEL_WORD[fb.before]}</span>${icon("arrow-right")}` : ""}
-      <span class="lv${moved ? " lv-to" : ""}" style="--lvl:${raw(lvlVar(fb.after))}">${LEVEL_WORD[fb.after]}</span>
-      ${moved ? "" : html`<span class="text-muted">Same level as before</span>`}
-      <span class="shift-end">${trend(shown, 1)}${opts.href ? html`<a class="link text-small" href="${opts.href}">See ${sentenceCase(fb.technique_title)}</a>` : ""}</span>
+      ${moved || opts.mastered ? html`<span class="lv lv-from" style="--lvl:${raw(lvlVar(fb.before))}">${LEVEL_WORD[fb.before]}</span>${icon("arrow-right")}` : ""}
+      ${opts.mastered ? tag("pass", "Mastered") : html`<span class="lv${moved ? " lv-to" : ""}" style="--lvl:${raw(lvlVar(fb.after))}">${LEVEL_WORD[fb.after]}</span>`}
+      ${moved || opts.mastered ? "" : html`<span class="text-muted">Same level as before</span>`}
+      <span class="shift-end">${opts.mastered ? "" : trend(shown, 1)}${opts.href ? html`<a class="link text-small" href="${opts.href}">See ${sentenceCase(fb.technique_title)}</a>` : ""}</span>
     </div>
   </div>`;
 }

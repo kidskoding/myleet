@@ -23,7 +23,8 @@ import { ROUTES } from "../lib/routes";
     ["level", "Finding your level"],
     ["today", "How Today picks your problems"],
     ["plan", "How your plan is built"],
-    ["forecast", "The forecast and \"behind by N\""],
+    ["topics", "How the plan works through topics"],
+    ["interview-prep", "The three weeks before an interview"],
     ["exempt", "Practice that never changes a level"],
     ["mock", "Mock interviews"],
     ["data", "Where your progress lives"],
@@ -151,10 +152,29 @@ import { ROUTES } from "../lib/routes";
   <p>Mock interviews start once you have tried at least eight problems. They come weekly, every three days during the last two weeks, and once more the day before your interview. Check-ins come at most weekly, once you have a few clean passes.</p>
   <p>The plan is rebuilt from your real history every time, so a missed day moves its work forward into your next free windows. You can drag a session to another window, take a day off, or give a single day a shorter budget, and the rest of the plan adjusts around it. If you subscribe from your calendar app, the same sessions appear there with reminders. If you turn on reminders in Settings, you also get a notification before each session, even when myleet is closed. It says what the session holds, like 3 reviews and 1 new problem, and adds your next interview when it is three weeks away or less, or otherwise a weak spot the session works on. A day with nothing planned gets one reminder at the time you pick, and a day you took off gets none.</p>
 
-  <h2 id="forecast">The forecast and "behind by N"</h2>
-  <p>For each technique your target companies lean on, the plan sets a coverage goal: how many of that technique's problems you should have worked on by the interview. The goal is the number of tracked problems your companies' sets contain for that technique, kept between two and five. With no target companies, every technique's goal is three.</p>
-  <p>The forecast counts the problems you have already started plus the ones the plan will add before the date. If that reaches the goal, the technique is on track. If it falls short, it is behind by the number of problems it would miss. "Behind by N" means the same thing everywhere in myleet: how many problems short you would be on the day if you kept to the current plan.</p>
-  <p>When something is behind, the plan suggests the smallest change that would close the gap, usually a little more daily time on weekdays. You don't have to take it. If you lower your budget instead, the forecast shows what that costs.</p>
+  <h2 id="topics">How the plan works through topics</h2>
+  <p>The plan teaches one technique at a time. New problems go to a single technique, such as sliding window or grid BFS, until its mastery score reads Solid (0.65 or more), and only then does new work move to the next one. A technique you have already started keeps its place at the front until it gets there, so changing your settings never leaves one half learned.</p>
+  <p>A Solid technique becomes mastered after two more steps:</p>
+  <ol>
+    <li>It reaches Strong, a score of 0.85 or more, with at least four recent attempts behind it, so the score doesn't rest on one good evening. While it climbs from Solid to Strong, the plan adds at most one new problem from it every three days, on top of its reviews on the usual 1, 3, 7, 14, and 30 day levels.</li>
+    <li>You solve one of its problems that you have never seen before, cleanly and on the first try, with the technique's name hidden. The plan schedules this check for you. If it doesn't go cleanly, the next check comes three days later. A technique with no unseen problems left counts as mastered as soon as it reaches Strong.</li>
+  </ol>
+  <p>Which technique comes next follows this order:</p>
+  <ol>
+    <li>Focus topics you picked, weakest first.</li>
+    <li>The techniques your dream companies lean on most.</li>
+    <li>Everything else, in the order the notes teach it.</li>
+  </ol>
+  <p>Dream companies also get some time of their own. About once a week, the plan adds one problem from a dream company's practice list. With no interview coming up, the Plan shows a checklist of the topics those companies lean on and when the plan reaches each one. The checklist reports on the plan and never changes what gets scheduled.</p>
+
+  <h2 id="interview-prep">The three weeks before an interview</h2>
+  <p>Once an interview with a company is 21 days away, new work comes only from that company's practice list. Three weeks is rarely enough to master everything the list covers, so the plan stops going one technique at a time and splits the list's big topics three ways:</p>
+  <ul>
+    <li>Mastered: every technique in the topic is already mastered, so it only gets reviews.</li>
+    <li>Depth: the topics where you are weakest, weighted by how many of the list's problems they hold, get new problems until they read Solid. The plan budgets three new problems for each one and picks between one and six of them, depending on how many new problems fit before the date.</li>
+    <li>Warm-up: every other topic gets one problem, so nothing in the interview is completely new.</li>
+  </ul>
+  <p>The checklist beside the Plan headline shows each topic's part and when it should be done, such as "solid by Jan 4" or "warm-up Jan 6". If three weeks at your pace can't fit the list's topics, prep starts earlier, and the checklist says so. A topic that still doesn't fit waits until after the interview, and a little more daily time is what brings it in. In the last two days before the interview the plan adds no new problems, so those days go to review and rest.</p>
 
   <h2 id="exempt">Practice that never changes a level</h2>
   <p>Some kinds of practice measure you without changing your review schedule.</p>
