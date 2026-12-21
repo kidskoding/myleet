@@ -1,5 +1,5 @@
 // One attempt at a problem, recorded as events.jsonl lines the same way the Rust trainer
-// did: `opened` on the first real action, `hint_revealed`, `solution_peeked`,
+// did: `opened` on the first real action (with `topic_shown`, "0" when the workspace hid the topic), `hint_revealed`, `solution_peeked`,
 // `say_aloud_checked`, `timer_restarted`, and on Submit `test_run` then `passed`
 // (with `elapsed_ms`, plus `slow` and `expected` when the speed check flagged it) or, after a
 // confirm, `gave_up`. A Run or Submit with failing tests
@@ -43,6 +43,7 @@ export class Attempt {
     readonly problem: string,
     readonly mode: Mode,
     private readonly deps: AttemptDeps,
+    private readonly opts: { topicShown: boolean } = { topicShown: true },
   ) {}
 
   get exam(): boolean {
@@ -63,7 +64,7 @@ export class Attempt {
     if (this.id) return Promise.resolve(this.id);
     this.id = this.deps.newAttemptId();
     const id = this.id;
-    return this.write("opened").then(() => id);
+    return this.write("opened", { topic_shown: this.opts.topicShown ? "1" : "0" }).then(() => id);
   }
 
   async hint(penaltyMs?: number): Promise<void> {

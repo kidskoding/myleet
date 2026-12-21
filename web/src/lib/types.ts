@@ -336,6 +336,8 @@ export interface PlanItem {
   reason: string;
   note?: string;
   chips?: WhyChip[];
+  /** An unseen check: shown without its technique, and opened with the topic hidden. */
+  check?: boolean;
 }
 
 export interface PlanSession {

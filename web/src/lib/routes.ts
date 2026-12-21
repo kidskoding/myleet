@@ -31,6 +31,9 @@ export function problemHref(id: string, mode?: ProblemMode): string {
   return mode && mode !== "practice" ? `${base}?mode=${mode}` : base;
 }
 
+/** Opens an unseen check: the workspace hides the topic until the result sheet. */
+export const checkHref = (id: string): string => `/p/${encodeURIComponent(id)}?check=1`;
+
 /** Opens a problem as part of a planned session (`/p/<id>?session=YYYY-MM-DD`). */
 export const sessionHref = (id: string, day: string): string => `/p/${encodeURIComponent(id)}?session=${day}`;
 

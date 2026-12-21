@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { companyPracticeContext, companyProblemHref } from "./practice-context";
+import { companyPracticeContext, companyProblemHref, topicHidden } from "./practice-context";
 import type { Catalog } from "./types";
 
 const catalog = {
@@ -22,5 +22,17 @@ describe("company practice navigation", () => {
     expect(companyPracticeContext(catalog, "a", "unknown")).toBeNull();
     expect(companyPracticeContext(catalog, "outside", "google")).toBeNull();
     expect(companyPracticeContext(catalog, "a", null)).toBeNull();
+  });
+});
+
+describe("topic visibility", () => {
+  const q = (s: string) => new URLSearchParams(s);
+  it("hides the topic for a check item and for an unfiltered company set", () => {
+    expect(topicHidden(q("check=1"), false)).toBe(true);
+    expect(topicHidden(q("company=google"), true)).toBe(true);
+  });
+  it("shows it for ordinary practice and a set filtered to one technique", () => {
+    expect(topicHidden(q(""), false)).toBe(false);
+    expect(topicHidden(q("company=google&topic=1"), true)).toBe(false);
   });
 });

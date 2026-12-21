@@ -10,7 +10,7 @@ const t = createTrainer(readFileSync(join(ROOT, "public/data/catalog.json"), "ut
 const P = "longest-consecutive-sequence";
 const DAY = 86_400_000;
 
-function harness(mode: Mode = "practice", start = Date.parse("2026-11-14T15:00:00Z"), events = "") {
+function harness(mode: Mode = "practice", start = Date.parse("2026-11-14T15:00:00Z"), events = "", opts?: { topicShown: boolean }) {
   let clock = start;
   const store = { text: events };
   const a = new Attempt(P, mode, {
@@ -18,7 +18,7 @@ function harness(mode: Mode = "practice", start = Date.parse("2026-11-14T15:00:0
     newAttemptId: () => t.newAttemptId(),
     append: async (line) => (store.text += `${line}\n`),
     now: () => clock,
-  });
+  }, opts);
   return {
     a,
     store,
@@ -29,6 +29,18 @@ function harness(mode: Mode = "practice", start = Date.parse("2026-11-14T15:00:0
 }
 
 describe("attempt recording", () => {
+  it("records topic_shown 0 when hidden", async () => {
+    const h = harness("practice", undefined, "", { topicShown: false });
+    await h.a.open();
+    expect(h.kinds()[0]).toMatchObject({ kind: "opened", data: { topic_shown: "0" } });
+  });
+
+  it("records topic_shown 1 by default", async () => {
+    const h = harness();
+    await h.a.open();
+    expect(h.kinds()[0]).toMatchObject({ kind: "opened", data: { topic_shown: "1" } });
+  });
+
   it("records opened once, then test_run and passed with elapsed_ms on a green Submit", async () => {
     const h = harness();
     await h.a.open();

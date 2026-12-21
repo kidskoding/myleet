@@ -23,7 +23,7 @@ import { drillKey, drillLine, drillNextHref, drillNoteHref, isRunning, justStuck
 import { enablePush, pushSupported } from "../lib/push";
 import { readRemindPlan, reminderSupport, requestReminderPermission, saveRemindPlan } from "../lib/reminders";
 import { readState } from "../lib/annotations";
-import { noteHref, planDayHref, problemHref, ROUTES, skillHref } from "../lib/routes";
+import { checkHref, noteHref, planDayHref, problemHref, ROUTES, skillHref } from "../lib/routes";
 import { actionHref, inPlanOn } from "../lib/skills-view";
 import { addDays, localDay, readStreak, recordStats, streakNow } from "../lib/streak";
 import { forecastLead, planStatus, spreadDays, weekFocus } from "../lib/plan-copy";
@@ -421,6 +421,7 @@ function budgetPanel(b: Budget, planned: number, planMode: boolean, now: Date): 
 function nextUp(c: Ctx, e: TodayEntry, day = "", planned?: number): SafeHtml {
   const m = meta(c.cat, e.problem);
   const item = planItem(c, e.problem);
+  const href = item?.check ? checkHref(e.problem) : problemHref(e.problem, e.kind === "practice" ? "drill" : undefined);
   const [k, label] = reasonTag(e, true);
   const rung = displayRung(e.state.rung);
   const cap =
@@ -432,15 +433,15 @@ function nextUp(c: Ctx, e: TodayEntry, day = "", planned?: number): SafeHtml {
   return html`<article class="l2 nextup" aria-labelledby="nu-title">
     <div>
       ${day ? html`<p class="day">${day}</p>` : ""}<div class="tags">${tag(k, label)}</div>
-      <h2 id="nu-title"><a href="${problemHref(e.problem, e.kind === "practice" ? "drill" : undefined)}" style="view-transition-name:p-${e.problem}">${m?.title ?? e.problem}</a></h2>
-      <div class="meta"><span class="mod-name">${m ? html`${modChip(m.module)}${where(c.cat, m)}` : ""}</span>${m ? diff(m.difficulty) : ""}<span>${icon("timer")} ${planned !== undefined && planned !== targetMins(m) ? html`<span class="fig">${planned} min</span> planned, ` : ""}<span class="fig">${targetMins(m)}:00</span> target</span></div>
+      <h2 id="nu-title"><a href="${href}" style="view-transition-name:p-${e.problem}">${m?.title ?? e.problem}</a></h2>
+      <div class="meta"><span class="mod-name">${m && !item?.check ? html`${modChip(m.module)}${where(c.cat, m)}` : ""}</span>${m ? diff(m.difficulty) : ""}<span>${icon("timer")} ${planned !== undefined && planned !== targetMins(m) ? html`<span class="fig">${planned} min</span> planned, ` : ""}<span class="fig">${targetMins(m)}:00</span> target</span></div>
       ${whyChips(item?.chips)}
     </div>
     <div class="rail">${ladder({ rung, size: "xl", due: e.kind === "review", draw: true, w: 340, h: 156 })}<p class="cap">${cap}</p></div>
     <div class="why">
       <p><strong class="why-lead">Why this one:</strong> ${markCompanies((e.kind === "review" ? reviewWhy(e, c.skills ?? null, c.now) : item ? item.reason : e.kind === "practice" ? "Extra practice on a topic you've worked on, and it doesn't change your review schedule" : e.why ? sentence(e.why) : "It's next in your curriculum").replace(/\.$/, ""), marks(c))}</p>
       <button class="btn btn-ghost" type="button" data-skip="${e.problem}" aria-keyshortcuts="x">Skip for today ${kbd("x")}</button>
-      <a class="btn btn-primary btn-lg" href="${problemHref(e.problem, e.kind === "practice" ? "drill" : undefined)}" data-start aria-keyshortcuts="s">Start ${kbd("s")}</a>
+      <a class="btn btn-primary btn-lg" href="${href}" data-start aria-keyshortcuts="s">Start ${kbd("s")}</a>
     </div>
   </article>`;
 }
@@ -450,12 +451,13 @@ function entryRow(c: Ctx, e: TodayEntry): SafeHtml {
   const [k, label] = reasonTag(e);
   const item = planItem(c, e.problem);
   const why = (item?.reason ?? (e.why ? sentence(e.why) : "")).replace(/\.$/, "");
+  const check = item?.check === true;
   return queueRow({
-    href: problemHref(e.problem, e.kind === "practice" ? "drill" : undefined),
+    href: check ? checkHref(e.problem) : problemHref(e.problem, e.kind === "practice" ? "drill" : undefined),
     title: m?.title ?? e.problem,
-    ...(m ? { mod: m.module } : {}),
+    ...(m && !check ? { mod: m.module } : {}),
     tag: tag(k, label),
-    sub: m ? where(c.cat, m) : "",
+    sub: m && !check ? where(c.cat, m) : "",
     ...(why ? { why } : {}),
     ladder: { rung: displayRung(e.state.rung), due: e.kind === "review" },
     ...(m ? { difficulty: m.difficulty } : {}),

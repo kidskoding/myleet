@@ -57,7 +57,7 @@ import { markCompanies } from "../../lib/ui/emphasis";
 import { spacingNote, stripShared } from "../../lib/sheet-note";
 import { signupHref } from "../../lib/access";
 import { backTarget } from "../../lib/back-target";
-import { companyPracticeContext, type PracticeContext } from "../../lib/practice-context";
+import { companyPracticeContext, topicHidden, type PracticeContext } from "../../lib/practice-context";
 import { ROUTES, skillHref } from "../../lib/routes";
 import { sentenceCase } from "../../lib/display";
 import { drillKey, drillLine, drillNextHref, isRunning, PATTERN_PARAM, streakSentence, streakText } from "../../lib/pattern-drill";
@@ -92,6 +92,8 @@ export interface MountOptions {
   /** Where the back arrow and "Back to Today" go. */
   backHref?: string;
   practiceContext?: PracticeContext;
+  /** Hides the module and technique until the result sheet, and records `topic_shown` "0" (interview mode always does). */
+  topicHidden?: boolean;
   /** The pattern drill (module/technique) this problem was opened from. */
   patternDrill?: string;
   /**
@@ -170,7 +172,8 @@ export async function mountFromPage(personal: Pick<MountOptions, "renderReason" 
     }
   }
   const pattern = !context && (mode === "practice" || mode === "drill") ? q.get(PATTERN_PARAM) : null;
-  void mountWorkspace(root, { mode, backHref, ...personal, ...(context ? { practiceContext: context } : {}), ...(pattern ? { patternDrill: pattern } : {}) });
+  const hidden = mode === "practice" && topicHidden(q, !!context);
+  void mountWorkspace(root, { mode, backHref, ...personal, ...(context ? { practiceContext: context } : {}), ...(pattern ? { patternDrill: pattern } : {}), ...(hidden ? { topicHidden: true } : {}) });
 }
 
 export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {}): Promise<void> {
@@ -180,6 +183,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   const mode: Mode = opts.mode ?? "practice";
   const exam = isExam(mode);
   const interview = mode === "interview";
+  const hideTopic = interview || !!opts.topicHidden;
   const mac = isMac(navigator.platform || navigator.userAgent);
   const announce = announcer($(root, "[data-live]"));
   const toastSlot = $(root, "[data-toast]");
@@ -204,11 +208,12 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
   for (const k of $$(root, "[data-kbd]")) k.textContent = keyLabel(k.dataset["kbd"] ?? "", mac).replace("Ctrl+Enter", "Ctrl ↵").replace("Ctrl+", "Ctrl ");
   if (exam) for (const el of $$(root, "[data-exam-hide]")) el.hidden = true;
   if (interview || !meta.hints.length && !meta.key_idea) for (const el of $$(root, "[data-exam-hide-hints]")) el.hidden = true;
-  if (interview) {
-    const crumb = $(root, "[data-crumb]");
-    crumb.textContent = "The technique stays hidden until the reveal";
-    $(root, "[data-interview-tag]").hidden = false;
-  }
+  const crumb = $(root, "[data-crumb]");
+  const topicText = crumb.textContent ?? "";
+  if (hideTopic) crumb.textContent = interview ? "The technique stays hidden until the reveal" : "The topic stays hidden until you finish";
+  if (interview) $(root, "[data-interview-tag]").hidden = false;
+  /** False while the topic is hidden; the result sheet reveals it. */
+  let topicShown = !hideTopic;
 
   let settings: EditorSettings = loadSettings();
   if (interview) settings = { ...settings, autocomplete: false };
@@ -269,7 +274,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
         return events;
       },
       now: () => Date.now(),
-    });
+    }, { topicShown: !hideTopic });
   let attempt = newAttempt();
 
   // Background loads never block typing.
@@ -1061,6 +1066,10 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
       for (const el of [sheet, ...sheet.children]) sheetFit.observe(el);
       resultOpen = true;
       root.toggleAttribute("data-sheet", true);
+      if (hideTopic && !interview) {
+        crumb.textContent = topicText;
+        topicShown = true;
+      }
       if (fell && green) renderLadder(lad, { rung: to, size: "lg", fell: from });
       else if (!green) renderLadder(lad, { rung: to, size: "lg", fell: from > 1 ? from : 0 });
       else if (mode === "drill") renderLadder(lad, { rung: to, size: "lg" });
@@ -2064,9 +2073,10 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const el = why?.querySelector<HTMLElement>("[data-reason]");
     const pace = root.querySelector<HTMLElement>("[data-pace]");
     if (!why || !el || !pace || !trainer || interview) return;
-    if (opts.renderReason) {
+    // "Why this one" can name the technique, so a hidden topic goes without it.
+    if (topicShown && opts.renderReason) {
       opts.renderReason(el, { problem: id, events, trainer });
-    } else {
+    } else if (topicShown) {
       try {
         const entry = trainer.today(events).find((e) => e.problem === id);
         if (entry?.reason) el.textContent = entry.reason;
