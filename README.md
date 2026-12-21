@@ -287,7 +287,7 @@ Add `playlists/NNN_<slug>.toml` with `title`, `group`, a one-sentence `focus` ab
 `# Sources (checked <date>):` comment listing the reports it is based on, United States first, and keep your
 research notes in `tools/playlists/research/<slug>.md`. Every entry should open on the site, so if a problem is
 missing from the curriculum, add it to `bank/` first. The `NNN_` prefix only sets display order; the slug after it
-is permanent. [CLAUDE.md](CLAUDE.md) has the full content and writing rules
+is permanent. [AGENTS.md](AGENTS.md) has the full content and writing rules
 
 ## Roadmap
 

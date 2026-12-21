@@ -8,7 +8,7 @@ description: "Write or deepen a concept note in a numbered DSA module's notes/ f
 The `notes/` files across the numbered modules form one book, read start to
 finish by someone with no DSA or LeetCode background who is preparing for
 whiteboard and live coding interviews at top tech companies — the FAANG+ set in
-the repo `CLAUDE.md`, from Meta and Google through Amazon, Microsoft, Apple,
+the repo `AGENTS.md`, from Meta and Google through Amazon, Microsoft, Apple,
 Bloomberg, Uber, Databricks, OpenAI, and the rest.
 
 Write for that bar generally, not for any one company's reputation. The formats
