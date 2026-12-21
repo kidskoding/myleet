@@ -724,6 +724,24 @@ mod tests {
     }
 
     #[test]
+    fn every_real_bank_topic_maps_to_curriculum_modules() {
+        let c = load(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap_or_else(|e| panic!("{e}"));
+        let bank = c.modules.iter().find(|m| m.bank).expect("a bank module");
+        assert!(!bank.techniques.is_empty());
+        for t in &bank.techniques {
+            let mods = myleet_core::catalog::bank_map::curriculum_modules(&t.id);
+            assert!(!mods.is_empty(), "bank topic {} maps to nothing", t.id);
+            for id in mods {
+                assert!(
+                    c.modules.iter().any(|m| !m.bank && m.id == *id),
+                    "bank topic {} maps to missing module {id}",
+                    t.id
+                );
+            }
+        }
+    }
+
+    #[test]
     fn default_slots_resolve_against_curriculum() {
         use crate::placement::{DEFAULT_SLOTS, resolve};
         let Ok(c) = load(Path::new(env!("CARGO_MANIFEST_DIR"))) else {

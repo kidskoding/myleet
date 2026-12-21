@@ -9,8 +9,9 @@
 //! topics weakest first, then what dream companies lean on, then reading order; inside an
 //! interview's prep window, its list and coverage goals instead), then outside prep at most
 //! one unseen check on a technique at the gate and one problem for a technique that reads
-//! Solid short of it, one targeted drill from the skill model, then keep-sharp drills on
-//! days with nothing new. Load never passes the budget; whatever does not fit rolls to
+//! Solid short of it, one targeted drill from the skill model, keep-sharp drills on days
+//! with nothing new, then outside prep about once a week a bank problem from a dream
+//! company's list. Load never passes the budget; whatever does not fit rolls to
 //! the next day. The plan is recomputed from the real history every time, so a missed
 //! day simply moves its work forward.
 //! Same inputs, same plan: no randomness and every sort has a total order.
@@ -23,7 +24,7 @@ use jiff::tz::TimeZone;
 use jiff::{SignedDuration, Timestamp, ToSpan};
 use serde::{Deserialize, Serialize};
 
-use crate::catalog::{Catalog, Difficulty, Problem};
+use crate::catalog::{Catalog, Difficulty, Problem, bank_map};
 use crate::job::{Job, holds_back};
 use crate::mastery::{self, Stage};
 use crate::mistakes::HabitStat;
@@ -84,6 +85,8 @@ const KEEP_SHARP_PER_DAY: usize = 2;
 const CHECK_RETRY_DAYS: i64 = 3;
 /// Days between new problems for a technique that reads Solid but is short of the gate.
 const REINFORCE_GAP_DAYS: i64 = 3;
+/// Days between dream-company bank problems, counted from the last bank attempt.
+const BANK_GAP_DAYS: i64 = 7;
 const KEEP_SHARP_REST_DAYS: i64 = 3;
 const ORDER_WEIGHT: f64 = 0.3;
 const MIN_PACE_SAMPLES: usize = 2;
@@ -806,6 +809,8 @@ enum Effect {
     Note(usize),
     /// An unseen check on the technique's problem: clean in the simulation, so Mastered.
     Check(usize, usize),
+    /// A dream company's bank problem: practice outside the skill model.
+    Bank(usize),
     Mock,
     Checkpoint,
     Action(usize),
@@ -1681,6 +1686,44 @@ fn build_with(
             *best = (*best).min(at);
         }
     }
+    // Dream-company bank problems, most asked first: (place, problem, company, the
+    // curriculum modules its bank topic draws on).
+    let mut bank_list: Vec<(usize, usize, &str, Vec<usize>)> = Vec::new();
+    for pl in c.playlists.iter().filter(|pl| {
+        settings
+            .target_companies
+            .iter()
+            .any(|s| s == company_slug(&pl.id) || *s == pl.id)
+    }) {
+        for (at, pi) in pl
+            .entries
+            .iter()
+            .enumerate()
+            .filter_map(|(at, e)| Some((at, e.problem?)))
+        {
+            let p = &c.problems()[pi];
+            if !c.modules[p.module].bank || bank_list.iter().any(|b| b.1 == pi && b.0 <= at) {
+                continue;
+            }
+            bank_list.retain(|b| b.1 != pi);
+            let topic = &c.modules[p.module].techniques[p.technique].id;
+            let mods = bank_map::curriculum_modules(topic)
+                .iter()
+                .filter_map(|id| c.modules.iter().position(|m| !m.bank && m.id == *id))
+                .collect();
+            bank_list.push((at, pi, pl.title.as_str(), mods));
+        }
+    }
+    bank_list.sort_by_key(|b| (b.0, b.1));
+    let mut last_bank = attempts
+        .iter()
+        .filter(|a| {
+            c.problem(&a.problem)
+                .is_some_and(|p| c.modules[p.module].bank)
+        })
+        .filter_map(|a| a.end)
+        .max()
+        .map(|t| local_day(t, tz));
     // Focus topics are worked one after the other, the weakest first.
     let mean_need = |m: usize| {
         let ts: Vec<f64> = report
@@ -2024,6 +2067,7 @@ fn build_with(
         for t in &mut techs {
             t.new_today = false;
         }
+        let current_now = current_technique(&techs);
         let mut used = 0;
         // The first item of a day may run past the budget, or a long problem could
         // never be planned on a short budget.
@@ -2653,6 +2697,46 @@ fn build_with(
             }
         }
 
+        // 7. About once a week outside prep, a bank problem from a dream company's list whose
+        // topic draws on a technique being worked on or mastered. It sits outside the skill
+        // model, so it is the day's last item and never counts toward `new_per_day`.
+        if active.is_none()
+            && !review_only
+            && last_bank.is_none_or(|d| days_between(d, day) >= BANK_GAP_DAYS)
+        {
+            let level_in = |m: usize| {
+                techs
+                    .iter()
+                    .enumerate()
+                    .filter(|&(i, t)| {
+                        report.techniques[t.skill].module == m
+                            && (Some(i) == current_now || t.stage == Stage::Mastered)
+                    })
+                    .map(|(_, t)| report.techniques[t.skill].level())
+                    .max()
+            };
+            let pick = bank_list.iter().find_map(|(_, pi, co, mods)| {
+                if sim.contains_key(pi) || today_problems.contains(pi) {
+                    return None;
+                }
+                let level = mods.iter().filter_map(|&m| level_in(m)).max()?;
+                (!holds_back(settings.job, &c.problems()[*pi], level)).then_some((*pi, *co))
+            });
+            if let Some((pi, co)) = pick {
+                let p = &c.problems()[pi];
+                let m = ctx.new_minutes(p);
+                if fits(used, m) {
+                    today_problems.insert(pi);
+                    let mut item = ctx.item(ItemKind::New, Tag::New, p, m, reason::bank(co));
+                    item.chips = vec![chip("building-2", format!("On your {co} practice set"))];
+                    chosen.push(Chosen {
+                        item,
+                        effect: Effect::Bank(pi),
+                    });
+                }
+            }
+        }
+
         // Pack into sessions; only what fits takes effect, the rest rolls forward.
         let minutes: Vec<u32> = chosen.iter().map(|ch| ch.item.minutes).collect();
         // Moved blocks take the trailing items, so the usual sessions keep their leading ones.
@@ -2782,6 +2866,7 @@ fn build_with(
         }
         let mut done_actions = Vec::new();
         let mut sessions = Vec::new();
+        let mut bank_today = None;
         for (n, (s, e, idx)) in slots.into_iter().enumerate() {
             let mut items = Vec::new();
             for i in idx {
@@ -2851,6 +2936,19 @@ fn build_with(
                         techs[ti].last_new = Some(day);
                         passes_since += 1;
                     }
+                    Effect::Bank(pi) => {
+                        sim.insert(
+                            pi,
+                            Sim {
+                                rung: 0,
+                                due: add_days(day, RUNGS[0]),
+                                last: day,
+                            },
+                        );
+                        last_bank = Some(day);
+                        bank_today = Some(pi);
+                        passes_since += 1;
+                    }
                     Effect::Drill(pi) => {
                         if let Some(st) = sim.get_mut(&pi) {
                             st.last = day;
@@ -2882,6 +2980,14 @@ fn build_with(
             });
         }
         space_checks(c, &mut sessions);
+        // The bank problem stays last, whatever the session's reordering did.
+        if let Some(id) = bank_today.map(|pi| c.problems()[pi].id.as_str())
+            && let Some(items) = sessions.last_mut().map(|s| &mut s.items)
+            && let Some(k) = items.iter().position(|i| i.problem.as_deref() == Some(id))
+        {
+            let it = items.remove(k);
+            items.push(it);
+        }
         if day_cap > 0 {
             last_had_new = (day == today && new_today > 0)
                 || sessions
@@ -5081,6 +5187,133 @@ mod tests {
                 .any(|(_, i)| i.problem.as_deref().is_some_and(|id| id.starts_with("w-"))),
             "{cs:?}"
         );
+    }
+
+    /// `queue_json` with the modules at `rename` given the curriculum ids the bank's design
+    /// topic maps to, and bank-2 and bank-3 added to the bank and to Meta's list.
+    fn bank_catalog(rename: &[(usize, &str)]) -> Catalog {
+        let mut v = queue_json();
+        for &(m, id) in rename {
+            v["modules"][m]["id"] = serde_json::json!(id);
+        }
+        for id in ["bank-2", "bank-3"] {
+            add_problem(&mut v, id, 2, 0);
+            let i = v["problems"].as_array().unwrap().len() - 1;
+            v["playlists"][0]["entries"]
+                .as_array_mut()
+                .unwrap()
+                .push(serde_json::json!({
+                    "title": id,
+                    "url": format!("https://leetcode.com/problems/{id}"),
+                    "problem": i,
+                }));
+        }
+        Catalog::from_json(&v.to_string(), std::path::PathBuf::new()).unwrap()
+    }
+
+    /// Each new bank item's day, checking it is the last item of that day.
+    fn bank_days(c: &Catalog, p: &Plan) -> Vec<Date> {
+        let mut out = Vec::new();
+        for d in &p.days {
+            let items: Vec<&PlanItem> = d.sessions.iter().flat_map(|s| &s.items).collect();
+            let banks: Vec<usize> = (0..items.len())
+                .filter(|&k| {
+                    items[k].kind == ItemKind::New
+                        && items[k]
+                            .problem
+                            .as_deref()
+                            .and_then(|id| c.problem(id))
+                            .is_some_and(|q| c.modules[q.module].bank)
+                })
+                .collect();
+            assert!(banks.len() <= 1, "{}: {banks:?}", d.date);
+            if let Some(&k) = banks.first() {
+                assert_eq!(k, items.len() - 1, "{}: bank item last", d.date);
+                out.push(d.date.parse().unwrap());
+            }
+        }
+        out
+    }
+
+    const BANK_SETTINGS: &str =
+        r#"{"new_per_day":1,"daily_minutes":240,"target_companies":["meta"]}"#;
+
+    #[test]
+    fn bank_problem_weekly() {
+        let c = bank_catalog(&[(0, "arrays_and_hashing"), (1, "stacks_and_queues")]);
+        let now = at(10, 14, 8);
+        let s = settings(BANK_SETTINGS);
+        // Never practiced a bank problem: one today.
+        let fresh = bank_days(&c, &run_on(&c, &[], &s, now));
+        assert_eq!(
+            fresh.first().map(Date::to_string).as_deref(),
+            Some("2026-10-14")
+        );
+        // Logger Rate Limiter passed on Oct 12: the next one waits a week from then.
+        let e = pass("logger-rate-limiter", "lg", at(10, 12, 9), 10);
+        let p = run_on(&c, &e, &s, now);
+        let ds = bank_days(&c, &p);
+        assert_eq!(ds.len(), 2, "{ds:?}");
+        assert!(days_between("2026-10-12".parse().unwrap(), ds[0]) >= BANK_GAP_DAYS);
+        assert!(days_between(ds[0], ds[1]) >= BANK_GAP_DAYS);
+        let item = all_items(&p)
+            .into_iter()
+            .find(|(_, i)| i.problem.as_deref() == Some("bank-2"))
+            .unwrap()
+            .1;
+        assert_eq!((item.kind, item.check), (ItemKind::New, false));
+        assert!(item.reason.contains("Meta"), "{}", item.reason);
+    }
+
+    #[test]
+    fn bank_problem_skipped_when_none_qualifies() {
+        let s = settings(BANK_SETTINGS);
+        let now = at(10, 14, 8);
+        // No catalog module carries the design topic's curriculum ids.
+        let c = bank_catalog(&[]);
+        let p = run_on(&c, &[], &s, now);
+        assert!(bank_days(&c, &p).is_empty());
+        assert!(
+            p.notes
+                .iter()
+                .all(|n| !n.body.contains("practice set") && !n.title.contains("practice set")),
+            "{:?}",
+            p.notes
+        );
+        // Alpha carries one, but today beta is current (Meta leans on it) and nothing is mastered.
+        let c = bank_catalog(&[(0, "arrays_and_hashing")]);
+        let p = run_on(&c, &[], &s, now);
+        assert_eq!(first_new(&p), "two-sum");
+        assert!(
+            bank_days(&c, &p)
+                .iter()
+                .all(|d| d.to_string() != "2026-10-14")
+        );
+    }
+
+    #[test]
+    fn bank_does_not_count_toward_new_per_day() {
+        let c = bank_catalog(&[(0, "arrays_and_hashing"), (1, "stacks_and_queues")]);
+        let p = run_on(&c, &[], &settings(BANK_SETTINGS), at(10, 14, 8));
+        let news = new_today(&p);
+        assert_eq!(news.len(), 2, "{news:?}");
+        assert_eq!(news.last().map(String::as_str), Some("logger-rate-limiter"));
+    }
+
+    #[test]
+    fn bank_never_moves_mastery() {
+        let c = queue_catalog();
+        let now = at(10, 14, 8);
+        let e = two_at_gate();
+        let stages = |e: &[Event]| -> Vec<Stage> {
+            mastery_of(&c, e, now).iter().map(|m| m.stage).collect()
+        };
+        let with_bank = [
+            e.clone(),
+            pass("logger-rate-limiter", "lg", at(10, 13, 9), 10),
+        ]
+        .concat();
+        assert_eq!(stages(&e), stages(&with_bank));
     }
 
     #[test]

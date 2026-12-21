@@ -241,6 +241,13 @@ pub fn check(retry: bool) -> String {
     )
 }
 
+/// Why a dream company's bank problem is here: practice that never moves a technique's stage.
+pub fn bank(company: &str) -> String {
+    format!(
+        "This one comes from your {company} practice set. It's extra practice and doesn't count toward mastering a topic"
+    )
+}
+
 /// An interview this close is worth naming even without a company.
 const NEAR_DAYS: i64 = 14;
 
