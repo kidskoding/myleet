@@ -952,8 +952,11 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     let body: string;
     const fell = to < from || (to === 1 && from > 1);
     const retried = green && mode === "practice" && missedAt !== null && sameDay(missedAt, Date.now());
+    const kind = !green ? "miss" : attempt.hints > 0 || attempt.peeks > 0 || attempt.restarts > 0 ? "hint" : slowPass ? "slow" : over ? "over" : "clean";
+    // Anything short of a clean pass is a missed check; a won one gets the mastered heading below.
+    const checkMissed = !!opts.check && mode === "practice" && kind !== "clean";
     if (!green) {
-      title = opts.check && mode === "practice" ? "That was an unseen check" : "Not this time";
+      title = "Not this time";
       body = `It goes back to level 1 and comes back ${back} for another try, and the reference solution is open in the Solution tab if you want to study it`;
     } else if (mode === "drill") {
       title = attempt.assisted || over ? "Drill done" : `Still sharp${timed ? `, done in ${clock}` : ""}`;
@@ -990,7 +993,6 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const mastered = to >= 4 && from < 4 && green;
     let extras: ResultExtras | null = null;
     if (mode === "practice" && opts.resultExtras && trainer) {
-      const kind = !green ? "miss" : attempt.hints > 0 || attempt.peeks > 0 || attempt.restarts > 0 ? "hint" : slowPass ? "slow" : over ? "over" : "clean";
       const attemptFacts: ResultAttempt = { kind, passed: r.passed, total: r.total, failing: stripShared(lastFails.map((f) => f.test), r.tests.map((t) => t.name)), reviewDays: green && kind === "clean" ? days : 1, targetMins: Math.round(targetMs / 60_000), speed: slowPass ? { expected: slowPass.expected, measured: slowPass.measured } : null, check: !!opts.check };
       // Capped so a slow plan build never delays the sheet.
       extras = await Promise.race([
@@ -1036,6 +1038,7 @@ export async function mountWorkspace(root: HTMLElement, opts: MountOptions = {})
     const revealed = revealTopic ? `The topic was ${[data.techniqueTitle, data.moduleTitle].filter(Boolean).join(", from ")}` : null;
     // The mastered moment replaces the problem's own headline and note, which would count this one solve
     const won = extras?.mastered ?? null;
+    if (checkMissed) title = "That was an unseen check";
     if (won) title = won.title.replace(/!$/, "");
     const spoken = won ? won.line : [revealed, extras?.note ?? body].filter(Boolean).join(". ");
     const sheet = h(

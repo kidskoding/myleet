@@ -305,6 +305,13 @@ import Base from "../layouts/Base.astro";
 
   /* "Now mastering": the technique new work goes to, its three steps, and its problems as one cell each */
   .mastery .section-head { margin-bottom: var(--space-3); }
+  .ms-won { list-style: none; margin: 0 0 var(--space-5); padding: var(--space-3) var(--space-4); display: grid; gap: var(--space-3); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--pass-solid) 12%, transparent); }
+  .ms-won li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--space-3); align-items: start; font-size: var(--text-sm); line-height: var(--leading-snug); color: var(--ink-2); text-wrap: pretty; }
+  .ms-won b { display: block; color: var(--ink); font-weight: 650; }
+  .ms-won-mark { display: grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: var(--pass-solid); color: var(--surface); }
+  .ms-won-mark .icon { width: 12px !important; height: 12px !important; stroke-width: 3; }
+  .ms-won-mark:has(.ms-won-logo) { background: none; }
+  .ms-won-logo { width: 20px !important; height: 20px !important; }
   .ms-tech { margin: 0; font-size: var(--text-md); font-weight: 650; line-height: var(--leading-snug); letter-spacing: var(--track-head); color: var(--ink); text-wrap: balance; overflow-wrap: anywhere; }
   .ms-mod, .ms-q-mod { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-2); margin: 2px 0 0; font-size: var(--text-sm); color: var(--ink-2); }
   .ms-focus { font-family: var(--font-label); font-size: var(--label-size); letter-spacing: var(--label-track); font-weight: 600; line-height: 1.6; padding: 0 6px; border-radius: var(--radius-xs); background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
@@ -351,6 +358,7 @@ import Base from "../layouts/Base.astro";
   .ms-when { margin: var(--space-3) 0 0; font-size: var(--text-sm); color: var(--ink-2); max-width: 52ch; text-wrap: pretty; }
   @media (max-width: 760px), (pointer: coarse) {
     .ms-probs li { min-height: 44px; }
+    .ms-probs a { display: flex; align-items: center; flex: 1; min-height: 44px; padding-block: 10px; }
     .ms-probs > summary { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--space-1); }
   }
 

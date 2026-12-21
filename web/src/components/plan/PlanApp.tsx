@@ -375,7 +375,7 @@ export default function PlanApp() {
                     <div class="route">
                       <Road s={s} c={c} />
                       <Show when={c.plan.mastering} keyed>
-                        {(m) => <MasteringCard m={m} />}
+                        {(m) => <MasteringCard m={m} playlists={c.cat.catalog.playlists} />}
                       </Show>
                     </div>
                     <You c={c} />

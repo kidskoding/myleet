@@ -81,7 +81,7 @@ describe("prepChecklist triage statuses", () => {
 
   it("names how many get solid when others only start, and writes that count as a word", () => {
     const t = rows([topic("Arrays", { status: "mastered" }), topic("Graphs", { status: "depth", ready_by: day(10), practiced_by: day(1) }), topic("Trees", { practiced_by: day(3) }), topic("Heaps", { practiced_by: day(6) })]);
-    expect(t).toContain("The plan makes one topic solid by");
+    expect(t).toContain("The plan makes one topic Solid by");
     expect(t).not.toContain("the rest");
     expect(t).toMatch(/Practice on two more topics starts before \w+ \d+ and carries on after it/);
   });

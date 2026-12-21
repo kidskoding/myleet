@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { caseName, checkMissNote, masteredLine, stripShared, nextReason, planChange, resultNote, spacingNote, type NextFacts, type ResultFacts } from "./sheet-note";
+import { caseName, checkMissNote, checkVerdict, masteredLine, stripShared, nextReason, planChange, resultNote, spacingNote, type NextFacts, type ResultFacts } from "./sheet-note";
 import type { Plan } from "./types";
 
 const now = new Date(2026, 10, 15, 9);
@@ -173,7 +173,7 @@ describe("unseen checks", () => {
     expect(masteredLine({ ...tech, company: "nowhere" }, playlists)).toEqual({ title: "You've mastered BFS on grids!", line: "You proved it on a problem you'd never seen" });
   });
   it("explains a mastery reached with no unseen problem left", () => {
-    expect(masteredLine({ ...tech, checked_with: null }, playlists)).toEqual({ title: "You've mastered BFS on grids", line: "It's strong, and you've worked through all of its problems" });
+    expect(masteredLine({ ...tech, checked_with: null }, playlists)).toEqual({ title: "You've mastered BFS on grids", line: "It's Strong, and you've worked through all of its problems" });
   });
 });
 
@@ -184,5 +184,20 @@ describe("checklist changes with triage statuses", () => {
     expect(planChange(prep([topic("graphs", "depth"), topic("trees", "warmup")]), prep([topic("graphs", "mastered"), topic("trees", "warmup")]), null)).toBe(
       "Graphs is ready now, which makes 1 of the 2 Meta topics ready",
     );
+  });
+});
+
+describe("checkVerdict", () => {
+  const moment = { technique_title: "BFS On Grids", checked_with: "grid-path", company: null, at: "2026-12-20T18:00:00Z" };
+  it("takes mastery from the plan, whatever the finish", () => {
+    expect(checkVerdict({ check: true, kind: "clean", problem: "grid-path", mastered: [moment] })).toEqual({ won: moment, missed: false });
+    expect(checkVerdict({ check: true, kind: "hint", problem: "grid-path", mastered: [moment] }).won).toBe(moment);
+  });
+  it("reads any finish that isn't clean as a missed check", () => {
+    for (const kind of ["hint", "slow", "over", "miss"] as const) expect(checkVerdict({ check: true, kind, problem: "grid-path", mastered: [] })).toEqual({ won: null, missed: true });
+    expect(checkVerdict({ check: true, kind: "clean", problem: "grid-path", mastered: [] })).toEqual({ won: null, missed: false });
+  });
+  it("leaves an ordinary attempt alone", () => {
+    expect(checkVerdict({ check: false, kind: "hint", problem: "grid-path", mastered: [moment] })).toEqual({ won: null, missed: false });
   });
 });

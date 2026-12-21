@@ -502,6 +502,10 @@ pub struct Plan {
     /// prep checklist has the slot then).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mastering: Option<Mastering>,
+    /// Techniques mastered since the last day with practice before today, newest first, in
+    /// and out of interview prep (checks happen in triage too).
+    #[serde(default)]
+    pub mastered: Vec<MasteredTech>,
     /// Unseen hard problems the job answer holds back; read by `notes`.
     #[serde(skip)]
     pub held_back: usize,
@@ -3342,6 +3346,7 @@ fn build_with(
     } else {
         None
     };
+    let mastered = mastered_moments(c, events, &stages, &attempts, settings, now, tz);
     let mastering = queue_now.first().map(|&ti| {
         let s = &report.techniques[techs[ti].skill];
         let (module, tech) = (
@@ -3437,7 +3442,7 @@ fn build_with(
                     focus: focus_mods.contains(&m),
                 })
                 .collect(),
-            mastered: mastered_moments(c, events, &stages, &attempts, settings, now, tz),
+            mastered: mastered.clone(),
         }
     });
     Ok((
@@ -3463,6 +3468,7 @@ fn build_with(
             summary,
             notes: Vec::new(),
             mastering,
+            mastered,
             dream,
             prep,
             readiness,
@@ -7224,6 +7230,25 @@ mod tests {
             .mastering
             .unwrap();
         assert_eq!(m.mastered[0].company, None);
+    }
+
+    #[test]
+    fn mastered_moment_inside_prep() {
+        let c = google_catalog();
+        let mut e = two_at_gate();
+        let mut check = pass("w-3", "chk", at(10, 13, 9), 5);
+        check[0].data.insert("topic_shown".into(), "0".into());
+        e.extend(check);
+        let s = settings(
+            r#"{"target_companies":["google"],"new_per_day":1,"interviews":[{"date":"2026-10-20","company":"meta"}]}"#,
+        );
+        let p = run_on(&c, &e, &s, at(10, 14, 8));
+        assert!(p.prep.is_some() && p.mastering.is_none(), "{:?}", p.prep);
+        assert_eq!(p.mastered.len(), 1, "{:?}", p.mastered);
+        assert_eq!(p.mastered[0].checked_with.as_deref(), Some("w-3"));
+        assert_eq!(p.mastered[0].company.as_deref(), Some("google"));
+        let json = serde_json::to_value(&p).unwrap();
+        assert_eq!(json["mastered"][0]["checked_with"], "w-3");
     }
 
     #[test]

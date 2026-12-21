@@ -76,9 +76,9 @@ describe("Plan copy", () => {
 
   it("says what moves the current technique to its next step", () => {
     const p = (state: "unseen" | "learning") => ({ id: "x", title: "X", state });
-    expect(masteringStep({ stage: "learning", problems: [p("unseen")] })).toBe("A few clean solves on its first problems will make it solid");
-    expect(masteringStep({ stage: "learning", problems: [p("learning"), p("unseen")] })).toBe("A few more clean solves will make it solid");
-    expect(masteringStep({ stage: "solid", problems: [] })).toBe("It's solid now, and a few more clean solves will make it strong");
+    expect(masteringStep({ stage: "learning", problems: [p("unseen")] })).toBe("A few clean solves on its first problems will make it Solid");
+    expect(masteringStep({ stage: "learning", problems: [p("learning"), p("unseen")] })).toBe("A few more clean solves will make it Solid");
+    expect(masteringStep({ stage: "solid", problems: [] })).toBe("It's Solid now, and a few more clean solves will make it Strong");
     expect(masteringStep({ stage: "gate", problems: [] })).toMatch(/haven't seen yet confirms/);
   });
 

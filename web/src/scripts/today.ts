@@ -402,6 +402,9 @@ function budgetPanel(b: Budget, planned: number, planMode: boolean, now: Date): 
     <p class="fineprint">${planMode ? "This only changes today. With less time, new problems drop off before reviews do, and one problem still keeps your streak" : "With less time, new problems drop off before reviews do. One problem still keeps your streak"}</p></section>`;
 }
 
+/** Titles this long get the next-up card's smaller heading so they fit in two lines. */
+const LONG_TITLE = 40;
+
 /** `planned` is the plan's minutes for it, shown beside the time target when they differ, so the day's total adds up. */
 function nextUp(c: Ctx, e: TodayEntry, day = "", planned?: number): SafeHtml {
   const m = meta(c.cat, e.problem);
@@ -419,7 +422,7 @@ function nextUp(c: Ctx, e: TodayEntry, day = "", planned?: number): SafeHtml {
         ? "You've started this one but haven't solved it yet"
         : "You haven't tried this one yet";
   const title = m?.title ?? e.problem;
-  return html`<article class="l2 nextup${title.length >= 40 ? " nu-long" : ""}" aria-labelledby="nu-title">
+  return html`<article class="l2 nextup${title.length >= LONG_TITLE ? " nu-long" : ""}" aria-labelledby="nu-title">
     <div>
       ${day ? html`<p class="day">${day}</p>` : ""}<div class="tags">${tag(k, label)}</div>
       <h2 id="nu-title"><a href="${href}" style="view-transition-name:p-${e.problem}">${title}</a></h2>

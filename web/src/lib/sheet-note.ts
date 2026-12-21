@@ -266,9 +266,19 @@ export const checkMissNote = (): string => "Not quite yet. You'll get another un
 /** The mastered moment: `title` heads the sheet, `line` supports it. `company` resolves to its set's title through `playlists`; an unknown slug is left out. */
 export function masteredLine(m: MasteredTech, playlists: { id: string; title: string }[]): { title: string; line: string } {
   const tech = midSentence(m.technique_title);
-  if (!m.checked_with) return { title: `You've mastered ${tech}`, line: "It's strong, and you've worked through all of its problems" };
+  if (!m.checked_with) return { title: `You've mastered ${tech}`, line: "It's Strong, and you've worked through all of its problems" };
   const co = m.company ? playlists.find((p) => companySlug(p.id) === m.company)?.title : undefined;
   return { title: `You've mastered ${tech}!`, line: `You proved it on ${co ? `an unseen problem from ${co}'s set` : "a problem you'd never seen"}` };
+}
+
+/**
+ * An unseen check's outcome. Core decides mastery, so `won` is the moment in `plan.mastered` for this
+ * problem; a check that finished any other way than clean reads as missed.
+ */
+export function checkVerdict(o: { check: boolean; kind: ResultKind; problem: string; mastered: MasteredTech[] }): { won: MasteredTech | null; missed: boolean } {
+  if (!o.check) return { won: null, missed: false };
+  const won = o.mastered.find((m) => m.checked_with === o.problem) ?? null;
+  return { won, missed: !won && o.kind !== "clean" };
 }
 
 /** The line under an interviewer follow-up once it's answered: right or not, then why. */

@@ -479,6 +479,8 @@ export interface Plan {
   readiness?: PrepCover[];
   /** The technique new work goes to, outside interview prep (the checklist has the slot then). */
   mastering?: Mastering | null;
+  /** Techniques mastered since the last day with practice before today, in and out of interview prep. */
+  mastered?: MasteredTech[];
 }
 
 /** The "Now mastering" card (crates/core planner.rs `Mastering`). */

@@ -156,14 +156,14 @@ function summaryText({ items, skills, daysLeft, now, leetcodeWeak, focus, prep, 
 /** `checkToday`: today holds an unseen check, which never shows its topic, so a gate line names none. */
 export function masteringLine(m: Mastering | null | undefined, checkToday = false): string | null {
   if (!m) return null;
-  if (m.stage === "gate" && checkToday) return "The topic you're mastering is strong now, and a clean solve on a problem you've never seen confirms you've mastered it";
+  if (m.stage === "gate" && checkToday) return "The topic you're mastering is Strong now, and a clean solve on a problem you've never seen confirms you've mastered it";
   const tech = midSentence(m.technique_title);
   const where = `${tech}, in ${midSentence(m.module_title)}${m.focus ? ", the topic you asked to focus on" : ""}.`;
   const started = m.problems.filter((p) => p.state !== "unseen").length;
-  if (m.stage === "gate") return `You're on ${where} It's strong now, and a clean solve on a problem you've never seen confirms you've mastered it`;
-  if (m.stage === "solid") return `You're on ${where} It's solid now, and a few more clean solves will make it strong`;
-  if (!started) return `You're starting ${where} A few clean solves on its first problems will make it solid`;
-  return `You're on ${where} You've started ${started} of its ${m.problems.length} problems, and a few more clean solves will make it solid`;
+  if (m.stage === "gate") return `You're on ${where} It's Strong now, and a clean solve on a problem you've never seen confirms you've mastered it`;
+  if (m.stage === "solid") return `You're on ${where} It's Solid now, and a few more clean solves will make it Strong`;
+  if (!started) return `You're starting ${where} A few clean solves on its first problems will make it Solid`;
+  return `You're on ${where} You've started ${started} of its ${m.problems.length} problems, and a few more clean solves will make it Solid`;
 }
 
 export interface Card {

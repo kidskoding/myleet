@@ -18,7 +18,7 @@ export const TAG_OF: Record<PlanTag, { kind: TagKind; label: string; dot?: boole
   sharp: { kind: "sharp", label: "Keep sharp" },
   mock: { kind: "outline", label: "Mock", dot: false },
   check: { kind: "outline", label: "Check-in" },
-  unseen: { kind: "outline", label: "Unseen" },
+  unseen: { kind: "outline", label: "Unseen check" },
 };
 
 /** A diagnostic verdict, the same on the results page and on Skills. */

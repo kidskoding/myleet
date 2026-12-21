@@ -300,8 +300,8 @@ export function topicsMoved(events: string, today: string, topicOf?: (problem: s
 /** The "Now mastering" card's line on what moves the technique to its next step. */
 export function masteringStep(m: Pick<Mastering, "stage" | "problems">): string {
   if (m.stage === "gate") return "A clean first solve on one of its problems you haven't seen yet confirms you've mastered it";
-  if (m.stage === "solid") return "It's solid now, and a few more clean solves will make it strong";
-  return m.problems.some((p) => p.state !== "unseen") ? "A few more clean solves will make it solid" : "A few clean solves on its first problems will make it solid";
+  if (m.stage === "solid") return "It's Solid now, and a few more clean solves will make it Strong";
+  return m.problems.some((p) => p.state !== "unseen") ? "A few more clean solves will make it Solid" : "A few clean solves on its first problems will make it Solid";
 }
 
 /** "Two of its problems are due for a review". Null with none due. */

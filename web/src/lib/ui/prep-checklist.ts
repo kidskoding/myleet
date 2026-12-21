@@ -74,7 +74,7 @@ export function prepChecklist(pc: PrepCover, companies: ChecklistCompany[], drea
             ? `The plan gives ${topics(warm)} a warm-up problem before ${when}`
             : `${ready ? "Each of the rest" : "Each topic"} gets a warm-up problem before ${when}, so nothing in the interview is completely new`
           : deep
-            ? `The plan makes ${touched ? topics(deep) : ready ? "the rest" : "all of them"} solid by ${goal}, ahead of ${when}`
+            ? `The plan makes ${touched ? topics(deep) : ready ? "the rest" : "all of them"} Solid by ${goal}, ahead of ${when}`
             : "";
     if (!touched) return firm;
     const after = `Practice on ${word(touched)} more ${touched === 1 ? "topic" : "topics"} starts before ${when} and carries on after it. More time each day would get ${touched === 1 ? "it" : "them"} to Solid sooner`;
@@ -88,9 +88,9 @@ export function prepChecklist(pc: PrepCover, companies: ChecklistCompany[], drea
     ? ready === n
       ? `Practice now keeps them sharp while you work through more of ${many ? "their" : `${pc.company}'s`} problems`
       : soon && touched
-        ? `By ${when}, the plan gets ${more(soon)} solid and ${practice} ${others(touched)}`
+        ? `By ${when}, the plan gets ${more(soon)} to Solid and ${practice} ${others(touched)}`
         : soon
-          ? `By ${when}, the plan gets ${more(soon)} solid`
+          ? `By ${when}, the plan gets ${more(soon)} to Solid`
           : touched
             ? `By ${when}, the plan ${practice} ${more(touched)}`
             : "The plan gets to them after your reviews and the topics you're working on now"
@@ -121,7 +121,7 @@ export function prepChecklist(pc: PrepCover, companies: ChecklistCompany[], drea
         : st === "soon"
           ? t.status === "warmup"
             ? `One warm-up problem ${onDay(t.ready_by as string)}`
-            : `${t.status === "started" ? "In progress and solid" : "Solid"} by ${dayWord(t.ready_by as string)}`
+            : `${t.status === "started" ? "In progress and Solid" : "Solid"} by ${dayWord(t.ready_by as string)}`
           : st === "touched"
             ? dream
               ? `${begin} ${dayWord(t.practiced_by as string)}`
@@ -137,7 +137,7 @@ export function prepChecklist(pc: PrepCover, companies: ChecklistCompany[], drea
           ? "Mastered"
           : "Ready"
         : st === "soon"
-          ? `${t.status === "warmup" ? "warm-up " : "solid by "}${dayWord(t.ready_by as string)}`
+          ? `${t.status === "warmup" ? "warm-up " : "Solid by "}${dayWord(t.ready_by as string)}`
           : st === "touched"
             ? `${t.status === "started" ? "continues" : "starts"} ${dayWord(t.practiced_by as string)}`
             : `after ${when}`;

@@ -220,7 +220,9 @@ export function createPlan() {
   }
 
   function fail(e: unknown): void {
-    setFailure(`${navigator.onLine ? `The planner stopped before it finished (${e instanceof Error ? e.message : "unknown error"}).` : "You're offline and the curriculum isn't cached on this device yet"} Your progress and your settings are safe, and Today's queue works as usual`);
+    // The technical reason goes to the console; the panel stays in plain words.
+    console.error("plan failed", e);
+    setFailure(`${navigator.onLine ? "The planner stopped before it finished." : "You're offline and the curriculum isn't cached on this device yet."} Your progress and your settings are safe, and Today's queue works as usual`);
     setStatus("error");
   }
 

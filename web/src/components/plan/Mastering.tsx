@@ -1,7 +1,9 @@
 import { For, Show } from "solid-js";
 import { masteringReviews, masteringStep, milestonesLine } from "../../lib/plan-copy";
+import { companyLogo } from "../../lib/company-logos";
 import { problemHref } from "../../lib/routes";
-import type { Mastering, MasteringProblem } from "../../lib/types";
+import { masteredLine } from "../../lib/sheet-note";
+import type { Mastering, MasteringProblem, Playlist } from "../../lib/types";
 import { icon } from "../../lib/ui/icons";
 import { raw } from "./raw";
 
@@ -20,7 +22,7 @@ const REACHED: Record<Mastering["stage"], number> = { learning: 0, solid: 1, gat
 const Focus = () => <span class="ms-focus">Your focus</span>;
 
 /** The "Now mastering" card beside the road: outside interview prep, the technique new work goes to. */
-export default function MasteringCard(p: { m: Mastering }) {
+export default function MasteringCard(p: { m: Mastering; playlists: Pick<Playlist, "id" | "title">[] }) {
   const m = p.m;
   const n = m.problems.length;
   const started = m.problems.filter((x) => x.state !== "unseen").length;
@@ -33,6 +35,25 @@ export default function MasteringCard(p: { m: Mastering }) {
       <div class="section-head">
         <h2 id="ms-h">Now mastering</h2>
       </div>
+      <Show when={m.mastered.length}>
+        <ul class="ms-won" aria-label="Recently mastered">
+          <For each={m.mastered}>
+            {(t) => {
+              const w = masteredLine(t, p.playlists);
+              return (
+                <li>
+                  <span class="ms-won-mark" aria-hidden="true">
+                    {t.company ? raw(companyLogo(t.company, "ms-won-logo")) : raw(icon("check"))}
+                  </span>
+                  <span>
+                    <b>{w.title}</b> {w.line}
+                  </span>
+                </li>
+              );
+            }}
+          </For>
+        </ul>
+      </Show>
       <p class="ms-tech">{m.technique_title}</p>
       <p class="ms-mod">
         {m.module_title}

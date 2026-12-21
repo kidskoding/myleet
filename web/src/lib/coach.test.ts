@@ -185,11 +185,11 @@ describe("masteringLine", () => {
     ...o,
   });
   it("names the technique, its topic, and the focus when it is one", () => {
-    expect(masteringLine(m())).toBe("You're on BFS on grids, in graphs, the topic you asked to focus on. You've started 4 of its 12 problems, and a few more clean solves will make it solid");
-    expect(masteringLine(m({ focus: false }))).toBe("You're on BFS on grids, in graphs. You've started 4 of its 12 problems, and a few more clean solves will make it solid");
+    expect(masteringLine(m())).toBe("You're on BFS on grids, in graphs, the topic you asked to focus on. You've started 4 of its 12 problems, and a few more clean solves will make it Solid");
+    expect(masteringLine(m({ focus: false }))).toBe("You're on BFS on grids, in graphs. You've started 4 of its 12 problems, and a few more clean solves will make it Solid");
   });
   it("says when the technique is just starting", () => {
-    expect(masteringLine(m({ focus: false, problems: [{ id: "a", title: "A", state: "unseen" }] }))).toBe("You're starting BFS on grids, in graphs. A few clean solves on its first problems will make it solid");
+    expect(masteringLine(m({ focus: false, problems: [{ id: "a", title: "A", state: "unseen" }] }))).toBe("You're starting BFS on grids, in graphs. A few clean solves on its first problems will make it Solid");
   });
   it("names no topic at the gate on a day with an unseen check", () => {
     expect(masteringLine(m({ stage: "gate" }), true)).not.toContain("BFS");

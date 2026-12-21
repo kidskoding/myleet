@@ -8,7 +8,7 @@ import { daysUntil } from "../plan";
 import { nextInterview, planSettings, readPrefs } from "../prefs";
 import { planDayHref, problemHref, ROUTES, skillHref } from "../routes";
 import { missLink, type LearnLink } from "../learn-links";
-import { checkMissNote, EDGE, masteredLine, nextReason, planChange, resultNote, type ResultKind } from "../sheet-note";
+import { checkMissNote, checkVerdict, EDGE, masteredLine, nextReason, planChange, resultNote, type ResultKind } from "../sheet-note";
 import { addDays, localDay } from "../streak";
 import { EXTRA_NEW_FOR_LONG_DAY, plannedToday, readBudget, readSkipped, UNSEEN } from "../today";
 import type { TrainerApi } from "../trainer";
@@ -174,10 +174,9 @@ export async function resultExtras(c: Ctx & { snapshot: Plan | null; attempt: Re
       stopped,
       now,
     });
-    if (c.attempt.check && c.attempt.kind === "miss") out.note = checkMissNote();
-    // shortcut: `mastering` is null inside interview prep, so the moment shows only outside it; read it from skills when that matters.
-    const won = c.attempt.check && c.attempt.kind === "clean" ? plan?.mastering?.mastered.find((m) => m.checked_with === c.problem) : undefined;
-    if (won) out.mastered = masteredLine(won, catalog.playlists);
+    const verdict = checkVerdict({ check: !!c.attempt.check, kind: c.attempt.kind, problem: c.problem, mastered: plan?.mastered ?? [] });
+    if (verdict.missed) out.note = checkMissNote();
+    if (verdict.won) out.mastered = masteredLine(verdict.won, catalog.playlists);
     if (signedIn()) out.change = planChange(c.snapshot, plan, technique);
     if (c.attempt.kind === "miss" && meta) {
       const notePath = catalog.modules[meta.module]?.techniques[meta.technique]?.note ?? null;

@@ -270,9 +270,9 @@ body:not([data-shell="focused"]) .exit-home { display: none; }
 .qrow:hover, .qrow:focus-visible, .qrow.is-kbd { background: var(--hover-wash); box-shadow: none !important; }
 .qrow:hover .ladder .node.current { stroke-width: 3; }
 .queue li:has(.qrow:hover) + li .qrow, .queue li:has(.qrow.is-kbd) + li .qrow { box-shadow: none; }
-.qrow .title { font-weight: 600; font-size: var(--text-base); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qrow .title { font-weight: 600; font-size: var(--text-base); overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .qrow .sub { display: flex; gap: var(--space-2); align-items: center; margin-top: 2px; font-size: var(--text-sm); color: var(--ink-3); min-width: 0; }
-.qrow .sub > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qrow .sub > span:last-child { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .qrow .mins { font-family: var(--font-label); font-size: var(--text-xs); color: var(--ink-3); font-weight: 500; font-variant-numeric: tabular-nums slashed-zero; min-width: 4.5ch; text-align: right; }
 /* Every row is its own grid: a fixed difficulty width keeps the ladder column aligned when "Easy" and "Medium" alternate */
 .qrow .diff { min-width: 5.6em; }
