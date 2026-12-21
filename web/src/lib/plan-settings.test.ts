@@ -61,10 +61,9 @@ describe("plan re-runs from settings", () => {
     expect(new Date(first?.start_ms ?? 0).getUTCHours()).toBe(12); // 06:00 Chicago
   });
 
-  it("fixes name a weekday budget from the stepper", () => {
+  it("fixes carry only the over-budget note", () => {
     updatePrefs({ plan: { dailyMinutes: 30, weekendMinutes: 60, companies: ["google"] } }, { silent: true });
     const f = t.planFixes("", planSettings(), { now: NOW, tz: TZ });
-    for (const x of f.techniques) if (x.weekday_minutes !== null) expect([45, 60, 75, 90, 105, 120]).toContain(x.weekday_minutes);
     if (f.note) expect(f.note.title).toMatch(/^At 30 min on weekdays/);
   });
 
@@ -72,7 +71,7 @@ describe("plan re-runs from settings", () => {
     updatePrefs({ plan: { companies: ["google"] } }, { silent: true });
     for (const it of plan().days.flatMap((d) => d.sessions).flatMap((s) => s.items)) {
       expect(it.reason.length).toBeGreaterThan(0);
-      expect(["review", "weak", "new", "progress", "sharp", "mock", "check"]).toContain(it.tag);
+      expect(["review", "weak", "new", "progress", "sharp", "mock", "check", "unseen"]).toContain(it.tag);
       expect((it.chips ?? []).length).toBeLessThanOrEqual(3);
     }
   });

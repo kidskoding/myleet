@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { caseName, stripShared, nextReason, planChange, resultNote, spacingNote, type NextFacts, type ResultFacts } from "./sheet-note";
+import { caseName, checkMissNote, masteredLine, stripShared, nextReason, planChange, resultNote, spacingNote, type NextFacts, type ResultFacts } from "./sheet-note";
 import type { Plan } from "./types";
 
 const now = new Date(2026, 10, 15, 9);
@@ -158,5 +158,31 @@ describe("spacingNote", () => {
   });
   it("names the topic when it slips", () => {
     expect(spacingNote(0.5, "Two Pointers")).toBe("Your two pointers reviews have been slipping, so this one comes back sooner than the usual gap");
+  });
+});
+
+describe("unseen checks", () => {
+  const playlists = [{ id: "001_google", title: "Google" }];
+  const tech = { technique_title: "BFS On Grids", checked_with: "shortest-path-binary-matrix", company: null, at: "2026-12-20T18:00:00Z" };
+  it("keeps a failed check calm", () => {
+    expect(checkMissNote()).toBe("Not quite yet. You'll get another unseen one in a few days");
+  });
+  it("celebrates a passed check, with the company whose set the problem is on", () => {
+    expect(masteredLine({ ...tech, company: "google" }, playlists)).toBe("You've mastered BFS on grids! You confirmed it on an unseen problem from Google's set");
+    expect(masteredLine(tech, playlists)).toBe("You've mastered BFS on grids! You confirmed it on a problem you'd never seen");
+    expect(masteredLine({ ...tech, company: "nowhere" }, playlists)).toBe("You've mastered BFS on grids! You confirmed it on a problem you'd never seen");
+  });
+  it("explains a mastery reached with no unseen problem left", () => {
+    expect(masteredLine({ ...tech, checked_with: null }, playlists)).toBe("You've mastered BFS on grids. It's strong, and you've worked through all of its problems");
+  });
+});
+
+describe("checklist changes with triage statuses", () => {
+  const topic = (module: string, status: string) => ({ module, title: module[0]?.toUpperCase() + module.slice(1), status, ready_by: null, from_leetcode: false });
+  const prep = (topics: ReturnType<typeof topic>[]) => ({ days: [], prep: { company: "Meta", date: "2026-12-10", left: 9, planned: 4, topics } }) as unknown as Plan;
+  it("names a topic that just became mastered", () => {
+    expect(planChange(prep([topic("graphs", "depth"), topic("trees", "warmup")]), prep([topic("graphs", "mastered"), topic("trees", "warmup")]), null)).toBe(
+      "Graphs is ready now, which makes 1 of the 2 Meta topics ready",
+    );
   });
 });

@@ -4,7 +4,7 @@ import { cachedMe } from "../../lib/account";
 import { attempts, parseEvents } from "../../lib/attempts";
 import { companyLogo } from "../../lib/company-logos";
 import { topicName } from "../../lib/goals";
-import { forecastLead, headCopy, INSIGHTS_EMPTY, onTrackLine, paceLine, withHourAdvice } from "../../lib/plan-copy";
+import { headCopy, INSIGHTS_EMPTY, onTrackLine, paceLine, withHourAdvice } from "../../lib/plan-copy";
 import { standing, unplannedDay } from "../../lib/plan-progress";
 import { readPrefs } from "../../lib/prefs";
 import { ROUTES } from "../../lib/routes";
@@ -16,7 +16,7 @@ import { companyMarks, emphasize, markCompanies, type Marks } from "../../lib/ui
 import { editGoalsLabel } from "../../lib/ui/goals-editor";
 import { icon } from "../../lib/ui/icons";
 import { companyTitle } from "../../lib/ui/interviews";
-import { forecastKey, forecastRows, insightList, mixBar, replanNote } from "../../lib/ui/personal";
+import { insightList, mixBar, replanNote } from "../../lib/ui/personal";
 import { prepChecklist } from "../../lib/ui/prep-checklist";
 import {
   busyOn,
@@ -25,7 +25,6 @@ import {
   dayDiff,
   dayHeadline,
   doneSittings,
-  FORECAST_ROWS,
   hasCheckpoint,
   interviewsOn,
   isMock,
@@ -110,7 +109,7 @@ export function Head(p: { s: PlanState; c: Ctx }) {
     nextAfter: later ? { company: later.name ?? null, date: later.date } : null,
   });
   // With an interview's checklist showing, the card says whether you'll be ready; a pace line would contradict it.
-  const track = interviewCover(c) ? null : onTrackLine(standing(c.plan, c.events, c.now), date, company(c));
+  const track = interviewCover(c) ? null : onTrackLine(standing(c.events, c.now), date, company(c));
   return (
     <>
       <a class="back" href={ROUTES.today}>
@@ -243,7 +242,7 @@ export function Month(p: { s: PlanState; c: Ctx; whole: boolean }) {
       .filter((a) => a.end)
       .map((a) => isoDay(new Date(a.end ?? 0))),
   );
-  const past = new Map(standing(c.plan, c.events, c.now).days.map((d) => [d.date, d.status]));
+  const past = new Map(standing(c.events, c.now).days.map((d) => [d.date, d.status]));
   const cells: JSX.Element[] = [];
   for (let i = 0; i < count; i++) {
     const dt = new Date(start);
@@ -320,7 +319,7 @@ export function Agenda(p: { s: PlanState; c: Ctx }) {
   const c = p.c;
   const days = () => p.s.days().slice(p.s.offset(), p.s.offset() + 7);
   const done = () => (days().some((d) => d.date === c.plan.start) ? doneSittings(c) : []);
-  const past = new Map(standing(c.plan, c.events, c.now).days.map((d) => [d.date, d]));
+  const past = new Map(standing(c.events, c.now).days.map((d) => [d.date, d]));
   const day = (d: PlanDay) => {
     const isToday = d.date === c.plan.start;
     const before = d.date < c.plan.start;
@@ -468,50 +467,6 @@ export function Road(p: { s: PlanState; c: Ctx }) {
       ) : (
         <p class="text-small text-secondary">No mocks, check-ins, or interviews in this stretch yet</p>
       )}
-    </section>
-  );
-}
-
-export function Forecast(p: { c: Ctx }) {
-  const c = p.c;
-  const date = c.plan.interview_date;
-  const all = c.plan.forecast;
-  const behind = all.filter((f) => f.behind_by > 0).sort((a, b) => b.behind_by - a.behind_by);
-  const started = all.filter((f) => f.behind_by === 0 && f.started_now > 0).sort((a, b) => b.started_now - a.started_now);
-  const rest = all.filter((f) => f.behind_by === 0 && f.started_now === 0);
-  const ordered = [...behind, ...started, ...rest];
-  const rows = ordered.slice(0, FORECAST_ROWS);
-  const more = ordered.slice(FORECAST_ROWS);
-  const names = [...new Set(all.flatMap((f) => f.companies))];
-  const lead = forecastLead({ forecast: all, date, companies: names, weekday: readPrefs().plan.dailyMinutes ?? 60, closeAll: c.fixes?.all ?? null });
-  const scale = Math.max(1, ...all.map((r) => Math.max(r.goal, r.projected))) * 1.12;
-  const fixAll = c.fixes?.all && behind.length > 1 ? c.fixes.all : null;
-  return (
-    <section class="panel fc-panel" aria-labelledby="fc-h">
-      <div class="section-head" style={{ margin: "0" }}>
-        <h2 id="fc-h">{date ? `Where you'll be by ${short(date)}` : "Where you'll be in four weeks"}</h2>
-        <span class="meta">If you keep to the plan</span>
-      </div>
-      {lead ? <p class="fc-lead">{raw(markCompanies(lead, marks(c)))}</p> : null}
-      {rows.length ? (
-        <div class="fc">{raw(forecastRows(rows, { date, fixes: c.fixes, fix: true, scale }))}</div>
-      ) : (
-        <p class="fineprint">Add an interview or a target company and this shows the topics their sets lean on, and whether you'll be ready for each in time</p>
-      )}
-      {more.length ? (
-        <details class="fc-more">
-          <summary>See all {all.length} topics</summary>
-          <div class="fc">{raw(forecastRows(more, { date, fixes: c.fixes, fix: true, scale }))}</div>
-        </details>
-      ) : null}
-      {fixAll ? (
-        <p class="fc-all">
-          <button type="button" class="fix" data-fix={fixAll}>
-            See what weekdays at {fmtM(fixAll)} would change
-          </button>
-        </p>
-      ) : null}
-      {rows.length ? raw(forecastKey()) : null}
     </section>
   );
 }

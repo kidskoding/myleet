@@ -51,3 +51,32 @@ describe("prepChecklist", () => {
     expect(html.match(/failed on edge cases/g)).toHaveLength(2);
   });
 });
+
+describe("prepChecklist triage statuses", () => {
+  const base: PrepCover = { company: "Google", slug: "google", date: day(18), left: 12, planned: 8, topics: [], starts: day(-3), early: false };
+  const rows = (topics: PrepTopic[]) => text({ ...base, topics });
+
+  it("counts a mastered topic as ready and says so on its row", () => {
+    const t = rows([topic("Graphs", { status: "mastered" }), topic("Trees", { status: "depth", ready_by: day(10), practiced_by: day(1) })]);
+    expect(t).toContain("1 of 2 topics ready");
+    expect(t).toMatch(/Graphs Mastered/);
+    expect(t).toContain("Solid by");
+  });
+
+  it("gives a warm-up topic a warm-up date, not a solid one", () => {
+    const t = rows([topic("Heaps", { status: "warmup", ready_by: day(4), practiced_by: day(4) })]);
+    expect(t).toContain("Warm-up by");
+    expect(t).not.toContain("Solid by");
+  });
+
+  it("calls a topic ready from LeetCode history ready", () => {
+    expect(rows([topic("Arrays", { status: "warmup", ready_by: day(0), from_leetcode: true })])).toContain("Ready, based on your LeetCode history");
+  });
+
+  it("still renders the statuses of plans made before topic mastery", () => {
+    const t = rows([topic("Arrays", { status: "ready" }), topic("Trees", { status: "started", practiced_by: day(2) }), topic("Heaps", { status: "new" })]);
+    expect(t).toContain("1 of 3 topics ready");
+    expect(t).toMatch(/Arrays Ready/);
+    expect(t).toContain("Practice continues");
+  });
+});

@@ -1,10 +1,10 @@
 // Personalization renderers shared by Plan, Today, Skills, the workspace and Progress:
-// the reason line, why chips, the session mix bar, forecast rows, the re-plan note,
+// the reason line, why chips, the session mix bar, the re-plan note,
 // insights, trend and confidence, and the post-attempt "What this changes" block.
 // Every sentence comes from the core (planner / skill model); these only lay it out.
 import { sentenceCase } from "../display";
-import { fmtM, midSentence } from "../schedule";
-import type { AttemptFeedback, Forecast, Insight, Level, PlanFixes, PlanItem, PlanNote, PlanTag, Skill, SkillLevel, WhyChip } from "../types";
+import { midSentence } from "../schedule";
+import type { AttemptFeedback, Insight, Level, PlanItem, PlanNote, PlanTag, Skill, SkillLevel, WhyChip } from "../types";
 import { tag, type TagKind } from "./bits";
 import { html, raw, type SafeHtml } from "./html";
 import { icon, isIcon } from "./icons";
@@ -18,6 +18,7 @@ export const TAG_OF: Record<PlanTag, { kind: TagKind; label: string; dot?: boole
   sharp: { kind: "sharp", label: "Keep sharp" },
   mock: { kind: "outline", label: "Mock", dot: false },
   check: { kind: "outline", label: "Check-in" },
+  unseen: { kind: "outline", label: "Unseen" },
 };
 
 /** A diagnostic verdict, the same on the results page and on Skills. */
@@ -66,59 +67,6 @@ export function richText(s: string): SafeHtml {
 export function insightList(list: Insight[]): SafeHtml {
   return html`<ul class="ins">${list.map((i) => html`<li>${isIcon(i.icon) ? icon(i.icon) : icon("circle-help")}<span>${richText(i.text.replace(/\.$/, ""))}</span></li>`)}</ul>`;
 }
-
-export interface ForecastOpts {
-  /** `YYYY-MM-DD` the forecast runs to; null = a rolling four weeks. */
-  date: string | null;
-  fixes?: PlanFixes | null;
-  /** Show fix links ("Use 1 h 30 on weekdays"). */
-  fix?: boolean;
-  /** Shared bar scale; defaults to the largest goal or projection in `rows`. */
-  scale?: number;
-}
-
-const shortDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-
-/** A forecast row's status: behind at the date, still building on a plan with no date, or on track. */
-export function paceStatus(f: Forecast): SafeHtml {
-  if (f.status === "behind") return html`<span class="pace-st behind">${icon("trending-down")}Behind by ${f.behind_by}</span>`;
-  if (f.status === "open") {
-    const adds = f.projected > f.started_now;
-    return html`<span class="pace-st">${icon(adds ? "trending-up" : "clock-3")}${adds ? "Underway" : "Comes later"}</span>`;
-  }
-  return html`<span class="pace-st">${icon("circle-check")}On track</span>`;
-}
-
-/**
- * One row per target technique. "Behind by N" means short by N problems at the date if
- * you keep to the plan: the one definition used everywhere.
- */
-export function forecastRows(rows: Forecast[], o: ForecastOpts): SafeHtml {
-  const scale = o.scale ?? Math.max(1, ...rows.map((r) => Math.max(r.goal, r.projected))) * 1.12;
-  const when = o.date ? `by ${shortDate(o.date)}` : "in 4 weeks";
-  const pct = (n: number) => `${((Math.max(0, n) / scale) * 100).toFixed(1)}%`;
-  return html`${rows.map((f) => {
-    const mastered = Math.min(f.mastered_now ?? 0, f.started_now);
-    const climbing = f.started_now - mastered;
-    const added = Math.max(0, f.projected - f.started_now);
-    const behind = f.behind_by > 0;
-    const fx = o.fixes?.techniques.find((t) => t.module === f.module && t.technique === f.technique);
-    const fixLink = !behind || !o.fix || !o.fixes
-      ? ""
-      : fx?.weekday_minutes
-        ? html`<button type="button" class="fix" data-fix="${fx.weekday_minutes}">Use ${fmtM(fx.weekday_minutes)} on weekdays</button>`
-        : html`<span>Even 2 h on weekdays won't get there in time</span>`;
-    return html`<div class="fc-row${behind ? " is-behind" : ""}">
-      <span class="nm">${sentenceCase(f.title)}${f.companies.length ? html`<small>${f.companies.slice(0, 2).join(", ")}</small>` : ""}</span>
-      <div class="fc-bar" role="img" aria-label="${sentenceCase(f.title)}: ${f.started_now} started now, ${f.projected} ${when}, ${f.goal} needed"><span class="m" style="width:${pct(mastered)}"></span><span class="c" style="width:${pct(climbing)}"></span><span class="p" style="width:${pct(added)}"></span><i class="need" style="left:${pct(f.goal)}"></i></div>
-      ${paceStatus(f)}
-      ${behind || f.status === "open" ? html`<span class="detail"><span>${f.projected} of ${f.goal} ${when}</span>${fixLink}</span>` : ""}
-    </div>`;
-  })}`;
-}
-
-export const forecastKey = (): SafeHtml =>
-  html`<div class="fc-key" aria-hidden="true"><span><i class="m"></i>Mastered</span><span><i class="c"></i>Leveling up</span><span><i class="p"></i>Added by the plan</span><span><i class="need"></i>Needed</span></div>`;
 
 const NOTE_ICON: Record<string, Parameters<typeof icon>[0]> = {
   missed: "calendar-clock",

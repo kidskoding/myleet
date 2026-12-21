@@ -9,6 +9,7 @@ import { moduleOneStart, topicOf } from "../lib/diagnostic";
 import { sentenceCase } from "../lib/display";
 import { companyLogo } from "../lib/company-logos";
 import { guestMode, resultsLine, todayInvite, todayResults, WELCOME_KEY, type GuestFirst } from "../lib/ui/guest-gate";
+import { topicReady } from "../lib/ui/prep-checklist";
 import { viewEvents } from "../lib/sample";
 import { attempts as toAttempts, checkpointResults, doneToday, parseEvents, runProgress, type DoneItem, type Ev } from "../lib/attempts";
 import { loadCatalog, type LoadedCatalog } from "../lib/catalog";
@@ -26,7 +27,7 @@ import { readState } from "../lib/annotations";
 import { checkHref, noteHref, planDayHref, problemHref, ROUTES, skillHref } from "../lib/routes";
 import { actionHref, inPlanOn } from "../lib/skills-view";
 import { addDays, localDay, readStreak, recordStats, streakNow } from "../lib/streak";
-import { forecastLead, planStatus, spreadDays, weekFocus } from "../lib/plan-copy";
+import { planStatus, spreadDays } from "../lib/plan-copy";
 import { backlogLine, reviewCount, milestone, milestoneLine, momentum, onThisDay, personalCards, reviewWhy, todaySummary, wrapUp, type Card } from "../lib/coach";
 import {
   BUDGETS,
@@ -211,7 +212,7 @@ function planInfo(c: Ctx): { panel: SafeHtml } {
     };
   }
   if (left === 0) {
-    // The day itself: no countdown or forecast, which by now pace toward the next interview.
+    // The day itself: no countdown, which by now paces toward the next interview.
     const after = p.interviews.filter((i) => i.date > today).sort((a, b) => a.date.localeCompare(b.date))[0];
     const then = after ? ` After it, your plan builds toward ${companyName(c.cat, after.company ?? undefined) ?? "your next interview"} on ${shortDate(after.date)}` : "";
     return {
@@ -221,7 +222,7 @@ function planInfo(c: Ctx): { panel: SafeHtml } {
     };
   }
   // The countdown and pace are said once, here.
-  const measured = !!c.plan?.readiness?.some((r) => r.date === p.interviewDate && r.topics.length) || !!c.plan?.forecast.length;
+  const measured = !!c.plan?.readiness?.some((r) => r.date === p.interviewDate && r.topics.length);
   return {
     panel: html`<section class="panel" aria-labelledby="cd">
       <div class="section-head"><h2 id="cd">${markCompanies(title, marks(c))}</h2><a class="link text-small" href="${ROUTES.plan}">Open plan</a></div>
@@ -234,7 +235,7 @@ function planInfo(c: Ctx): { panel: SafeHtml } {
 }
 
 /** A topic counts once it's ready now or the plan gets it ready before the interview. */
-const onPace = (t: PrepTopic) => t.status === "ready" || !!t.ready_by;
+const onPace = (t: PrepTopic) => topicReady(t) || !!t.ready_by;
 
 const upFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -247,7 +248,7 @@ function paceLine(c: Ctx, pc: PrepCover): string {
   const n = pc.topics.length;
   const when = shortDate(pc.date);
   const ready = pc.topics.filter(onPace).length;
-  const now = pc.topics.filter((t) => t.status === "ready").length;
+  const now = pc.topics.filter(topicReady).length;
   const behind = pc.topics.filter((t) => !onPace(t));
   const short = behind.map((t) => midSentence(t.title));
   const named = short.length > 3 ? [...short.slice(0, 2), plural(short.length - 2, "other")] : short;
@@ -272,7 +273,7 @@ function paceLine(c: Ctx, pc: PrepCover): string {
 /** An interview's checklist on Today: topics ready now, as Plan and Companies count them, and the pace sentences for the date. */
 function companyReadiness(c: Ctx, pc: PrepCover): SafeHtml {
   const n = pc.topics.length;
-  const ready = pc.topics.filter((t) => t.status === "ready").length;
+  const ready = pc.topics.filter(topicReady).length;
   return html`<div class="ready"><div class="ready-head"><h3>Ready for ${markCompanies(pc.company, marks(c))}</h3><span class="ready-pct">${ready} of ${n}</span></div>
     <p class="ready-line">${paceLine(c, pc)}</p>
     <div class="ready-bar" role="meter" aria-label="${pc.company} topics ready now" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${ready}"><span style="width:${((ready / n) * 100).toFixed(0)}%"></span></div></div>`;
@@ -284,32 +285,16 @@ function laterInterviews(c: Ctx, date: string): SafeHtml {
   if (!later.length) return html``;
   return html`<ul class="goal-ready" aria-label="Readiness for your later interviews">${later.map((r) => {
     const n = r.topics.length;
-    const ready = r.topics.filter((t) => t.status === "ready").length;
+    const ready = r.topics.filter(topicReady).length;
     const by = r.topics.filter(onPace).length;
     return html`<li><span class="gr-name">${r.slug ? companyLogo(r.slug, "ready-logo") : ""}${r.company}, ${shortDate(r.date)}</span><span class="gr-n"><b>${ready}</b> of ${n} topics ready${by > ready ? `, ${by} by then` : ""}</span><span class="ready-bar" role="meter" aria-label="${r.company}: ${ready} of ${n} topics ready now" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${ready}"><span style="width:${((ready / n) * 100).toFixed(0)}%"></span></span></li>`;
   })}</ul>`;
 }
 
-/** How ready you'll be for the interview on `date`: its company's checklist when it has one, else the plan's core topics. */
+/** How ready you'll be for the interview on `date`, from its company's checklist when it has one. */
 function readiness(c: Ctx, date: string): SafeHtml {
   const pc = c.plan?.readiness?.find((r) => r.date === date && r.topics.length);
-  if (pc) return html`${companyReadiness(c, pc)}${laterInterviews(c, date)}`;
-  return html`${coreReadiness(c, date)}${laterInterviews(c, date)}`;
-}
-
-/** How many of the plan's core topics are on pace for the date: the Plan page's forecast sentence and a meter. */
-function coreReadiness(c: Ctx, date: string): SafeHtml {
-  const fc = c.plan?.forecast ?? [];
-  if (!fc.length || !c.plan) return html``;
-  const ready = fc.filter((f) => f.behind_by === 0).length;
-  const lead = forecastLead({ forecast: fc, date, companies: [...new Set(fc.flatMap((f) => f.companies))], weekday: readPrefs().plan.dailyMinutes ?? 60, closeAll: null });
-  const focus = weekFocus(c.plan);
-  const co = targetCompany(c);
-  const pct = Math.round((ready / fc.length) * 100);
-  return html`<div class="ready"><div class="ready-head"><h3>Ready for ${co ? markCompanies(co, marks(c)) : "your interview"}</h3><span class="ready-pct">${pct}%</span></div>
-    <p class="ready-line">${lead}</p>
-    <div class="ready-bar" role="meter" aria-label="Core topics on pace" aria-valuemin="0" aria-valuemax="${fc.length}" aria-valuenow="${ready}"><span style="width:${((ready / fc.length) * 100).toFixed(0)}%"></span></div>
-    ${focus && ready < fc.length ? html`<p class="fineprint">Clean passes in ${midSentence(focus)} move this the most</p>` : ""}</div>`;
+  return html`${pc ? companyReadiness(c, pc) : ""}${laterInterviews(c, date)}`;
 }
 
 /** The pattern drill: where the streak stands, what comes next and why, or that it stuck. */
@@ -795,7 +780,7 @@ function paint(c: Ctx): void {
   const check = status?.checkin && !noteDismissed({ kind: "checkin" as PlanNote["kind"], title: status.checkin.title }) ? status.checkin : null;
   const statusHtml = html`${check ? replanNote({ kind: "checkin" as PlanNote["kind"], title: check.title, body: check.body }, { marks: marks(c), link: html`<a class="btn btn-ghost btn-sm" href="${ROUTES.plan}">Open check-in</a>` }) : ""}${slip ? replanNote({ kind: "catch_up" as PlanNote["kind"], title: slip.title, body: slip.body, actions: [{ kind: "spread", label: "Spread it over 3 days", value: slip.minutes }] }, { marks: marks(c), link: html`<a class="btn btn-ghost btn-sm" href="${ROUTES.plan}">See the plan</a>` }) : ""}`;
   // The check-in already says how the week went, so the on-track line waits for another day.
-  // During interview prep the checklist speaks for the plan; the topic forecast would contradict it.
+  // During interview prep the checklist speaks for the plan; the pace line would repeat it.
   const trackLine = check || c.plan?.prep?.topics.length ? "" : status?.line || "";
 
   // With a plan for today, Today is that plan: its problems in its order, so the two
@@ -878,7 +863,6 @@ function paint(c: Ctx): void {
       daysLeft: c.plan?.prep ? daysUntil(c.plan.prep.date, localDay(c.now)) : c.plan?.interview_date ? (c.plan.summary.days_left ?? null) : null,
       now: c.now,
       leetcodeWeak: c.leetcode?.weak,
-      sets: Object.fromEntries((c.plan?.forecast ?? []).map((f) => [f.title, f.companies])),
       focus: focusByTechnique(c),
       prep: c.plan?.prep,
       glosses: Object.fromEntries(c.cat.catalog.modules.flatMap((m) => m.techniques.filter((t) => t.gloss).map((t) => [t.title, t.gloss ?? ""]))),

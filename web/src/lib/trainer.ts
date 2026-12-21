@@ -59,7 +59,7 @@ export interface TrainerApi {
   /** Day-by-day plan to the interview (28 days without one). */
   plan(events: string, settings?: PlanSettings, opts?: When): Plan;
   skills(events: string, settings?: PlanSettings, opts?: When): Skills;
-  /** The weekday budget that closes each forecast gap, and the over-budget note. */
+  /** The over-budget note for a prep day, when there is one. */
   planFixes(events: string, settings?: PlanSettings, opts?: When): PlanFixes;
   /** Practice history (painter dots, suggestion) and "Noticed this week". */
   habits(events: string, opts?: When & { limit?: number }): Habits;

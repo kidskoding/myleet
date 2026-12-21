@@ -18,7 +18,7 @@ describe("whatThisChanges", () => {
 
 describe("reasonTag", () => {
   it("renders a tag it doesn't know as a neutral one instead of throwing", () => {
-    expect(reasonTag("unseen" as PlanTag).value).toContain("Practice");
+    expect(reasonTag("later" as PlanTag).value).toContain("Practice");
     expect(reasonTag("check").value).toContain("Check-in");
   });
 });

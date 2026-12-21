@@ -1,5 +1,6 @@
-// An interview's topic checklist: each big topic the company's list leans on, ready now,
-// solid by a date, practiced but not solid yet, or out of reach before the interview.
+// An interview's topic checklist: each big topic the company's list leans on, ready now
+// (mastered, or ready from LeetCode history), done with its triage work by a date,
+// practiced but not done yet, or out of reach before the interview.
 // A compact card beside the Plan headline and at the end of onboarding.
 import { sentenceCase } from "../display";
 import { companyLogo } from "../company-logos";
@@ -27,8 +28,11 @@ if (typeof document !== "undefined")
     true,
   );
 
+/** Mastered, ready from LeetCode history, or `ready` in a plan made before topic mastery. */
+export const topicReady = (t: Pick<PrepTopic, "status" | "from_leetcode">): boolean => t.status === "mastered" || t.status === "ready" || t.from_leetcode;
+
 type State = "ready" | "soon" | "touched" | "late";
-const state = (t: PrepTopic): State => (t.status === "ready" ? "ready" : t.ready_by ? "soon" : t.practiced_by ? "touched" : "late");
+const state = (t: PrepTopic): State => (topicReady(t) ? "ready" : t.ready_by ? "soon" : t.practiced_by ? "touched" : "late");
 
 /**
  * The checklist card: for an interview (`dream` false), measured against its date; for
@@ -87,11 +91,13 @@ export function prepChecklist(pc: PrepCover, companies: ChecklistCompany[], drea
     const begin = t.status === "started" ? "Practice continues" : "Practice starts";
     const text =
       st === "ready"
-        ? t.from_leetcode
-          ? "Ready, based on your LeetCode history"
-          : "Ready"
+        ? t.status === "mastered"
+          ? "Mastered"
+          : t.from_leetcode
+            ? "Ready, based on your LeetCode history"
+            : "Ready"
         : st === "soon"
-          ? `${t.status === "started" ? "In progress and solid" : "Solid"} by ${dayWord(t.ready_by as string)}`
+          ? `${t.status === "warmup" ? "Warm-up" : t.status === "started" ? "In progress and solid" : "Solid"} by ${dayWord(t.ready_by as string)}`
           : st === "touched"
             ? dream
               ? `${begin} ${dayWord(t.practiced_by as string)}`
@@ -104,9 +110,11 @@ export function prepChecklist(pc: PrepCover, companies: ChecklistCompany[], drea
     // screen readers and the hover tip, which leaves out the reason already shown below.
     const tag =
       st === "ready"
-        ? "Ready"
+        ? t.status === "mastered"
+          ? "Mastered"
+          : "Ready"
         : st === "soon"
-          ? `by ${dayWord(t.ready_by as string)}`
+          ? `${t.status === "warmup" ? "warm-up " : "by "}${dayWord(t.ready_by as string)}`
           : st === "touched"
             ? `${t.status === "started" ? "continues" : "starts"} ${dayWord(t.practiced_by as string)}`
             : calm

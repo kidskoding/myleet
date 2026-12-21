@@ -1,7 +1,7 @@
 // Plan helpers around the wasm planner (`trainer.plan`): onboarding's time choices and the
 // week view, and the Today pacing rows. The planner itself lives in myleet-core.
 import { localDay } from "./streak";
-import type { Forecast, Plan, SkillCause } from "./types";
+import type { Plan, SkillCause } from "./types";
 
 export interface TimeOption {
   minutes: number;
@@ -58,14 +58,6 @@ export function planWeeks(plan: Plan): PlanWeek[] {
     });
   }
   return weeks;
-}
-
-/** Up to three pacing rows for Today: behind first (most behind), then started on-track ones. */
-export function paceRows(forecast: Forecast[]): Forecast[] {
-  const behind = forecast.filter((f) => f.status === "behind" && f.started_now + f.projected > 0).sort((a, b) => b.behind_by - a.behind_by);
-  const rest = forecast.filter((f) => f.status === "on_track" && f.started_now > 0);
-  const fallback = forecast.filter((f) => f.status === "behind").sort((a, b) => b.behind_by - a.behind_by);
-  return [...behind, ...rest, ...fallback].filter((f, i, all) => all.indexOf(f) === i).slice(0, 3);
 }
 
 export const CAUSE_TEXT: Record<SkillCause, string> = {

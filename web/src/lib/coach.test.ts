@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { backlogLine, reviewCount, milestone, milestoneLine, momentum, onThisDay, personalCards, reviewWhy, todaySummary, wrapUp } from "./coach";
-import type { Skill, SkillAttempt, State, TodayEntry } from "./types";
+import { backlogLine, masteringLine, reviewCount, milestone, milestoneLine, momentum, onThisDay, personalCards, reviewWhy, todaySummary, wrapUp } from "./coach";
+import type { Mastering, Skill, SkillAttempt, State, TodayEntry } from "./types";
 
 const now = new Date(2026, 10, 15, 9);
 const attempt = (a: Partial<SkillAttempt>): SkillAttempt => ({ problem: "swm", title: "Sliding Window Maximum", date: "2026-11-14", mark: "missed", cause: null, detail: "passed 5 of 7 tests", ...a });
@@ -18,11 +18,8 @@ describe("todaySummary", () => {
       "Today we're focusing on sliding window, your weakest spot right now. Yesterday on Sliding Window Maximum you passed 5 of 7 tests but missed edge cases. Meta's set leans on sliding window and your interview is 12 days away, so it's likely to come up.\n\nWe'll warm up with two quick reviews, then work through three sliding window problems! Solve them cleanly and you'll stop needing hints on sliding window",
     );
   });
-  it("names every target set and a focus topic behind the theme", () => {
+  it("names a focus topic behind the theme", () => {
     const items = [item("new", "Graph Traversal"), item("new", "Graph Traversal")];
-    expect(todaySummary({ items, skills: null, daysLeft: null, now, sets: { "Graph Traversal": ["Stripe", "Ramp"] }, focus: { "Graph Traversal": "graphs" } })).toBe(
-      "Today we're spending most of our time on graph traversal. Your Stripe and Ramp sets lean on graph traversal, so it's likely to come up. You asked to focus on graphs, so it gets extra time",
-    );
     expect(todaySummary({ items, skills: null, daysLeft: null, now, focus: { "Graph Traversal": "graphs" } })).toBe(
       "Today we're spending most of our time on graph traversal. You asked to focus on graphs, so it gets extra time",
     );
@@ -168,5 +165,34 @@ describe("backlogLine", () => {
       "You have 44 reviews waiting, which is more than one day can hold. Today's session covers the 2 reviews that have waited longest, and we'll spread the rest over the next few days",
     );
     expect(backlogLine(41, 1)).toContain("covers the 1 review that has waited longest");
+  });
+});
+
+describe("masteringLine", () => {
+  const states: Mastering["problems"][number]["state"][] = ["learning", "reviewing", "mastered", "learning", ...Array.from({ length: 8 }, () => "unseen" as const)];
+  const m = (o: Partial<Mastering> = {}): Mastering => ({
+    module: "10_graphs",
+    module_title: "Graphs",
+    technique: "bfs_on_grids",
+    technique_title: "BFS On Grids",
+    focus: true,
+    stage: "learning",
+    problems: states.map((state, i) => ({ id: `p${i}`, title: `P${i}`, state })),
+    reviews_waiting: 2,
+    up_next: [],
+    milestones: [],
+    mastered: [],
+    ...o,
+  });
+  it("names the technique, its topic, and the focus when it is one", () => {
+    expect(masteringLine(m())).toBe("You're on BFS on grids, in graphs, the topic you asked to focus on. You've started 4 of its 12 problems, and a few more clean solves will make it solid");
+    expect(masteringLine(m({ focus: false }))).toBe("You're on BFS on grids, in graphs. You've started 4 of its 12 problems, and a few more clean solves will make it solid");
+  });
+  it("says when the technique is just starting", () => {
+    expect(masteringLine(m({ focus: false, problems: [{ id: "a", title: "A", state: "unseen" }] }))).toBe("You're starting BFS on grids, in graphs. A few clean solves on its first problems will make it solid");
+  });
+  it("says nothing without a mastering block, so a guest keeps the guest line", () => {
+    expect(masteringLine(null)).toBeNull();
+    expect(masteringLine(undefined)).toBeNull();
   });
 });

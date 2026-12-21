@@ -318,7 +318,7 @@ export interface PlanMove {
 
 export type PlanItemKind = "review" | "new" | "drill" | "note" | "mock" | "checkpoint";
 /** The reason tag an item wears (its hold colour). */
-export type PlanTag = "review" | "weak" | "new" | "progress" | "sharp" | "mock" | "check";
+export type PlanTag = "review" | "weak" | "new" | "progress" | "sharp" | "mock" | "check" | "unseen";
 
 export interface WhyChip {
   /** A Lucide icon name. */
@@ -369,15 +369,14 @@ export interface NoteAction {
 
 /** A re-plan note: what changed, in counts, and what it means for the date. */
 export interface PlanNote {
-  kind: "missed" | "away" | "great_day" | "over_budget" | "cram" | "date_passed" | "backlog" | "job";
+  kind: "missed" | "away" | "great_day" | "over_budget" | "cram" | "date_passed" | "resume" | "backlog" | "job" | "triage";
   title: string;
   body: string;
   actions: NoteAction[];
 }
 
+/** `trainer.planFixes`: the over-budget note for a prep day, when there is one. */
 export interface PlanFixes {
-  techniques: { module: string; technique: string; weekday_minutes: number | null }[];
-  all: number | null;
   note: PlanNote | null;
 }
 
@@ -442,25 +441,6 @@ export interface AttemptFeedback {
 
 export type SkillCause = "cant_start" | "wrong_approach" | "edge_cases" | "too_slow" | "forgetting";
 
-export interface Forecast {
-  module: string;
-  technique: string;
-  title: string;
-  module_title: string;
-  companies: string[];
-  goal: number;
-  started_now: number;
-  /** Started problems already on the mastered rung. */
-  mastered_now?: number;
-  projected: number;
-  /** `open`: short of the goal when a plan with no date ends, which isn't late because it keeps going. */
-  status: "on_track" | "behind" | "open";
-  behind_by: number;
-  mastery: number;
-  confidence: number;
-  cause: SkillCause | null;
-}
-
 export interface Plan {
   version: number;
   generated_ms: number;
@@ -479,7 +459,6 @@ export interface Plan {
     sample?: number;
   };
   days: PlanDay[];
-  forecast: Forecast[];
   summary: {
     days_left: number;
     sessions: number;
@@ -489,8 +468,6 @@ export interface Plan {
     drills: number;
     mocks: number;
     checkpoints: number;
-    on_track: boolean;
-    behind: string[];
     headline: string;
   };
   notes?: PlanNote[];
@@ -500,6 +477,58 @@ export interface Plan {
   dream?: PrepCover | null;
   /** Every upcoming interview inside the plan, soonest first, each with its own checklist. */
   readiness?: PrepCover[];
+  /** The technique new work goes to, outside interview prep (the checklist has the slot then). */
+  mastering?: Mastering | null;
+}
+
+/** The "Now mastering" card (crates/core planner.rs `Mastering`). */
+export interface Mastering {
+  module: string;
+  module_title: string;
+  technique: string;
+  technique_title: string;
+  /** In one of the learner's focus topics. */
+  focus: boolean;
+  /** In practice always `learning`: the current technique moves on once it's Solid. */
+  stage: "learning" | "solid" | "gate";
+  /** Every problem in the technique, in reading order. */
+  problems: MasteringProblem[];
+  reviews_waiting: number;
+  /** The next 3 techniques in queue order. */
+  up_next: UpNext[];
+  /** Each focus or dream-company module the plan masters before it ends, soonest first. */
+  milestones: Milestone[];
+  /** Techniques mastered since the last day with practice before today, newest first. */
+  mastered: MasteredTech[];
+}
+
+export interface MasteringProblem {
+  id: string;
+  title: string;
+  state: "unseen" | "learning" | "reviewing" | "mastered";
+}
+
+export interface UpNext {
+  technique_title: string;
+  module_title: string;
+  focus: boolean;
+}
+
+export interface Milestone {
+  module_title: string;
+  /** YYYY-MM-DD: the simulated day its last technique reaches Mastered. */
+  date: string;
+  focus: boolean;
+}
+
+export interface MasteredTech {
+  technique_title: string;
+  /** The passed check's problem id; null when the technique ran out of unseen problems. */
+  checked_with: string | null;
+  /** The playlist slug of the first dream company whose list has `checked_with`. */
+  company: string | null;
+  /** RFC 3339. */
+  at: string;
 }
 
 export interface SkillAction {
@@ -609,7 +638,8 @@ export interface LeetcodeImport {
 export interface PrepTopic {
   module: string;
   title: string;
-  status: "ready" | "started" | "new";
+  /** A triage class (`mastered`, `depth`, `warmup`); plans made before topic mastery say `ready`, `started` or `new`. */
+  status: "mastered" | "depth" | "warmup" | "ready" | "started" | "new";
   ready_by: string | null;
   practiced_by?: string | null;
   from_leetcode: boolean;

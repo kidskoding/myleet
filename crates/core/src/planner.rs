@@ -3962,12 +3962,12 @@ fn notes(
                     .collect();
                 let landed = review_days(plan, &missed);
                 let mut body = if missed.is_empty() {
-                    "We moved its work into your next free windows, so nothing is lost.".to_string()
+                    "We moved its work into your next free windows, so nothing is lost".to_string()
                 } else {
                     let names: Vec<String> = landed.iter().map(|d| day_name(*d, today)).collect();
                     let n = missed.len();
                     format!(
-                        "We moved its {n} {} into {}.",
+                        "We moved its {n} {} into {}",
                         if n == 1 { "review" } else { "reviews" },
                         and_list(&names)
                     )
@@ -3977,7 +3977,7 @@ fn notes(
                         .last()
                         .is_some_and(|d| days_between(yesterday, *d) <= 1)
                 {
-                    body += " Nothing is more than a day late.";
+                    body += ". Nothing is more than a day late";
                 }
                 out.push(Note {
                     kind: "missed".into(),
@@ -4102,7 +4102,7 @@ fn notes(
             kind: "job".into(),
             title: "Hard problems wait until you're strong in their topic.".into(),
             body: format!(
-                "You're looking for an internship or co-op, so the plan holds back {n} hard {} for now. Each one comes back once its topic reaches Strong.",
+                "You're looking for an internship or co-op, so the plan holds back {n} hard {} for now. Each one comes back once its topic reaches Strong",
                 if n == 1 { "problem" } else { "problems" }
             ),
             actions: vec![NoteAction {
@@ -4790,7 +4790,8 @@ mod tests {
                 ids.iter().any(|id| id == "p-one"),
                 "{job}: the rest still comes"
             );
-            assert!(p.notes.iter().any(|n| n.kind == "job"), "{job}: says why");
+            let note = p.notes.iter().find(|n| n.kind == "job").expect("says why");
+            assert!(!note.body.ends_with('.'), "{job}: {}", note.body);
         }
         let grad = run(
             &[],
@@ -6343,6 +6344,11 @@ mod tests {
         assert!(
             n.body.contains("Nothing is more than a day late"),
             "{}",
+            n.body
+        );
+        assert!(
+            !n.body.ends_with('.'),
+            "UI text ends without a period: {}",
             n.body
         );
     }

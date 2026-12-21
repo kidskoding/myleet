@@ -1,10 +1,10 @@
 // Today's personal copy: the coaching paragraph, the "for you" cards, the on-this-day line,
 // milestones and momentum. Pure, so it is tested; every piece returns null without data.
 import { addDays, localDay } from "./streak";
-import { names } from "./goals";
 import { andList, midSentence } from "./schedule";
 import { RUNG_DAYS } from "./ui/ladder";
-import type { PlanItem, PrepCover, Skill, SkillAttempt, State, TodayEntry } from "./types";
+import { topicReady } from "./ui/prep-checklist";
+import type { Mastering, PlanItem, PrepCover, Skill, SkillAttempt, State, TodayEntry } from "./types";
 
 /** What a level change means to the learner, as a clause about `tech`. */
 const LEVEL_OUTCOME: Record<string, (tech: string) => string> = {
@@ -49,8 +49,6 @@ export interface SummaryInput {
   now: Date;
   /** Module ids the LeetCode import found barely touched; empty or absent when not connected. */
   leetcodeWeak?: string[] | undefined;
-  /** Technique title to the target companies whose sets have it (the plan's forecast). */
-  sets?: Record<string, string[]> | undefined;
   /** Technique title to its focus topic mid-sentence ("graphs"), for techniques in one. */
   focus?: Record<string, string> | undefined;
   /** The interview checklist, while new work prepares for one. */
@@ -68,7 +66,7 @@ export function todaySummary(input: SummaryInput): string | null {
   return summaryText(input)?.replace(/\.$/, "") ?? null;
 }
 
-function summaryText({ items, skills, daysLeft, now, leetcodeWeak, sets, focus, prep, glosses }: SummaryInput): string | null {
+function summaryText({ items, skills, daysLeft, now, leetcodeWeak, focus, prep, glosses }: SummaryInput): string | null {
   const counts = new Map<string, number>();
   for (const i of items) if (i.technique && i.kind !== "review") counts.set(i.technique, (counts.get(i.technique) ?? 0) + 1);
   const [theme, nTheme = 0] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? [];
@@ -77,7 +75,7 @@ function summaryText({ items, skills, daysLeft, now, leetcodeWeak, sets, focus, 
   // Before an interview, the day is about its checklist: which topic, and how many are left.
   if (prep?.topics.length && nNew) {
     const co = prep.company;
-    const left = prep.topics.filter((t) => t.status !== "ready").length;
+    const left = prep.topics.filter((t) => !topicReady(t)).length;
     const first = reviews ? `start with ${num(reviews)} ${reviews === 1 ? "review" : "reviews"} to keep you on schedule, then ` : "";
     // Named, since with more than one interview this one may not be the nearest.
     const soon = daysLeft !== null && daysLeft > 0 ? ` Your ${co} interview is ${days(daysLeft)} away.` : "";
@@ -89,7 +87,7 @@ function summaryText({ items, skills, daysLeft, now, leetcodeWeak, sets, focus, 
       return `Every topic ${co} leans on is ready, so today we'll ${first}work through ${num(nNew)} more ${nNew === 1 ? "problem" : "problems"} from ${co}'s list.${soon}`;
   }
   // A reviews-only day while interview topics wait: say how today's work serves that interview.
-  if (prep?.topics.some((t) => t.status !== "ready") && !nNew && reviews) {
+  if (prep?.topics.some((t) => !topicReady(t)) && !nNew && reviews) {
     // The countdown and pace live in the readiness block beside Today, so this only says what today does and why.
     const co = prep.company;
     return `Today we'll work through ${num(reviews)} of your oldest ${reviews === 1 ? "review" : "reviews"}, so what you've already learned stays fresh for ${co}. Once that pile is smaller, the plan moves on to new problems in the ${co} topics you're not ready for yet`;
@@ -129,10 +127,8 @@ function summaryText({ items, skills, daysLeft, now, leetcodeWeak, sets, focus, 
   const miss = recentMiss(skill, now);
   const did = miss && attemptPhrase(miss);
   if (miss && did) out.push(`${cap(dayAgo(miss.date, now))} on ${miss.title} you ${did}.`);
-  const cos = sets?.[theme]?.length ? sets[theme] : company ? [company] : [];
   const soon = near ? ` and your interview is ${days(near)} away` : "";
-  if (cos.length > 1) out.push(`Your ${names(cos)} sets lean on ${tech}${soon}, so it's likely to come up.`);
-  else if (cos[0]) out.push(`${cos[0]}'s set leans on ${tech}${soon}, so it's likely to come up.`);
+  if (company) out.push(`${company}'s set leans on ${tech}${soon}, so it's likely to come up.`);
   else if (near) out.push(`Your interview is ${days(near)} away${weak ? ", and it's the topic you've struggled with most" : ""}.`);
 
   const topic = focus?.[theme];
@@ -151,6 +147,21 @@ function summaryText({ items, skills, daysLeft, now, leetcodeWeak, sets, focus, 
   if (miss && did) return `${why}\n\nWe'll ${run}!${move}`;
   const closer = near && out.at(-1)?.endsWith(`${days(near)} away.`) ? `${why.slice(0, -1)}, so we'll` : `${why} We'll`;
   return `${closer} ${run}!${move}`;
+}
+
+/**
+ * Where the learner is in the technique the plan is mastering, for Today. Null outside it (interview
+ * prep, or a guest with no plan), so the caller keeps its own line.
+ */
+export function masteringLine(m: Mastering | null | undefined): string | null {
+  if (!m) return null;
+  const tech = midSentence(m.technique_title);
+  const where = `${tech}, in ${midSentence(m.module_title)}${m.focus ? ", the topic you asked to focus on" : ""}.`;
+  const started = m.problems.filter((p) => p.state !== "unseen").length;
+  if (m.stage === "gate") return `You're on ${where} It's strong now, and a clean solve on a problem you've never seen confirms you've mastered it`;
+  if (m.stage === "solid") return `You're on ${where} It's solid now, and a few more clean solves will make it strong`;
+  if (!started) return `You're starting ${where} A few clean solves on its first problems will make it solid`;
+  return `You're on ${where} You've started ${started} of its ${m.problems.length} problems, and a few more clean solves will make it solid`;
 }
 
 export interface Card {

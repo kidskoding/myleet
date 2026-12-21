@@ -19,7 +19,6 @@ function plan(o: Partial<Plan> = {}): Plan {
     interview_date: null,
     interviews: [],
     days: Array.from({ length: 28 }, (_, i) => day(`2026-11-${String(i + 1).padStart(2, "0")}`)),
-    forecast: [],
     ...o,
   } as unknown as Plan;
 }

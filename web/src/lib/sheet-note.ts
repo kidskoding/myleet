@@ -4,7 +4,9 @@ import { masteryAfter } from "./coach";
 import { dayAgo } from "./coach";
 import { sentenceCase } from "./display";
 import { midSentence } from "./schedule";
-import type { Plan, SkillLevel } from "./types";
+import { companySlug } from "./catalog";
+import { topicReady } from "./ui/prep-checklist";
+import type { MasteredTech, Plan, SkillLevel } from "./types";
 
 /** `slow` passed every test, but the speed check found its time growing faster than expected. */
 export type ResultKind = "clean" | "hint" | "slow" | "over" | "miss";
@@ -221,16 +223,19 @@ export function prepChange(before: Plan | null, after: Plan | null): string | nu
   const b = before?.prep ?? before?.dream;
   if (!a?.topics.length || !b || b.company !== a.company) return null;
   const was = new Map(b.topics.map((t) => [t.module, t]));
-  const ready = a.topics.filter((t) => t.status === "ready").length;
+  const ready = a.topics.filter(topicReady).length;
   const n = a.topics.length;
-  const done = a.topics.find((t) => t.status === "ready" && was.get(t.module)?.status !== "ready");
+  const done = a.topics.find((t) => {
+    const old = was.get(t.module);
+    return topicReady(t) && !(old && topicReady(old));
+  });
   if (done)
     return ready === n
       ? `${sentenceCase(done.title)} is ready now, which means every topic ${a.company} ${a.company.includes(" and ") ? "lean" : "leans"} on is ready`
       : `${sentenceCase(done.title)} is ready now, which makes ${ready} of the ${n} ${a.company} topics ready`;
   for (const t of a.topics) {
     const old = was.get(t.module);
-    if (!old || t.status === "ready") continue;
+    if (!old || topicReady(t)) continue;
     if (t.ready_by && (!old.ready_by || t.ready_by < old.ready_by)) return `${sentenceCase(t.title)} is now on track to be solid by ${shortDate(t.ready_by)}`;
     if (old.ready_by && (!t.ready_by || t.ready_by > old.ready_by)) return `${sentenceCase(t.title)} needs another pass, so the plan gives it more practice${after?.prep ? " before your interview" : ""}`;
   }
@@ -253,6 +258,17 @@ export function planChange(before: Plan | null, after: Plan | null, technique: s
   if (now < was) return was - now === 1 ? "You need one fewer review this week" : `You need ${was - now} fewer reviews this week`;
   if (now > was) return now - was === 1 ? "One more review is on this week's plan" : `${now - was} more reviews are on this week's plan`;
   return null;
+}
+
+/** A failed unseen check: no red mark, just that another one comes. */
+export const checkMissNote = (): string => "Not quite yet. You'll get another unseen one in a few days";
+
+/** The mastered moment. `company` resolves to its set's title through `playlists`; an unknown slug is left out. */
+export function masteredLine(m: MasteredTech, playlists: { id: string; title: string }[]): string {
+  const tech = midSentence(m.technique_title);
+  if (!m.checked_with) return `You've mastered ${tech}. It's strong, and you've worked through all of its problems`;
+  const co = m.company ? playlists.find((p) => companySlug(p.id) === m.company)?.title : undefined;
+  return `You've mastered ${tech}! You confirmed it on ${co ? `an unseen problem from ${co}'s set` : "a problem you'd never seen"}`;
 }
 
 /** The line under an interviewer follow-up once it's answered: right or not, then why. */

@@ -18,8 +18,7 @@ import { addDays, localDay, recordStats } from "../lib/streak";
 import { loadTrainer, type TrainerApi } from "../lib/trainer";
 import type { Playlist, Skill, State } from "../lib/types";
 import { bar, plural, tag } from "../lib/ui/bits";
-import { html, raw, render, type SafeHtml } from "../lib/ui/html";
-import { paceStatus } from "../lib/ui/personal";
+import { html, render, type SafeHtml } from "../lib/ui/html";
 import { toast } from "../lib/ui/overlay";
 
 interface Ctx {
@@ -266,14 +265,14 @@ function sessionDay(ms: number): string {
 }
 const sessionTime = (ms: number) => clock(minuteOf(ms));
 
-/** "In your plan": upcoming sessions with this set's problems and the forecast for its techniques. */
+/** "In your plan": upcoming sessions with this set's problems. */
 function renderInPlan(c: Ctx, p: Playlist): void {
   const el = $("[data-inplan]");
   if (!el) return;
   const pinned = pins().includes(companySlug(p.id));
   el.hidden = false;
   if (!pinned || !c.t) {
-    render(el, html`<h2 id="ip">In your plan</h2><p class="text-small text-secondary" style="margin-top:var(--space-2)">Add ${p.title} to your goals and your plan schedules its problems into your sessions, with a forecast for the techniques it leans on</p>`);
+    render(el, html`<h2 id="ip">In your plan</h2><p class="text-small text-secondary" style="margin-top:var(--space-2)">Add ${p.title} to your goals and your plan schedules its problems into your sessions</p>`);
     return;
   }
   let plan;
@@ -289,13 +288,11 @@ function renderInPlan(c: Ctx, p: Playlist): void {
     .map((s) => ({ s, picks: s.items.filter((it): it is typeof it & { problem: string } => !!it.problem && ids.has(it.problem)) }))
     .filter((x) => x.picks.length > 0)
     .slice(0, 4);
-  const fc = plan.forecast.filter((f) => f.companies.includes(p.title)).slice(0, 4);
   // This page is the company's list, and the foot gives the date, so neither repeats per entry.
   const whys = dropShared(
     sessions.map(({ picks }) => picks[0]?.reason ?? ""),
     (s) => s.startsWith(`It's on the ${p.title} list`),
   );
-  const by = plan.interview_date ? shortDate(plan.interview_date) : "the end of the plan";
   render(
     el,
     html`<h2 id="ip">In your plan</h2>
@@ -306,19 +303,6 @@ function renderInPlan(c: Ctx, p: Playlist): void {
                 html`<li><span class="d">${sessionDay(s.start_ms)}<span class="tm">${sessionTime(s.start_ms)}</span></span><span>${picks.map((x, i) => html`${i ? ", " : ""}<a class="ti" href="${planItemHref(x, localDay(new Date(s.start_ms)))}">${x.title}</a>`)}<span class="why">${whys[k] ?? ""}</span></span></li>`,
             )}</ol>`
           : html`<p class="text-small text-secondary" style="margin-top:var(--space-2)">Your next sessions don't have ${p.title} problems yet, because reviews and other techniques come first right now</p>`
-      }
-      ${
-        fc.length
-          ? html`<h3 class="fc-h">Problems started per technique</h3><p class="fc-k">The solid part is where you are now, and the lighter part is what the plan adds by ${by}</p><div class="fc">${fc.map((f) => {
-              const goal = Math.max(1, f.goal);
-              return html`<div class="fc-row"><span class="nm">${sentenceCase(f.title)}</span>
-                ${paceStatus(f)}
-                <div class="bar" role="img" aria-label="${sentenceCase(f.title)}: ${f.started_now} started now, ${f.projected} by ${by}, ${f.goal} planned">${raw(
-                  `<span class="c" style="width:${Math.min(100, (f.started_now / goal) * 100).toFixed(1)}%"></span><span class="p" style="width:${Math.max(0, Math.min(100, ((f.projected - f.started_now) / goal) * 100)).toFixed(1)}%"></span>`,
-                )}</div>
-                <span class="detail">${f.started_now} started. ${f.projected >= f.goal ? `Plan goal of ${f.goal} reached` : `${f.projected} of ${f.goal} by ${by}`}</span></div>`;
-            })}</div>`
-          : ""
       }
       <div class="foot"><span class="text-muted">${plan.summary.headline.replace(/\.$/, "")}</span><a class="btn btn-secondary btn-sm" href="${ROUTES.plan}">Open plan</a></div>`,
   );

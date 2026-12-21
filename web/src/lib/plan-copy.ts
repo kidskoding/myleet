@@ -2,12 +2,12 @@
 // wording can be tested without a page.
 import { addDays } from "./streak";
 import { goalLine, names } from "./goals";
-import { daysUntil, paceRows, shortDate } from "./plan";
+import { daysUntil, shortDate } from "./plan";
 import { attempts, parseEvents } from "./attempts";
 import { missedMinutes, recordPlanned, standing, type Standing } from "./plan-progress";
 import { andList, fmtM, isoDay, midSentence } from "./schedule";
 import type { Prefs } from "./prefs";
-import type { Availability, Forecast, Habits, Insight, Plan } from "./types";
+import type { Availability, Habits, Insight, Milestone, Plan } from "./types";
 
 const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 /** Small counts as words, larger ones as digits. */
@@ -96,27 +96,10 @@ function headText(o: Parameters<typeof headCopy>[0]): HeadCopy {
   return { title: company ? `Your road to ${company}${you}` : `Your road to ${shortDate(date)}${you}`, lede: `${when[0]?.toUpperCase()}${when.slice(1)} ${planned}${after}${topics.length ? ` Extra time goes to ${names(topics)}.` : ""}` };
 }
 
-/** The grouped forecast sentence. */
-export function forecastLead(o: { forecast: Forecast[]; date: string | null; companies: string[]; weekday: number; closeAll: number | null }): string {
-  const all = o.forecast;
-  if (!all.length) return "";
-  const ready = all.filter((f) => f.status === "on_track").length;
-  const n = all.length;
-  const one = o.companies.length === 1 ? o.companies[0] : null;
-  const many = o.companies.length > 1;
-  const by = o.date ? `by ${shortDate(o.date)}` : "in four weeks";
-  if (ready === n) return `At this pace you'll be ready for all ${one ? `${n} of ${one}'s core topics` : many ? `${n} core topics your companies lean on` : `${n} core topics`} ${by}`;
-  const of = one ? `${one}'s ${n} core topics` : many ? `the ${n} core topics your companies lean on` : `${n} core topics`;
-  if (!o.date) {
-    // No date to be late for: say how far four weeks get you, and that the plan keeps going.
-    const practiced = all.filter((f) => f.projected > 0 || f.status === "on_track").length;
-    const calm = "With no interview date set, nothing here is behind";
-    if (!practiced) return `Four weeks at your daily time won't get to ${of} yet. ${calm}, and the plan picks them up after that`;
-    return `In four weeks you'll have practiced ${practiced} of ${of}${ready ? `, and ${ready} of them will be at the plan's goal` : ""}. ${calm}, and the plan keeps working through the rest after that`;
-  }
-  const extra = o.closeAll && o.closeAll > o.weekday ? ` Adding ${fmtM(o.closeAll - o.weekday)} on weekdays gets you to all of them` : "";
-  if (!ready) return `At your current pace, ${n === 1 ? "this topic won't" : `none of ${one || many ? of : `the ${of}`} will`} be ready ${by}${extra ? `.${extra}` : ""}`;
-  return `At this pace you'll be ready for ${ready} of ${of} ${by}${extra ? `.${extra}` : ""}`;
+/** "At your pace, graphs is mastered around Feb 9 and dynamic programming around Mar 20". Null with none. */
+export function milestonesLine(ms: Milestone[] | null | undefined): string | null {
+  if (!ms?.length) return null;
+  return `At your pace, ${andList(ms.map((m, i) => `${midSentence(m.module_title)}${i ? "" : " is mastered"} around ${shortDate(m.date)}`))}`;
 }
 
 /** "You solve mediums in about 22 minutes, a bit faster than the 25-minute target." */
@@ -154,12 +137,10 @@ export const INSIGHTS_EMPTY =
 export function onTrackLine(s: Standing, date: string | null, company: string | null = null): string {
   if (!s.of) return "";
   const goal = date ? `${company ? `${company} on ` : ""}${shortDate(date)}` : "";
-  // Without a date nothing can run late, so only a dated plan that your daily time can't cover says so.
-  const short = !s.onPace && !!date;
-  const pace = !short ? (date ? `you're right on pace for ${goal}` : "you're on pace for the next four weeks") : `a few topics need a little more daily time to be ready for ${goal}`;
+  const pace = date ? `you're right on pace for ${goal}` : "you're on pace for the next four weeks";
   if (!s.kept) return `Your last ${s.of === 1 ? "session" : `${count(s.of)} sessions`} didn't happen, so we moved that work to your next free windows. Right now ${pace}`;
   const kept = s.kept === s.of ? `You've kept ${s.of === 1 ? "your first session" : `all ${count(s.of)} of your last sessions`}` : `You've kept ${count(s.kept)} of your last ${count(s.of)} sessions`;
-  return `${kept}, ${short ? "but" : "and"} ${pace}`;
+  return `${kept}, and ${pace}`;
 }
 
 /** "68 minutes", "about 3 hours": minutes inside a sentence. */
@@ -228,8 +209,8 @@ export function weekRecap(events: string, today: string, titleOf: (problem: stri
   return { solved: passes.length, clean: clean.length, best };
 }
 
-/** Next week's focus: the started topic furthest behind, the same one Today's interview card leads with. */
-export const weekFocus = (plan: Plan): string | null => paceRows(plan.forecast).find((f) => f.status === "behind")?.title ?? null;
+/** Next week's focus: the technique the plan is mastering. */
+export const weekFocus = (plan: Plan): string | null => plan.mastering?.technique_title ?? null;
 
 /** The Sunday recap: sessions kept, problems solved, the best comeback, what moved, and next week's focus. */
 export function weeklyCheckin(o: { standing: Standing; today: string; windows: Availability[]; topics: string[]; date: string | null; recap?: WeekRecap | undefined; focus?: string | null }): Checkin | null {
@@ -248,8 +229,8 @@ export function weeklyCheckin(o: { standing: Standing; today: string; windows: A
     : `This week's ${planned === 1 ? "session" : `${count(planned)} sessions`} didn't happen, so their work moved to your next free windows${solved ? `. You still${solved.replace(" and", "")}` : ""}.`;
   const best = r?.best ? ` You solved ${r.best.title} cleanly ${r.best.days === 1 ? "a day" : `${count(r.best.days)} days`} after it got the better of you!` : "";
   const moved = list ? ` You moved forward on ${list}.` : "";
-  const pace = o.standing.onPace || !o.date ? ` You're on pace${o.date ? ` for ${shortDate(o.date)}` : ""}.` : ` A few topics need a little more daily time to be ready by ${shortDate(o.date)}.`;
-  const focus = o.focus ? ` Next week puts extra time on ${midSentence(o.focus)}, the topic that needs it most.` : "";
+  const pace = ` You're on pace${o.date ? ` for ${shortDate(o.date)}` : ""}.`;
+  const focus = o.focus ? ` Next week stays on ${midSentence(o.focus)}, the technique you're mastering now.` : "";
   return {
     key: o.today,
     title: "Your weekly check-in",
@@ -269,8 +250,6 @@ export function changePreview(o: { before: Plan; after: Plan; company: string | 
   if (diff) parts.push(`${diff < 0 ? "lightens" : "adds"} about ${fmtM(Math.abs(diff))} ${diff < 0 ? "from each day" : "to each day"}`);
   const mocks = o.after.summary.mocks - o.before.summary.mocks;
   if (mocks) parts.push(`means ${plural(Math.abs(mocks), "mock")} ${mocks > 0 ? "more" : "fewer"}${o.company ? ` before ${o.company}` : ""}`);
-  const behind = o.after.forecast.filter((f) => f.behind_by > 0).length - o.before.forecast.filter((f) => f.behind_by > 0).length;
-  if (behind) parts.push(`leaves ${plural(Math.abs(behind), "topic")} ${behind > 0 ? "more" : "fewer"} behind`);
   const body = parts.length ? `${lead} ${andList(parts)}.` : `${lead} keeps the plan about the same.`;
   const moved = o.dateMoves ? ` You've moved your date ${o.dateMoves === 1 ? "once" : o.dateMoves === 2 ? "twice" : `${count(o.dateMoves)} times`} already.` : "";
   return body + (to !== from ? moved : "");
@@ -294,7 +273,7 @@ export function planStatus(
 ): { line: string; standing: Standing; checkin: Checkin | null; catchUp: CatchUp | null } {
   const now = o.now ?? new Date();
   recordPlanned(plan);
-  const s = standing(plan, events, now);
+  const s = standing(events, now);
   const today = plan.start;
   const topics = topicsMoved(events, today, o.topicOf);
   return {

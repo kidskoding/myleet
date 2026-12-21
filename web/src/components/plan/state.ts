@@ -1,13 +1,12 @@
 // The Plan page's state: Solid signals for what's shown, and the actions that change it.
 // Prefs stay the source of truth; changing them re-plans (onPrefsChange in PlanApp).
 import { batch, createMemo, createSignal, untrack } from "solid-js";
-import { sentenceCase } from "../../lib/display";
 import { recordPlanned } from "../../lib/plan-progress";
-import { spreadDays } from "../../lib/plan-copy";
+import { milestonesLine, spreadDays } from "../../lib/plan-copy";
 import { planSettings, readPrefs, updatePrefs } from "../../lib/prefs";
 import { saveRemindPlan } from "../../lib/reminders";
 import { MOCK_LEAD_MIN } from "../../lib/mock-today";
-import { addMove, andList, clock, fmtM, isoDay, midSentence, minuteOf, moveFor, skipBudget, toggleDayOff } from "../../lib/schedule";
+import { addMove, clock, fmtM, isoDay, minuteOf, moveFor, skipBudget, toggleDayOff } from "../../lib/schedule";
 import type { Plan, PlanDay, PlanSession } from "../../lib/types";
 import { keepArriving, plural } from "../../lib/ui/bits";
 import type { AvailabilityEditor } from "../../lib/ui/availability";
@@ -23,25 +22,10 @@ export interface Live {
 
 const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)";
 
-/** "Graphs is on track and dynamic programming is 1 problem short of its goal", from the new forecast. */
-function forecastLine(prev: Plan, next: Plan): string {
-  if (!next.interview_date) {
-    // No date, so nothing is behind: say how many topics four weeks now take to the plan's goal.
-    const at = (p: Plan) => p.forecast.filter((f) => f.status === "on_track").length;
-    const n = next.forecast.length;
-    if (!n || at(prev) === at(next)) return "";
-    return `${at(next) === n ? `All ${n}` : `${at(next)} of ${n}`} topics now reach the plan's goal in four weeks`;
-  }
-  const changed = next.forecast.filter((f) => {
-    const p = prev.forecast.find((x) => x.module === f.module && x.technique === f.technique);
-    return p && p.behind_by !== f.behind_by;
-  });
-  const parts = (changed.length ? changed : next.forecast.filter((f) => f.behind_by > 0)).slice(0, 3).map((f, i) => {
-    const name = i === 0 ? sentenceCase(f.title) : midSentence(f.title);
-    return f.behind_by ? `${name} is ${plural(f.behind_by, "problem")} short of its goal` : `${name} is on track`;
-  });
-  if (!parts.length) return next.forecast.length ? "Every topic is on track" : "";
-  return andList(parts);
+/** The milestone sentence when a re-plan moved the projected mastery dates; "" when they held. */
+function milestoneShift(prev: Plan, next: Plan): string {
+  const at = (p: Plan) => JSON.stringify(p.mastering?.milestones ?? []);
+  return at(prev) === at(next) ? "" : (milestonesLine(next.mastering?.milestones) ?? "");
 }
 
 /** The next week's sessions, for reminders (lib/reminders.ts), and today's load for the kept-sessions record. */
@@ -67,9 +51,6 @@ function snapshot(root: HTMLElement | undefined): Snap {
       const cs = getComputedStyle(el);
       out.set(k + sel, Object.fromEntries(props.map((p) => [p, cs.getPropertyValue(p)])));
     }
-  root.querySelectorAll<HTMLElement>(".fc-row").forEach((row, i) =>
-    row.querySelectorAll<HTMLElement>(".fc-bar > span, .fc-bar .need").forEach((s, j) => out.set(`f${i}.${j}`, { width: getComputedStyle(s).width, left: getComputedStyle(s).left })),
-  );
   return out;
 }
 
@@ -88,12 +69,6 @@ function morph(root: HTMLElement | undefined, before: Snap): void {
       const from = k ? before.get(k + sel) : undefined;
       if (from) go(el, from, props);
     }
-  root.querySelectorAll<HTMLElement>(".fc-row").forEach((row, i) =>
-    row.querySelectorAll<HTMLElement>(".fc-bar > span, .fc-bar .need").forEach((s, j) => {
-      const f = before.get(`f${i}.${j}`);
-      if (f) go(s, f, s.classList.contains("need") ? ["left"] : ["width"]);
-    }),
-  );
 }
 
 export function createPlan() {
@@ -266,7 +241,7 @@ export function createPlan() {
     rememberSessions(next);
     batch(() => {
       setCtx(nc);
-      if (label) setLive({ label, line: forecastLine(c.plan, next) });
+      if (label) setLive({ label, line: milestoneShift(c.plan, next) });
       setOffset(Math.min(offset(), Math.max(0, vdays(nc, cols()).length - 1)));
       const p = pop();
       if (p?.kind === "ses" && !findSession(p.id)) hidePop();

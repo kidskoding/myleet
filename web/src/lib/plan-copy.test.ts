@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { memoryStorage } from "./memory-storage";
-import { catchUp, checkinDay, drawerLede, forecastLead, headCopy, onTrackLine, paceLine, proseMinutes, weekRecap, weeklyCheckin, withHourAdvice } from "./plan-copy";
+import { catchUp, checkinDay, drawerLede, headCopy, milestonesLine, onTrackLine, paceLine, proseMinutes, weekRecap, weeklyCheckin, withHourAdvice } from "./plan-copy";
 import { recordPlanned, standing, unplannedDay } from "./plan-progress";
-import type { Availability, Forecast, Plan } from "./types";
+import type { Availability, Plan } from "./types";
 
 beforeEach(() => {
   globalThis.localStorage = memoryStorage();
@@ -27,8 +27,7 @@ function plan(o: Partial<Plan> = {}): Plan {
     interview_date: "2026-12-15",
     pace: { median_secs: {}, speed: { easy: 1, medium: 1, hard: 1 }, new_minutes: { easy: 15, medium: 25, hard: 40 }, best_hour: null },
     days: Array.from({ length: 30 }, (_, i) => day(`2026-11-${String(15 + i).padStart(2, "0")}`, 112)) as unknown as Plan["days"],
-    forecast: [],
-    summary: { days_left: 30, sessions: 30, minutes: 3360, reviews: 0, new: 0, drills: 0, mocks: 7, checkpoints: 0, on_track: true, behind: [], headline: "" },
+    summary: { days_left: 30, sessions: 30, minutes: 3360, reviews: 0, new: 0, drills: 0, mocks: 7, checkpoints: 0, headline: "" },
     ...o,
   };
 }
@@ -65,29 +64,20 @@ describe("Plan copy", () => {
     expect(dated.lede).toMatch(/^30 days until your Meta interview on Dec 15\. .* Extra time goes to graphs$/);
   });
 
-  it("groups the forecast into one sentence", () => {
-    const f = (behind: number) => ({ behind_by: behind, status: behind ? "behind" : "on_track", companies: ["Meta"] }) as Forecast;
-    const forecast = [...Array.from({ length: 9 }, () => f(0)), ...Array.from({ length: 5 }, () => f(2))];
-    expect(forecastLead({ forecast, date: "2026-12-15", companies: ["Meta"], weekday: 60, closeAll: 90 })).toBe(
-      "At this pace you'll be ready for 9 of Meta's 14 core topics by Dec 15. Adding 30 min on weekdays gets you to all of them",
+  it("joins milestones with an Oxford comma", () => {
+    const m = (module_title: string, date: string) => ({ module_title, date, focus: true });
+    expect(milestonesLine([m("Graphs", "2027-02-09"), m("Dynamic Programming", "2027-03-20")])).toBe("At your pace, graphs is mastered around Feb 9 and dynamic programming around Mar 20");
+    expect(milestonesLine([m("Graphs", "2027-02-09"), m("Trees", "2027-03-01"), m("Dynamic Programming", "2027-03-20")])).toBe(
+      "At your pace, graphs is mastered around Feb 9, trees around Mar 1, and dynamic programming around Mar 20",
     );
-    expect(forecastLead({ forecast: forecast.slice(0, 9), date: null, companies: [], weekday: 60, closeAll: null })).toBe(
-      "At this pace you'll be ready for all 9 core topics in four weeks",
-    );
+    expect(milestonesLine([])).toBeNull();
+    expect(milestonesLine(undefined)).toBeNull();
   });
 
-  it("never calls a plan with no date behind, however little time it has", () => {
-    const f = (projected: number, goal: number) => ({ behind_by: 0, status: projected >= goal ? "on_track" : "open", projected, goal, companies: [] }) as unknown as Forecast;
-    const forecast = [f(3, 3), f(2, 3), f(1, 3), f(0, 3)];
-    expect(forecastLead({ forecast, date: null, companies: [], weekday: 30, closeAll: null })).toBe(
-      "In four weeks you'll have practiced 3 of 4 core topics, and 1 of them will be at the plan's goal. With no interview date set, nothing here is behind, and the plan keeps working through the rest after that",
-    );
-    expect(forecastLead({ forecast: [f(0, 3), f(0, 3)], date: null, companies: ["Meta"], weekday: 15, closeAll: null })).toBe(
-      "Four weeks at your daily time won't get to Meta's 2 core topics yet. With no interview date set, nothing here is behind, and the plan picks them up after that",
-    );
-    const s = { kept: 4, of: 4, run: 0, onPace: false, slipped: [], days: [] } as never;
+  it("says the sessions kept and the pace", () => {
+    const s = { kept: 4, of: 4, run: 0, slipped: [], days: [] } as never;
     expect(onTrackLine(s, null)).toBe("You've kept all four of your last sessions, and you're on pace for the next four weeks");
-    expect(onTrackLine(s, "2026-12-15", "Meta")).toBe("You've kept all four of your last sessions, but a few topics need a little more daily time to be ready for Meta on Dec 15");
+    expect(onTrackLine(s, "2026-12-15", "Meta")).toBe("You've kept all four of your last sessions, and you're right on pace for Meta on Dec 15");
   });
 
   it("talks about pace only once there's enough data", () => {
@@ -113,7 +103,7 @@ describe("Plan copy", () => {
     ]
       .map((e) => JSON.stringify(e))
       .join("\n");
-    const s = standing(plan(), events, new Date("2026-11-15T12:00:00"));
+    const s = standing(events, new Date("2026-11-15T12:00:00"));
     expect(s.days.map((d) => d.status)).toEqual(["done", "missed"]);
     expect([s.kept, s.of]).toEqual([1, 2]);
     expect(onTrackLine(s, "2026-12-15")).toBe("You've kept one of your last two sessions, and you're right on pace for Dec 15");
@@ -155,11 +145,11 @@ describe("Plan copy", () => {
     ]
       .map((e) => JSON.stringify(e))
       .join("\n");
-    const s = standing(plan(), events, new Date("2026-11-15T12:00:00"));
+    const s = standing(events, new Date("2026-11-15T12:00:00"));
     expect([s.kept, s.of, s.slipped.length]).toEqual([1, 2, 1]);
     expect(onTrackLine(s, null)).toBe("You've kept one of your last two sessions, and you're on pace for the next four weeks");
     expect(weeklyCheckin({ standing: s, today: "2026-11-15", windows: [], topics: ["Opposite-End Pointers"], date: "2026-11-27", focus: "Stack Fundamentals" })?.body).toBe(
-      "This week you kept one of two sessions. You moved forward on opposite-end pointers. You're on pace for Nov 27. Next week puts extra time on stack fundamentals, the topic that needs it most. Keep this pace, add a little time, or shift the date if your interview moved",
+      "This week you kept one of two sessions. You moved forward on opposite-end pointers. You're on pace for Nov 27. Next week stays on stack fundamentals, the technique you're mastering now. Keep this pace, add a little time, or shift the date if your interview moved",
     );
     expect(catchUp(s)?.body).toContain("spread those 50 minutes");
   });
@@ -178,7 +168,7 @@ describe("Plan copy", () => {
     const titles: Record<string, string> = { lswr: "Longest Substring", two: "Two Sum" };
     const r = weekRecap(events, "2026-11-15", (id) => titles[id] ?? null);
     expect(r).toEqual({ solved: 2, clean: 2, best: { title: "Longest Substring", days: 3 } });
-    const s = { kept: 3, of: 4, run: 0, onPace: false, slipped: [], days: [{ date: "2026-11-13", status: "done", planned: 60, practised: 60, sessions: 4, kept: 3 }] } as never;
+    const s = { kept: 3, of: 4, run: 0, slipped: [], days: [{ date: "2026-11-13", status: "done", planned: 60, practised: 60, sessions: 4, kept: 3 }] } as never;
     expect(weeklyCheckin({ standing: s, today: "2026-11-15", windows: [], topics: [], date: null, recap: r })?.body).toBe(
       "This week you kept three of four sessions and solved two problems, all of them clean. You solved Longest Substring cleanly three days after it got the better of you! You're on pace. Keep this pace, add a little time, or adjust your practice schedule",
     );

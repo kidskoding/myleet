@@ -47,7 +47,6 @@ export type View = "week" | "month" | "roadmap";
 
 /** Height of a folded (empty) band in the week grid. */
 export const FOLD = 28;
-export const FORECAST_ROWS = 4;
 /** Space the week grid cannot use: top bar, calendar bar, day headers, legend and margins. */
 const GRID_CHROME = 290;
 const HOUR_MIN = 56;
@@ -112,7 +111,7 @@ export const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matc
 export const lead = (plan: Plan, cols: number): number => (cols === 7 ? weekdayIndex(plan.start) : 0);
 
 /** Earlier days of the week as outcomes, so the grid's index 0 is a Monday. */
-export const pastOf = (c: Ctx): Map<string, PastDay> => new Map(standing(c.plan, c.events, c.now).days.map((d) => [d.date, d]));
+export const pastOf = (c: Ctx): Map<string, PastDay> => new Map(standing(c.events, c.now).days.map((d) => [d.date, d]));
 
 /** The days the week view pages through: this week's earlier days (empty, no sessions), then the plan. */
 export function vdays(c: Ctx, cols: number): PlanDay[] {
@@ -246,7 +245,7 @@ export function currentNote(c: Ctx): PlanNote | null {
   const pool: PlanNote[] = [];
   if (!navigator.onLine)
     pool.push({ kind: "offline" as PlanNote["kind"], title: "You're offline", body: "The plan is built on this device, so everything here still works. Your calendar link picks up changes once you're back online", actions: [] });
-  const st = standing(p, c.events, c.now);
+  const st = standing(c.events, c.now);
   const today = isoDay(c.now);
   const prefs = readPrefs().plan;
   const wd = prefs.dailyMinutes ?? 60;

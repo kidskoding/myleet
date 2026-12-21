@@ -21,7 +21,7 @@ import { ChangeDialog, DayMenu, Drawer, Inspector } from "./Panels";
 import { raw } from "./raw";
 import Skeleton from "./Skeleton";
 import { createPlan } from "./state";
-import { Agenda, EmptyState, Forecast, Head, Month, Note, openSync, Road, Toolbar, You } from "./Views";
+import { Agenda, EmptyState, Head, Month, Note, openSync, Road, Toolbar, You } from "./Views";
 import { Week } from "./Week";
 
 const LEGEND: [string, string][] = [
@@ -120,15 +120,14 @@ export default function PlanApp() {
     s.replan();
   }
 
-  /** Buttons inside shared renderers (notes, forecast rows, the error panel) carry data attributes instead of handlers. */
+  /** Buttons inside shared renderers (notes, the error panel) carry data attributes instead of handlers. */
   function onHelperClick(e: MouseEvent): void {
-    const a = (e.target as Element).closest<HTMLElement>("[data-note-act],[data-note-dismiss],[data-fix],[data-retry]");
+    const a = (e.target as Element).closest<HTMLElement>("[data-note-act],[data-note-dismiss],[data-retry]");
     if (!a) return;
     if (a.matches("[data-retry]")) return void init();
     const c = s.ctx();
     if (!c) return;
     const d = a.dataset;
-    if (d.fix) return void s.setChange({ weekday: Number(d.fix) });
     const note = currentNote(c);
     const refresh = (): void => void s.setCtx({ ...c });
     if (d.noteDismiss !== undefined) {
@@ -370,7 +369,6 @@ export default function PlanApp() {
                   <>
                     <div class="route">
                       <Road s={s} c={c} />
-                      {c.plan.prep?.topics.length || c.plan.dream?.topics.length ? null : <Forecast c={c} />}
                     </div>
                     <You c={c} />
                   </>

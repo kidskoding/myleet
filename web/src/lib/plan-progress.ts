@@ -23,7 +23,6 @@ export interface Standing {
   of: number;
   /** Days in a row with practice, ending today or yesterday. */
   run: number;
-  onPace: boolean;
   /** Days in the last week that slipped (missed, or under half done), oldest first. */
   slipped: PastDay[];
   days: PastDay[];
@@ -94,7 +93,7 @@ function runOf(done: Attempt[], today: string): number {
 }
 
 /** Past planned days with their outcome, and the on-track summary. Pure apart from the ledger read. */
-export function standing(plan: Plan, events: string, now: Date = new Date(), ledger: Ledger = readLedger()): Standing {
+export function standing(events: string, now: Date = new Date(), ledger: Ledger = readLedger()): Standing {
   const today = isoDay(now);
   const done = attempts(parseEvents(events)).filter((a) => a.end !== null && (a.passed || a.gaveUp));
   const byDay = new Map<string, Attempt[]>();
@@ -122,7 +121,7 @@ export function standing(plan: Plan, events: string, now: Date = new Date(), led
   }
   const weekAgo = addDays(today, -7);
   const slipped = days.filter((d) => d.date >= weekAgo && (d.status === "missed" || (d.status === "partial" && d.practised < d.planned / 2)));
-  return { kept, of, run: runOf(done, today), onPace: plan.summary.on_track, slipped, days };
+  return { kept, of, run: runOf(done, today), slipped, days };
 }
 
 let memo: { events: string; byDay: Map<string, number> } | null = null;

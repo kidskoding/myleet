@@ -142,7 +142,6 @@ function planStep(): SafeHtml {
   const named = (slugs: string[]) => slugs.map((slug) => ({ slug, name: c.playlists.find((pl) => companySlug(pl.id) === slug)?.title ?? slug }));
   const weeks = planWeeks(plan);
   const title = p.interviewDate && daysUntil(p.interviewDate) > 0 ? `Your plan to ${shortDate(p.interviewDate)}` : "Your next 4 weeks";
-  const later = plan.summary.behind.slice(0, 6);
   const gloss = new Map(c.modules.flatMap((m) => m.techniques.flatMap((x) => (x.gloss ? [[x.title, x.gloss] as const] : []))));
   // This is where most people first meet these names, so every one shown gets a visible line.
   const glossed = [...new Set(weeks.flatMap((w) => (w.reviewsOnly ? [] : w.techniques.slice(0, 5))).filter((x) => gloss.has(x)))];
@@ -160,11 +159,6 @@ function planStep(): SafeHtml {
         }</div><span class="n">${plural(w.problems, "problem")}</span></li>`,
     )}</ol>
     ${glossed.length ? html`<div class="glossary"><h2>What these mean</h2><ul>${glossed.map((x) => html`<li><strong>${sentenceCase(x)}</strong> means ${gloss.get(x)}</li>`)}</ul></div>` : ""}
-    ${later.length ? html`<p class="later-list">At this pace, these won't reach the plan's goal in time: ${later.join(", ")}${plan.summary.behind.length > later.length ? ", and a few more" : ""}. A little more daily time, or an earlier start on them, closes the gap</p>` : ""}
-    ${plan.prep?.topics.length ? "" : html`<div class="how">
-      <p><strong>On track</strong> means a technique should reach the plan's goal by your date at this pace</p>
-      <p><strong>Behind</strong> means we'll move that technique to the front of Today, without going past your daily time. We never skip a review to catch up</p>
-    </div>`}
     <div class="next"><button class="btn btn-primary btn-lg" type="button" data-finish-plan>${placeNext() ? "Find your level" : "Go to Today"}</button><button class="btn btn-secondary" type="button" data-add-cal>${icon("calendar-plus")}Add to calendar</button><button class="btn btn-ghost" type="button" data-change>Change answers</button></div>
   </section>`;
 }
