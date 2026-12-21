@@ -333,6 +333,8 @@ pub enum Tag {
     Sharp,
     Mock,
     Check,
+    /// An unseen check problem, shown without its technique.
+    Unseen,
 }
 
 /// A short "why this one" phrase with a Lucide icon name, for Today's next-up.
@@ -2380,59 +2382,8 @@ fn build_with(
             // With no interview prep running, new work goes to one technique at a time:
             // each new problem takes the current one to Solid, so the next opens.
             let mut goal_order = order.into_iter().filter(|_| !listing && active.is_some());
-            loop {
-                let ti = if active.is_some() {
-                    match goal_order.next() {
-                        Some(ti) => ti,
-                        None => break,
-                    }
-                } else {
-                    match current_technique(&techs) {
-                        Some(ti) => ti,
-                        None => break,
-                    }
-                };
-                if placed_new >= slots || (active.is_some() && any_below && !below(&techs[ti])) {
-                    break;
-                }
-                let Some(&pi) = techs[ti].queue.front() else {
-                    continue;
-                };
-                let p = &c.problems()[pi];
-                let m = ctx.new_minutes(p);
-                let note_m = if techs[ti].note.is_some() {
-                    NOTE_MINUTES
-                } else {
-                    0
-                };
-                if !fits(used, m + note_m) {
-                    if active.is_none() {
-                        break;
-                    }
-                    continue;
-                }
-                techs[ti].new_today = true;
-                if let Some((path, reason)) = &techs[ti].note {
-                    chosen.push(Chosen {
-                        item: ctx.reread(p, path, reason),
-                        effect: Effect::Note(ti),
-                    });
-                }
-                used += m + note_m;
-                techs[ti].queue.pop_front();
-                placed_new += 1;
-                today_problems.insert(pi);
-                chosen.push(Chosen {
-                    item: ctx.new_item(p, &weak_mods),
-                    effect: Effect::New(Some(ti), pi),
-                });
-            }
-        }
-
-        // Then, with no interview prep running, one unseen check on a technique at the gate
-        // and one new problem for a technique that reads Solid but is short of it.
-        if !review_only && active.is_none() && new_left {
-            let check = (0..techs.len())
+            // With no interview prep running, an unseen check on a technique at the gate.
+            let check_pick = (0..techs.len())
                 .filter(|&i| {
                     let t = &techs[i];
                     t.queued
@@ -2453,63 +2404,58 @@ fn build_with(
                         .min()?;
                     Some((techs[i].rank, techs[i].order, i, pi))
                 })
-                .min();
-            if let Some((_, _, ti, pi)) = check {
-                let p = &c.problems()[pi];
-                let m = ctx.new_minutes(p);
-                if fits(used, m) {
-                    used += m;
-                    placed_new += 1;
-                    techs[ti].queue.retain(|&q| q != pi);
+                .min()
+                .filter(|_| active.is_none());
+            // Outside prep, the first slot goes to the current technique, unless it is the
+            // only one and a check wants it; then the check and one reinforcement problem
+            // for a technique that reads Solid short of the gate; then more current work.
+            for round in 0..2 {
+                let cap = match (round, active) {
+                    (0, None) => slots
+                        .saturating_sub(usize::from(check_pick.is_some()))
+                        .min(1),
+                    _ => slots,
+                };
+                loop {
+                    let ti = if active.is_some() {
+                        match goal_order.next() {
+                            Some(ti) => ti,
+                            None => break,
+                        }
+                    } else {
+                        match current_technique(&techs) {
+                            Some(ti) => ti,
+                            None => break,
+                        }
+                    };
+                    if placed_new >= cap || (active.is_some() && any_below && !below(&techs[ti])) {
+                        break;
+                    }
+                    let Some(&pi) = techs[ti].queue.front() else {
+                        continue;
+                    };
+                    let p = &c.problems()[pi];
+                    let m = ctx.new_minutes(p);
+                    let note_m = if techs[ti].note.is_some() {
+                        NOTE_MINUTES
+                    } else {
+                        0
+                    };
+                    if !fits(used, m + note_m) {
+                        if active.is_none() {
+                            break;
+                        }
+                        continue;
+                    }
                     techs[ti].new_today = true;
-                    today_problems.insert(pi);
-                    let retry = techs[ti].check_after.is_some();
-                    chosen.push(Chosen {
-                        item: PlanItem {
-                            kind: ItemKind::New,
-                            tag: Tag::Check,
-                            problem: Some(p.id.clone()),
-                            title: p.title.clone(),
-                            technique: None,
-                            minutes: m,
-                            reason: reason::check(retry),
-                            note: None,
-                            chips: vec![chip("eye-off", "Topic hidden".into())],
-                            check: true,
-                        },
-                        effect: Effect::Check(ti, pi),
-                    });
-                }
-            }
-            let reinforce = (0..techs.len())
-                .filter(|&i| {
-                    let t = &techs[i];
-                    t.queued
-                        && t.stage == Stage::Solid
-                        && !t.new_today
-                        && t.last_new
-                            .is_none_or(|d| days_between(d, day) >= REINFORCE_GAP_DAYS)
-                        && t.queue
-                            .front()
-                            .is_some_and(|pi| !today_problems.contains(pi))
-                })
-                // The one that has waited longest.
-                .min_by_key(|&i| (techs[i].last_new, techs[i].rank, techs[i].order));
-            if let Some(ti) = reinforce {
-                let pi = techs[ti].queue[0];
-                let p = &c.problems()[pi];
-                let note_m = techs[ti].note.as_ref().map_or(0, |_| NOTE_MINUTES);
-                let m = ctx.new_minutes(p) + note_m;
-                if fits(used, m) {
-                    used += m;
                     if let Some((path, reason)) = &techs[ti].note {
                         chosen.push(Chosen {
                             item: ctx.reread(p, path, reason),
                             effect: Effect::Note(ti),
                         });
                     }
+                    used += m + note_m;
                     techs[ti].queue.pop_front();
-                    techs[ti].new_today = true;
                     placed_new += 1;
                     today_problems.insert(pi);
                     chosen.push(Chosen {
@@ -2517,13 +2463,84 @@ fn build_with(
                         effect: Effect::New(Some(ti), pi),
                     });
                 }
+                if round == 1 || active.is_some() {
+                    break;
+                }
+                let check = check_pick.filter(|_| placed_new < slots);
+                if let Some((_, _, ti, pi)) = check {
+                    let p = &c.problems()[pi];
+                    let m = ctx.new_minutes(p);
+                    if fits(used, m) {
+                        used += m;
+                        placed_new += 1;
+                        techs[ti].queue.retain(|&q| q != pi);
+                        techs[ti].new_today = true;
+                        today_problems.insert(pi);
+                        let retry = techs[ti].check_after.is_some();
+                        chosen.push(Chosen {
+                            item: PlanItem {
+                                kind: ItemKind::New,
+                                tag: Tag::Unseen,
+                                problem: Some(p.id.clone()),
+                                title: p.title.clone(),
+                                technique: None,
+                                minutes: m,
+                                reason: reason::check(retry),
+                                note: None,
+                                chips: vec![chip("eye-off", "Topic hidden".into())],
+                                check: true,
+                            },
+                            effect: Effect::Check(ti, pi),
+                        });
+                    }
+                }
+                let reinforce = (0..techs.len())
+                    .filter(|&i| {
+                        let t = &techs[i];
+                        t.queued
+                            && t.stage == Stage::Solid
+                            && !t.new_today
+                            && t.last_new
+                                .is_none_or(|d| days_between(d, day) >= REINFORCE_GAP_DAYS)
+                            && t.queue
+                                .front()
+                                .is_some_and(|pi| !today_problems.contains(pi))
+                    })
+                    // The one that has waited longest.
+                    .min_by_key(|&i| (techs[i].last_new, techs[i].rank, techs[i].order));
+                if let Some(ti) = reinforce.filter(|_| placed_new < slots) {
+                    let pi = techs[ti].queue[0];
+                    let p = &c.problems()[pi];
+                    let note_m = techs[ti].note.as_ref().map_or(0, |_| NOTE_MINUTES);
+                    let m = ctx.new_minutes(p) + note_m;
+                    if fits(used, m) {
+                        used += m;
+                        if let Some((path, reason)) = &techs[ti].note {
+                            chosen.push(Chosen {
+                                item: ctx.reread(p, path, reason),
+                                effect: Effect::Note(ti),
+                            });
+                        }
+                        techs[ti].queue.pop_front();
+                        techs[ti].new_today = true;
+                        placed_new += 1;
+                        today_problems.insert(pi);
+                        chosen.push(Chosen {
+                            item: ctx.new_item(p, &weak_mods),
+                            effect: Effect::New(Some(ti), pi),
+                        });
+                    }
+                }
             }
         }
 
         // A short day's turn at new work that found nothing to place goes back to its reviews.
-        let new_placed = chosen
-            .iter()
-            .any(|ch| matches!(ch.effect, Effect::New(..) | Effect::Note(_)));
+        let new_placed = chosen.iter().any(|ch| {
+            matches!(
+                ch.effect,
+                Effect::New(..) | Effect::Note(_) | Effect::Check(..)
+            )
+        });
         if new_turn && !new_placed {
             for &(_, pi, s) in &due {
                 let p = &c.problems()[pi];
@@ -2864,6 +2881,7 @@ fn build_with(
                 moved_from,
             });
         }
+        space_checks(c, &mut sessions);
         if day_cap > 0 {
             last_had_new = (day == today && new_today > 0)
                 || sessions
@@ -3908,6 +3926,54 @@ fn prep_short_note(
 
 /// A session opens with one warm-up review, then the new problem, then the rest, so new
 /// work isn't always saved for last after a run of reviews.
+/// Moves the day's check inside its session so neither neighbor in the day's order, across
+/// session edges too, comes from its own technique, which would give the topic away.
+fn space_checks(c: &Catalog, sessions: &mut [Session]) {
+    let Some((s, k)) = sessions
+        .iter()
+        .enumerate()
+        .find_map(|(s, ses)| ses.items.iter().position(|i| i.check).map(|k| (s, k)))
+    else {
+        return;
+    };
+    let Some(p) = sessions[s].items[k]
+        .problem
+        .as_deref()
+        .and_then(|id| c.problem(id))
+    else {
+        return;
+    };
+    let clash = |it: &PlanItem| match it.problem.as_deref().and_then(|id| c.problem(id)) {
+        Some(q) => (q.module, q.technique) == (p.module, p.technique),
+        // A note names its technique by title only.
+        None => it.technique.as_deref() == Some(c.technique_of(p).title.as_str()),
+    };
+    let before = s > 0 && sessions[s - 1].items.last().is_some_and(clash);
+    let after = sessions
+        .get(s + 1)
+        .and_then(|n| n.items.first())
+        .is_some_and(clash);
+    let items = &mut sessions[s].items;
+    let it = items.remove(k);
+    let ok = |at: usize| {
+        let left = if at == 0 {
+            before
+        } else {
+            clash(&items[at - 1])
+        };
+        let right = if at == items.len() {
+            after
+        } else {
+            clash(&items[at])
+        };
+        !left && !right
+    };
+    let mut spots: Vec<usize> = (0..=items.len()).collect();
+    spots.sort_by_key(|&at| (at.abs_diff(k), at));
+    let at = spots.into_iter().find(|&at| ok(at)).unwrap_or(k);
+    items.insert(at, it);
+}
+
 fn interleave(items: &mut Vec<PlanItem>) {
     let first_new = items.iter().position(|i| i.kind == ItemKind::New);
     if let Some(at) = first_new
@@ -4660,7 +4726,7 @@ mod tests {
     #[test]
     fn current_moves_on_at_solid() {
         let c = queue_catalog();
-        let s = settings(r#"{"new_per_day":1,"daily_minutes":120}"#);
+        let s = settings(r#"{"new_per_day":1,"daily_minutes":120,"session_minutes":120}"#);
         let now = at(11, 14, 8);
         assert_eq!(new_today(&run_on(&c, &[], &s, now)), ["p-one"]);
         let e = pass("p-one", "a", at(11, 13, 19), 10);
@@ -4832,7 +4898,7 @@ mod tests {
         let (date, item) = cs[0];
         assert_eq!(
             (item.kind, item.tag, item.technique.as_deref()),
-            (ItemKind::New, Tag::Check, None)
+            (ItemKind::New, Tag::Unseen, None)
         );
         assert!(matches!(item.problem.as_deref(), Some("w-3" | "p-three")));
         for name in ["Two", "two", "Alpha", "alpha"] {
@@ -4946,13 +5012,13 @@ mod tests {
         let p = run_on(
             &c,
             &e,
-            &settings(r#"{"new_per_day":1,"daily_minutes":180}"#),
+            &settings(r#"{"new_per_day":2,"daily_minutes":180}"#),
             now,
         );
         assert_eq!(
             new_today(&p),
-            ["p-one"],
-            "the current technique keeps its new problem"
+            ["p-one", "two-sum"],
+            "no reinforcement is due today, so both slots go to current techniques"
         );
         let items = all_items(&p);
         let reinforce: Vec<&str> = items
@@ -4975,13 +5041,9 @@ mod tests {
                 .sessions
                 .iter()
                 .flat_map(|s| &s.items)
-                .filter(|i| i.kind == ItemKind::New && !i.check)
+                .filter(|i| i.kind == ItemKind::New)
                 .collect();
-            assert!(
-                news.len() <= 2,
-                "{}: one current and one reinforcement at most",
-                d.date
-            );
+            assert!(news.len() <= 2, "{}: new_per_day holds", d.date);
         }
         let first = p.days.iter().find(|d| d.date == reinforce[0]).unwrap();
         let news: Vec<&PlanItem> = first
@@ -5055,6 +5117,105 @@ mod tests {
         };
         assert!(mean(1) > mean(0), "beta reads weaker, so it ranks first");
         assert_eq!(first_new(&run_on(&c, &e, &s, now)), "p-two");
+    }
+
+    /// `two_at_gate` plus w-3 passed with the topic shown the day before: w-3's review is
+    /// due on Oct 14, and p-three is the only problem left for a check.
+    fn gate_with_review_due() -> Vec<Event> {
+        let mut e = two_at_gate();
+        e.extend(pass("w-3", "w3", at(10, 13, 9), 10));
+        e
+    }
+
+    #[test]
+    fn check_never_sits_next_to_its_own_technique() {
+        let c = queue_catalog();
+        let e = gate_with_review_due();
+        let now = at(10, 14, 8);
+        assert_eq!(mastery_of(&c, &e, now)[1].stage, Stage::Gate);
+        // One long session: interleaving alone would put the check right after w-3's review.
+        let s = settings(r#"{"new_per_day":1,"daily_minutes":120,"session_minutes":120}"#);
+        let p = run_on(&c, &e, &s, now);
+        let day: Vec<&PlanItem> = p.days[0].sessions.iter().flat_map(|s| &s.items).collect();
+        let at_check = day.iter().position(|i| i.check).expect("a check today");
+        assert_eq!(day[at_check].problem.as_deref(), Some("p-three"));
+        assert!(
+            day.iter()
+                .any(|i| i.kind == ItemKind::Review && i.problem.as_deref() == Some("w-3")),
+            "w-3's review is due today"
+        );
+        let own = |i: &PlanItem| i.technique.as_deref() == Some("Two");
+        let neighbors = [at_check.checked_sub(1), Some(at_check + 1)];
+        for n in neighbors.into_iter().flatten().filter_map(|n| day.get(n)) {
+            assert!(!own(n), "{day:?}");
+        }
+    }
+
+    #[test]
+    fn checks_and_reinforcements_count_toward_new_per_day() {
+        let c = many_catalog();
+        let e = two_at_gate();
+        let now = at(10, 14, 8);
+        let news = |n: u32| {
+            let s = settings(&format!(r#"{{"new_per_day":{n},"daily_minutes":240}}"#));
+            let p = run_on(&c, &e, &s, now);
+            for d in &p.days {
+                let count = d
+                    .sessions
+                    .iter()
+                    .flat_map(|s| &s.items)
+                    .filter(|i| i.kind == ItemKind::New)
+                    .count();
+                assert!(count <= n as usize, "{}: {count} new", d.date);
+            }
+            p.days[0]
+                .sessions
+                .iter()
+                .flat_map(|s| &s.items)
+                .filter(|i| i.kind == ItemKind::New)
+                .map(|i| (i.problem.clone().unwrap(), i.check))
+                .collect::<Vec<_>>()
+        };
+        // One slot on a check day goes to the check.
+        let one = news(1);
+        assert_eq!(one.len(), 1);
+        assert!(one[0].1, "{one:?}");
+        // Two: the current technique's problem, then the check.
+        let two = news(2);
+        assert_eq!(two.len(), 2, "{two:?}");
+        assert_eq!(two.iter().filter(|x| x.1).count(), 1, "{two:?}");
+        assert_eq!(two.iter().find(|x| !x.1).unwrap().0, "p-one");
+    }
+
+    #[test]
+    fn a_short_day_with_only_a_check_keeps_its_reviews_off() {
+        // A 30-minute short day on its new turn: the check (w-3, since p-three was solved
+        // on LeetCode) is its new work, so p-one's due review doesn't fill the rest.
+        let c = queue_catalog();
+        let mut e = two_at_gate();
+        let t = at(10, 13, 9);
+        e.push(ev(
+            t,
+            kind::LEETCODE_SOLVED,
+            "p-three",
+            "lc-p-three",
+            &[("solved_at", &t.as_second().to_string())],
+        ));
+        e.extend(pass("p-one", "one", at(10, 13, 10), 10));
+        let p = run_on(
+            &c,
+            &e,
+            &settings(r#"{"daily_minutes":30,"new_per_day":1}"#),
+            at(10, 14, 8),
+        );
+        // Today goes to the first check-in, so the check comes tomorrow.
+        let next: Vec<(ItemKind, bool)> = p.days[1]
+            .sessions
+            .iter()
+            .flat_map(|s| &s.items)
+            .map(|i| (i.kind, i.check))
+            .collect();
+        assert_eq!(next, vec![(ItemKind::New, true)], "{:?}", p.days[1]);
     }
 
     #[test]

@@ -24,8 +24,11 @@ export const TAG_OF: Record<PlanTag, { kind: TagKind; label: string; dot?: boole
 const PLACEMENT_TAG: Record<Level, [TagKind, string]> = { strong: ["pass", "Strong"], spotted: ["progress", "Spotted"], shaky: ["due", "Shaky"], "start here": ["new", "Start here"] };
 export const placementTag = (l: Level): SafeHtml => tag(...PLACEMENT_TAG[l]);
 
+// A tag the core added before this file names it still renders, as a neutral one.
+const OTHER_TAG: { kind: TagKind; label: string } = { kind: "outline", label: "Practice" };
+
 export function reasonTag(t: PlanTag): SafeHtml {
-  const o = TAG_OF[t];
+  const o = TAG_OF[t] ?? OTHER_TAG;
   return tag(o.kind, o.label, o.dot === false ? { dot: false } : {});
 }
 
