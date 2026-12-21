@@ -401,7 +401,7 @@ fn runs_by_attempt(events: &[Event]) -> HashMap<&str, Runs> {
     out
 }
 
-fn target_of(p: &Problem) -> SignedDuration {
+pub(crate) fn target_of(p: &Problem) -> SignedDuration {
     SignedDuration::try_from(p.time_target).unwrap_or(SignedDuration::ZERO)
 }
 

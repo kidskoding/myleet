@@ -10,6 +10,7 @@ pub mod ical;
 pub mod interview;
 pub mod job;
 pub mod leetcode;
+pub mod mastery;
 pub mod mistakes;
 pub mod pattern;
 pub mod placement;

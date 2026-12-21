@@ -80,3 +80,23 @@ pub fn event(time: Timestamp, kind: &str, mode: &str, data: BTreeMap<String, Str
         data,
     }
 }
+
+/// The fixture with five more easy problems, `w-1` to `w-5`, in technique two of alpha,
+/// so it has enough problems to reach the mastery gate with some left unseen.
+pub fn wide_catalog() -> Catalog {
+    let mut v: serde_json::Value = serde_json::from_str(GOOD_JSON).unwrap();
+    let base = v["problems"][0].clone();
+    for n in 1..=5 {
+        let i = v["problems"].as_array().unwrap().len();
+        let mut p = base.clone();
+        p["id"] = serde_json::json!(format!("w-{n}"));
+        p["title"] = serde_json::json!(format!("W {n}"));
+        p["technique"] = serde_json::json!(1);
+        v["problems"].as_array_mut().unwrap().push(p);
+        v["modules"][0]["techniques"][1]["problems"]
+            .as_array_mut()
+            .unwrap()
+            .push(serde_json::json!(i));
+    }
+    Catalog::from_json(&v.to_string(), PathBuf::new()).unwrap()
+}
