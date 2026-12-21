@@ -2210,10 +2210,18 @@ fn build_with(
             && new_left
             && due.first().is_none_or(|d| d.0 <= SHORT_DAY_SLIP_DAYS);
         // Reviews leave room for one new problem, so every day mixes the two.
+        let company_mock = company_mock_on(c, settings, day);
+        let mock_minutes = ceil_minutes(interview::ROUND_LENGTH);
         let review_cap = if review_only || (cap < NEW_RESERVE_MIN_CAP && !new_turn) {
             cap
         } else {
             cap.saturating_sub(NEW_RESERVE_MINUTES)
+        };
+        // The company mock 3 days before keeps its time, however many reviews are due.
+        let review_cap = if company_mock.is_some() && sim.len() >= MOCK_MIN_SEEN {
+            review_cap.min(cap.saturating_sub(mock_minutes))
+        } else {
+            review_cap
         };
         let fits_review = |used: u32, m: u32| {
             used + m <= review_cap || (used == 0 && cap > 0 && m <= room && !new_turn)
@@ -2242,9 +2250,7 @@ fn build_with(
             MOCK_EVERY_DAYS
         };
         let since = last_mock.map(|l| days_between(l, day));
-        let company_mock = company_mock_on(c, settings, day);
         let final_day = days_left == Some(1);
-        let mock_minutes = ceil_minutes(interview::ROUND_LENGTH);
         if sim.len() >= MOCK_MIN_SEEN
             && (since.is_none_or(|s| s >= every)
                 || ((final_day || company_mock.is_some()) && since != Some(0)))
@@ -3750,13 +3756,12 @@ fn notes(
                     format!("Your {n} interview")
                 });
             out.push(Note {
-            kind: "resume".into(),
-            title: format!("{who} is done, so you're back on {tech}"),
-            body:
-                "New problems go to it again until it's solid, and your reviews carry on as before"
+                kind: "resume".into(),
+                title: format!("{who} is done, so you're back on {tech}"),
+                body: "New problems go to it again until it's solid, and your reviews carry on as before"
                     .into(),
-            actions: Vec::new(),
-        });
+                actions: Vec::new(),
+            });
         }
     }
     if let Some(n) = plan.summary.days_left.filter(|n| *n < CRAM_DAYS) {
@@ -6900,9 +6905,8 @@ mod tests {
     /// Meta on Dec 6, planned on Monday Nov 16: 18 days with new work before the last
     /// two review-only days.
     fn triage_plan() -> Plan {
-        let s = settings(
-            r#"{"interviews":[{"date":"2026-12-06","company":"meta"}],"new_per_day":2,"daily_minutes":90}"#,
-        );
+        let s =
+            settings(r#"{"interviews":[{"date":"2026-12-06","company":"meta"}],"new_per_day":2}"#);
         run_on(&triage_catalog(), &triage_events(), &s, at(11, 16, 8))
     }
 
@@ -6988,6 +6992,7 @@ mod tests {
         }
     }
 
+    /// At the default 60 minutes a day, with the triage fill's reviews piling up.
     #[test]
     fn triage_keeps_mock_and_review_only() {
         let p = triage_plan();
