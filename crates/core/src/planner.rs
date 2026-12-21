@@ -7,7 +7,7 @@
 //! fills, in order: due reviews (most overdue first), a mock interview when one is
 //! due, a check-in, new problems (one technique at a time from the mastery queue: focus
 //! topics weakest first, then what dream companies lean on, then reading order; inside an
-//! interview's prep window, its list and coverage goals instead), then outside prep at most
+//! interview's prep window, its list, as triage splits it, instead), then outside prep at most
 //! one unseen check on a technique at the gate and one problem for a technique that reads
 //! Solid short of it, one targeted drill from the skill model, keep-sharp drills on days
 //! with nothing new, then outside prep about once a week a bank problem from a dream
@@ -38,12 +38,6 @@ use crate::{checkpoint, interview, session};
 pub const DEFAULT_DAYS: i64 = 28;
 /// Plans stop here however far away the interview is; the plan is rebuilt daily anyway.
 pub const MAX_DAYS: i64 = 182;
-/// Problems to have started per target technique by the interview: the target
-/// companies' tracked problems in it, kept between these bounds (and the technique size).
-const MIN_GOAL: usize = 2;
-const MAX_GOAL: usize = 5;
-/// Goal per technique when no company is selected.
-const DEFAULT_GOAL: usize = 3;
 /// Added to a measured weak spot's priority so weaknesses lead new work.
 const WEAK_BONUS: f64 = 0.5;
 /// The last days before the interview introduce nothing new.
@@ -412,6 +406,7 @@ pub struct Day {
     pub windows: Vec<Span>,
 }
 
+/// The retired per-technique goal; `Plan.forecast` is always empty.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Coverage {
     pub module: String,
@@ -463,8 +458,9 @@ pub struct Summary {
     pub drills: usize,
     pub mocks: usize,
     pub checkpoints: usize,
+    /// Always true and `behind` always empty since goals per technique gave way to
+    /// mastery; kept until the web app stops reading them.
     pub on_track: bool,
-    /// Technique titles projected short of their goal.
     pub behind: Vec<String>,
     pub headline: String,
 }
@@ -483,6 +479,9 @@ pub struct Plan {
     pub interviews: Vec<Interview>,
     pub pace: Pace,
     pub days: Vec<Day>,
+    /// Always empty: goals per technique gave way to `mastering`. Kept until the web
+    /// app stops reading it.
+    #[serde(default)]
     pub forecast: Vec<Coverage>,
     pub summary: Summary,
     /// What changed since the last plan, newest first; the UI shows the first.
@@ -499,12 +498,75 @@ pub struct Plan {
     /// its own date, and when its prep starts.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub readiness: Vec<PrepCover>,
+    /// The technique new work goes to and where it stands, outside interview prep (the
+    /// prep checklist has the slot then).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mastering: Option<Mastering>,
     /// Unseen hard problems the job answer holds back; read by `notes`.
     #[serde(skip)]
     pub held_back: usize,
     /// The technique today's new work goes to outside interview prep; read by `notes`.
     #[serde(skip)]
     pub current: Option<String>,
+}
+
+/// The "Now mastering" card: the current technique, what comes after it, and when the
+/// focus and dream-company topics are projected to be mastered.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+#[serde(default)]
+pub struct Mastering {
+    pub module: String,
+    pub module_title: String,
+    pub technique: String,
+    pub technique_title: String,
+    /// One of the learner's focus topics.
+    pub focus: bool,
+    /// `learning`, `solid` or `gate`.
+    pub stage: String,
+    /// Every problem in the technique, in reading order.
+    pub problems: Vec<MasteringProblem>,
+    /// Its problems with a review due now.
+    pub reviews_waiting: usize,
+    /// The next 3 techniques in queue order.
+    pub up_next: Vec<UpNext>,
+    /// Each focus or dream-company module the plan masters before it ends, soonest first.
+    pub milestones: Vec<Milestone>,
+    /// Techniques mastered since the last day with practice before today, newest first.
+    pub mastered: Vec<MasteredTech>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct MasteringProblem {
+    pub id: String,
+    pub title: String,
+    /// The review state: `unseen`, `learning`, `reviewing` or `mastered`.
+    pub state: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct UpNext {
+    pub technique_title: String,
+    pub module_title: String,
+    pub focus: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct Milestone {
+    pub module_title: String,
+    /// YYYY-MM-DD: the simulated day its last technique reaches Mastered.
+    pub date: String,
+    pub focus: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct MasteredTech {
+    pub technique_title: String,
+    /// The problem id of the passed check; None when it ran out of unseen problems.
+    pub checked_with: Option<String>,
+    /// The playlist slug of the first dream company whose list has `checked_with`.
+    pub company: Option<String>,
+    /// RFC 3339.
+    pub at: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -723,8 +785,6 @@ struct Sim {
 struct TechQ {
     skill: usize,
     queue: VecDeque<usize>,
-    goal: usize,
-    placed: usize,
     priority: f64,
     order: usize,
     note: Option<(String, String)>,
@@ -747,6 +807,8 @@ struct TechQ {
     check_after: Option<Date>,
     /// Problems never touched here or on LeetCode: the only ones a check may use.
     unseen: HashSet<usize>,
+    /// The simulated day it first reads Mastered (today when it already does).
+    mastered_on: Option<Date>,
 }
 
 /// Queue position: focus topics weakest first, then what dream companies lean on, then the rest.
@@ -762,6 +824,11 @@ enum QueueRank {
 /// today in the simulation. One that already has attempts goes ahead of rank order, so
 /// it keeps the spot until it reads Solid even when focus needs reorder the ranks.
 fn current_technique(techs: &[TechQ]) -> Option<usize> {
+    queue_order(techs).first().copied()
+}
+
+/// The techniques that can still take the current spot, in the order they take it.
+fn queue_order(techs: &[TechQ]) -> Vec<usize> {
     let open = |t: &TechQ| {
         t.queued
             && t.stage == Stage::Learning
@@ -769,13 +836,14 @@ fn current_technique(techs: &[TechQ]) -> Option<usize> {
             && !t.queue.is_empty()
             && !t.new_today
     };
-    (0..techs.len())
-        .filter(|&i| open(&techs[i]))
-        .min_by_key(|&i| (!techs[i].attempted, techs[i].rank, techs[i].order))
+    let mut out: Vec<usize> = (0..techs.len()).filter(|&i| open(&techs[i])).collect();
+    out.sort_by_key(|&i| (!techs[i].attempted, techs[i].rank, techs[i].order));
+    out
 }
 
 /// One clean simulated attempt: a Solid technique reaches the gate after `SURE_ATTEMPTS`
-/// placed attempts once its problems average the second rung.
+/// placed attempts once its problems average the second rung, and is mastered there when
+/// none of its problems is left unseen, as `mastery::derive` reads it.
 fn sim_attempt(t: &mut TechQ, sim: &HashMap<usize, Sim>, problems: &[usize]) {
     t.sim_attempts += 1;
     let rungs: Vec<i32> = problems
@@ -785,7 +853,11 @@ fn sim_attempt(t: &mut TechQ, sim: &HashMap<usize, Sim>, problems: &[usize]) {
         .collect();
     let avg = rungs.iter().sum::<i32>() as f64 / rungs.len().max(1) as f64;
     if t.stage == Stage::Solid && t.sim_attempts >= skills::SURE_ATTEMPTS && avg >= 1.0 {
-        t.stage = Stage::Gate;
+        t.stage = if t.unseen.iter().all(|pi| sim.contains_key(pi)) {
+            Stage::Mastered
+        } else {
+            Stage::Gate
+        };
     }
 }
 
@@ -1708,7 +1780,6 @@ fn build_with(
 
     let weak_mods = session::weak_modules(events);
     let lc = crate::leetcode::load(events);
-    let targets_all = rel.is_empty();
     let n_tech = report.techniques.len().max(1) as f64;
     let max_rel = rel
         .values()
@@ -1799,7 +1870,6 @@ fn build_with(
     let mut techs: Vec<TechQ> = Vec::new();
     for (i, s) in report.techniques.iter().enumerate() {
         let sets = rel.get(&(s.module, s.technique));
-        let tracked = sets.map_or(0, |v| v.iter().map(|x| x.1).sum::<usize>());
         let weighted = sets.map_or(0, |v| {
             v.iter()
                 .map(|(t, n)| {
@@ -1827,20 +1897,6 @@ fn build_with(
             skill_need.mastery = 0.5;
             skill_need.confidence = 0.5;
         }
-        let goal = if targets_all {
-            DEFAULT_GOAL
-        } else if tracked > 0 {
-            tracked.clamp(MIN_GOAL, MAX_GOAL)
-        } else {
-            0
-        };
-        // A focus topic is in the plan even when no target company leans on it.
-        let goal = if focused {
-            goal.max(DEFAULT_GOAL)
-        } else {
-            goal
-        }
-        .min(s.total);
         let note = s
             .actions
             .iter()
@@ -1861,8 +1917,6 @@ fn build_with(
                 .copied()
                 .filter(|&pi| !holds_back(settings.job, &c.problems()[pi], s.level()))
                 .collect(),
-            goal,
-            placed: 0,
             priority: priority(&skill_need, r, prox, i as f64 / n_tech),
             order: i,
             note,
@@ -1883,6 +1937,7 @@ fn build_with(
                 .and_then(|m| m.last_check_at)
                 .map(|t| add_days(local_day(t, tz), CHECK_RETRY_DAYS)),
             unseen: m.map_or_else(HashSet::new, |m| m.unseen.iter().copied().collect()),
+            mastered_on: m.filter(|m| m.stage == Stage::Mastered).map(|_| today),
         });
     }
     let tech_of: HashMap<(usize, usize), usize> = techs
@@ -2093,6 +2148,8 @@ fn build_with(
     // Whether the last day with practice time had new work, for short days' turns.
     let mut last_had_new = new_today > 0;
     let mut current_title = None;
+    // Today's current technique and the ones queued after it, outside interview prep.
+    let mut queue_now: Vec<usize> = Vec::new();
     while day < end {
         let off = days_off.contains(&day);
         let mut windows: Vec<(u32, u32)> = Vec::new();
@@ -2178,6 +2235,7 @@ fn build_with(
         }
         let current_now = current_technique(&techs);
         if day == today && prep_on(&preps, day).is_none() {
+            queue_now = queue_order(&techs);
             current_title = current_now.map(|i| {
                 let s = &report.techniques[techs[i].skill];
                 c.modules[s.module].techniques[s.technique].title.clone()
@@ -3056,12 +3114,6 @@ fn build_with(
                                 last: day,
                             },
                         );
-                        // The forecast reads "by the interview", so later days don't count.
-                        if let Some(ti) = ti
-                            && interview.is_none_or(|iv| day < iv)
-                        {
-                            techs[ti].placed += 1;
-                        }
                         if let Some(ti) = ti {
                             let t = &mut techs[ti];
                             t.last_new = Some(day);
@@ -3136,6 +3188,9 @@ fn build_with(
             });
         }
         space_checks(c, &mut sessions);
+        for t in techs.iter_mut().filter(|t| t.stage == Stage::Mastered) {
+            t.mastered_on.get_or_insert(day);
+        }
         // A depth topic is done the day none of its techniques reads Learning any more.
         for b in (0..preps.len()).filter(|&b| day < preps[b].date) {
             for m in prep_mods[b]
@@ -3188,69 +3243,7 @@ fn build_with(
         day = add_days(day, 1);
     }
 
-    // A company interview on the calendar is a date too, even with no pacing date set.
-    let dated = interview.is_some()
-        || settings
-            .interviews
-            .iter()
-            .any(|i| i.date.parse::<Date>().is_ok_and(|d| d > today));
-    let mut forecast = Vec::new();
-    for t in techs.iter().filter(|t| t.goal > 0) {
-        let s = &report.techniques[t.skill];
-        let (m, tech) = (
-            &c.modules[s.module],
-            &c.modules[s.module].techniques[s.technique],
-        );
-        let projected = s.seen + t.placed;
-        // Without a date there's nothing to be late for: a goal past the four weeks is
-        // still open, not behind.
-        let short = t.goal.saturating_sub(projected);
-        let behind_by = if dated { short } else { 0 };
-        forecast.push(Coverage {
-            module: m.id.clone(),
-            technique: tech.id.clone(),
-            title: tech.title.clone(),
-            module_title: m.title.clone(),
-            companies: rel
-                .get(&(s.module, s.technique))
-                .map_or(vec![], |v| v.iter().map(|x| x.0.clone()).collect()),
-            goal: t.goal,
-            started_now: s.seen,
-            mastered_now: tech
-                .problems
-                .iter()
-                .filter(|&&i| {
-                    states
-                        .get(&c.problems()[i].id)
-                        .is_some_and(|st| st.status == Status::Mastered)
-                })
-                .count(),
-            projected,
-            status: if short == 0 {
-                "on_track"
-            } else if behind_by > 0 {
-                "behind"
-            } else {
-                "open"
-            }
-            .into(),
-            behind_by,
-            mastery: s.mastery,
-            confidence: s.confidence,
-            cause: s.cause,
-        });
-    }
-    // During interview prep the checklist measures readiness; the topic forecast would contradict it.
-    let summary = summarize(
-        &days,
-        if prep_on(&preps, today).is_some() {
-            &[]
-        } else {
-            &forecast
-        },
-        today,
-        interview,
-    );
+    let summary = summarize(&days, today, interview);
     // Each interview's checklist; the one today's new work is for is also `prep`.
     let now_ts = now;
     let readiness: Vec<PrepCover> = preps
@@ -3345,10 +3338,108 @@ fn build_with(
         })
         .collect();
     let dream = if prep.is_none() {
-        dream_cover(c, &rel, &report, lc.as_ref(), &days, settings)
+        dream_cover(c, &rel, &report, &stages, lc.as_ref(), &days, settings)
     } else {
         None
     };
+    let mastering = queue_now.first().map(|&ti| {
+        let s = &report.techniques[techs[ti].skill];
+        let (module, tech) = (
+            &c.modules[s.module],
+            &c.modules[s.module].techniques[s.technique],
+        );
+        let mut milestone_mods: Vec<usize> = focus_mods
+            .iter()
+            .copied()
+            .chain(rel.keys().map(|k| k.0))
+            .filter(|&m| !c.modules[m].bank)
+            .collect();
+        milestone_mods.sort_unstable();
+        milestone_mods.dedup();
+        let mut milestones: Vec<(Date, usize)> = milestone_mods
+            .into_iter()
+            .filter_map(|m| {
+                let own: Vec<&TechQ> = techs
+                    .iter()
+                    .filter(|t| t.queued && report.techniques[t.skill].module == m)
+                    .collect();
+                let already = own.iter().all(|t| {
+                    let k = &report.techniques[t.skill];
+                    stages
+                        .get(&(k.module, k.technique))
+                        .is_some_and(|x| x.stage == Stage::Mastered)
+                });
+                if own.is_empty() || already {
+                    return None;
+                }
+                own.iter()
+                    .map(|t| t.mastered_on)
+                    .collect::<Option<Vec<Date>>>()
+                    .and_then(|ds| ds.into_iter().max())
+                    .map(|d| (d, m))
+            })
+            .collect();
+        milestones.sort_unstable();
+        Mastering {
+            module: module.id.clone(),
+            module_title: module.title.clone(),
+            technique: tech.id.clone(),
+            technique_title: tech.title.clone(),
+            focus: focus_mods.contains(&s.module),
+            stage: match stages.get(&(s.module, s.technique)).map(|m| m.stage) {
+                Some(Stage::Gate) => "gate",
+                Some(Stage::Solid) => "solid",
+                _ => "learning",
+            }
+            .into(),
+            problems: tech
+                .problems
+                .iter()
+                .map(|&pi| {
+                    let p = &c.problems()[pi];
+                    MasteringProblem {
+                        id: p.id.clone(),
+                        title: p.title.clone(),
+                        state: states
+                            .get(&p.id)
+                            .map_or(Status::Unseen, |st| st.status)
+                            .as_str()
+                            .into(),
+                    }
+                })
+                .collect(),
+            reviews_waiting: tech
+                .problems
+                .iter()
+                .filter(|&&pi| {
+                    states.get(&c.problems()[pi].id).is_some_and(|st| {
+                        st.status != Status::Unseen && st.due.is_some_and(|d| d <= now)
+                    })
+                })
+                .count(),
+            up_next: queue_now[1..]
+                .iter()
+                .take(3)
+                .map(|&i| {
+                    let s = &report.techniques[techs[i].skill];
+                    UpNext {
+                        technique_title: c.modules[s.module].techniques[s.technique].title.clone(),
+                        module_title: c.modules[s.module].title.clone(),
+                        focus: focus_mods.contains(&s.module),
+                    }
+                })
+                .collect(),
+            milestones: milestones
+                .into_iter()
+                .map(|(d, m)| Milestone {
+                    module_title: c.modules[m].title.clone(),
+                    date: d.to_string(),
+                    focus: focus_mods.contains(&m),
+                })
+                .collect(),
+            mastered: mastered_moments(c, events, &stages, &attempts, settings, now, tz),
+        }
+    });
     Ok((
         Plan {
             version: 1,
@@ -3368,9 +3459,10 @@ fn build_with(
                 .collect(),
             pace,
             days,
-            forecast,
+            forecast: Vec::new(),
             summary,
             notes: Vec::new(),
+            mastering,
             dream,
             prep,
             readiness,
@@ -3388,6 +3480,70 @@ fn build_with(
         },
         short,
     ))
+}
+
+/// Techniques mastered since the start of the last day with practice before today (today
+/// when there is none), newest first. One mastered with nothing unseen left counts from
+/// the moment it read so.
+fn mastered_moments(
+    c: &Catalog,
+    events: &[Event],
+    stages: &HashMap<(usize, usize), mastery::TechMastery>,
+    attempts: &[Attempt],
+    settings: &Settings,
+    now: Timestamp,
+    tz: &TimeZone,
+) -> Vec<MasteredTech> {
+    let today = local_day(now, tz);
+    let since = attempts
+        .iter()
+        .filter(|a| a.mode != mode::LEETCODE)
+        .filter_map(|a| a.end)
+        .map(|t| local_day(t, tz))
+        .filter(|d| *d < today)
+        .max()
+        .unwrap_or(today)
+        .to_zoned(tz.clone())
+        .map_or(now, |z| z.timestamp());
+    let mut out: Vec<(Timestamp, usize, usize, MasteredTech)> = stages
+        .values()
+        .filter(|m| m.stage == Stage::Mastered)
+        .filter_map(|m| {
+            let at = match m.mastered_at {
+                Some(t) => Some(t).filter(|t| *t >= since)?,
+                None => {
+                    mastery::out_of_unseen_at(c, events, (m.module, m.technique), since, now, tz)?
+                }
+            };
+            let pi = m
+                .checked_with
+                .as_deref()
+                .and_then(|id| c.problem(id))
+                .map(|p| p.order);
+            let company = pi.and_then(|pi| {
+                settings.target_companies.iter().find_map(|s| {
+                    c.playlists
+                        .iter()
+                        .find(|pl| company_slug(&pl.id) == s || pl.id == *s)
+                        .filter(|pl| pl.entries.iter().any(|e| e.problem == Some(pi)))
+                        .map(|pl| company_slug(&pl.id).to_string())
+                })
+            });
+            Some((
+                at,
+                m.module,
+                m.technique,
+                MasteredTech {
+                    technique_title: c.modules[m.module].techniques[m.technique].title.clone(),
+                    checked_with: m.checked_with.clone(),
+                    company,
+                    at: at.to_string(),
+                },
+            ))
+        })
+        .collect();
+    out.sort_by(|a, b| b.0.cmp(&a.0).then((a.1, a.2).cmp(&(b.1, b.2))));
+    out.into_iter().map(|x| x.3).collect()
 }
 
 fn weekday_long(d: Date) -> &'static str {
@@ -3410,58 +3566,6 @@ fn day_name(d: Date, today: Date) -> String {
         2..=6 => weekday_long(d).into(),
         _ => d.strftime("%b %-d").to_string(),
     }
-}
-
-/// One sentence per way the forecast moved, gains first: "You're back on track in graphs."
-/// or "Heaps and tries each slipped from 1 problem short to 2."
-fn forecast_changes(before: &[Coverage], after: &[Coverage]) -> Vec<String> {
-    let mut groups: Vec<((usize, usize), Vec<String>)> = Vec::new();
-    for a in after {
-        let Some(b) = before
-            .iter()
-            .find(|b| (&b.module, &b.technique) == (&a.module, &a.technique))
-            .filter(|b| b.behind_by != a.behind_by)
-        else {
-            continue;
-        };
-        let name = skills::mid_sentence(&a.title);
-        let key = (b.behind_by, a.behind_by);
-        match groups.iter_mut().find(|(k, _)| *k == key) {
-            Some((_, names)) => names.push(name),
-            None => groups.push((key, vec![name])),
-        }
-    }
-    groups.sort_by_key(|((b, a), _)| a > b);
-    let short = |n: usize| format!("{n} problem{} short", if n == 1 { "" } else { "s" });
-    groups
-        .into_iter()
-        .map(|((b, a), names)| {
-            let one = names.len() == 1;
-            // Titles like "hards and extensions" need commas to keep a pair apart.
-            let who = match names.as_slice() {
-                [x, y] if names.iter().any(|n| n.contains(" and ")) => format!("{x}, and {y},"),
-                _ if names.len() > 2 => format!("{} techniques", names.len()),
-                _ => and_list(&names),
-            };
-            let each = if one { "" } else { " each" };
-            match (b, a) {
-                (_, 0) => format!("You're back on track in {who}.").replace(",.", "."),
-                (0, _) => format!(
-                    "{} {} now {} of {} goal for your interview.",
-                    reason::cap(&who),
-                    if one { "is" } else { "are" },
-                    short(a),
-                    if one { "its" } else { "their" }
-                ),
-                _ => format!(
-                    "{}{each} {} from {} to {a}.",
-                    reason::cap(&who),
-                    if a > b { "slipped" } else { "moved" },
-                    short(b)
-                ),
-            }
-        })
-        .collect()
 }
 
 /// The days the plan first reviews these problems on, in date order.
@@ -3495,12 +3599,15 @@ fn company_title(c: &Catalog, settings: &Settings) -> Option<String> {
     )
 }
 
-/// The dream companies' checklist: each module their lists lean on, ready once its weakest
-/// technique there is solid, with when the plan first practices it and when it gets there.
+/// The dream companies' checklist: each module their lists lean on, `mastered` once every
+/// technique in it is, otherwise `depth`, worked until its weakest listed technique reads
+/// Solid, with when the plan first practices it and when it gets there (today when it
+/// already does). With no interview there is no triage, so nothing is a warm-up.
 fn dream_cover(
     c: &Catalog,
     rel: &HashMap<(usize, usize), Vec<(String, usize)>>,
     report: &Report,
+    stages: &HashMap<(usize, usize), mastery::TechMastery>,
     lc: Option<&crate::leetcode::Import>,
     days: &[Day],
     settings: &Settings,
@@ -3513,8 +3620,8 @@ fn dream_cover(
     if names.is_empty() {
         return None;
     }
-    // (module, need, weight, started, from LeetCode)
-    let mut mods: Vec<(usize, usize, usize, bool, bool)> = Vec::new();
+    // (module, need, weight, from LeetCode)
+    let mut mods: Vec<(usize, usize, usize, bool)> = Vec::new();
     for (&(m, t), sets) in rel {
         let module = &c.modules[m];
         if module.bank || module.id.contains("mixed") {
@@ -3528,10 +3635,9 @@ fn dream_cover(
             Some(x) => {
                 x.1 = x.1.max(need);
                 x.2 += weight;
-                x.3 |= s.evidence.attempts > 0;
-                x.4 &= lc_ready || need == 0;
+                x.3 &= lc_ready || need == 0;
             }
-            None => mods.push((m, need, weight, s.evidence.attempts > 0, lc_ready)),
+            None => mods.push((m, need, weight, lc_ready)),
         }
     }
     if mods.is_empty() {
@@ -3540,7 +3646,7 @@ fn dream_cover(
     mods.sort_by_key(|x| (std::cmp::Reverse(x.2), x.0));
     let topics = mods
         .into_iter()
-        .map(|(m, need, _, started, lc_ready)| {
+        .map(|(m, need, _, lc_ready)| {
             let mut placed = 0;
             let (mut first, mut ready_by) = (None, None);
             for d in days {
@@ -3559,20 +3665,20 @@ fn dream_cover(
                     }
                 }
             }
+            let mut own = stages.values().filter(|x| x.module == m).peekable();
+            let mastered = own.peek().is_some() && own.all(|x| x.stage == Stage::Mastered);
+            let start = days.first().map(|d| d.date.clone());
             PrepTopic {
                 module: c.modules[m].id.clone(),
                 title: c.modules[m].title.clone(),
-                status: if need == 0 {
-                    "ready"
-                } else if started {
-                    "started"
-                } else {
-                    "new"
-                }
-                .into(),
-                ready_by: if need == 0 { None } else { ready_by },
-                practiced_by: if need == 0 { None } else { first },
-                from_leetcode: need == 0 && lc_ready,
+                status: if mastered { "mastered" } else { "depth" }.into(),
+                ready_by: match (mastered, need) {
+                    (true, _) => None,
+                    (false, 0) => start,
+                    _ => ready_by,
+                },
+                practiced_by: if mastered || need == 0 { None } else { first },
+                from_leetcode: !mastered && need == 0 && lc_ready,
                 why: None,
             }
         })
@@ -3873,14 +3979,6 @@ fn notes(
                 {
                     body += " Nothing is more than a day late.";
                 }
-                let changes = forecast_changes(&yp.forecast, &plan.forecast);
-                body += &match (changes.is_empty(), interview.filter(|d| *d > today)) {
-                    (true, Some(d)) => {
-                        format!(" Your {} forecast didn't change.", d.strftime("%b %-d"))
-                    }
-                    (true, None) => String::new(),
-                    (false, _) => changes.iter().map(|s| format!(" {s}")).collect(),
-                };
                 out.push(Note {
                     kind: "missed".into(),
                     title: format!("{}'s session didn't happen.", weekday_long(yesterday)),
@@ -3905,28 +4003,6 @@ fn notes(
                     .map(|a| a.problem.as_str())
                     .collect();
                 if planned > 0 && done.len() >= planned + GREAT_DAY_EXTRA {
-                    let changes = forecast_changes(&yp.forecast, &plan.forecast);
-                    let slipped: Vec<&Coverage> = plan
-                        .forecast
-                        .iter()
-                        .filter(|a| {
-                            yp.forecast.iter().any(|b| {
-                                (&b.module, &b.technique) == (&a.module, &a.technique)
-                                    && a.behind_by > b.behind_by
-                            })
-                        })
-                        .collect();
-                    let worked_on = |a: &Coverage| {
-                        done.iter().filter_map(|id| c.problem(id)).any(|p| {
-                            (&c.modules[p.module].id, &c.technique_of(p).id)
-                                == (&a.module, &a.technique)
-                        })
-                    };
-                    let lead = match (slipped.is_empty(), slipped.iter().any(|a| worked_on(a))) {
-                        (true, _) => "All of it counts, so the next few days get lighter.",
-                        (false, false) => "All of it counts, though it went to other techniques.",
-                        (false, true) => "All of it counts.",
-                    };
                     out.push(Note {
                         kind: "great_day".into(),
                         title: format!(
@@ -3934,9 +4010,8 @@ fn notes(
                             done.len(),
                             done.len() - planned
                         ),
-                        body: changes
-                            .iter()
-                            .fold(lead.to_string(), |acc, s| format!("{acc} {s}")),
+                        body: "All of it counts, and the plan now picks up from where you got to"
+                            .into(),
                         actions: Vec::new(),
                     });
                 }
@@ -4051,18 +4126,18 @@ pub struct TechFix {
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Fixes {
+    /// Always empty, and `all` always None; kept until the web app stops reading them.
     pub techniques: Vec<TechFix>,
-    /// One weekday value that closes every gap.
     pub all: Option<u32>,
-    /// The over-budget note, when there is an interview date and something is behind.
+    /// The over-budget note, when interview prep won't get every topic ready.
     pub note: Option<Note>,
 }
 
 /// Weekday budgets the daily-time stepper offers.
 pub const FIX_STEPS: [u32; 7] = [30, 45, 60, 75, 90, 105, 120];
 
-/// For each technique the plan leaves short, the weekday budget that would close it.
-/// Re-plans once per stepper value above the current one; weekends stay as they are.
+/// The over-budget note for the interview whose prep is running. `techniques` and `all`
+/// stay empty since goals per technique gave way to mastery.
 pub fn fixes(
     c: &Catalog,
     events: &[Event],
@@ -4072,133 +4147,13 @@ pub fn fixes(
 ) -> Result<Fixes, String> {
     let settings = &settings.resolved(local_day(now, tz));
     let base = build(c, events, settings, now, tz, "")?;
-    // During interview prep, the list is the target: its note replaces the topic one.
-    let prep_note = match &base.prep {
-        Some(pc) => prep_short_note(c, events, settings, now, tz, pc)?,
-        None => None,
-    };
-    let behind: Vec<&Coverage> = base.forecast.iter().filter(|f| f.behind_by > 0).collect();
-    if behind.is_empty() {
-        return Ok(Fixes {
-            note: prep_note,
-            ..Fixes::default()
-        });
-    }
-    let mut out = Fixes {
-        techniques: behind
-            .iter()
-            .map(|f| TechFix {
-                module: f.module.clone(),
-                technique: f.technique.clone(),
-                weekday_minutes: None,
-            })
-            .collect(),
-        all: None,
-        note: None,
-    };
-    let weekend = settings.weekend_minutes.unwrap_or(settings.daily_minutes);
-    for m in FIX_STEPS
-        .into_iter()
-        .filter(|m| *m > settings.daily_minutes)
-    {
-        let s = Settings {
-            daily_minutes: m,
-            weekend_minutes: Some(weekend),
-            ..settings.clone()
-        };
-        let p = build(c, events, &s, now, tz, "")?;
-        let short = |t: &TechFix| {
-            p.forecast
-                .iter()
-                .find(|f| (&f.module, &f.technique) == (&t.module, &t.technique))
-                .is_some_and(|f| f.behind_by > 0)
-        };
-        for t in out
-            .techniques
-            .iter_mut()
-            .filter(|t| t.weekday_minutes.is_none())
-        {
-            if !short(t) {
-                t.weekday_minutes = Some(m);
-            }
-        }
-        if out.techniques.iter().all(|t| !short(t)) {
-            out.all = Some(m);
-            break;
-        }
-    }
-    if let Some(date) = base
-        .interview_date
-        .as_deref()
-        .and_then(|d| d.parse::<Date>().ok())
-    {
-        let shorts: Vec<String> = behind
-            .iter()
-            .take(3)
-            .enumerate()
-            .map(|(i, f)| {
-                let name = if i == 0 {
-                    f.title.clone()
-                } else {
-                    skills::mid_sentence(&f.title)
-                };
-                if i == 0 {
-                    let n = f.behind_by;
-                    format!(
-                        "{name} would end {n} problem{} short",
-                        if n == 1 { "" } else { "s" }
-                    )
-                } else {
-                    format!("{name} {} short", f.behind_by)
-                }
-            })
-            .collect();
-        let them = if behind.len() == 1 {
-            "it"
-        } else if behind.len() == 2 {
-            "both"
-        } else {
-            "all of them"
-        };
-        let tail = match out.all {
-            Some(m) => format!("About {} on weekdays covers {them}.", fmt_minutes(m)),
-            None => format!(
-                "Even {} on weekdays doesn't close {}, so add another window or more weekend time.",
-                fmt_minutes(FIX_STEPS[FIX_STEPS.len() - 1]),
-                if behind.len() == 1 { "it" } else { "them" }
-            ),
-        };
-        let mut actions = Vec::new();
-        if let Some(m) = out.all {
-            actions.push(NoteAction {
-                kind: "weekday_minutes".into(),
-                label: format!("Use {}", fmt_minutes(m)),
-                value: Some(m),
-            });
-        }
-        actions.push(NoteAction {
-            kind: "availability".into(),
-            label: "Add a window".into(),
-            value: None,
-        });
-        out.note = Some(Note {
-            kind: "over_budget".into(),
-            title: format!(
-                "At {} on weekdays, the plan can't reach every target by {}.",
-                fmt_minutes(settings.daily_minutes),
-                date.strftime("%b %-d")
-            ),
-            body: format!(
-                "Reviews still come first and none are dropped. {}. {tail}",
-                and_list(&shorts)
-            ),
-            actions,
-        });
-    }
-    if base.prep.is_some() {
-        out.note = prep_note;
-    }
-    Ok(out)
+    Ok(Fixes {
+        note: match &base.prep {
+            Some(pc) => prep_short_note(c, events, settings, now, tz, pc)?,
+            None => None,
+        },
+        ..Fixes::default()
+    })
 }
 
 /// "a, b, and c", or the first three and "and N more".
@@ -4249,17 +4204,17 @@ fn prep_short_note(
         .parse::<Date>()
         .map_or(pc.date.clone(), |d| d.strftime("%b %-d").to_string());
     let tail = match fix {
-        Some(m) if total == 1 => format!(
-            "About {} on weekdays makes it solid in time.",
-            fmt_minutes(m)
-        ),
+        Some(m) if total == 1 => {
+            format!("About {} on weekdays gets it ready in time", fmt_minutes(m))
+        }
         Some(m) => format!(
-            "About {} on weekdays makes all {total} solid in time.",
+            "About {} on weekdays gets all {total} ready in time",
             fmt_minutes(m)
         ),
         None => format!(
-            "Even {} on weekdays isn't enough to get them all solid in time, so add another practice window or more weekend time.",
-            fmt_minutes(FIX_STEPS[FIX_STEPS.len() - 1])
+            "Even {} on weekdays isn't enough to get {} ready in time, so add another practice window or more weekend time",
+            fmt_minutes(FIX_STEPS[FIX_STEPS.len() - 1]),
+            if total == 1 { "it" } else { "them all" }
         ),
     };
     let mut actions = Vec::new();
@@ -4284,31 +4239,36 @@ fn prep_short_note(
         kind: "over_budget".into(),
         title: if total == 1 {
             format!(
-                "At {} on weekdays, the one topic {} leans on won't be solid by {date}.",
+                "At {} on weekdays, the one topic {} leans on won't be ready by {date}.",
                 fmt_minutes(settings.daily_minutes),
                 pc.company
             )
         } else if covered == 0 {
             format!(
-                "At {} on weekdays, none of {}'s {total} topics will be solid by {date}.",
+                "At {} on weekdays, none of {}'s {total} topics will be ready by {date}.",
                 fmt_minutes(settings.daily_minutes),
                 pc.company
             )
         } else {
             format!(
-                "At {} on weekdays, {covered} of {}'s {total} topics will be solid by {date}.",
+                "At {} on weekdays, {covered} of {}'s {total} topics will be ready by {date}.",
                 fmt_minutes(settings.daily_minutes),
                 pc.company
             )
         },
-        body: if practiced {
-            format!(
+        body: match (total, practiced) {
+            (1, true) => {
+                format!("It still gets practice before then, and reviews still come first. {tail}")
+            }
+            (1, false) => format!(
+                "It won't get any practice before then, and reviews still come first. {tail}"
+            ),
+            (_, true) => format!(
                 "Every topic still gets practice before then, and reviews still come first. {tail}"
-            )
-        } else {
-            format!(
+            ),
+            (_, false) => format!(
                 "Some topics won't get any practice before then, and reviews still come first. {tail}"
-            )
+            ),
         },
         actions,
     }))
@@ -4375,7 +4335,7 @@ fn interleave(items: &mut Vec<PlanItem>) {
     }
 }
 
-fn summarize(all: &[Day], forecast: &[Coverage], today: Date, interview: Option<Date>) -> Summary {
+fn summarize(all: &[Day], today: Date, interview: Option<Date>) -> Summary {
     // Counts run to the interview; the plan's days after it are practice that carries on.
     let cut = interview.map(|d| d.to_string());
     let days: Vec<&Day> = all
@@ -4384,43 +4344,12 @@ fn summarize(all: &[Day], forecast: &[Coverage], today: Date, interview: Option<
         .collect();
     let items = || days.iter().flat_map(|d| &d.sessions).flat_map(|s| &s.items);
     let count = |k: ItemKind| items().filter(|i| i.kind == k).count();
-    let behind: Vec<&Coverage> = forecast.iter().filter(|f| f.behind_by > 0).collect();
     let (reviews, new, mocks) = (
         count(ItemKind::Review),
         count(ItemKind::New),
         count(ItemKind::Mock),
     );
     let days_left = interview.map(|d| days_between(today, d));
-    let tail = if forecast.is_empty() || interview.is_none() {
-        String::new()
-    } else if behind.is_empty() {
-        format!(
-            " You're on track for all {} target techniques.",
-            forecast.len()
-        )
-    } else {
-        let names: Vec<String> = behind
-            .iter()
-            .take(3)
-            .enumerate()
-            .map(|(i, f)| {
-                let n = f.behind_by;
-                let unit = if i > 0 {
-                    ""
-                } else if n == 1 {
-                    " problem"
-                } else {
-                    " problems"
-                };
-                if i == 0 {
-                    format!("{} ({n}{unit} short)", skills::mid_sentence(&f.title))
-                } else {
-                    format!("{} ({n})", skills::mid_sentence(&f.title))
-                }
-            })
-            .collect();
-        format!(" At this pace you'd end up short on {}.", and_list(&names))
-    };
     let count_of =
         |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
     let work: Vec<String> = [
@@ -4457,9 +4386,9 @@ fn summarize(all: &[Day], forecast: &[Coverage], today: Date, interview: Option<
         drills: count(ItemKind::Drill),
         mocks,
         checkpoints: count(ItemKind::Checkpoint),
-        on_track: behind.is_empty(),
-        behind: behind.iter().map(|f| f.title.clone()).collect(),
-        headline: format!("{lead}.{tail}"),
+        on_track: true,
+        behind: Vec::new(),
+        headline: format!("{lead}."),
     }
 }
 
@@ -4834,8 +4763,6 @@ mod tests {
                 n.reason
             );
         }
-        let cov = p.forecast.iter().find(|f| f.technique == "one").unwrap();
-        assert_eq!(cov.cause, Some(Cause::CantStart));
     }
 
     #[test]
@@ -4874,7 +4801,7 @@ mod tests {
     }
 
     #[test]
-    fn company_relevance_orders_new_work_and_forecast() {
+    fn company_relevance_orders_new_work() {
         // Meta's playlist tracks two-sum (beta/three) and a bank problem.
         let s = settings(r#"{"target_companies":["meta"],"new_per_day":1}"#);
         let p = run(&[], &s, at(11, 14, 8));
@@ -4891,9 +4818,6 @@ mod tests {
             "{}",
             first_new.1.reason
         );
-        assert_eq!(p.forecast.len(), 1, "only Meta's techniques have goals");
-        assert_eq!(p.forecast[0].status, "on_track");
-        assert_eq!(p.forecast[0].companies, vec!["Meta".to_string()]);
     }
 
     #[test]
@@ -4914,12 +4838,6 @@ mod tests {
             "{}",
             first_new.1.reason
         );
-        // With a company, a focus topic it never touches still gets a goal.
-        let s = settings(r#"{"target_companies":["meta"],"focus_topics":["alpha"]}"#);
-        let p = run(&[], &s, at(11, 14, 8));
-        let mut techs: Vec<&str> = p.forecast.iter().map(|f| f.technique.as_str()).collect();
-        techs.sort_unstable();
-        assert_eq!(techs, ["one", "three", "two"]);
         // An unknown topic changes nothing.
         let a = run(
             &[],
@@ -5158,8 +5076,6 @@ mod tests {
         TechQ {
             skill: order,
             queue: VecDeque::from([order]),
-            goal: 3,
-            placed: 0,
             priority: 0.0,
             order,
             note: None,
@@ -5173,6 +5089,7 @@ mod tests {
             last_new: None,
             check_after: None,
             unseen: HashSet::new(),
+            mastered_on: None,
         }
     }
 
@@ -5886,20 +5803,6 @@ mod tests {
     }
 
     #[test]
-    fn behind_when_budget_cannot_cover() {
-        let s = settings(r#"{"interview_date":"2026-11-16","new_per_day":1,"daily_minutes":20}"#);
-        let p = run(&[], &s, at(11, 14, 8));
-        assert!(!p.summary.on_track);
-        assert!(
-            p.summary
-                .headline
-                .contains("short on one (2 problems short), two (1)"),
-            "{}",
-            p.summary.headline
-        );
-    }
-
-    #[test]
     fn short_days_take_turns_between_new_work_and_reviews() {
         // Yesterday's pass is due today; 30 minutes holds a new problem or a review, not both.
         let events = pass("p-one", "a", at(11, 13, 19), 10);
@@ -5983,22 +5886,8 @@ mod tests {
     }
 
     #[test]
-    fn a_company_interview_on_the_calendar_can_still_be_behind() {
-        let s = settings(
-            r#"{"daily_minutes":10,"interviews":[{"date":"2026-11-30","company":null}],
-                "availability":[{"days":["sun"],"start":"10:00","end":"10:10"}]}"#,
-        );
-        let p = run(&[], &s, at(11, 14, 8));
-        assert!(
-            p.forecast.iter().any(|f| f.behind_by > 0),
-            "{:?}",
-            p.forecast
-        );
-    }
-
-    #[test]
-    fn a_plan_with_no_date_is_never_behind() {
-        // Ten minutes on Sundays reaches no goal in four weeks, but there's no date to miss.
+    fn a_thin_plan_is_never_behind() {
+        // Ten minutes on Sundays: goals per technique are gone, so nothing reads behind.
         let s = settings(
             r#"{"daily_minutes":10,"availability":[{"days":["sun"],"start":"10:00","end":"10:10"}]}"#,
         );
@@ -6010,21 +5899,24 @@ mod tests {
             "{}",
             p.summary.headline
         );
-        assert!(p.forecast.iter().all(|f| f.behind_by == 0));
-        assert!(
-            p.forecast
-                .iter()
-                .any(|f| f.status == "open" && f.projected < f.goal),
-            "{:?}",
-            p.forecast
-        );
-        assert!(
-            p.forecast
-                .iter()
-                .all(|f| (f.status == "on_track") == (f.projected >= f.goal))
-        );
+        assert!(p.forecast.is_empty());
         let f = fixes(&good_catalog(), &[], &s, at(11, 14, 8), &chicago()).unwrap();
-        assert_eq!(f, Fixes::default(), "no date, nothing to fix");
+        assert_eq!(f, Fixes::default(), "no prep, nothing to fix");
+        let dated =
+            settings(r#"{"interview_date":"2026-11-16","new_per_day":1,"daily_minutes":20}"#);
+        let p = run(&[], &dated, at(11, 14, 8));
+        assert!(p.summary.on_track && p.forecast.is_empty());
+        assert!(
+            !p.summary.headline.contains("short"),
+            "{}",
+            p.summary.headline
+        );
+        let f = fixes(&good_catalog(), &[], &dated, at(11, 14, 8), &chicago()).unwrap();
+        assert_eq!(
+            f,
+            Fixes::default(),
+            "a date with no company list has no prep note"
+        );
     }
 
     #[test]
@@ -6486,7 +6378,12 @@ mod tests {
             "{}",
             n.title
         );
-        // Friday's extra work in technique one: a slip elsewhere is explained, a gain is named.
+        assert_eq!(
+            n.body,
+            "All of it counts, and the plan now picks up from where you got to"
+        );
+        // With an interview date and a company, the note says the same: goals per
+        // technique are gone, so nothing is "short of its goal" or "back on track".
         let mut friday = Vec::new();
         for (i, id) in ["p-one", "p-two", "p-three"].iter().enumerate() {
             friday.extend(pass(id, &format!("g{i}"), at(11, 13, 19), 5));
@@ -6502,9 +6399,11 @@ mod tests {
                 .expect("great day")
                 .body
         };
-        assert_eq!(
-            great_body("2026-11-16", "meta"),
-            "All of it counts, though it went to other techniques. Three is now 1 problem short of its goal for your interview."
+        let body = great_body("2026-11-16", "meta");
+        assert_eq!(body, n.body);
+        assert!(
+            !body.contains("short") && !body.contains("on track"),
+            "{body}"
         );
 
         let cram = run(
@@ -6539,90 +6438,6 @@ mod tests {
     }
 
     #[test]
-    fn forecast_changes_group_techniques_that_moved_the_same_way() {
-        let cov = |t: &str, behind_by: usize| Coverage {
-            module: "m".into(),
-            technique: t.into(),
-            title: t.into(),
-            module_title: "M".into(),
-            companies: vec![],
-            goal: 5,
-            started_now: 0,
-            mastered_now: 0,
-            projected: 0,
-            status: String::new(),
-            behind_by,
-            mastery: 0.0,
-            confidence: 0.0,
-            cause: None,
-        };
-        let before = [
-            cov("Hards And Extensions", 1),
-            cov("Trie Plus DFS", 1),
-            cov("Grid DFS", 2),
-            cov("Heaps", 0),
-        ];
-        let after = [
-            cov("Hards And Extensions", 2),
-            cov("Trie Plus DFS", 2),
-            cov("Grid DFS", 0),
-            cov("Heaps", 0),
-        ];
-        assert_eq!(
-            forecast_changes(&before, &after),
-            [
-                "You're back on track in grid DFS.",
-                "Hards and extensions, and trie plus DFS, each slipped from 1 problem short to 2.",
-            ]
-        );
-        let many = [cov("A", 0), cov("B", 0), cov("C", 0)];
-        let later = [cov("A", 1), cov("B", 1), cov("C", 1)];
-        assert_eq!(
-            forecast_changes(&many, &later),
-            ["3 techniques are now 1 problem short of their goal for your interview."]
-        );
-    }
-
-    #[test]
-    fn fixes_name_the_weekday_budget_that_closes_each_gap() {
-        let s = settings(&format!(
-            r#"{{"interview_date":"2026-11-20","new_per_day":3,"daily_minutes":15,"weekend_minutes":15,{WINDOWS}}}"#
-        ));
-        let c = good_catalog();
-        let f = fixes(&c, &[], &s, at(11, 14, 8), &chicago()).unwrap();
-        assert!(!f.techniques.is_empty());
-        assert!(
-            f.techniques
-                .iter()
-                .all(|t| t.weekday_minutes.is_none_or(|m| FIX_STEPS.contains(&m)))
-        );
-        let note = f.note.expect("over-budget note with a date");
-        assert!(
-            note.title
-                .starts_with("At 15 min on weekdays, the plan can't reach every target by Nov 20."),
-            "{}",
-            note.title
-        );
-        assert!(
-            note.body.starts_with("Reviews still come first"),
-            "{}",
-            note.body
-        );
-        if let Some(m) = f.all {
-            assert_eq!(note.actions[0].value, Some(m));
-            let ok = settings(&format!(
-                r#"{{"interview_date":"2026-11-20","new_per_day":3,"daily_minutes":{m},"weekend_minutes":15,{WINDOWS}}}"#
-            ));
-            assert!(
-                run(&[], &ok, at(11, 14, 8)).summary.on_track,
-                "the named budget really closes every gap"
-            );
-        }
-        let on_track = fixes(&c, &[], &Settings::default(), at(11, 14, 8), &chicago()).unwrap();
-        assert_eq!(on_track, Fixes::default());
-    }
-
-    #[test]
     fn topics_that_wont_be_ready_before_the_interview_say_so() {
         // Monday's interview is two days out, so both days are reviews only.
         let s = settings(&format!(
@@ -6644,9 +6459,13 @@ mod tests {
             .expect("a note when a topic won't be ready");
         assert!(
             note.title
-                .contains("the one topic Meta leans on won't be solid by Nov 18"),
+                .contains("the one topic Meta leans on won't be ready by Nov 18"),
             "{}",
             note.title
+        );
+        assert_eq!(
+            note.body,
+            "It won't get any practice before then, and reviews still come first. Even 2 h on weekdays isn't enough to get it ready in time, so add another practice window or more weekend time"
         );
         // No weekday budget adds a practice day, so the note offers a window instead.
         assert_eq!(note.actions[0].kind, "availability");
@@ -6700,7 +6519,7 @@ mod tests {
             1,
             "beta; the bank logger and mixed practice don't count"
         );
-        assert_eq!(d.topics[0].status, "new");
+        assert_eq!(d.topics[0].status, "depth");
         assert!(d.topics[0].practiced_by.is_some(), "{d:?}");
 
         // Interview prep takes over the checklist inside three weeks.
@@ -7268,6 +7087,163 @@ mod tests {
                 "{date}: new work on the checked technique"
             );
         }
+    }
+
+    #[test]
+    fn mastering_card_outside_prep() {
+        let c = many_catalog();
+        let e = gave_up("p-one", "a", at(11, 13, 19));
+        let p = run_on(&c, &e, &settings(r#"{"new_per_day":1}"#), at(11, 14, 8));
+        let m = p.mastering.expect("mastering outside prep");
+        assert_eq!(
+            (m.module.as_str(), m.module_title.as_str()),
+            ("alpha", "Alpha")
+        );
+        assert_eq!(
+            (m.technique.as_str(), m.technique_title.as_str()),
+            ("one", "One")
+        );
+        assert_eq!((m.stage.as_str(), m.focus), ("learning", false));
+        let problems: Vec<(&str, &str)> = m
+            .problems
+            .iter()
+            .map(|x| (x.id.as_str(), x.state.as_str()))
+            .collect();
+        assert_eq!(problems, [("p-one", "learning"), ("p-two", "unseen")]);
+        let next: Vec<(&str, &str)> = m
+            .up_next
+            .iter()
+            .map(|u| (u.technique_title.as_str(), u.module_title.as_str()))
+            .collect();
+        assert_eq!(
+            next,
+            [("Two", "Alpha"), ("Three", "Beta"), ("G 1", "Gamma")]
+        );
+        assert!(m.mastered.is_empty());
+        // A focus topic leads the queue and is marked, behind the technique already started.
+        let p = run_on(
+            &c,
+            &e,
+            &settings(r#"{"focus_topics":["beta"]}"#),
+            at(11, 14, 8),
+        );
+        let m = p.mastering.unwrap();
+        assert_eq!((m.technique.as_str(), m.focus), ("one", false));
+        assert_eq!(
+            (m.up_next[0].technique_title.as_str(), m.up_next[0].focus),
+            ("Three", true)
+        );
+        let m = run_on(
+            &c,
+            &[],
+            &settings(r#"{"focus_topics":["beta"]}"#),
+            at(11, 14, 8),
+        )
+        .mastering
+        .unwrap();
+        assert_eq!((m.technique.as_str(), m.focus), ("three", true));
+        assert!(p.forecast.is_empty());
+    }
+
+    #[test]
+    fn mastering_none_in_prep_window() {
+        let s = settings(r#"{"interviews":[{"date":"2026-11-21","company":"meta"}]}"#);
+        let p = run(&[], &s, at(11, 16, 8));
+        assert!(p.prep.is_some());
+        assert!(p.mastering.is_none());
+        let json = serde_json::to_value(&p).unwrap();
+        assert!(json.get("mastering").is_none());
+        assert_eq!(json["forecast"], serde_json::json!([]));
+    }
+
+    #[test]
+    fn milestones_for_focus_modules() {
+        let c = many_catalog();
+        let s = settings(r#"{"focus_topics":["beta","gamma"],"new_per_day":1}"#);
+        let p = run_on(&c, &[], &s, at(11, 14, 8));
+        let m = p.mastering.clone().unwrap();
+        // Beta's one technique is mastered the day its unseen check lands.
+        let check_day = checks(&p)
+            .into_iter()
+            .find(|(_, i)| matches!(i.problem.as_deref(), Some("two-sum" | "b-1" | "b-2")))
+            .map(|(d, _)| d.to_string())
+            .expect("beta gets its check in the plan");
+        let beta = m
+            .milestones
+            .iter()
+            .find(|x| x.module_title == "Beta")
+            .expect("beta is mastered inside the plan");
+        assert_eq!((beta.date.as_str(), beta.focus), (check_day.as_str(), true));
+        // Twelve techniques don't all reach Mastered in four weeks.
+        assert!(
+            m.milestones.iter().all(|x| x.module_title != "Gamma"),
+            "{:?}",
+            m.milestones
+        );
+    }
+
+    /// `queue_json` with Stripe's list swapped for Google's, holding w-3.
+    fn google_catalog() -> Catalog {
+        let mut v = queue_json();
+        v["playlists"][1]["id"] = serde_json::json!("03_google");
+        v["playlists"][1]["title"] = serde_json::json!("Google");
+        v["playlists"][1]["entries"] = serde_json::json!([{
+            "title": "w-3",
+            "url": "https://leetcode.com/problems/w-3",
+            "problem": 7,
+        }]);
+        Catalog::from_json(&v.to_string(), std::path::PathBuf::new()).unwrap()
+    }
+
+    #[test]
+    fn mastered_moment_lists_company() {
+        let c = google_catalog();
+        assert_eq!(c.problems()[7].id, "w-3");
+        let mut e = two_at_gate();
+        let mut check = pass("w-3", "chk", at(10, 13, 9), 5);
+        check[0].data.insert("topic_shown".into(), "0".into());
+        e.extend(check);
+        let now = at(10, 14, 8);
+        assert_eq!(mastery_of(&c, &e, now)[1].stage, Stage::Mastered);
+        let s = settings(r#"{"target_companies":["meta","google"],"new_per_day":1}"#);
+        let m = run_on(&c, &e, &s, now).mastering.unwrap();
+        assert_eq!(m.mastered.len(), 1, "{:?}", m.mastered);
+        let t = &m.mastered[0];
+        assert_eq!(t.technique_title, "Two");
+        assert_eq!(t.checked_with.as_deref(), Some("w-3"));
+        assert_eq!(t.company.as_deref(), Some("google"));
+        assert!(t.at.starts_with("2026-10-13"), "{}", t.at);
+        // Without Google as a dream company, the moment names none.
+        let m = run_on(&c, &e, &settings(r#"{"new_per_day":1}"#), now)
+            .mastering
+            .unwrap();
+        assert_eq!(m.mastered[0].company, None);
+    }
+
+    #[test]
+    fn mastered_moment_out_of_unseen() {
+        let c = queue_catalog();
+        // Alpha/one has only p-one and p-two: at the gate with both seen, it is mastered.
+        let e = reps(&["p-one", "p-two"], &[1, 2], 9);
+        let now = at(10, 2, 20);
+        assert_eq!(mastery_of(&c, &e, now)[0].stage, Stage::Mastered);
+        let m = run_on(&c, &e, &settings(r#"{"new_per_day":1}"#), now)
+            .mastering
+            .unwrap();
+        let t = m
+            .mastered
+            .iter()
+            .find(|t| t.technique_title == "One")
+            .expect("the moment shows");
+        assert_eq!((t.checked_with.as_ref(), t.company.as_ref()), (None, None));
+        assert!(t.at.starts_with("2026-10-02"), "{}", t.at);
+        // A later day with practice elsewhere ends the moment.
+        let mut later = e.clone();
+        later.extend(pass("two-sum", "x", at(10, 3, 9), 10));
+        let m = run_on(&c, &later, &settings(r#"{"new_per_day":1}"#), at(10, 4, 8))
+            .mastering
+            .unwrap();
+        assert!(m.mastered.is_empty(), "{:?}", m.mastered);
     }
 
     #[test]

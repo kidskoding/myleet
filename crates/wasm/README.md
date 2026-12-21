@@ -76,7 +76,7 @@ refilled, so the moved block holds what is due on its new day).
 | `trainer.skills(events, now_ms, tz, settings_json)`        | `{techniques: [Skill], modules: [{module, title, mastery, confidence}]}`                                                                                                                                                                                                                                        |
 | `trainer.pattern_drill(events, now_ms, tz)`                | `{module, module_title, technique, technique_title, started_ms, need, streak, stuck_ms \| null, problems, steps: [{problem, end_ms, passed, clean}], next: {problem, mode, reason, note \| null} \| null}` for the latest `pattern_drill` start, or `null` once stopped; `problem` is `{id, title, difficulty}` |
 | `plan_ics(plan_json, options_json)`                        | iCalendar text; options `{site?, alarm_minutes?: number \| null, uid_suffix?, name?}` or `""`                                                                                                                                                                                                                   |
-| `trainer.plan_fixes(events, settings_json, now_ms, tz)`    | `{techniques: [{module, technique, weekday_minutes \| null}], all: minutes \| null, note: Note \| null}`: the smallest weekday budget (30 to 120 in 15-minute steps) that closes each gap, one that closes every gap, and the over-budget note                                                                  |
+| `trainer.plan_fixes(events, settings_json, now_ms, tz)`    | `{techniques: [], all: null, note: Note \| null}`: the over-budget note while interview prep won't get every topic ready, naming the weekday budget (30 to 120 in 15-minute steps) that would; `techniques` and `all` stay empty                                                                                |
 | `trainer.habits(events, now_ms, tz, limit)`                | `{history: {sessions, cells: [[weekday 0-6, half-hour 0-47]], suggestion: {windows, sessions, text} \| null}, insights: [{kind, icon, text}]}`; `text` marks the two facts with `**bold**`; a suggestion needs 8 sittings in 4 weeks                                                                            |
 | `trainer.attempt_feedback(events, attempt_id, now_ms, tz)` | `{module, technique, technique_title, before, after, trend, text, cleared, weak_spot}` (levels `new`, `shaky`, `building`, `solid`, `strong`) or `null`                                                                                                                                                         |
 
@@ -90,12 +90,29 @@ refilled, so the moved block holds what is due on its new day).
          sessions: [{id, start_ms, end_ms, minutes, title, moved_from?,
                      items: [{kind, tag, problem, title, technique, minutes, reason, note?,
                               chips?: [{icon, text}]}]}]}],
- forecast: [{module, technique, title, module_title, companies, goal, started_now,
-             projected, status, behind_by, mastery, confidence, cause}],
+ forecast: [],
  summary: {days_left, sessions, minutes, reviews, new, drills, mocks, checkpoints,
            on_track, behind: [title], headline},
- notes: [{kind, title, body, actions: [{kind, label, value?}]}]}
+ notes: [{kind, title, body, actions: [{kind, label, value?}]}],
+ mastering?: {module, module_title, technique, technique_title, focus,
+              stage, problems: [{id, title, state}], reviews_waiting,
+              up_next: [{technique_title, module_title, focus}],
+              milestones: [{module_title, date, focus}],
+              mastered: [{technique_title, checked_with, company, at}]}}
 ```
+
+- `forecast` is always empty, `summary.on_track` always true and `summary.behind` always
+  empty: per-technique goals gave way to `mastering`. They stay until the web app stops
+  reading them.
+
+- `mastering` is absent inside an interview's prep window. `stage` is `learning`,
+  `solid` or `gate`; a problem's `state` is `unseen`, `learning`, `reviewing` or
+  `mastered`. `up_next` is the next 3 techniques in queue order. `milestones` has each
+  focus or dream-company module the plan masters before it ends, soonest first, with the
+  day its last technique is mastered. `mastered` lists techniques mastered since the last
+  day with practice before today, newest first: `checked_with` is the passed check's
+  problem (null when it ran out of unseen problems), `company` the slug of the first
+  dream company whose list has it, and `at` an RFC 3339 time.
 
 - `tag` is the item's reason tag (`review`, `weak`, `new`, `progress`, `sharp`, `mock`,
   `check`); `weak` needs 4+ attempts in the last 6 weeks. `reason` never repeats the tag

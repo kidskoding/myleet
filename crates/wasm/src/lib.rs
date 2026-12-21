@@ -728,7 +728,7 @@ impl Trainer {
         js(self.skills_json(events_jsonl, now_ms, tz, settings_json))
     }
 
-    /// Weekday budgets that would close each technique the plan leaves short.
+    /// The over-budget note while interview prep won't get every topic ready.
     pub fn plan_fixes(
         &self,
         events_jsonl: &str,

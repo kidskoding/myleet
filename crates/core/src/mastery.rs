@@ -198,6 +198,50 @@ pub fn derive(
         .collect()
 }
 
+/// When a technique mastered with nothing unseen left got there: the first event on its
+/// problems from `since` to `now` after which it reads at the gate with every problem
+/// touched. None when it already read so at `since`, or never does in between.
+pub fn out_of_unseen_at(
+    c: &Catalog,
+    events: &[Event],
+    (module, technique): (usize, usize),
+    since: Timestamp,
+    now: Timestamp,
+    tz: &TimeZone,
+) -> Option<Timestamp> {
+    let target = |id: &str| {
+        c.problem(id)
+            .map_or(SignedDuration::ZERO, skills::target_of)
+    };
+    let ids: Vec<&str> = c.modules[module].techniques[technique]
+        .problems
+        .iter()
+        .map(|&pi| c.problems()[pi].id.as_str())
+        .collect();
+    // Everything up to and including `t`, as the technique read right after it.
+    let mastered_after = |t: Timestamp| {
+        let before: Vec<Event> = events.iter().filter(|e| e.time <= t).cloned().collect();
+        let touched = ids.iter().all(|id| before.iter().any(|e| e.problem == *id));
+        let states = schedule::compute(&before, target, |id| c.problem(id).map(|p| p.module), tz);
+        touched
+            && skills::assess(c, &before, &states, t, tz)
+                .get(module, technique)
+                .is_some_and(gate)
+    };
+    let mut times: Vec<Timestamp> = events
+        .iter()
+        .filter(|e| e.time >= since && e.time <= now && ids.contains(&e.problem.as_str()))
+        .map(|e| e.time)
+        .collect();
+    times.sort_unstable();
+    times.dedup();
+    let before_since = since - SignedDuration::from_nanos(1);
+    if mastered_after(before_since) {
+        return None;
+    }
+    times.into_iter().find(|&t| mastered_after(t))
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeMap;
