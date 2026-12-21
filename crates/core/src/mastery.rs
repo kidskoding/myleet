@@ -93,15 +93,25 @@ pub fn derive(
         *f = (*f).min((t, id));
     }
 
-    let mut candidates: Vec<_> = attempts
+    let mut finished: Vec<_> = attempts
         .iter()
         .filter(|a| a.outcome != Outcome::None && a.end.is_some_and(|end| end <= now))
-        .filter(|a| first.get(a.problem.as_str()) == Some(&(a.start, a.id.as_str())))
-        .filter_map(|a| Some((a, *opened.get(a.id.as_str())?)))
-        .filter(|(_, o)| topic_hidden(o))
-        .filter_map(|(a, o)| Some((a, o, c.problem(&a.problem)?)))
+        .filter_map(|a| Some((a, c.problem(&a.problem)?)))
         .collect();
-    candidates.sort_by_key(|(a, _, _)| (a.start, a.id.clone()));
+    finished.sort_by_key(|(a, _)| (a.start, a.id.clone()));
+    let is_check = |a: &schedule::Attempt| {
+        first.get(a.problem.as_str()) == Some(&(a.start, a.id.as_str()))
+            && opened.get(a.id.as_str()).is_some_and(|o| topic_hidden(o))
+    };
+    // The technique's skill just before `at`, as `skills::feedback` replays it.
+    let skill_before = |at: Timestamp, (module, technique): (usize, usize)| {
+        let before: Vec<Event> = events.iter().filter(|e| e.time < at).cloned().collect();
+        let states = schedule::compute(&before, target, |id| c.problem(id).map(|p| p.module), tz);
+        let r = skills::assess(c, &before, &states, at, tz);
+        r.get(module, technique)
+            .map(|s| (s.level(), gate(s)))
+            .unwrap_or((Level::New, false))
+    };
 
     report
         .techniques
@@ -129,32 +139,42 @@ pub fn derive(
                 last_check_at: None,
                 unseen,
             };
-            // A passed check holds until the level falls below Solid, since the check
-            // itself puts a new problem on the bottom rung and can dip the level.
             if m.stage == Stage::Learning {
                 return m;
             }
-            for (a, o, p) in candidates
+            // Walk the technique's attempts from its first possible check. A passed check
+            // holds while the level stays at Solid or above, since the check itself puts a
+            // new problem on the bottom rung and can dip it; falling below Solid voids it.
+            // Failed checks count from the last time the technique reached the gate.
+            let key = (s.module, s.technique);
+            let mut passed: Option<&schedule::Attempt> = None;
+            for (a, p) in finished
                 .iter()
-                .filter(|(_, _, p)| (p.module, p.technique) == (s.module, s.technique))
+                .filter(|(_, p)| (p.module, p.technique) == key)
+                .skip_while(|(a, _)| !is_check(a))
             {
-                let before: Vec<Event> =
-                    events.iter().filter(|e| e.time < o.time).cloned().collect();
-                let states =
-                    schedule::compute(&before, target, |id| c.problem(id).map(|p| p.module), tz);
-                let then = skills::assess(c, &before, &states, o.time, tz);
-                if !then.get(s.module, s.technique).is_some_and(gate) {
+                let (level, at_gate) = skill_before(a.start, key);
+                if level < Level::Solid {
+                    passed = None;
+                }
+                if !at_gate {
                     m.failed_checks = 0;
+                }
+                if passed.is_some() || !at_gate || !is_check(a) {
                     continue;
                 }
                 m.last_check_at = a.end;
                 if skills::score(a, skills::target_of(p), skills::Runs::default()) == 1.0 {
-                    m.stage = Stage::Mastered;
-                    m.checked_with = Some(a.problem.clone());
-                    m.mastered_at = a.end;
-                    return m;
+                    passed = Some(a);
+                } else {
+                    m.failed_checks += 1;
                 }
-                m.failed_checks += 1;
+            }
+            if let Some(a) = passed {
+                m.stage = Stage::Mastered;
+                m.checked_with = Some(a.problem.clone());
+                m.mastered_at = a.end;
+                return m;
             }
             if m.stage == Stage::Gate && m.unseen.is_empty() {
                 m.stage = Stage::Mastered;
@@ -244,12 +264,17 @@ mod tests {
         )
     }
 
+    /// Noon on October `d`, counting on past the 31st.
+    fn on(d: i64) -> Timestamp {
+        day(1) + SignedDuration::from_hours(24 * (d - 1))
+    }
+
     /// `problems` solved cleanly on each of `days`, each day an hour apart per problem.
-    fn reps(problems: &[&str], days: &[i8]) -> Vec<Event> {
+    fn reps(problems: &[&str], days: &[i64]) -> Vec<Event> {
         let mut out = Vec::new();
         for &d in days {
             for (i, p) in problems.iter().enumerate() {
-                out.extend(clean(p, day(d) + SignedDuration::from_hours(i as i64)));
+                out.extend(clean(p, on(d) + SignedDuration::from_hours(i as i64)));
             }
         }
         out
@@ -435,6 +460,66 @@ mod tests {
             }
         }
         assert_eq!(two(&e, day(29)).stage, Stage::Learning);
+    }
+
+    /// Mastered with w-3 on day 13, then give-ups on days 14 to 16 drop it to Learning.
+    fn relapsed() -> Vec<Event> {
+        let mut e = strong();
+        e.extend(hidden("w-3", day(13)));
+        for d in [14, 15, 16] {
+            for (i, p) in ["w-1", "w-2", "w-3"].iter().enumerate() {
+                e.extend(gave_up(p, day(d) + SignedDuration::from_hours(i as i64)));
+            }
+        }
+        assert_eq!(two(&e, day(17)).stage, Stage::Learning);
+        e
+    }
+
+    #[test]
+    fn relapse_voids_the_check() {
+        let mut e = relapsed();
+        e.extend(reps(&["w-1", "w-2", "w-3"], &[17, 18, 21, 28]));
+        let m = two(&e, day(29));
+        assert!(matches!(m.stage, Stage::Solid | Stage::Gate), "{m:?}");
+        assert_eq!((m.checked_with, m.mastered_at), (None, None));
+    }
+
+    #[test]
+    fn fresh_check_after_relapse_masters() {
+        let mut e = relapsed();
+        // Daily clean reps for four weeks outweigh the give-ups again.
+        let days: Vec<i64> = (17..=42).collect();
+        e.extend(reps(&["w-1", "w-2", "w-3"], &days));
+        assert_eq!(two(&e, on(43)).stage, Stage::Gate);
+        e.extend(hidden("w-4", on(43)));
+        let m = two(&e, on(44));
+        assert_eq!(m.stage, Stage::Mastered);
+        assert_eq!(m.checked_with.as_deref(), Some("w-4"));
+    }
+
+    #[test]
+    fn failed_checks_reset_off_the_gate() {
+        let hinted = |p: &str, d: i8| {
+            solve(
+                p,
+                day(d),
+                mode::PRACTICE,
+                &[("topic_shown", "0")],
+                &[kind::HINT_REVEALED],
+            )
+        };
+        let mut e = strong();
+        e.extend(hinted("w-3", 13));
+        assert_eq!(two(&e, day(14)).failed_checks, 1);
+        // Two give-ups take it off the gate; climbing back starts the count again.
+        e.extend(gave_up("w-1", day(14)));
+        e.extend(gave_up("w-2", day(14) + SignedDuration::from_hours(1)));
+        assert_ne!(two(&e, day(15)).stage, Stage::Gate);
+        e.extend(reps(&["w-1", "w-2", "w-3"], &[15, 16, 19, 26]));
+        assert_eq!(two(&e, day(27)).stage, Stage::Gate);
+        e.extend(hinted("w-4", 27));
+        let m = two(&e, day(28));
+        assert_eq!((m.stage, m.failed_checks), (Stage::Gate, 1));
     }
 
     #[test]
