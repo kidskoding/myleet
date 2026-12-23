@@ -17,7 +17,9 @@
   // worker-build compiles the crate to wasm and writes build/. The devenv shell provides it
   // (see README).
   "build": {
-    "command": "worker-build --release"
+    "command": "worker-build --release",
+    // `wrangler dev` rebuilds when either changes; the Worker uses myleet-core.
+    "watch_dir": ["src", "../crates/core/src"]
   },
 
   // The same Worker serves the Astro site. Only /api/* runs Rust; everything else is a

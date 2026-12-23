@@ -44,8 +44,10 @@ myleet/
 │                            New or reworked interactive UI is a Solid `.tsx` island; a src/scripts page script moves to
 │                            Solid only when that screen is next worked on, with the full design pass (see Designing UI).
 │                            `bun run dev` re-exports on content edits and proxies /api/statement to production.
-│                            `just dev` serves the built site and the Worker API on localhost:8787 with a local D1,
-│                            signed in as the demo learner (tools/demo/seed.py, reset each run; localhost only).
+│                            `just dev` serves the site and the Worker API on localhost:8787 with a local D1, live-reloading
+│                            on edits (Astro on 8787 passes /api to wrangler on 8788), signed in as the demo learner
+│                            (tools/demo/seed.py, reset each run; localhost only). `just dev-built` serves the
+│                            production build instead: use it for the service worker, 404 page and caching.
 │                            Personal copy lives in lib/coach.ts (Today), lib/plan-copy.ts (Plan), lib/sheet-note.ts
 │                            (result sheet) and crates/core/src/reason.rs ("Why this one"); guest vs account rules in lib/access.ts
 ├── worker/                  workers-rs backend on Cloudflare (D1, KV): auth, sync, statements, interview reports,

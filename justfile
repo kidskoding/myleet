@@ -45,22 +45,40 @@ wasm:
 web-dev: export wasm
     cd web && bun install --frozen-lockfile && bun run dev
 
-# the whole site and API on http://localhost:8787 with a local database, signed in as the demo
-# learner (tools/demo/seed.py, reset on every run). Sign out to test as a guest; the sign-in page
-# then offers the demo learner again, and with no email key sign-in codes print here.
-# Edits need a rerun (use web-dev for quick UI work). Fire the LeetCode cron with:
-#   curl -X POST 'http://localhost:8787/cdn-cgi/local/explorer/api/local/scheduled?worker=myleet' -H 'content-type: application/json' -d '{"cron":"0 */3 * * *"}'
-dev: web-build
+# Signed in as the demo learner (tools/demo/seed.py, reset on every run). Pages, styles and content
+# update in a moment, Rust in worker/ and crates/ once it recompiles. New migrations and .dev.vars
+# edits need a rerun. Sign out to test as a guest; the sign-in page then offers the demo learner
+# again, and with no email key sign-in codes print here. Fire the LeetCode cron with:
+#   curl -X POST 'http://localhost:8788/cdn-cgi/local/explorer/api/local/scheduled?worker=myleet' -H 'content-type: application/json' -d '{"cron":"0 */3 * * *"}'
+#
+# the whole site and API on http://localhost:8787 with a local database, live-reloading on edits
+dev: _port-free export wasm _demo-db (_open-demo "8788")
+    # Astro serves the pages on 8787 and passes /api to the Worker on 8788. --local-upstream keeps
+    # the browser's Origin; without it the Worker refuses every write as cross-site.
+    # --ignore-lock keeps Astro in the foreground when a coding agent runs this.
+    mkdir -p worker/.wrangler/no-assets
+    (cd worker && exec bunx wrangler dev --port 8788 --assets .wrangler/no-assets --local-upstream localhost:8787) & trap "kill $!" EXIT; cd web && MYLEET_API=http://localhost:8788 bun run dev --port 8787 --ignore-lock
+
+# like dev, but serves the built site as production does (service worker, 404 page, caching); no live reload
+dev-built: _port-free web-build _demo-db _open-demo
+    # A private copy, so a rebuild of web/dist (CI checks, another session) can't pull files out
+    # from under the running server.
+    rm -rf worker/.wrangler/site && cp -r web/dist worker/.wrangler/site
+    cd worker && bunx wrangler dev --port 8787 --assets .wrangler/site --local-upstream localhost:8787
+
+# Astro would quietly move to the next free port, where sign-in fails
+_port-free:
+    @! curl -s -o /dev/null http://localhost:8787 || (echo "Port 8787 is in use. Stop the other just dev first."; exit 1)
+
+_demo-db: export
+    cd web && bun install --frozen-lockfile
     cd worker && bun install --frozen-lockfile && ([ -f .dev.vars ] || cp .dev.vars.example .dev.vars) && bunx wrangler d1 migrations apply DB --local
     uv run python tools/demo/seed.py web/public/data/catalog.json worker/.wrangler/demo.sql
     cd worker && bunx wrangler d1 execute DB --local --file .wrangler/demo.sql
-    # Serves a private copy of the site, so a rebuild of web/dist (CI checks, another session)
-    # can't pull files out from under the running server.
-    rm -rf worker/.wrangler/site && cp -r web/dist worker/.wrangler/site
-    (until curl -sf -o /dev/null http://localhost:8787/api/auth/providers; do sleep 1; done; xdg-open http://localhost:8787/api/auth/demo >/dev/null 2>&1 || open http://localhost:8787/api/auth/demo) &
-    # Without --local-upstream, wrangler rewrites the browser's Origin to the myleet.dev route and
-    # the Worker refuses every sign-in, sync and settings save as cross-site.
-    cd worker && bunx wrangler dev --port 8787 --assets .wrangler/site --local-upstream localhost:8787
+
+# api: the port to wait on, so the page opens once the Worker is up
+_open-demo api="8787":
+    (until curl -sf -o /dev/null http://localhost:{{api}}/api/auth/providers; do sleep 1; done; xdg-open http://localhost:8787/api/auth/demo >/dev/null 2>&1 || open http://localhost:8787/api/auth/demo) &
 
 # static site in web/dist (type check + build), after fresh catalog data and wasm bindings
 web-build: export wasm

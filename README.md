@@ -251,6 +251,10 @@ cd web && bun install && bun run dev
 `just web-dev` runs the same steps in one go. The dev server re-exports the catalog when `playlists/`,
 `curriculum/`, `bank/` or `guide/` change, and it proxies `/api/statement` to the live site
 
+`just dev` runs the site and the Worker API together on http://localhost:8787, with a local database and a demo account
+signed in. Pages, styles and content reload within seconds of an edit, and Rust changes reload once they compile.
+`just dev-built` serves the production build instead, without live reload
+
 ### Checks
 
 Every push to master runs CI, and Cloudflare Workers Builds deploys it with `tools/deploy.sh`. The deploy doesn't wait for CI, so check before you push. Run the matching recipe before you

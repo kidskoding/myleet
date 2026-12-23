@@ -157,8 +157,9 @@ bun run dev                      # http://localhost:8787
 ```
 
 `wrangler dev` runs D1 and KV locally, so nothing touches your Cloudflare account. It
-serves `../web/dist`, so build the site first (that directory must exist). `just dev` does
-all of this from the repo root, and it also signs you in as the demo learner. Browsers
+serves `../web/dist`, so build the site first (that directory must exist). `just dev`
+needs no built site: from the repo root it runs Astro on port 8787 and the Worker on 8788, reloads
+both when you edit them, and signs you in as the demo learner. Browsers
 accept the `Secure` session cookie on `localhost`. The dev script passes
 `--local-upstream localhost:8787` because otherwise wrangler rewrites the browser's `Origin`
 header to the `myleet.dev` route, and the Worker refuses every sign-in and sync as cross-site.
