@@ -1,11 +1,109 @@
-# Sources (checked 2026-11-15):
-# - Qualcomm Jointaro Hyderabad report (Feb 2025): https://www.jointaro.com/interviews/companies/qualcomm/experiences/software-engineer-hyderabad-february-1-2025-no-offer-positive-db755561
-# - Qualcomm Jointaro Mumbai report (Jul 2025): https://www.jointaro.com/interviews/companies/qualcomm/experiences/software-engineer-mumbai-july-17-2025-no-offer-positive-b5f7d179
-# - Qualcomm Glassdoor San Diego reports (2025): https://static.glassdoor.com.ar/Interview/Qualcomm-Interview-Questions-E640_P16.htm
 title = "Qualcomm"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on arrays, strings, and intervals"
-review_modules = ["15_bit_manipulation", "01_arrays_and_hashing", "02_two_pointers", "06_linked_lists", "16_math_geometry"]
+focus = "Live coding focuses on arrays, strings, and linked lists"
+review_modules = ["02_two_pointers", "06_linked_lists", "08_heaps", "03_stacks_and_queues", "11_dp", "16_math_geometry"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/qualcomm/experiences/software-engineer-hyderabad-february-1-2025-no-offer-positive-db755561", # Qualcomm Jointaro Hyderabad report (Feb 2025)
+  "https://www.jointaro.com/interviews/companies/qualcomm/experiences/software-engineer-mumbai-july-17-2025-no-offer-positive-b5f7d179", # Qualcomm Jointaro Mumbai report (Jul 2025)
+  "https://static.glassdoor.com.ar/Interview/Qualcomm-Interview-Questions-E640_P16.htm", # Qualcomm Glassdoor San Diego reports (2025)
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-interview-on-sliding-windows-and-distinct-subarrays-16724", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-interview-on-minimum-stacks-virtual-memory-and-c-pointers-19490", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-interview-with-a-90-minute-assessment-on-coding-and-systems-fundamentals-29908", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-c-and-c-low-level-technical-interviews-9918", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-developer-two-hour-onsite-technical-interview-9925", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-string-encoding-round-9924", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-interview-from-online-coding-to-systems-fundamentals-5909", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-interview-30-question-screen-and-dsa-threshold-186b43b3f3", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-final-round-interview-on-rtos-and-bare-metal-5912", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-interview-on-debugging-and-bitwise-swaps-16218", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-interview-with-two-back-to-back-technical-rounds-26207", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-first-technical-round-on-low-level-c-and-memory-5913", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-interview-on-java-sql-spring-and-oop-5916", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-constructors-java-and-sql-joins-586", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-associate-software-engineer-java-armstrong-numbers-and-binary-search-572", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-aptitude-and-net-middleware-interview-587", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-javascript-web-and-cache-fundamentals-588", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-four-back-to-back-virtual-interviews-9915", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-bengaluru-walk-in-and-operating-systems-rounds-9910", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-next-day-interview-and-final-decision-9907", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-phone-screen-and-five-interview-superday-9920", # May 2025, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-senior-software-engineer-c-templates-and-array-merging-568", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineering-interview-on-embedded-c-and-linked-lists-566", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-frontend-developer-interview-with-questions-on-frontend-projects-632", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-interview-with-an-image-processing-project-and-linked-list-coding-617", # Feb 2025, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-interview-with-multiple-choice-questions-and-database-normalization-615", # Jan 2025, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-senior-software-engineer-interview-on-python-object-design-and-cross-team-work-18801", # Dec 2024, location not checked
+  "https://prachub.com/interview-experiences/qualcomm-software-engineer-resume-led-technical-interview-9896", # Dec 2024, location not checked
+]
+
+[[entries]]
+title = "Linked List Cycle"
+url = "https://leetcode.com/problems/linked-list-cycle/"
+
+[[entries]]
+title = "Reverse Linked List"
+url = "https://leetcode.com/problems/reverse-linked-list/"
+
+[[entries]]
+title = "Maximum Sum of Distinct Subarrays With Length K"
+url = "https://leetcode.com/problems/maximum-sum-of-distinct-subarrays-with-length-k/"
+
+[[entries]]
+title = "Kth Largest Element in an Array"
+url = "https://leetcode.com/problems/kth-largest-element-in-an-array/"
+
+[[entries]]
+title = "Find All Numbers Disappeared in an Array"
+url = "https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array/"
+
+[[entries]]
+title = "Move Zeroes"
+url = "https://leetcode.com/problems/move-zeroes/"
+
+[[entries]]
+title = "Middle of the Linked List"
+url = "https://leetcode.com/problems/middle-of-the-linked-list/"
+
+[[entries]]
+title = "Valid Parentheses"
+url = "https://leetcode.com/problems/valid-parentheses/"
+
+[[entries]]
+title = "Merge k Sorted Lists"
+url = "https://leetcode.com/problems/merge-k-sorted-lists/"
+
+[[entries]]
+title = "Merge Sorted Array"
+url = "https://leetcode.com/problems/merge-sorted-array/"
+
+[[entries]]
+title = "Longest Common Subsequence"
+url = "https://leetcode.com/problems/longest-common-subsequence/"
+
+[[entries]]
+title = "Reverse Integer"
+url = "https://leetcode.com/problems/reverse-integer/"
+
+[[entries]]
+title = "Valid Palindrome"
+url = "https://leetcode.com/problems/valid-palindrome/"
+
+[[entries]]
+title = "Reverse Words in a String"
+url = "https://leetcode.com/problems/reverse-words-in-a-string/"
+
+[[entries]]
+title = "Sort Characters By Frequency"
+url = "https://leetcode.com/problems/sort-characters-by-frequency/"
+
+[[entries]]
+title = "Fibonacci Number"
+url = "https://leetcode.com/problems/fibonacci-number/"
+
+[[entries]]
+title = "Reverse String"
+url = "https://leetcode.com/problems/reverse-string/"
 
 [[entries]]
 title = "Number of 1 Bits"
@@ -22,10 +120,6 @@ url = "https://leetcode.com/problems/single-number/"
 [[entries]]
 title = "Maximum Swap"
 url = "https://leetcode.com/problems/maximum-swap/"
-
-[[entries]]
-title = "Reverse Integer"
-url = "https://leetcode.com/problems/reverse-integer/"
 
 [[entries]]
 title = "Sum of Two Integers"
@@ -142,67 +236,3 @@ url = "https://leetcode.com/problems/hamming-distance/"
 [[entries]]
 title = "Unique Paths"
 url = "https://leetcode.com/problems/unique-paths/"
-
-[[entries]]
-title = "Pow(x, n)"
-url = "https://leetcode.com/problems/powx-n/"
-
-[[entries]]
-title = "Check If It Is a Good Array"
-url = "https://leetcode.com/problems/check-if-it-is-a-good-array/"
-
-[[entries]]
-title = "Make Lexicographically Smallest Array by Swapping Elements"
-url = "https://leetcode.com/problems/make-lexicographically-smallest-array-by-swapping-elements/"
-
-[[entries]]
-title = "Edit Distance"
-url = "https://leetcode.com/problems/edit-distance/"
-
-[[entries]]
-title = "Shortest Path Visiting All Nodes"
-url = "https://leetcode.com/problems/shortest-path-visiting-all-nodes/"
-
-[[entries]]
-title = "Get Equal Substrings Within Budget"
-url = "https://leetcode.com/problems/get-equal-substrings-within-budget/"
-
-[[entries]]
-title = "Remove Duplicates from Sorted Array II"
-url = "https://leetcode.com/problems/remove-duplicates-from-sorted-array-ii/"
-
-[[entries]]
-title = "Permutations"
-url = "https://leetcode.com/problems/permutations/"
-
-[[entries]]
-title = "Reorder Routes to Make All Paths Lead to the City Zero"
-url = "https://leetcode.com/problems/reorder-routes-to-make-all-paths-lead-to-the-city-zero/"
-
-[[entries]]
-title = "Split Array with Equal Sum"
-url = "https://leetcode.com/problems/split-array-with-equal-sum/"
-
-[[entries]]
-title = "Split a String Into the Max Number of Unique Substrings"
-url = "https://leetcode.com/problems/split-a-string-into-the-max-number-of-unique-substrings/"
-
-[[entries]]
-title = "Remove Stones to Minimize the Total"
-url = "https://leetcode.com/problems/remove-stones-to-minimize-the-total/"
-
-[[entries]]
-title = "Missing Number"
-url = "https://leetcode.com/problems/missing-number/"
-
-[[entries]]
-title = "Divide Intervals Into Minimum Number of Groups"
-url = "https://leetcode.com/problems/divide-intervals-into-minimum-number-of-groups/"
-
-[[entries]]
-title = "Divide Two Integers"
-url = "https://leetcode.com/problems/divide-two-integers/"
-
-[[entries]]
-title = "Valid Number"
-url = "https://leetcode.com/problems/valid-number/"

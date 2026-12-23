@@ -2,7 +2,10 @@ title = "Abbott"
 group = "Fortune 500"
 focus = "Live coding focuses on bit manipulation, two pointers, stacks, and linked lists"
 review_modules = ["02_two_pointers", "03_stacks_and_queues", "06_linked_lists", "16_math_geometry", "01_arrays_and_hashing", "15_bit_manipulation"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/abbott-software-engineer-interview-dynamic-programming-react-and-sql-3603", # Feb 2025, location not checked
+]
 
 [[entries]]
 title = "Missing Ranges"

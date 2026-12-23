@@ -2,6 +2,11 @@ title = "Meta"
 group = "Big Tech"
 focus = "speed"
 review_modules = []
+checked = "2026-12-23"
+reports = [
+  "https://example.com/meta-1", # Nov 2026, New York NY
+  "https://example.com/meta-2",
+]
 
 [[entries]]
 title = "Two Sum"

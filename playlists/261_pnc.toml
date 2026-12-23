@@ -2,7 +2,10 @@ title = "PNC"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, and linked lists"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues", "06_linked_lists", "16_math_geometry"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/pnc-software-engineer-interview-with-hirevue-games-and-java-questions-6266", # May 2026, location not checked
+]
 
 [[entries]]
 title = "Count Ways To Build Good Strings"

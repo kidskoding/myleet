@@ -2,7 +2,45 @@ title = "Jane Street"
 group = "Trading Firms"
 focus = "Live coding focuses on binary search, heaps, graphs, and trees"
 review_modules = ["16_math_geometry", "11_dp", "08_heaps", "03_stacks_and_queues", "09_backtracking", "10_graphs"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/jane-street-software-engineer-superday-with-board-game-coding-probability-and-strategy-19632", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/jane-street-software-engineer-interview-with-probability-and-exchange-design-21302", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/jane-street-software-engineer-interview-with-design-questions-and-follow-ups-29901", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/jane-street-software-engineer-intern-interview-with-a-progressive-onsite-coding-problem-13564", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/jane-street-software-engineer-interview-with-queueing-probability-and-a-tetris-coding-task-20654", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/jane-street-intern-software-engineer-interview-experience-recursive-arithmetic-with-invalid-intermediate-results", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/jane-street-intern-software-engineer-interview-experience-exchange-arbitrage-and-quote-throughput", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/jane-street-software-engineer-interview-on-logic-coding-and-tree-questions-6240", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/jane-street-software-engineer-coding-screen-and-an-upcoming-nontechnical-interview-6239", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/jane-street-trading-desk-operations-engineer-interview-with-an-order-book-case-2218", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/jane-street-software-engineer-interview-and-an-early-language-choice-1450", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/jane-street-software-engineer-onsite-on-matrix-problems-and-class-design-16466", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/jane-street-software-engineer-interview-with-a-parentheses-coding-exercise-1449", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/jane-street-software-engineer-interview-on-file-systems-trees-and-convolution-16451", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/jane-street-software-engineer-screen-on-implementing-a-tree-interface-17327", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/jane-street-new-grad-software-engineer-interview-experience-a-stream-transformer-coding-question-from-the-phone-screen", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/jane-street-software-engineer-interview-with-a-tree-problem-and-compiler-design-20653", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/jane-street-software-engineer-superday-on-reservations-text-editing-and-efficiency-19631", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/jane-street-software-engineer-interview-experience-onsite-system-design-on-orderbooks-rejected-before-the-coding-round", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/jane-street-software-engineer-interview-on-coderpad-design-and-systemverilog-19630", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/jane-street-software-engineer-interview-experience-maximizing-reward-as-pixels-reveal-one-row-at-a-time", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/jane-street-software-engineer-interview-experience-oa-then-a-phone-screen-with-palindrome-and-dice-game-brain-teasers", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/jane-street-software-engineer-interview-with-hackerrank-and-a-helpful-recruiter-1446", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/jane-street-machine-learning-engineer-interview-and-how-scheduling-affected-the-process-14282", # Feb 2025, location not checked
+]
 
+[[entries]]
+title = "Valid Parentheses"
+url = "https://leetcode.com/problems/valid-parentheses/"
+
+[[entries]]
+title = "Basic Calculator"
+url = "https://leetcode.com/problems/basic-calculator/"
+
+[[entries]]
+title = "Evaluate Reverse Polish Notation"
+url = "https://leetcode.com/problems/evaluate-reverse-polish-notation/"
 
 [[entries]]
 title = "Find First and Last Position of Element in Sorted Array"
@@ -155,15 +193,3 @@ url = "https://leetcode.com/problems/insert-delete-getrandom-o1/"
 [[entries]]
 title = "Maximal Rectangle"
 url = "https://leetcode.com/problems/maximal-rectangle/"
-
-[[entries]]
-title = "Game of Life"
-url = "https://leetcode.com/problems/game-of-life/"
-
-[[entries]]
-title = "Valid Sudoku"
-url = "https://leetcode.com/problems/valid-sudoku/"
-
-[[entries]]
-title = "Distinct Subsequences"
-url = "https://leetcode.com/problems/distinct-subsequences/"

@@ -2,7 +2,12 @@ title = "Vercel"
 group = "AI & Startups"
 focus = "Live coding focuses on trees and graphs"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "07_trees", "08_heaps", "10_graphs"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/vercel-software-engineer-interview-experience-a-metrics-database-in-the-second-coding-round", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/vercel-software-engineer-interview-with-a-technical-deep-dive-and-system-design-11996", # Aug 2025, location not checked
+  "https://prachub.com/interview-experiences/vercel-software-engineer-interview-on-cross-functional-trust-and-company-values-30197", # May 2025, location not checked
+]
 
 [[entries]]
 title = "Remove K Digits"

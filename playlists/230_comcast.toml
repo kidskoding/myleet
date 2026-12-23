@@ -1,10 +1,18 @@
-# Sources (checked 2026-11-15):
 # Estimate from 2 candidate reports, both search snippets (low confidence); kept small and general
 # - Glassdoor Comcast reviews, Philadelphia PA, Oct 2025 and Nov 2026 (search snippets; review pages not identified)
 title = "Comcast"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, and two pointers"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/comcast-software-engineer-interview-on-java-array-problems-and-high-request-volume-18697", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/comcast-software-engineer-interview-on-live-cricket-updates-and-spring-boot-18696", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/comcast-software-developer-interview-with-four-technical-rounds-2039", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/comcast-sdet-interview-on-valid-parentheses-and-item-recommendations-16918", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/comcast-campus-software-engineer-interview-on-sql-joins-and-llms-16979", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/comcast-software-engineer-assessment-and-array-coding-interviews-10739", # Jul 2026, location not checked
+]
 
 [[entries]]
 title = "Reverse Vowels of a String"

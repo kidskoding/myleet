@@ -1,11 +1,243 @@
-# Sources (checked 2026-11-15):
-# - Oracle Jointaro NY report (Apr 2025): https://www.jointaro.com/interviews/companies/oracle/experiences/software-engineer-new-york-ny-april-11-2025-no-offer-neutral-0ca8fcd7
-# - Oracle Jointaro report (Sep 2025): https://www.jointaro.com/interviews/companies/oracle/experiences/software-engineer-united-states-september-18-2025-no-offer-positive-dbd2c421/
-# - Oracle Jointaro Hyderabad report (Apr 2025): https://www.jointaro.com/interviews/companies/oracle/experiences/software-engineer-hyderabad-april-1-2025-no-offer-positive-81336417/
 title = "Oracle"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on data-structure design, trees, and dynamic programming"
-review_modules = ["01_arrays_and_hashing", "06_linked_lists", "07_trees", "09_backtracking", "10_graphs", "13_intervals"]
+focus = "Live coding focuses on arrays, strings, linked lists, and graphs"
+review_modules = ["01_arrays_and_hashing", "10_graphs", "07_trees", "11_dp", "06_linked_lists", "03_stacks_and_queues"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/oracle/experiences/software-engineer-new-york-ny-april-11-2025-no-offer-neutral-0ca8fcd7", # Oracle Jointaro NY report (Apr 2025)
+  "https://www.jointaro.com/interviews/companies/oracle/experiences/software-engineer-united-states-september-18-2025-no-offer-positive-dbd2c421/", # Oracle Jointaro report (Sep 2025)
+  "https://www.jointaro.com/interviews/companies/oracle/experiences/software-engineer-hyderabad-april-1-2025-no-offer-positive-81336417/", # Oracle Jointaro Hyderabad report (Apr 2025)
+  "https://prachub.com/interview-experiences/oracle-software-engineer-interview-with-spark-functions-and-a-r-sum-deep-dive-33556", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-interview-experience-four-onsite-rounds-a-low-level-design-round-that-caught-me-off-guard", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-interview-experience-oci-phone-screen-and-a-four-round-two-day-vo", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-interview-experience-three-round-virtual-onsite-with-a-leetcode-style-caching-question", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-interview-experience-full-oci-loop-rejected-after-a-short-hm-round", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-intern-interview-for-oci-with-binary-search-and-star-17939", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-interview-cut-short-by-a-hiring-freeze-19716", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-interview-on-sql-mongodb-and-linked-list-cycles-19734", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-interview-with-java-spring-boot-and-search-suggestions-20216", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-interview-with-four-rounds-and-questions-about-past-projects-29913", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-monotonic-stack-and-project-data-structures-9854", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-one-week-interview-loop-and-symmetry-problem-9849", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-threadpool-design-and-coding-interviews-9852", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-three-campus-rounds-on-coding-and-oop-9855", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-interview-experience-oci-onsite-where-the-director-skipped-system-design-and-a-surprise-lld-round-rejected-without-feedback", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-interview-experience-passing-a-difficult-remote-interview-process", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-interview-experience-five-rounds-from-top-k-urls-to-log-collection", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-health-software-engineer-five-interviews-in-one-day-9851", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-five-round-coding-and-design-loop-9848", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-seniorplus-backend-engineer-interview-experience-five-rounds-from-elimination-screen-to-behavioral", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-interview-on-rest-java-and-hackerrank-15988", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-hackerrank-and-live-coding-on-arrays-and-hash-maps-17182", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-java-only-coding-interview-9858", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-team-interview-on-projects-and-interests-9859", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-interview-lru-cache-and-course-ordering-3875f724b7", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-interview-experience-six-stage-onsite-loop-from-brain-teasers-to-bar-raiser", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-health-senior-software-engineer-interview-on-integer-to-roman-conversion-4811", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-interview-on-solid-principles-and-handling-project-setbacks-20224", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-interview-on-coding-and-system-reasoning-6993", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/oracle-software-engineer-interview-with-four-rounds-covering-coding-and-system-design-816", # May 2026, location not checked
+]
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Course Schedule"
+url = "https://leetcode.com/problems/course-schedule/"
+
+[[entries]]
+title = "Number of Islands"
+url = "https://leetcode.com/problems/number-of-islands/"
+
+[[entries]]
+title = "Reverse Linked List"
+url = "https://leetcode.com/problems/reverse-linked-list/"
+
+[[entries]]
+title = "Course Schedule II"
+url = "https://leetcode.com/problems/course-schedule-ii/"
+
+[[entries]]
+title = "Merge Two Sorted Lists"
+url = "https://leetcode.com/problems/merge-two-sorted-lists/"
+
+[[entries]]
+title = "Best Time to Buy and Sell Stock"
+url = "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"
+
+[[entries]]
+title = "Top K Frequent Elements"
+url = "https://leetcode.com/problems/top-k-frequent-elements/"
+
+[[entries]]
+title = "Making A Large Island"
+url = "https://leetcode.com/problems/making-a-large-island/"
+
+[[entries]]
+title = "Max Area of Island"
+url = "https://leetcode.com/problems/max-area-of-island/"
+
+[[entries]]
+title = "Linked List Cycle"
+url = "https://leetcode.com/problems/linked-list-cycle/"
+
+[[entries]]
+title = "Implement Queue using Stacks"
+url = "https://leetcode.com/problems/implement-queue-using-stacks/"
+
+[[entries]]
+title = "Valid Anagram"
+url = "https://leetcode.com/problems/valid-anagram/"
+
+[[entries]]
+title = "House Robber"
+url = "https://leetcode.com/problems/house-robber/"
+
+[[entries]]
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
+
+[[entries]]
+title = "LFU Cache"
+url = "https://leetcode.com/problems/lfu-cache/"
+
+[[entries]]
+title = "Best Time to Buy and Sell Stock IV"
+url = "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/"
+
+[[entries]]
+title = "Design Authentication Manager"
+url = "https://leetcode.com/problems/design-authentication-manager/"
+
+[[entries]]
+title = "Minimum Window Substring"
+url = "https://leetcode.com/problems/minimum-window-substring/"
+
+[[entries]]
+title = "Merge In Between Linked Lists"
+url = "https://leetcode.com/problems/merge-in-between-linked-lists/"
+
+[[entries]]
+title = "Basic Calculator"
+url = "https://leetcode.com/problems/basic-calculator/"
+
+[[entries]]
+title = "Maximum Subarray Sum with One Deletion"
+url = "https://leetcode.com/problems/maximum-subarray-sum-with-one-deletion/"
+
+[[entries]]
+title = "Jump Game II"
+url = "https://leetcode.com/problems/jump-game-ii/"
+
+[[entries]]
+title = "Degree of an Array"
+url = "https://leetcode.com/problems/degree-of-an-array/"
+
+[[entries]]
+title = "Subtree of Another Tree"
+url = "https://leetcode.com/problems/subtree-of-another-tree/"
+
+[[entries]]
+title = "Shortest Path in Binary Matrix"
+url = "https://leetcode.com/problems/shortest-path-in-binary-matrix/"
+
+[[entries]]
+title = "String Compression"
+url = "https://leetcode.com/problems/string-compression/"
+
+[[entries]]
+title = "Climbing Stairs"
+url = "https://leetcode.com/problems/climbing-stairs/"
+
+[[entries]]
+title = "Interleaving String"
+url = "https://leetcode.com/problems/interleaving-string/"
+
+[[entries]]
+title = "Candy"
+url = "https://leetcode.com/problems/candy/"
+
+[[entries]]
+title = "Minimize Deviation in Array"
+url = "https://leetcode.com/problems/minimize-deviation-in-array/"
+
+[[entries]]
+title = "Maximum Length of Repeated Subarray"
+url = "https://leetcode.com/problems/maximum-length-of-repeated-subarray/"
+
+[[entries]]
+title = "Lowest Common Ancestor of a Binary Tree"
+url = "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/"
+
+[[entries]]
+title = "First Unique Number"
+url = "https://leetcode.com/problems/first-unique-number/"
+
+[[entries]]
+title = "Permutations"
+url = "https://leetcode.com/problems/permutations/"
+
+[[entries]]
+title = "Rotate Array"
+url = "https://leetcode.com/problems/rotate-array/"
+
+[[entries]]
+title = "Rotate Image"
+url = "https://leetcode.com/problems/rotate-image/"
+
+[[entries]]
+title = "Word Search II"
+url = "https://leetcode.com/problems/word-search-ii/"
+
+[[entries]]
+title = "Valid Sudoku"
+url = "https://leetcode.com/problems/valid-sudoku/"
+
+[[entries]]
+title = "Binary Tree Right Side View"
+url = "https://leetcode.com/problems/binary-tree-right-side-view/"
+
+[[entries]]
+title = "Minimum Size Subarray Sum"
+url = "https://leetcode.com/problems/minimum-size-subarray-sum/"
+
+[[entries]]
+title = "Search in Rotated Sorted Array"
+url = "https://leetcode.com/problems/search-in-rotated-sorted-array/"
+
+[[entries]]
+title = "Longest Palindromic Substring"
+url = "https://leetcode.com/problems/longest-palindromic-substring/"
+
+[[entries]]
+title = "Combination Sum"
+url = "https://leetcode.com/problems/combination-sum/"
+
+[[entries]]
+title = "Number of Distinct Islands"
+url = "https://leetcode.com/problems/number-of-distinct-islands/"
+
+[[entries]]
+title = "Container With Most Water"
+url = "https://leetcode.com/problems/container-with-most-water/"
+
+[[entries]]
+title = "Binary Tree Level Order Traversal"
+url = "https://leetcode.com/problems/binary-tree-level-order-traversal/"
+
+[[entries]]
+title = "Invert Binary Tree"
+url = "https://leetcode.com/problems/invert-binary-tree/"
+
+[[entries]]
+title = "Same Tree"
+url = "https://leetcode.com/problems/same-tree/"
+
+[[entries]]
+title = "Two Sum"
+url = "https://leetcode.com/problems/two-sum/"
 
 [[entries]]
 title = "Add Two Numbers II"
@@ -14,187 +246,3 @@ url = "https://leetcode.com/problems/add-two-numbers-ii/"
 [[entries]]
 title = "Contiguous Array"
 url = "https://leetcode.com/problems/contiguous-array/"
-
-[[entries]]
-title = "Group Anagrams"
-url = "https://leetcode.com/problems/group-anagrams/"
-
-[[entries]]
-title = "Bag of Tokens"
-url = "https://leetcode.com/problems/bag-of-tokens/"
-
-[[entries]]
-title = "Advantage Shuffle"
-url = "https://leetcode.com/problems/advantage-shuffle/"
-
-[[entries]]
-title = "Rectangle Area"
-url = "https://leetcode.com/problems/rectangle-area/"
-
-[[entries]]
-title = "Max Points on a Line"
-url = "https://leetcode.com/problems/max-points-on-a-line/"
-
-[[entries]]
-title = "Range Sum Query - Mutable"
-url = "https://leetcode.com/problems/range-sum-query-mutable/"
-
-[[entries]]
-title = "Minimum Area Rectangle"
-url = "https://leetcode.com/problems/minimum-area-rectangle/"
-
-[[entries]]
-title = "Water and Jug Problem"
-url = "https://leetcode.com/problems/water-and-jug-problem/"
-
-[[entries]]
-title = "Shortest Palindrome"
-url = "https://leetcode.com/problems/shortest-palindrome/"
-
-[[entries]]
-title = "Repeated String Match"
-url = "https://leetcode.com/problems/repeated-string-match/"
-
-[[entries]]
-title = "Factorial Trailing Zeroes"
-url = "https://leetcode.com/problems/factorial-trailing-zeroes/"
-
-[[entries]]
-title = "First Bad Version"
-url = "https://leetcode.com/problems/first-bad-version/"
-
-[[entries]]
-title = "Implement Rand10() Using Rand7()"
-url = "https://leetcode.com/problems/implement-rand10-using-rand7/"
-
-[[entries]]
-title = "Linked List Random Node"
-url = "https://leetcode.com/problems/linked-list-random-node/"
-
-[[entries]]
-title = "Insertion Sort List"
-url = "https://leetcode.com/problems/insertion-sort-list/"
-
-[[entries]]
-title = "Self Crossing"
-url = "https://leetcode.com/problems/self-crossing/"
-
-[[entries]]
-title = "Merge In Between Linked Lists"
-url = "https://leetcode.com/problems/merge-in-between-linked-lists/"
-
-[[entries]]
-title = "Delete the Middle Node of a Linked List"
-url = "https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/"
-
-[[entries]]
-title = "Linked List Components"
-url = "https://leetcode.com/problems/linked-list-components/"
-
-[[entries]]
-title = "Perfect Rectangle"
-url = "https://leetcode.com/problems/perfect-rectangle/"
-
-[[entries]]
-title = "Split Linked List in Parts"
-url = "https://leetcode.com/problems/split-linked-list-in-parts/"
-
-[[entries]]
-title = "Swapping Nodes in a Linked List"
-url = "https://leetcode.com/problems/swapping-nodes-in-a-linked-list/"
-
-[[entries]]
-title = "Reverse Nodes in Even Length Groups"
-url = "https://leetcode.com/problems/reverse-nodes-in-even-length-groups/"
-
-[[entries]]
-title = "Rectangle Area II"
-url = "https://leetcode.com/problems/rectangle-area-ii/"
-
-[[entries]]
-title = "Maximum Twin Sum of a Linked List"
-url = "https://leetcode.com/problems/maximum-twin-sum-of-a-linked-list/"
-
-[[entries]]
-title = "Plus One Linked List"
-url = "https://leetcode.com/problems/plus-one-linked-list/"
-
-[[entries]]
-title = "Guess Number Higher or Lower"
-url = "https://leetcode.com/problems/guess-number-higher-or-lower/"
-
-[[entries]]
-title = "Flatten a Multilevel Doubly Linked List"
-url = "https://leetcode.com/problems/flatten-a-multilevel-doubly-linked-list/"
-
-[[entries]]
-title = "Remove Nodes From Linked List"
-url = "https://leetcode.com/problems/remove-nodes-from-linked-list/"
-
-[[entries]]
-title = "Delete Nodes From Linked List Present in Array"
-url = "https://leetcode.com/problems/delete-nodes-from-linked-list-present-in-array/"
-
-[[entries]]
-title = "All O`one Data Structure"
-url = "https://leetcode.com/problems/all-oone-data-structure/"
-
-[[entries]]
-title = "Next Greater Node In Linked List"
-url = "https://leetcode.com/problems/next-greater-node-in-linked-list/"
-
-[[entries]]
-title = "Remove Duplicates from Sorted List II"
-url = "https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/"
-
-[[entries]]
-title = "Fraction to Recurring Decimal"
-url = "https://leetcode.com/problems/fraction-to-recurring-decimal/"
-
-[[entries]]
-title = "Erect the Fence"
-url = "https://leetcode.com/problems/erect-the-fence/"
-
-[[entries]]
-title = "Valid Square"
-url = "https://leetcode.com/problems/valid-square/"
-
-[[entries]]
-title = "Convert Sorted List to Binary Search Tree"
-url = "https://leetcode.com/problems/convert-sorted-list-to-binary-search-tree/"
-
-[[entries]]
-title = "Double a Number Represented as a Linked List"
-url = "https://leetcode.com/problems/double-a-number-represented-as-a-linked-list/"
-
-[[entries]]
-title = "Reverse Nodes in k-Group"
-url = "https://leetcode.com/problems/reverse-nodes-in-k-group/"
-
-[[entries]]
-title = "Insert Greatest Common Divisors in Linked List"
-url = "https://leetcode.com/problems/insert-greatest-common-divisors-in-linked-list/"
-
-[[entries]]
-title = "Linked List Cycle II"
-url = "https://leetcode.com/problems/linked-list-cycle-ii/"
-
-[[entries]]
-title = "Climbing Stairs"
-url = "https://leetcode.com/problems/climbing-stairs/"
-
-[[entries]]
-title = "Circular Array Loop"
-url = "https://leetcode.com/problems/circular-array-loop/"
-
-[[entries]]
-title = "Partition List"
-url = "https://leetcode.com/problems/partition-list/"
-
-[[entries]]
-title = "Remove Zero Sum Consecutive Nodes from Linked List"
-url = "https://leetcode.com/problems/remove-zero-sum-consecutive-nodes-from-linked-list/"
-
-[[entries]]
-title = "Best Time to Buy and Sell Stock IV"
-url = "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/"

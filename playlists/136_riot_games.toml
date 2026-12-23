@@ -2,7 +2,14 @@ title = "Riot Games"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on graphs, heaps, and simulation"
 review_modules = ["10_graphs", "08_heaps", "01_arrays_and_hashing", "11_dp", "09_backtracking"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/riot-games-software-engineer-internship-interview-after-a-phone-screen-22284", # Sep 2026, location not checked
+]
 
+[[entries]]
+title = "Reverse Linked List"
+url = "https://leetcode.com/problems/reverse-linked-list/"
 
 [[entries]]
 title = "Minimum Cost Path with Edge Reversals"
@@ -179,7 +186,3 @@ url = "https://leetcode.com/problems/sentence-similarity-ii/"
 [[entries]]
 title = "The Time When the Network Becomes Idle"
 url = "https://leetcode.com/problems/the-time-when-the-network-becomes-idle/"
-
-[[entries]]
-title = "Minimum Moves to Reach Target with Rotations"
-url = "https://leetcode.com/problems/minimum-moves-to-reach-target-with-rotations/"

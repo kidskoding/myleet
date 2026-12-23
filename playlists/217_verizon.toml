@@ -1,11 +1,13 @@
-# Sources (checked 2026-11-15):
 # Estimate from 4 candidate reports, three of them search snippets and none from the US (low confidence); kept small and general
-# - Apr 2025 location not shown SDE 2 embedded report: https://leetcode.com/discuss/post/6646707/
 # - Glassdoor Verizon reviews, Chennai, Hyderabad and Vellore (non-US) (search snippets; review pages not identified)
 title = "Verizon"
 group = "Fortune 500"
 focus = "Live coding focuses on linked lists, arrays, and strings"
 review_modules = ["06_linked_lists", "01_arrays_and_hashing", "02_two_pointers"]
+checked = "2026-11-15"
+reports = [
+  "https://leetcode.com/discuss/post/6646707/", # Apr 2025 location not shown SDE 2 embedded report
+]
 
 [[entries]]
 title = "Reverse Linked List"

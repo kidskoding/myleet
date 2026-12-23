@@ -1,11 +1,13 @@
-# Sources (checked 2026-11-15):
-# - Broadcom Jointaro senior report (Apr 2025): https://www.jointaro.com/interviews/companies/broadcom/experiences/senior-software-engineer-united-states-april-1-2025-accepted-offer-positive-799d40ff
-# - Broadcom Jointaro intern report (Oct 2025): https://www.jointaro.com/interviews/companies/broadcom/experiences/software-engineer-intern-plano-tx-october-6-2025-accepted-offer-positive-8b4c6d49/
-# - Broadcom Jointaro Vancouver report (Sep 2025): https://www.jointaro.com/interviews/companies/broadcom/experiences/software-developer-vancouver-bc-september-30-2025-no-offer-negative-2c7fc9b0
 title = "Broadcom"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on linked lists, arrays, and strings"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "06_linked_lists", "08_heaps", "15_bit_manipulation"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/broadcom/experiences/senior-software-engineer-united-states-april-1-2025-accepted-offer-positive-799d40ff", # Broadcom Jointaro senior report (Apr 2025)
+  "https://www.jointaro.com/interviews/companies/broadcom/experiences/software-engineer-intern-plano-tx-october-6-2025-accepted-offer-positive-8b4c6d49/", # Broadcom Jointaro intern report (Oct 2025)
+  "https://www.jointaro.com/interviews/companies/broadcom/experiences/software-developer-vancouver-bc-september-30-2025-no-offer-negative-2c7fc9b0", # Broadcom Jointaro Vancouver report (Sep 2025)
+]
 
 [[entries]]
 title = "Reverse Linked List"

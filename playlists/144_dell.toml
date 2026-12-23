@@ -1,10 +1,49 @@
-# Sources (checked 2026-11-15):
-# - Dell Jointaro US report (Aug 2025): https://www.jointaro.com/interviews/companies/dell/experiences/software-engineer-united-states-august-21-2025-no-offer-positive-c5bb0028
-# - Dell Glassdoor Bengaluru report (2025): https://www.glassdoor.co.in/Interview/Dell-Technologies-Interview-E1327-RVW96799928.htm
 title = "Dell Technologies"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on graphs, arrays, strings, and trees"
+focus = "Live coding focuses on arrays, strings, and trees"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues", "06_linked_lists", "07_trees"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/dell/experiences/software-engineer-united-states-august-21-2025-no-offer-positive-c5bb0028", # Dell Jointaro US report (Aug 2025)
+  "https://www.glassdoor.co.in/Interview/Dell-Technologies-Interview-E1327-RVW96799928.htm", # Dell Glassdoor Bengaluru report (2025)
+  "https://prachub.com/interview-experiences/dell-software-engineer-interview-on-java-in-place-compression-and-concurrency-18066", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/dell-tech-laboratories-software-engineer-interview-experience-java-kafka-and-product-architecture-a72dd52631", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/dell-software-engineer-interview-on-string-reversal-and-project-experience-17178", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/dell-technologies-software-engineer-interview-on-technical-communication-17179", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/dell-software-engineer-interview-on-prefix-sums-microservices-and-an-ai-prompt-17177", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/dell-software-engineer-interview-with-a-team-lead-and-a-culture-fit-round-1997", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/dell-senior-software-engineer-interview-on-python-stacks-and-caching-16363", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/dell-new-grad-software-engineer-interview-on-searching-and-array-reversal-18065", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/dell-software-engineer-interview-on-stacks-linked-lists-and-os-scheduling-18067", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/dell-software-engineer-interview-on-uma-and-numa-after-salary-negotiation-17166", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/dell-software-engineer-interview-for-the-csg-rotational-program-18068", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/dell-software-engineer-interview-with-timed-assessment-hashing-and-projects-18070", # Jun 2025, location not checked
+  "https://prachub.com/interview-experiences/dell-full-stack-developer-interview-with-a-long-gap-after-the-assessment-1998", # Feb 2025, location not checked
+]
+
+[[entries]]
+title = "Reverse Linked List"
+url = "https://leetcode.com/problems/reverse-linked-list/"
+
+[[entries]]
+title = "Two Sum"
+url = "https://leetcode.com/problems/two-sum/"
+
+[[entries]]
+title = "Top K Frequent Elements"
+url = "https://leetcode.com/problems/top-k-frequent-elements/"
+
+[[entries]]
+title = "String Compression"
+url = "https://leetcode.com/problems/string-compression/"
+
+[[entries]]
+title = "Reverse String"
+url = "https://leetcode.com/problems/reverse-string/"
+
+[[entries]]
+title = "Break a Palindrome"
+url = "https://leetcode.com/problems/break-a-palindrome/"
 
 [[entries]]
 title = "Flood Fill"
@@ -29,10 +68,6 @@ url = "https://leetcode.com/problems/count-subarrays-with-score-less-than-k/"
 [[entries]]
 title = "Lowest Common Ancestor of a Binary Search Tree"
 url = "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/"
-
-[[entries]]
-title = "Break a Palindrome"
-url = "https://leetcode.com/problems/break-a-palindrome/"
 
 [[entries]]
 title = "Find K Closest Elements"
@@ -169,23 +204,3 @@ url = "https://leetcode.com/problems/count-the-number-of-houses-at-a-certain-dis
 [[entries]]
 title = "Largest Number"
 url = "https://leetcode.com/problems/largest-number/"
-
-[[entries]]
-title = "Search a 2D Matrix"
-url = "https://leetcode.com/problems/search-a-2d-matrix/"
-
-[[entries]]
-title = "Reverse Linked List"
-url = "https://leetcode.com/problems/reverse-linked-list/"
-
-[[entries]]
-title = "Length of Longest Subarray With at Most K Frequency"
-url = "https://leetcode.com/problems/length-of-longest-subarray-with-at-most-k-frequency/"
-
-[[entries]]
-title = "Length of the Longest Alphabetical Continuous Substring"
-url = "https://leetcode.com/problems/length-of-the-longest-alphabetical-continuous-substring/"
-
-[[entries]]
-title = "Nearest Exit from Entrance in Maze"
-url = "https://leetcode.com/problems/nearest-exit-from-entrance-in-maze/"

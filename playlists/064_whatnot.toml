@@ -2,7 +2,28 @@ title = "Whatnot"
 group = "AI & Startups"
 focus = "Live coding focuses on arrays, strings, two pointers, stacks, and graphs"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "10_graphs", "11_dp", "16_math_geometry"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/whatnot-software-engineer-interview-experience-l2-user-journey-trie-and-donation-design", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/whatnot-software-engineer-interview-experience-duplicate-removal-squared-arrays-and-donations", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/whatnot-software-engineer-interview-karat-timing-and-communication-challenges-c02547209a", # Dec 2025, location not checked
+]
 
+[[entries]]
+title = "Remove All Adjacent Duplicates In String"
+url = "https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string/"
+
+[[entries]]
+title = "Squares of a Sorted Array"
+url = "https://leetcode.com/problems/squares-of-a-sorted-array/"
+
+[[entries]]
+title = "Merge Sorted Array"
+url = "https://leetcode.com/problems/merge-sorted-array/"
+
+[[entries]]
+title = "Implement Trie (Prefix Tree)"
+url = "https://leetcode.com/problems/implement-trie-prefix-tree/"
 
 [[entries]]
 title = "Find Occurrences of an Element in an Array"
@@ -27,10 +48,6 @@ url = "https://leetcode.com/problems/analyze-user-website-visit-pattern/"
 [[entries]]
 title = "Search a 2D Matrix II"
 url = "https://leetcode.com/problems/search-a-2d-matrix-ii/"
-
-[[entries]]
-title = "Merge Sorted Array"
-url = "https://leetcode.com/problems/merge-sorted-array/"
 
 [[entries]]
 title = "First Completely Painted Row or Column"
@@ -171,15 +188,3 @@ url = "https://leetcode.com/problems/find-all-lonely-numbers-in-the-array/"
 [[entries]]
 title = "Climbing Stairs"
 url = "https://leetcode.com/problems/climbing-stairs/"
-
-[[entries]]
-title = "Find the Length of the Longest Common Prefix"
-url = "https://leetcode.com/problems/find-the-length-of-the-longest-common-prefix/"
-
-[[entries]]
-title = "Finding the Users Active Minutes"
-url = "https://leetcode.com/problems/finding-the-users-active-minutes/"
-
-[[entries]]
-title = "Maximize Subarrays After Removing One Conflicting Pair"
-url = "https://leetcode.com/problems/maximize-subarrays-after-removing-one-conflicting-pair/"

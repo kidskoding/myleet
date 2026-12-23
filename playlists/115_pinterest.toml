@@ -1,10 +1,69 @@
-# Sources (checked 2026-11-15):
-# - Pinterest Jointaro report (Oct 2025): https://www.jointaro.com/interviews/companies/pinterest/experiences/software-engineer-united-states-october-31-2025-no-offer-positive-7b92d604
-# - Pinterest PracHub onsite report (2025): https://prachub.com/interview-experiences/pinterest-software-engineer-interview-experience-three-coding-rounds-one-rough-system-design
 title = "Pinterest"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on data-structure design, intervals, and graphs at medium to hard difficulty"
-review_modules = ["01_arrays_and_hashing", "02_two_pointers", "04_sliding_window", "03_stacks_and_queues", "08_heaps", "10_graphs", "07_trees"]
+focus = "Live coding focuses on arrays, strings, data-structure design, and graphs at medium to hard difficulty"
+review_modules = ["10_graphs", "14_tries", "09_backtracking"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/pinterest/experiences/software-engineer-united-states-october-31-2025-no-offer-positive-7b92d604", # Pinterest Jointaro report (Oct 2025)
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-with-a-one-hour-live-coding-challenge-24814", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/pinterest-senior-software-engineer-interview-after-being-moved-from-a-mid-level-to-a-senior-track-26266", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-experience-full-loop-rejected-on-the-newly-added-ai-coding-round", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-experience-pin-board-bfs-phone-screen-all-tests-passed-still-rejected", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-experience-onsite-with-two-system-design-rounds-and-escalating-follow-ups", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-experience-three-parts-passed-before-time-ran-out", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-on-market-context-and-team-fit-18491", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-experience-the-classic-elevator-question-two-system-design-rounds-and-on-to-team-matching", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-experience-phone-screen-plus-a-pin-score-tracker-onsite-round", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-experience-96b2855964", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-interrupted-virtual-technical-questions-ddfb5d1894", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/pinterest-apprentice-software-engineer-interview-with-an-assessment-and-live-coding-1352", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-with-two-linked-coding-exercises-6374", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-experience-an-elevator-problem-with-a-follow-up-that-was-basically-a-second-question", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-intern-interview-with-algorithm-follow-ups-1353", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-on-coding-and-feed-recommendations-1350", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-on-job-scheduling-queues-and-notifications-18490", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-with-coding-and-design-prompts-1365", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/pinterest-senior-software-engineer-interview-experience-a-debt-settlement-variant-of-lc-465", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-with-four-codesignal-problems-11628", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-codesignal-assessment-on-strings-and-hash-maps-18373", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-with-codesignal-and-a-technical-interview-26271", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-with-a-90-minute-assessment-and-array-optimization-18372", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-with-changing-requirements-in-a-coding-round-33674", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-experience-three-coding-rounds-one-rough-system-design", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/pinterest-software-engineer-interview-on-grid-layout-animation-and-flood-fill-18488", # May 2025, location not checked
+]
+
+[[entries]]
+title = "Bus Routes"
+url = "https://leetcode.com/problems/bus-routes/"
+
+[[entries]]
+title = "Optimal Account Balancing"
+url = "https://leetcode.com/problems/optimal-account-balancing/"
+
+[[entries]]
+title = "Shortest Way to Form String"
+url = "https://leetcode.com/problems/shortest-way-to-form-string/"
+
+[[entries]]
+title = "Design Search Autocomplete System"
+url = "https://leetcode.com/problems/design-search-autocomplete-system/"
+
+[[entries]]
+title = "Expression Add Operators"
+url = "https://leetcode.com/problems/expression-add-operators/"
+
+[[entries]]
+title = "Course Schedule II"
+url = "https://leetcode.com/problems/course-schedule-ii/"
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Read N Characters Given read4 II - Call Multiple Times"
+url = "https://leetcode.com/problems/read-n-characters-given-read4-ii-call-multiple-times/"
 
 [[entries]]
 title = "Merge Intervals"
@@ -107,10 +166,6 @@ title = "Kth Largest Element in a Stream"
 url = "https://leetcode.com/problems/kth-largest-element-in-a-stream/"
 
 [[entries]]
-title = "Shortest Way to Form String"
-url = "https://leetcode.com/problems/shortest-way-to-form-string/"
-
-[[entries]]
 title = "Delete Nodes And Return Forest"
 url = "https://leetcode.com/problems/delete-nodes-and-return-forest/"
 
@@ -177,31 +232,3 @@ url = "https://leetcode.com/problems/count-primes/"
 [[entries]]
 title = "Candy Crush"
 url = "https://leetcode.com/problems/candy-crush/"
-
-[[entries]]
-title = "Design HashMap"
-url = "https://leetcode.com/problems/design-hashmap/"
-
-[[entries]]
-title = "Brick Wall"
-url = "https://leetcode.com/problems/brick-wall/"
-
-[[entries]]
-title = "K-Concatenation Maximum Sum"
-url = "https://leetcode.com/problems/k-concatenation-maximum-sum/"
-
-[[entries]]
-title = "Count Visited Nodes in a Directed Graph"
-url = "https://leetcode.com/problems/count-visited-nodes-in-a-directed-graph/"
-
-[[entries]]
-title = "Longest Turbulent Subarray"
-url = "https://leetcode.com/problems/longest-turbulent-subarray/"
-
-[[entries]]
-title = "Maximum Number of Events That Can Be Attended"
-url = "https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended/"
-
-[[entries]]
-title = "Contains Duplicate"
-url = "https://leetcode.com/problems/contains-duplicate/"

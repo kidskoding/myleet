@@ -2,7 +2,11 @@ title = "Block / Square"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on arrays, strings, intervals, trees, and heaps"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "04_sliding_window", "03_stacks_and_queues", "08_heaps", "10_graphs", "07_trees"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/block-cash-app-staff-software-engineer-interview-experience-two-same-day-screens-then-silence", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/block-software-engineer-interview-experience-passed-the-screen-then-lost-the-headcount", # Oct 2025, location not checked
+]
 
 [[entries]]
 title = "Minimum Array Length After Pair Removals"

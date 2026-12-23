@@ -1,19 +1,91 @@
-# Sources (checked 2026-11-15):
-# - Glassdoor NVIDIA report (2025): https://www.glassdoor.sg/Interview/NVIDIA-Interview-E7633-RVW95887427.htm
-# - Glassdoor NVIDIA report (2025): https://www.glassdoor.ca/Interview/NVIDIA-Interview-E7633-RVW98848542.htm
-# - Medium NVIDIA experience (2025): https://medium.com/career-drill/software-engineer-nvidia-interview-experience-c96ba7cabc96
 title = "NVIDIA"
 group = "Big Tech"
-focus = "Live coding focuses on data-structure design, arrays, strings, and graphs at medium to hard difficulty"
-review_modules = ["01_arrays_and_hashing", "10_graphs", "11_dp", "13_intervals", "15_bit_manipulation", "16_math_geometry"]
+focus = "Live coding focuses on linked lists, arrays, strings, and data-structure design"
+review_modules = ["06_linked_lists", "01_arrays_and_hashing", "04_sliding_window", "15_bit_manipulation", "11_dp"]
+checked = "2026-12-23"
+reports = [
+  "https://www.glassdoor.sg/Interview/NVIDIA-Interview-E7633-RVW95887427.htm", # Glassdoor NVIDIA report (2025)
+  "https://www.glassdoor.ca/Interview/NVIDIA-Interview-E7633-RVW98848542.htm", # Glassdoor NVIDIA report (2025)
+  "https://medium.com/career-drill/software-engineer-nvidia-interview-experience-c96ba7cabc96", # Medium NVIDIA experience (2025)
+  "https://prachub.com/interview-experiences/nvidia-software-engineer-interview-c-and-os-questions-bit-manipulation-linked-lists-and-a-rejection", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/nvidia-intern-software-engineer-interview-experience-60-minute-round-on-a-paged-kv-cache-in-cplusplus-plus-gpu-questions", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/nvidia-software-engineer-sdet-interview-experience-easy-first-round-on-structured-logs-despite-the-8-year-requirement", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/nvidia-senior-software-engineer-interview-experience-gpu-hash-partition-phone-screen-in-cplusplus-two-weeks-to-the-next-round", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/nvidia-software-engineer-interview-experience-three-onsite-rounds-rejected-three-days-later", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/nvidia-software-engineer-interview-with-linked-lists-and-url-shortening-39551", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/nvidia-senior-software-engineer-loop-through-a-scheduled-vp-round-7397", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/nvidia-software-engineer-interview-while-waiting-on-the-onsite-result-7400", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/nvidia-software-engineer-interview-experience-gpu-search-engine-team-phone-screen-on-counting-distinct-strings", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/nvidia-software-engineer-interview-experience-two-unstructured-screens-and-no-follow-up", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/nvidia-software-engineer-interview-on-timed-coding-code-review-and-rag-489", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/nvidia-software-engineer-interview-with-a-proctored-c-or-c-hackerrank-6159", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/nvidia-software-engineer-interview-on-api-design-and-finite-automata-488", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/nvidia-software-engineer-interview-experience-phone-screen-on-a-high-performance-string-class", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/nvidia-eda-software-engineer-grid-path-counting-pipeline-hazards-and-cuda-494", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/nvidia-system-software-engineer-intern-interview-on-c-trees-and-cache-design-484", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/nvidia-senior-software-engineer-interview-with-two-technical-rounds-12971", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/nvidia-software-engineer-low-level-debugging-rtl-and-concurrency-496", # Feb 2025, location not checked
+]
 
 [[entries]]
-title = "Set Matrix Zeroes"
-url = "https://leetcode.com/problems/set-matrix-zeroes/"
+title = "Reverse Nodes in k-Group"
+url = "https://leetcode.com/problems/reverse-nodes-in-k-group/"
 
 [[entries]]
 title = "LRU Cache"
 url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Merge k Sorted Lists"
+url = "https://leetcode.com/problems/merge-k-sorted-lists/"
+
+[[entries]]
+title = "Top K Frequent Elements"
+url = "https://leetcode.com/problems/top-k-frequent-elements/"
+
+[[entries]]
+title = "Reverse Linked List"
+url = "https://leetcode.com/problems/reverse-linked-list/"
+
+[[entries]]
+title = "Missing Number"
+url = "https://leetcode.com/problems/missing-number/"
+
+[[entries]]
+title = "Unique Paths"
+url = "https://leetcode.com/problems/unique-paths/"
+
+[[entries]]
+title = "Minimum Size Subarray Sum"
+url = "https://leetcode.com/problems/minimum-size-subarray-sum/"
+
+[[entries]]
+title = "Remove Nth Node From End of List"
+url = "https://leetcode.com/problems/remove-nth-node-from-end-of-list/"
+
+[[entries]]
+title = "Longest Substring Without Repeating Characters"
+url = "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+
+[[entries]]
+title = "Design HashMap"
+url = "https://leetcode.com/problems/design-hashmap/"
+
+[[entries]]
+title = "Design Linked List"
+url = "https://leetcode.com/problems/design-linked-list/"
+
+[[entries]]
+title = "Sparse Matrix Multiplication"
+url = "https://leetcode.com/problems/sparse-matrix-multiplication/"
+
+[[entries]]
+title = "Valid Number"
+url = "https://leetcode.com/problems/valid-number/"
+
+[[entries]]
+title = "Set Matrix Zeroes"
+url = "https://leetcode.com/problems/set-matrix-zeroes/"
 
 [[entries]]
 title = "Two Sum II - Input Array Is Sorted"
@@ -26,10 +98,6 @@ url = "https://leetcode.com/problems/all-oone-data-structure/"
 [[entries]]
 title = "Find Median from Data Stream"
 url = "https://leetcode.com/problems/find-median-from-data-stream/"
-
-[[entries]]
-title = "Merge k Sorted Lists"
-url = "https://leetcode.com/problems/merge-k-sorted-lists/"
 
 [[entries]]
 title = "Minimum Path Sum"
@@ -68,10 +136,6 @@ title = "Group Anagrams"
 url = "https://leetcode.com/problems/group-anagrams/"
 
 [[entries]]
-title = "Top K Frequent Elements"
-url = "https://leetcode.com/problems/top-k-frequent-elements/"
-
-[[entries]]
 title = "Longest Consecutive Sequence"
 url = "https://leetcode.com/problems/longest-consecutive-sequence/"
 
@@ -98,71 +162,3 @@ url = "https://leetcode.com/problems/employee-importance/"
 [[entries]]
 title = "Keys and Rooms"
 url = "https://leetcode.com/problems/keys-and-rooms/"
-
-[[entries]]
-title = "Making A Large Island"
-url = "https://leetcode.com/problems/making-a-large-island/"
-
-[[entries]]
-title = "Critical Connections in a Network"
-url = "https://leetcode.com/problems/critical-connections-in-a-network/"
-
-[[entries]]
-title = "Edit Distance"
-url = "https://leetcode.com/problems/edit-distance/"
-
-[[entries]]
-title = "Unique Paths"
-url = "https://leetcode.com/problems/unique-paths/"
-
-[[entries]]
-title = "K Closest Points to Origin"
-url = "https://leetcode.com/problems/k-closest-points-to-origin/"
-
-[[entries]]
-title = "Search in Rotated Sorted Array"
-url = "https://leetcode.com/problems/search-in-rotated-sorted-array/"
-
-[[entries]]
-title = "Single Number II"
-url = "https://leetcode.com/problems/single-number-ii/"
-
-[[entries]]
-title = "Maximal Rectangle"
-url = "https://leetcode.com/problems/maximal-rectangle/"
-
-[[entries]]
-title = "Single Number III"
-url = "https://leetcode.com/problems/single-number-iii/"
-
-[[entries]]
-title = "Total Hamming Distance"
-url = "https://leetcode.com/problems/total-hamming-distance/"
-
-[[entries]]
-title = "Largest Rectangle in Histogram"
-url = "https://leetcode.com/problems/largest-rectangle-in-histogram/"
-
-[[entries]]
-title = "Sum of Two Integers"
-url = "https://leetcode.com/problems/sum-of-two-integers/"
-
-[[entries]]
-title = "Bitwise AND of Numbers Range"
-url = "https://leetcode.com/problems/bitwise-and-of-numbers-range/"
-
-[[entries]]
-title = "Median of Two Sorted Arrays"
-url = "https://leetcode.com/problems/median-of-two-sorted-arrays/"
-
-[[entries]]
-title = "Maximum XOR of Two Numbers in an Array"
-url = "https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/"
-
-[[entries]]
-title = "UTF-8 Validation"
-url = "https://leetcode.com/problems/utf-8-validation/"
-
-[[entries]]
-title = "Gray Code"
-url = "https://leetcode.com/problems/gray-code/"

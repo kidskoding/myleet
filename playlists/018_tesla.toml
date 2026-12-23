@@ -1,8 +1,59 @@
 title = "Tesla"
 group = "AI & Startups"
-focus = "Live coding focuses on graphs, binary search, heaps, and greedy"
-review_modules = ["01_arrays_and_hashing", "04_sliding_window", "05_binary_search", "07_trees", "08_heaps", "10_graphs", "11_dp", "12_greedy_algorithms", "13_intervals"]
+focus = "Live coding focuses on graphs, binary search, and heaps"
+review_modules = ["10_graphs", "16_math_geometry", "02_two_pointers", "06_linked_lists", "07_trees", "05_binary_search"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/tesla-software-engineer-interview-on-a-json-merge-api-and-shortest-bridge-16671", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/tesla-senior-software-engineer-interview-experience-seven-hour-palo-alto-onsite-failed-at-a-last-minute-hm-round", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/tesla-software-engineer-interview-experience-a-15-minute-ai-recruiter-screen-at-1-5x-speed", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/tesla-software-engineer-interview-on-fleet-telemetry-design-7304", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/tesla-software-engineer-live-coding-interview-with-a-hard-problem-6014", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/tesla-software-engineer-interview-on-java-internals-and-system-design-421", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/tesla-senior-fintech-software-engineer-screen-on-cap-and-string-logic-6010", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/tesla-embedded-software-engineer-interview-on-can-and-power-electronics-422", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/tesla-software-engineer-interview-on-react-full-stack-work-and-image-convolution-420", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/tesla-seniorplus-backend-engineer-interview-experience-four-onsite-rounds-all-staff-level-interviewers", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/tesla-software-engineer-interview-on-technical-fundamentals-7313", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/tesla-software-engineer-interview-with-a-memorable-onsite-7314", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/tesla-software-engineer-interview-with-two-coderpad-rounds-7317", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/tesla-software-engineer-zoom-screen-with-python-and-sql-7316", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/tesla-dojo-software-engineer-interview-experience-no-extra-memory-allowed", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/tesla-full-stack-engineer-interview-react-infinite-scroll-screen-ota-fleet-update-lld-and-a-telemetry-pipeline", # Aug 2025, location not checked
+  "https://prachub.com/interview-experiences/tesla-software-engineer-interview-tailored-to-past-projects-7299", # Jul 2025, location not checked
+]
 
+[[entries]]
+title = "Shortest Bridge"
+url = "https://leetcode.com/problems/shortest-bridge/"
+
+[[entries]]
+title = "Pow(x, n)"
+url = "https://leetcode.com/problems/powx-n/"
+
+[[entries]]
+title = "Trapping Rain Water"
+url = "https://leetcode.com/problems/trapping-rain-water/"
+
+[[entries]]
+title = "Flatten a Multilevel Doubly Linked List"
+url = "https://leetcode.com/problems/flatten-a-multilevel-doubly-linked-list/"
+
+[[entries]]
+title = "Amount of Time for Binary Tree to Be Infected"
+url = "https://leetcode.com/problems/amount-of-time-for-binary-tree-to-be-infected/"
+
+[[entries]]
+title = "Maximum Depth of Binary Tree"
+url = "https://leetcode.com/problems/maximum-depth-of-binary-tree/"
+
+[[entries]]
+title = "Find Peak Element"
+url = "https://leetcode.com/problems/find-peak-element/"
+
+[[entries]]
+title = "Network Delay Time"
+url = "https://leetcode.com/problems/network-delay-time/"
 
 [[entries]]
 title = "Employee Importance"
@@ -67,10 +118,6 @@ url = "https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/"
 [[entries]]
 title = "Minimum Changes To Make Alternating Binary String"
 url = "https://leetcode.com/problems/minimum-changes-to-make-alternating-binary-string/"
-
-[[entries]]
-title = "Find Peak Element"
-url = "https://leetcode.com/problems/find-peak-element/"
 
 [[entries]]
 title = "Search in Rotated Sorted Array"
@@ -145,16 +192,8 @@ title = "Product of Array Except Self"
 url = "https://leetcode.com/problems/product-of-array-except-self/"
 
 [[entries]]
-title = "Amount of Time for Binary Tree to Be Infected"
-url = "https://leetcode.com/problems/amount-of-time-for-binary-tree-to-be-infected/"
-
-[[entries]]
 title = "Rectangle Area"
 url = "https://leetcode.com/problems/rectangle-area/"
-
-[[entries]]
-title = "Trapping Rain Water"
-url = "https://leetcode.com/problems/trapping-rain-water/"
 
 [[entries]]
 title = "Snakes and Ladders"
@@ -183,23 +222,3 @@ url = "https://leetcode.com/problems/minimum-moves-to-reach-target-with-rotation
 [[entries]]
 title = "Design Front Middle Back Queue"
 url = "https://leetcode.com/problems/design-front-middle-back-queue/"
-
-[[entries]]
-title = "Design Circular Queue"
-url = "https://leetcode.com/problems/design-circular-queue/"
-
-[[entries]]
-title = "Lemonade Change"
-url = "https://leetcode.com/problems/lemonade-change/"
-
-[[entries]]
-title = "Minimum Deletions to Make Character Frequencies Unique"
-url = "https://leetcode.com/problems/minimum-deletions-to-make-character-frequencies-unique/"
-
-[[entries]]
-title = "Shortest Bridge"
-url = "https://leetcode.com/problems/shortest-bridge/"
-
-[[entries]]
-title = "Shortest Path to Get All Keys"
-url = "https://leetcode.com/problems/shortest-path-to-get-all-keys/"

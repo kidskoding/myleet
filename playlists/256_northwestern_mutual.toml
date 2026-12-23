@@ -2,7 +2,7 @@ title = "Northwestern Mutual"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, sliding window, dynamic programming, and trees"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "04_sliding_window", "11_dp", "07_trees", "06_linked_lists"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Defanging an IP Address"

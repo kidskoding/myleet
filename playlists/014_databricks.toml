@@ -1,160 +1,184 @@
-# Sources (checked 2026-11-15):
-# - Jointaro Databricks report (Nov 2025): https://www.jointaro.com/interviews/companies/databricks/experiences/software-engineer-united-states-november-12-2025-no-offer-neutral-75940d40
-# - Glassdoor Databricks report (2025): https://www.glassdoor.sg/Interview/Databricks-Interview-E954734-RVW99244748.htm
-# - Interview Query Databricks guide (2025): https://www.interviewquery.com/interview-guides/databricks
 title = "Databricks"
 group = "AI & Startups"
-focus = "Live coding focuses on dynamic programming, graphs, bit manipulation, and sliding window at medium to hard difficulty"
-review_modules = ["01_arrays_and_hashing", "05_binary_search", "07_trees", "10_graphs", "11_dp", "17_advanced"]
-
-[[entries]]
-title = "House Robber"
-url = "https://leetcode.com/problems/house-robber/"
-
-[[entries]]
-title = "House Robber II"
-url = "https://leetcode.com/problems/house-robber-ii/"
+focus = "Live coding focuses on data-structure design, graphs, strings, and dynamic programming"
+review_modules = ["10_graphs", "17_advanced", "04_sliding_window", "11_dp", "07_trees", "13_intervals"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/databricks/experiences/software-engineer-united-states-november-12-2025-no-offer-neutral-75940d40", # Jointaro Databricks report (Nov 2025)
+  "https://www.glassdoor.sg/Interview/Databricks-Interview-E954734-RVW99244748.htm", # Glassdoor Databricks report (2025)
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-experience-phone-screen-on-best-commute-route-still-waiting", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-experience-phone-screen-mix-up-and-a-painfully-slow-ai-dev-round", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-experience-phone-screen-and-five-onsite-rounds-failed-the-architecture-round", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-experience-grid-shortest-path-with-four-transport-modes", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-senior-software-engineer-interview-experience-ai-hit-counter-and-a-large-repo-feature", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-loop-on-behavioral-questions-design-and-coding-34088", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-experience-virtual-onsite-with-domain-deep-dive-coding-cross-functional-and-architecture-rounds", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-experience-rejected-after-the-system-programming-round", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-experience-game-logic-referral-credits-and-chat-design", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-senior-software-engineer-interview-experience-downleveled-from-l6-to-l5-same-question-twice-rejected", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-with-a-five-round-onsite-24804", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-on-bfs-oop-and-ambiguous-requirements-17267", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-screen-on-a-python-class-with-runtime-requirements-6304", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-intern-interview-on-bfs-and-class-design-15981", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-experience-cleared-the-full-onsite-then-rejected-after-a-messy-reference-check-saga", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-senior-software-engineer-interview-experience-phone-screen-plus-five-onsite-rounds-then-an-offer", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-on-concurrent-programming-and-a-wal-writer-6305", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-experience-hit-counter-question-rejected-over-an-edge-case", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-experience-a-sliding-window-string-question-in-tech-screening", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-seniorplus-software-engineer-interview-experience-seven-rounds-batch-write-three-times-no-offer", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-with-a-quick-recruiter-to-technical-transition-1632", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-experience-passed-two-screens-stuck-on-no-headcount", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-experience-a-snapshot-set-iterator-and-an-interviewer-who-wouldnt-stop-interfering", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-senior-software-engineer-interview-experience-strong-hire-feedback-rejected-at-the-hiring-committee", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-with-a-leetcode-style-screen-1630", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-with-a-lazyarray-exercise-and-follow-up-questions-29508", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-with-an-ip-address-coding-question-6808", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-experience-stumped-by-a-fibonacci-tree-path-question-in-the-technical-screen", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-screen-with-a-one-hour-coding-problem-6813", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/databricks-senior-software-engineer-interview-experience-rejected-same-day-despite-a-smooth-bfs-solution", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/databricks-software-engineer-interview-experience-passed-the-phone-screen-tripped-up-by-an-unusual-system-programming-onsite-round", # Aug 2025, location not checked
+]
 
 [[entries]]
 title = "Shortest Path in Binary Matrix"
 url = "https://leetcode.com/problems/shortest-path-in-binary-matrix/"
 
 [[entries]]
-title = "Apply Operations to Make All Array Elements Equal to Zero"
-url = "https://leetcode.com/problems/apply-operations-to-make-all-array-elements-equal-to-zero/"
+title = "Design Hit Counter"
+url = "https://leetcode.com/problems/design-hit-counter/"
 
 [[entries]]
-title = "Design HashMap"
-url = "https://leetcode.com/problems/design-hashmap/"
+title = "Design Tic-Tac-Toe"
+url = "https://leetcode.com/problems/design-tic-tac-toe/"
 
 [[entries]]
-title = "Median of Two Sorted Arrays"
-url = "https://leetcode.com/problems/median-of-two-sorted-arrays/"
+title = "House Robber"
+url = "https://leetcode.com/problems/house-robber/"
 
 [[entries]]
-title = "Word Break"
-url = "https://leetcode.com/problems/word-break/"
+title = "Permutation in String"
+url = "https://leetcode.com/problems/permutation-in-string/"
 
 [[entries]]
-title = "Edit Distance"
-url = "https://leetcode.com/problems/edit-distance/"
+title = "IP to CIDR"
+url = "https://leetcode.com/problems/ip-to-cidr/"
 
 [[entries]]
-title = "Coin Change"
-url = "https://leetcode.com/problems/coin-change/"
+title = "Minimum Knight Moves"
+url = "https://leetcode.com/problems/minimum-knight-moves/"
 
 [[entries]]
-title = "Search in Rotated Sorted Array II"
-url = "https://leetcode.com/problems/search-in-rotated-sorted-array-ii/"
+title = "Step-By-Step Directions From a Binary Tree Node to Another"
+url = "https://leetcode.com/problems/step-by-step-directions-from-a-binary-tree-node-to-another/"
 
 [[entries]]
-title = "Binary Searchable Numbers in an Unsorted Array"
-url = "https://leetcode.com/problems/binary-searchable-numbers-in-an-unsorted-array/"
+title = "Snapshot Array"
+url = "https://leetcode.com/problems/snapshot-array/"
 
 [[entries]]
-title = "LFU Cache"
-url = "https://leetcode.com/problems/lfu-cache/"
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
 
 [[entries]]
-title = "Stock Price Fluctuation"
-url = "https://leetcode.com/problems/stock-price-fluctuation/"
+title = "House Robber II"
+url = "https://leetcode.com/problems/house-robber-ii/"
 
 [[entries]]
-title = "Longest Substring with At Most K Distinct Characters"
-url = "https://leetcode.com/problems/longest-substring-with-at-most-k-distinct-characters/"
+title = "Time Based Key-Value Store"
+url = "https://leetcode.com/problems/time-based-key-value-store/"
 
 [[entries]]
-title = "Binary Search Tree Iterator"
-url = "https://leetcode.com/problems/binary-search-tree-iterator/"
+title = "Nearest Exit from Entrance in Maze"
+url = "https://leetcode.com/problems/nearest-exit-from-entrance-in-maze/"
 
 [[entries]]
-title = "All O`one Data Structure"
-url = "https://leetcode.com/problems/all-oone-data-structure/"
+title = "Minimum Cost to Make at Least One Valid Path in a Grid"
+url = "https://leetcode.com/problems/minimum-cost-to-make-at-least-one-valid-path-in-a-grid/"
 
 [[entries]]
-title = "Lowest Common Ancestor of a Binary Tree"
-url = "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/"
+title = "Cheapest Flights Within K Stops"
+url = "https://leetcode.com/problems/cheapest-flights-within-k-stops/"
 
 [[entries]]
-title = "Count Complete Tree Nodes"
-url = "https://leetcode.com/problems/count-complete-tree-nodes/"
+title = "Shortest Path in a Grid with Obstacles Elimination"
+url = "https://leetcode.com/problems/shortest-path-in-a-grid-with-obstacles-elimination/"
 
 [[entries]]
-title = "Number of Islands"
-url = "https://leetcode.com/problems/number-of-islands/"
+title = "Find All Anagrams in a String"
+url = "https://leetcode.com/problems/find-all-anagrams-in-a-string/"
 
 [[entries]]
-title = "Max Area of Island"
-url = "https://leetcode.com/problems/max-area-of-island/"
+title = "RLE Iterator"
+url = "https://leetcode.com/problems/rle-iterator/"
 
 [[entries]]
-title = "Find Median from Data Stream"
-url = "https://leetcode.com/problems/find-median-from-data-stream/"
+title = "Insert Interval"
+url = "https://leetcode.com/problems/insert-interval/"
 
 [[entries]]
-title = "Word Search"
-url = "https://leetcode.com/problems/word-search/"
+title = "Data Stream as Disjoint Intervals"
+url = "https://leetcode.com/problems/data-stream-as-disjoint-intervals/"
 
 [[entries]]
-title = "Course Schedule II"
-url = "https://leetcode.com/problems/course-schedule-ii/"
+title = "Number of Connected Components in an Undirected Graph"
+url = "https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/"
 
 [[entries]]
-title = "Merge k Sorted Lists"
-url = "https://leetcode.com/problems/merge-k-sorted-lists/"
+title = "Design Bounded Blocking Queue"
+url = "https://leetcode.com/problems/design-bounded-blocking-queue/"
 
 [[entries]]
-title = "Task Scheduler"
-url = "https://leetcode.com/problems/task-scheduler/"
+title = "Valid Anagram"
+url = "https://leetcode.com/problems/valid-anagram/"
 
 [[entries]]
-title = "Process Tasks Using Servers"
-url = "https://leetcode.com/problems/process-tasks-using-servers/"
-
-[[entries]]
-title = "Kth Largest Element in a Stream"
-url = "https://leetcode.com/problems/kth-largest-element-in-a-stream/"
-
-[[entries]]
-title = "Single-Threaded CPU"
-url = "https://leetcode.com/problems/single-threaded-cpu/"
-
-[[entries]]
-title = "Design Twitter"
-url = "https://leetcode.com/problems/design-twitter/"
-
-[[entries]]
-title = "Smallest Range Covering Elements from K Lists"
-url = "https://leetcode.com/problems/smallest-range-covering-elements-from-k-lists/"
-
-[[entries]]
-title = "Implement Trie (Prefix Tree)"
-url = "https://leetcode.com/problems/implement-trie-prefix-tree/"
+title = "Path With Minimum Effort"
+url = "https://leetcode.com/problems/path-with-minimum-effort/"
 
 [[entries]]
 title = "Insert Delete GetRandom O(1)"
 url = "https://leetcode.com/problems/insert-delete-getrandom-o1/"
 
 [[entries]]
-title = "Random Pick with Weight"
-url = "https://leetcode.com/problems/random-pick-with-weight/"
+title = "Rotting Oranges"
+url = "https://leetcode.com/problems/rotting-oranges/"
 
 [[entries]]
-title = "Sliding Window Maximum"
-url = "https://leetcode.com/problems/sliding-window-maximum/"
+title = "Redundant Connection"
+url = "https://leetcode.com/problems/redundant-connection/"
 
 [[entries]]
-title = "Linked List Random Node"
-url = "https://leetcode.com/problems/linked-list-random-node/"
+title = "Number of Islands"
+url = "https://leetcode.com/problems/number-of-islands/"
 
 [[entries]]
-title = "Single Number III"
-url = "https://leetcode.com/problems/single-number-iii/"
+title = "Design Snake Game"
+url = "https://leetcode.com/problems/design-snake-game/"
 
 [[entries]]
-title = "UTF-8 Validation"
-url = "https://leetcode.com/problems/utf-8-validation/"
+title = "Design In-Memory File System"
+url = "https://leetcode.com/problems/design-in-memory-file-system/"
 
 [[entries]]
-title = "Minimum Window Substring"
-url = "https://leetcode.com/problems/minimum-window-substring/"
+title = "Word Ladder"
+url = "https://leetcode.com/problems/word-ladder/"
+
+[[entries]]
+title = "House Robber III"
+url = "https://leetcode.com/problems/house-robber-iii/"
+
+[[entries]]
+title = "LFU Cache"
+url = "https://leetcode.com/problems/lfu-cache/"
+
+[[entries]]
+title = "All O`one Data Structure"
+url = "https://leetcode.com/problems/all-oone-data-structure/"
+
+[[entries]]
+title = "Bricks Falling When Hit"
+url = "https://leetcode.com/problems/bricks-falling-when-hit/"
+
+[[entries]]
+title = "Swim in Rising Water"
+url = "https://leetcode.com/problems/swim-in-rising-water/"

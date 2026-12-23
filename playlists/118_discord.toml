@@ -2,7 +2,11 @@ title = "Discord"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on data-structure design, arrays, strings, heaps, and graphs"
 review_modules = ["01_arrays_and_hashing", "04_sliding_window", "07_trees", "08_heaps", "10_graphs", "11_dp", "12_greedy_algorithms", "13_intervals", "14_tries", "17_advanced"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/discord-senior-software-engineer-interview-experience-a-data-platform-system-design-screen-with-no-feedback", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/discord-seniorplus-backend-engineer-interview-experience-a-redis-curveball-on-the-etcd-round", # Oct 2025, location not checked
+]
 
 [[entries]]
 title = "Single-Threaded CPU"

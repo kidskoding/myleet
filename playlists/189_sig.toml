@@ -1,8 +1,46 @@
 title = "Susquehanna (SIG)"
 group = "Trading Firms"
-focus = "Live coding focuses on arrays, strings, stacks, data-structure design, and trees"
+focus = "Live coding focuses on arrays, strings, stacks, and data-structure design"
 review_modules = ["16_math_geometry", "11_dp", "08_heaps", "03_stacks_and_queues", "09_backtracking", "10_graphs"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/sig-software-engineer-interview-experience-repeat-questions-then-a-cash-register-design-rejection", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/sig-software-engineer-interview-experience-codesignal-oa-four-questions-in-70-minutes", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/sig-software-engineer-interview-experience-nailed-every-onsite-question-still-got-rejected", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/susquehanna-sig-software-engineer-interview-with-a-c-vector-task-6496", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/sig-experienced-software-developer-technical-interviews-8439", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/sig-software-engineer-interview-from-timed-coding-to-final-system-design-5594", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/susquehanna-international-group-llp-sig-software-engineer-interview-starting-with-an-online-assessment-23519", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/sig-software-engineer-assessment-with-four-codesignal-problems-in-70-minutes-5595", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/sig-software-engineer-final-round-with-c-and-low-level-design-5596", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/susquehanna-software-engineer-order-book-and-bubble-grid-coding-9185", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/sig-software-engineer-design-round-on-grocery-checkout-code-5597", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/susquehanna-international-group-llp-sig-software-developer-interview-in-four-rounds-at-sig-sydney-13276", # Mar 2025, location not checked
+]
 
+[[entries]]
+title = "Implement Trie (Prefix Tree)"
+url = "https://leetcode.com/problems/implement-trie-prefix-tree/"
+
+[[entries]]
+title = "Binary Tree Level Order Traversal"
+url = "https://leetcode.com/problems/binary-tree-level-order-traversal/"
+
+[[entries]]
+title = "Kth Largest Element in an Array"
+url = "https://leetcode.com/problems/kth-largest-element-in-an-array/"
+
+[[entries]]
+title = "Rotate Image"
+url = "https://leetcode.com/problems/rotate-image/"
+
+[[entries]]
+title = "Reshape the Matrix"
+url = "https://leetcode.com/problems/reshape-the-matrix/"
+
+[[entries]]
+title = "Candy Crush"
+url = "https://leetcode.com/problems/candy-crush/"
 
 [[entries]]
 title = "Knight Probability in Chessboard"
@@ -159,27 +197,3 @@ url = "https://leetcode.com/problems/linked-list-random-node/"
 [[entries]]
 title = "Minimum Obstacle Removal to Reach Corner"
 url = "https://leetcode.com/problems/minimum-obstacle-removal-to-reach-corner/"
-
-[[entries]]
-title = "Combination Sum IV"
-url = "https://leetcode.com/problems/combination-sum-iv/"
-
-[[entries]]
-title = "Subsets"
-url = "https://leetcode.com/problems/subsets/"
-
-[[entries]]
-title = "Maximum Candies You Can Get from Boxes"
-url = "https://leetcode.com/problems/maximum-candies-you-can-get-from-boxes/"
-
-[[entries]]
-title = "Count Square Submatrices with All Ones"
-url = "https://leetcode.com/problems/count-square-submatrices-with-all-ones/"
-
-[[entries]]
-title = "Remove All Adjacent Duplicates in String II"
-url = "https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string-ii/"
-
-[[entries]]
-title = "Maximum Number of Events That Can Be Attended II"
-url = "https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended-ii/"

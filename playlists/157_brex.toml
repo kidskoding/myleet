@@ -2,7 +2,11 @@ title = "Brex"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on arrays, strings, intervals, graphs, and heaps"
 review_modules = ["01_arrays_and_hashing", "04_sliding_window", "05_binary_search", "07_trees", "08_heaps", "10_graphs", "11_dp", "12_greedy_algorithms", "13_intervals", "16_math_geometry", "17_advanced"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/brex-software-engineer-interview-experience-virtual-onsite-rejected-one-day-later-for-system-design", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/brex-software-engineer-interview-with-an-object-oriented-design-screen-23434", # Sep 2026, location not checked
+]
 
 [[entries]]
 title = "Kth Smallest Element in a Sorted Matrix"

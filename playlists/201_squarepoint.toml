@@ -2,7 +2,36 @@ title = "Squarepoint Capital"
 group = "Trading Firms"
 focus = "Live coding focuses on dynamic programming, arrays, and strings"
 review_modules = ["16_math_geometry", "11_dp", "08_heaps", "03_stacks_and_queues", "09_backtracking", "10_graphs"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/squarepoint-intern-software-engineer-interview-experience-online-technical-screen-with-cs-fundamentals-and-a-currency-pairs-problem-rejected", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/squarepoint-capital-software-engineer-assessment-on-linux-fundamentals-7477", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/squarepoint-risk-technology-software-engineer-interview-experience-a-three-month-process-ending-in-rejection", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/squarepoint-intern-software-engineer-interview-experience-two-onsite-rounds-rejected-after-a-two-week-wait", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/squarepoint-capital-software-engineer-interview-on-nested-data-react-and-javascript-19021", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/squarepoint-capital-software-engineer-interview-on-python-coding-and-projects-5656", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/squarepoint-capital-software-engineer-live-coding-with-three-medium-problems-5659", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/squarepoint-capital-software-engineer-interview-with-a-word-based-calculator-5660", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/squarepoint-software-engineer-interview-experience-oa-with-two-coding-questions-and-an-all-or-nothing-pass-bar", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/squarepoint-capital-software-engineer-interview-on-in-memory-transactions-5661", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/squarepoint-capital-software-engineer-interview-on-c-and-live-exchange-coding-5662", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/squarepoint-capital-software-engineer-interview-with-three-react-rounds-19020", # Feb 2025, location not checked
+  "https://prachub.com/interview-experiences/squarepoint-capital-python-software-engineer-screen-on-hashing-and-usernames-5657", # Feb 2025, location not checked
+  "https://prachub.com/interview-experiences/squarepoint-capital-software-engineer-interview-on-python-collections-and-nested-lists-5658", # Feb 2025, location not checked
+  "https://prachub.com/interview-experiences/squarepoint-capital-graduate-software-engineer-interview-with-a-one-hour-hackerrank-assessment-13463", # Jan 2025, location not checked
+]
 
+[[entries]]
+title = "Two Sum"
+url = "https://leetcode.com/problems/two-sum/"
+
+[[entries]]
+title = "Flatten Nested List Iterator"
+url = "https://leetcode.com/problems/flatten-nested-list-iterator/"
+
+[[entries]]
+title = "Basic Calculator II"
+url = "https://leetcode.com/problems/basic-calculator-ii/"
 
 [[entries]]
 title = "Number of Ways to Buy Pens and Pencils"
@@ -171,15 +200,3 @@ url = "https://leetcode.com/problems/pascals-triangle/"
 [[entries]]
 title = "Reconstruct Itinerary"
 url = "https://leetcode.com/problems/reconstruct-itinerary/"
-
-[[entries]]
-title = "Subsets II"
-url = "https://leetcode.com/problems/subsets-ii/"
-
-[[entries]]
-title = "Largest Combination With Bitwise AND Greater Than Zero"
-url = "https://leetcode.com/problems/largest-combination-with-bitwise-and-greater-than-zero/"
-
-[[entries]]
-title = "Shortest Path to Get All Keys"
-url = "https://leetcode.com/problems/shortest-path-to-get-all-keys/"

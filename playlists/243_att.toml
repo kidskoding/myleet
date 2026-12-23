@@ -2,7 +2,7 @@ title = "AT&T"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, backtracking, graphs, and dynamic programming"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "09_backtracking", "11_dp", "17_advanced"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Knight Dialer"

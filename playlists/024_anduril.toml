@@ -1,8 +1,55 @@
 title = "Anduril"
 group = "AI & Startups"
-focus = "Live coding focuses on graphs, tries, intervals, and linked lists"
-review_modules = ["03_stacks_and_queues", "05_binary_search", "10_graphs", "14_tries", "16_math_geometry"]
+focus = "Live coding focuses on graphs, tries, and linked lists"
+review_modules = ["10_graphs", "06_linked_lists", "03_stacks_and_queues", "09_backtracking", "01_arrays_and_hashing", "07_trees"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/anduril-software-engineer-interview-experience-two-coding-problems-and-a-rejection-three-hours-later", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/anduril-software-engineer-interview-experience-onsite-coding-went-great-then-the-hms-system-design-round-sank-it", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/anduril-software-engineer-interview-queue-problem-in-a-blank-editor-4594", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/anduril-software-engineer-technical-screen-on-an-algorithm-and-follow-ups-4883", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/anduril-software-engineer-interview-on-tree-traversal-design-and-feedback-17740", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/anduril-industries-software-engineer-interview-with-a-c-technical-screen-23508", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/anduril-software-engineer-interview-coding-fundamentals-and-a-2-5-hour-loop-4707", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/anduril-early-career-software-engineer-interview-phone-coding-and-onsite-loop-4711", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/anduril-software-engineer-interview-graphs-trees-and-scaling-discussion-4706", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/anduril-new-grad-software-engineer-interview-with-printed-coding-prompts-5568", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/anduril-software-engineer-interview-c-screen-tetris-simulation-and-onsite-coding-4593", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/anduril-software-engineer-interview-graph-coding-circular-queue-debugging-and-r-sum-4704", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/anduril-software-engineer-interview-group-anagrams-basic-calculator-and-a-drone-test-data-ingestion-design", # Feb 2025, location not checked
+]
 
+[[entries]]
+title = "Number of Islands"
+url = "https://leetcode.com/problems/number-of-islands/"
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Merge k Sorted Lists"
+url = "https://leetcode.com/problems/merge-k-sorted-lists/"
+
+[[entries]]
+title = "Basic Calculator"
+url = "https://leetcode.com/problems/basic-calculator/"
+
+[[entries]]
+title = "Combination Sum"
+url = "https://leetcode.com/problems/combination-sum/"
+
+[[entries]]
+title = "Group Anagrams"
+url = "https://leetcode.com/problems/group-anagrams/"
+
+[[entries]]
+title = "Video Stitching"
+url = "https://leetcode.com/problems/video-stitching/"
+
+[[entries]]
+title = "Binary Tree Inorder Traversal"
+url = "https://leetcode.com/problems/binary-tree-inorder-traversal/"
 
 [[entries]]
 title = "Palindromic Substrings"
@@ -59,10 +106,6 @@ url = "https://leetcode.com/problems/making-a-large-island/"
 [[entries]]
 title = "All Paths From Source to Target"
 url = "https://leetcode.com/problems/all-paths-from-source-to-target/"
-
-[[entries]]
-title = "Video Stitching"
-url = "https://leetcode.com/problems/video-stitching/"
 
 [[entries]]
 title = "Shortest Word Distance"
@@ -175,31 +218,3 @@ url = "https://leetcode.com/problems/find-the-duplicate-number/"
 [[entries]]
 title = "Insert into a Sorted Circular Linked List"
 url = "https://leetcode.com/problems/insert-into-a-sorted-circular-linked-list/"
-
-[[entries]]
-title = "Longest Increasing Path in a Matrix"
-url = "https://leetcode.com/problems/longest-increasing-path-in-a-matrix/"
-
-[[entries]]
-title = "All Ancestors of a Node in a Directed Acyclic Graph"
-url = "https://leetcode.com/problems/all-ancestors-of-a-node-in-a-directed-acyclic-graph/"
-
-[[entries]]
-title = "Buildings With an Ocean View"
-url = "https://leetcode.com/problems/buildings-with-an-ocean-view/"
-
-[[entries]]
-title = "Number of Recent Calls"
-url = "https://leetcode.com/problems/number-of-recent-calls/"
-
-[[entries]]
-title = "Insert Interval"
-url = "https://leetcode.com/problems/insert-interval/"
-
-[[entries]]
-title = "Minimum Height Trees"
-url = "https://leetcode.com/problems/minimum-height-trees/"
-
-[[entries]]
-title = "Shortest Path in a Grid with Obstacles Elimination"
-url = "https://leetcode.com/problems/shortest-path-in-a-grid-with-obstacles-elimination/"

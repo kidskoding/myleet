@@ -2,7 +2,10 @@ title = "Skild AI"
 group = "AI & Startups"
 focus = "Live coding focuses on graphs and backtracking"
 review_modules = ["10_graphs", "16_math_geometry", "09_backtracking", "17_advanced", "08_heaps", "11_dp"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/skild-ai-software-engineer-interview-on-in-place-matrix-operations-15950", # Jun 2026, location not checked
+]
 
 [[entries]]
 title = "Minimum Operations to Make Array Equal II"

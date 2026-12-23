@@ -1,191 +1,247 @@
-# Sources (checked 2026-11-15):
-# - Glassdoor Meta interview reports (2025): https://static.glassdoor.com.ar/Interview/Meta-Software-Engineer-Interview-Questions-EI_IE40772.0,4_KO5,22_IP26.htm
-# - Glassdoor Meta senior engineer report (Sep 2025): https://static.glassdoor.nl/Interview/Meta-Sr-Software-Engineer-Interview-Questions-EI_IE40772.0,4_KO5,25_IP3.htm
 title = "Meta"
 group = "Big Tech"
-focus = "Live coding focuses on graphs, trees, dynamic programming, and sliding window"
-review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues", "07_trees", "10_graphs", "13_intervals"]
-
-[[entries]]
-title = "Valid Palindrome II"
-url = "https://leetcode.com/problems/valid-palindrome-ii/"
-
-[[entries]]
-title = "Minimum Remove to Make Valid Parentheses"
-url = "https://leetcode.com/problems/minimum-remove-to-make-valid-parentheses/"
-
-[[entries]]
-title = "Binary Tree Vertical Order Traversal"
-url = "https://leetcode.com/problems/binary-tree-vertical-order-traversal/"
-
-[[entries]]
-title = "Odd Even Linked List"
-url = "https://leetcode.com/problems/odd-even-linked-list/"
-
-[[entries]]
-title = "Remove Nth Node From End of List"
-url = "https://leetcode.com/problems/remove-nth-node-from-end-of-list/"
-
-[[entries]]
-title = "Minimum Window Substring"
-url = "https://leetcode.com/problems/minimum-window-substring/"
-
-[[entries]]
-title = "Subarray Sum Equals K"
-url = "https://leetcode.com/problems/subarray-sum-equals-k/"
+focus = "Live coding focuses on trees, arrays, strings, and graphs"
+review_modules = ["07_trees", "03_stacks_and_queues", "01_arrays_and_hashing", "05_binary_search", "10_graphs", "02_two_pointers"]
+checked = "2026-12-23"
+reports = [
+  "https://static.glassdoor.com.ar/Interview/Meta-Software-Engineer-Interview-Questions-EI_IE40772.0,4_KO5,22_IP26.htm", # Glassdoor Meta interview reports (2025)
+  "https://static.glassdoor.nl/Interview/Meta-Sr-Software-Engineer-Interview-Questions-EI_IE40772.0,4_KO5,25_IP3.htm", # Glassdoor Meta senior engineer report (Sep 2025)
+  "https://prachub.com/interview-experiences/meta-backend-engineer-interview-experience-finding-broken-parts-from-daily-device-snapshots", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-senior-software-engineer-interview-experience-phone-screen-with-two-low-frequency-coding-questions-rejected", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-seniorplus-software-engineer-interview-experience-e6-rejection-after-missing-a-bug-in-ai-assisted-coding", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-interview-with-graph-coding-and-ai-assisted-debugging-33546", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-rnpe-new-grad-interview-on-tcp-handshakes-and-binary-trees-16098", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-interview-on-parsing-before-the-role-was-removed-17568", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-interview-with-five-rounds-and-project-discussions-23617", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-interview-with-two-coding-problems-and-an-optimization-follow-up-29952", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-ambiguous-ai-assisted-coding-round-9988", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-timed-coding-and-object-design-9990", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-two-coding-questions-in-45-minutes-9989", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-interview-experience-full-onsite-loop-plus-my-ai-coding-interview-playbook", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-ic7-software-engineer-interview-with-a-binary-tree-question-and-production-quality-code-11948", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-interview-with-e6-and-e7-level-matching-7059", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-phone-screen-coding-and-news-feed-design-9987", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-senior-software-engineer-interview-experience-six-weeks-of-e5-preparation-and-an-equity-negotiation", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-interview-experience-phone-screen-plus-a-four-round-virtual-onsite", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-intern-interview-with-one-live-coding-round-17947", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-interview-with-three-standard-rounds-5246", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-interview-on-array-coding-and-a-live-leaderboard-5926", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-interview-with-a-vague-coding-prompt-and-bookstore-design-5925", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-interview-with-coding-and-behavioral-in-most-rounds-5923", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-interview-on-coding-pace-and-design-tradeoffs-6328", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/facebook-software-engineer-interview-recruiter-screen-leetcode-loop-and-no-offer-f4e9eac8f7", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-interview-experience-easy-and-medium-leetcode-with-time-space-trade-offs-ebcca32fbe", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-interview-on-low-latency-social-system-design-5885", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-interview-with-a-hiring-pause-after-technical-rounds-1314", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-interview-with-a-candidate-portal-and-project-discussion-1315", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-interview-with-an-operating-systems-round-1376", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/meta-software-engineer-intern-codesignal-and-two-problem-interview-17946", # May 2026, location not checked
+]
 
 [[entries]]
 title = "Lowest Common Ancestor of a Binary Tree"
 url = "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/"
 
 [[entries]]
-title = "Shortest Path in Binary Matrix"
-url = "https://leetcode.com/problems/shortest-path-in-binary-matrix/"
-
-[[entries]]
-title = "Employee Importance"
-url = "https://leetcode.com/problems/employee-importance/"
-
-[[entries]]
-title = "Keys and Rooms"
-url = "https://leetcode.com/problems/keys-and-rooms/"
-
-[[entries]]
-title = "Clone Graph"
-url = "https://leetcode.com/problems/clone-graph/"
-
-[[entries]]
-title = "Number of Islands"
-url = "https://leetcode.com/problems/number-of-islands/"
-
-[[entries]]
-title = "Max Area of Island"
-url = "https://leetcode.com/problems/max-area-of-island/"
-
-[[entries]]
-title = "Making A Large Island"
-url = "https://leetcode.com/problems/making-a-large-island/"
-
-[[entries]]
-title = "Critical Connections in a Network"
-url = "https://leetcode.com/problems/critical-connections-in-a-network/"
-
-[[entries]]
-title = "Bricks Falling When Hit"
-url = "https://leetcode.com/problems/bricks-falling-when-hit/"
+title = "Kth Largest Element in an Array"
+url = "https://leetcode.com/problems/kth-largest-element-in-an-array/"
 
 [[entries]]
 title = "Binary Tree Right Side View"
 url = "https://leetcode.com/problems/binary-tree-right-side-view/"
 
 [[entries]]
-title = "Sum Root to Leaf Numbers"
-url = "https://leetcode.com/problems/sum-root-to-leaf-numbers/"
+title = "Shortest Path in Binary Matrix"
+url = "https://leetcode.com/problems/shortest-path-in-binary-matrix/"
 
 [[entries]]
-title = "Binary Search Tree Iterator"
-url = "https://leetcode.com/problems/binary-search-tree-iterator/"
+title = "Lowest Common Ancestor of a Binary Tree III"
+url = "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree-iii/"
 
 [[entries]]
-title = "N-ary Tree Level Order Traversal"
-url = "https://leetcode.com/problems/n-ary-tree-level-order-traversal/"
+title = "Valid Parentheses"
+url = "https://leetcode.com/problems/valid-parentheses/"
 
 [[entries]]
-title = "Count Complete Tree Nodes"
-url = "https://leetcode.com/problems/count-complete-tree-nodes/"
+title = "Alien Dictionary"
+url = "https://leetcode.com/problems/alien-dictionary/"
 
 [[entries]]
-title = "Vertical Order Traversal of a Binary Tree"
-url = "https://leetcode.com/problems/vertical-order-traversal-of-a-binary-tree/"
-
-[[entries]]
-title = "Binary Tree Maximum Path Sum"
-url = "https://leetcode.com/problems/binary-tree-maximum-path-sum/"
-
-[[entries]]
-title = "House Robber"
-url = "https://leetcode.com/problems/house-robber/"
-
-[[entries]]
-title = "House Robber II"
-url = "https://leetcode.com/problems/house-robber-ii/"
-
-[[entries]]
-title = "Decode Ways"
-url = "https://leetcode.com/problems/decode-ways/"
-
-[[entries]]
-title = "Delete and Earn"
-url = "https://leetcode.com/problems/delete-and-earn/"
-
-[[entries]]
-title = "Distinct Subsequences"
-url = "https://leetcode.com/problems/distinct-subsequences/"
-
-[[entries]]
-title = "Maximum Number of Vowels in a Substring of Given Length"
-url = "https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/"
-
-[[entries]]
-title = "Number of Sub-arrays of Size K and Average Greater than or Equal to Threshold"
-url = "https://leetcode.com/problems/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold/"
-
-[[entries]]
-title = "Grumpy Bookstore Owner"
-url = "https://leetcode.com/problems/grumpy-bookstore-owner/"
-
-[[entries]]
-title = "Substring with Concatenation of All Words"
-url = "https://leetcode.com/problems/substring-with-concatenation-of-all-words/"
-
-[[entries]]
-title = "Simplify Path"
-url = "https://leetcode.com/problems/simplify-path/"
+title = "Valid Palindrome II"
+url = "https://leetcode.com/problems/valid-palindrome-ii/"
 
 [[entries]]
 title = "Basic Calculator II"
 url = "https://leetcode.com/problems/basic-calculator-ii/"
 
 [[entries]]
-title = "Min Stack"
-url = "https://leetcode.com/problems/min-stack/"
-
-[[entries]]
-title = "Number of Atoms"
-url = "https://leetcode.com/problems/number-of-atoms/"
-
-[[entries]]
 title = "Top K Frequent Elements"
 url = "https://leetcode.com/problems/top-k-frequent-elements/"
 
 [[entries]]
-title = "Continuous Subarray Sum"
-url = "https://leetcode.com/problems/continuous-subarray-sum/"
+title = "Binary Tree Vertical Order Traversal"
+url = "https://leetcode.com/problems/binary-tree-vertical-order-traversal/"
 
 [[entries]]
-title = "Next Permutation"
-url = "https://leetcode.com/problems/next-permutation/"
+title = "Merge k Sorted Lists"
+url = "https://leetcode.com/problems/merge-k-sorted-lists/"
 
 [[entries]]
-title = "First Missing Positive"
-url = "https://leetcode.com/problems/first-missing-positive/"
+title = "Dot Product of Two Sparse Vectors"
+url = "https://leetcode.com/problems/dot-product-of-two-sparse-vectors/"
+
+[[entries]]
+title = "Range Sum of BST"
+url = "https://leetcode.com/problems/range-sum-of-bst/"
+
+[[entries]]
+title = "Diameter of Binary Tree"
+url = "https://leetcode.com/problems/diameter-of-binary-tree/"
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Insert into a Sorted Circular Linked List"
+url = "https://leetcode.com/problems/insert-into-a-sorted-circular-linked-list/"
+
+[[entries]]
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
+
+[[entries]]
+title = "Number of Islands"
+url = "https://leetcode.com/problems/number-of-islands/"
 
 [[entries]]
 title = "3Sum"
 url = "https://leetcode.com/problems/3sum/"
 
 [[entries]]
-title = "Container With Most Water"
-url = "https://leetcode.com/problems/container-with-most-water/"
+title = "Nested List Weight Sum"
+url = "https://leetcode.com/problems/nested-list-weight-sum/"
 
 [[entries]]
-title = "Trapping Rain Water"
-url = "https://leetcode.com/problems/trapping-rain-water/"
+title = "K Closest Points to Origin"
+url = "https://leetcode.com/problems/k-closest-points-to-origin/"
 
 [[entries]]
-title = "Kth Largest Element in an Array"
-url = "https://leetcode.com/problems/kth-largest-element-in-an-array/"
+title = "Merge Sorted Array"
+url = "https://leetcode.com/problems/merge-sorted-array/"
 
 [[entries]]
-title = "Sliding Window Median"
-url = "https://leetcode.com/problems/sliding-window-median/"
+title = "Subarray Sum Equals K"
+url = "https://leetcode.com/problems/subarray-sum-equals-k/"
+
+[[entries]]
+title = "Minimum Remove to Make Valid Parentheses"
+url = "https://leetcode.com/problems/minimum-remove-to-make-valid-parentheses/"
+
+[[entries]]
+title = "Making A Large Island"
+url = "https://leetcode.com/problems/making-a-large-island/"
+
+[[entries]]
+title = "Group Shifted Strings"
+url = "https://leetcode.com/problems/group-shifted-strings/"
+
+[[entries]]
+title = "Insert Delete GetRandom O(1)"
+url = "https://leetcode.com/problems/insert-delete-getrandom-o1/"
+
+[[entries]]
+title = "Custom Sort String"
+url = "https://leetcode.com/problems/custom-sort-string/"
+
+[[entries]]
+title = "Expression Add Operators"
+url = "https://leetcode.com/problems/expression-add-operators/"
+
+[[entries]]
+title = "Word Break"
+url = "https://leetcode.com/problems/word-break/"
+
+[[entries]]
+title = "Unique Paths II"
+url = "https://leetcode.com/problems/unique-paths-ii/"
+
+[[entries]]
+title = "Buildings With an Ocean View"
+url = "https://leetcode.com/problems/buildings-with-an-ocean-view/"
+
+[[entries]]
+title = "Minimum Add to Make Parentheses Valid"
+url = "https://leetcode.com/problems/minimum-add-to-make-parentheses-valid/"
+
+[[entries]]
+title = "Kth Missing Positive Number"
+url = "https://leetcode.com/problems/kth-missing-positive-number/"
+
+[[entries]]
+title = "Closest Binary Search Tree Value"
+url = "https://leetcode.com/problems/closest-binary-search-tree-value/"
+
+[[entries]]
+title = "Group Anagrams"
+url = "https://leetcode.com/problems/group-anagrams/"
+
+[[entries]]
+title = "Exclusive Time of Functions"
+url = "https://leetcode.com/problems/exclusive-time-of-functions/"
+
+[[entries]]
+title = "Kth Smallest Element in a Sorted Matrix"
+url = "https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/"
+
+[[entries]]
+title = "Convert Binary Search Tree to Sorted Doubly Linked List"
+url = "https://leetcode.com/problems/convert-binary-search-tree-to-sorted-doubly-linked-list/"
+
+[[entries]]
+title = "All Nodes Distance K in Binary Tree"
+url = "https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/"
+
+[[entries]]
+title = "Copy List with Random Pointer"
+url = "https://leetcode.com/problems/copy-list-with-random-pointer/"
+
+[[entries]]
+title = "Longest Palindromic Substring"
+url = "https://leetcode.com/problems/longest-palindromic-substring/"
+
+[[entries]]
+title = "Reverse Nodes in k-Group"
+url = "https://leetcode.com/problems/reverse-nodes-in-k-group/"
+
+[[entries]]
+title = "Add Strings"
+url = "https://leetcode.com/problems/add-strings/"
+
+[[entries]]
+title = "Valid Number"
+url = "https://leetcode.com/problems/valid-number/"
+
+[[entries]]
+title = "Simplify Path"
+url = "https://leetcode.com/problems/simplify-path/"
+
+[[entries]]
+title = "Find Peak Element"
+url = "https://leetcode.com/problems/find-peak-element/"
+
+[[entries]]
+title = "Maximum Length of a Concatenated String with Unique Characters"
+url = "https://leetcode.com/problems/maximum-length-of-a-concatenated-string-with-unique-characters/"
+
+[[entries]]
+title = "Longest Valid Parentheses"
+url = "https://leetcode.com/problems/longest-valid-parentheses/"
+
+[[entries]]
+title = "Sqrt(x)"
+url = "https://leetcode.com/problems/sqrtx/"
+
+[[entries]]
+title = "Odd Even Linked List"
+url = "https://leetcode.com/problems/odd-even-linked-list/"

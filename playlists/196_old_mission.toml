@@ -2,7 +2,7 @@ title = "Old Mission"
 group = "Trading Firms"
 focus = "Live coding focuses on arrays, strings, dynamic programming, heaps, and data-structure design"
 review_modules = ["16_math_geometry", "01_arrays_and_hashing", "11_dp", "05_binary_search", "08_heaps", "17_advanced"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Shortest Word Distance III"

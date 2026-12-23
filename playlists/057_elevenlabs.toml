@@ -2,7 +2,16 @@ title = "ElevenLabs"
 group = "AI & Startups"
 focus = "Live coding focuses on dynamic programming, greedy, graphs, and trees"
 review_modules = ["01_arrays_and_hashing", "07_trees", "08_heaps", "10_graphs", "16_math_geometry"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/elevenlabs-software-engineer-interview-experience-live-coding-and-product-decomposition-onsite-rejected", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/elevenlabs-software-engineer-interview-experience-three-question-oa-with-a-surprise-2-minute-ai-follow-up", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/elevenlabs-software-engineer-interview-with-an-offline-coding-screen-2937", # May 2026, location not checked
+]
 
+[[entries]]
+title = "Longest Common Subsequence"
+url = "https://leetcode.com/problems/longest-common-subsequence/"
 
 [[entries]]
 title = "Paint House"
@@ -179,7 +188,3 @@ url = "https://leetcode.com/problems/wiggle-subsequence/"
 [[entries]]
 title = "Best Time to Buy and Sell Stock with Transaction Fee"
 url = "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/"
-
-[[entries]]
-title = "Scramble String"
-url = "https://leetcode.com/problems/scramble-string/"

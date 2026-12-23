@@ -2,7 +2,14 @@ title = "Cerebras"
 group = "AI & Startups"
 focus = "Live coding focuses on binary search, graphs, parsing, arrays, and strings"
 review_modules = ["05_binary_search", "10_graphs", "11_dp", "16_math_geometry", "17_advanced"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/cerebras-new-grad-software-engineer-interview-experience-three-whiteboard-coding-rounds-on-hackerrank", # Sep 2025, location not checked
+]
 
+[[entries]]
+title = "Binary Search"
+url = "https://leetcode.com/problems/binary-search/"
 
 [[entries]]
 title = "Dot Product of Two Sparse Vectors"
@@ -27,10 +34,6 @@ url = "https://leetcode.com/problems/count-unguarded-cells-in-the-grid/"
 [[entries]]
 title = "Find Leaves of Binary Tree"
 url = "https://leetcode.com/problems/find-leaves-of-binary-tree/"
-
-[[entries]]
-title = "Binary Search"
-url = "https://leetcode.com/problems/binary-search/"
 
 [[entries]]
 title = "Find Players With Zero or One Losses"

@@ -1,16 +1,23 @@
-# Sources (checked 2026-11-15):
 # Estimate from 9 candidate reports (low confidence); US reports describe behavioral and project rounds, and every named problem comes from Bengaluru
-# - Apr 2025 Bengaluru (non-US) L4 report: https://leetcode.com/discuss/post/6695556/
-# - May 2025 Bengaluru (non-US) senior report: https://leetcode.com/discuss/post/6707781/
-# - May 2025 Bengaluru (non-US) senior report: https://leetcode.com/discuss/post/6780233/
-# - Jun 2025 Bengaluru (non-US) L4 report: https://leetcode.com/discuss/post/6903398/
-# - Sep 2025 Bengaluru (non-US) senior report: https://leetcode.com/discuss/post/7183491/
-# - Sep 2025 Bengaluru (non-US) L4 report: https://leetcode.com/discuss/post/7274575/
 # - Glassdoor Target reviews, Minneapolis MN 2024-2026 (search snippets; review pages not identified)
 title = "Target"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, stacks, graphs, and trees"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "07_trees", "10_graphs"]
+checked = "2026-12-23"
+reports = [
+  "https://leetcode.com/discuss/post/6695556/", # Apr 2025 Bengaluru (non-US) L4 report
+  "https://leetcode.com/discuss/post/6707781/", # May 2025 Bengaluru (non-US) senior report
+  "https://leetcode.com/discuss/post/6780233/", # May 2025 Bengaluru (non-US) senior report
+  "https://leetcode.com/discuss/post/6903398/", # Jun 2025 Bengaluru (non-US) L4 report
+  "https://leetcode.com/discuss/post/7183491/", # Sep 2025 Bengaluru (non-US) senior report
+  "https://leetcode.com/discuss/post/7274575/", # Sep 2025 Bengaluru (non-US) L4 report
+  "https://prachub.com/interview-experiences/target-software-engineer-interview-on-sql-tree-problems-and-microservices-18284", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/target-software-engineer-initial-phone-screen-7617", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/target-software-engineer-interview-spring-boot-coding-assignment-4397", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/target-senior-software-engineer-interview-with-a-long-system-design-loop-27615", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/target-software-engineer-interview-with-broad-technical-coverage-7613", # Jan 2026, location not checked
+]
 
 [[entries]]
 title = "Product of Array Except Self"

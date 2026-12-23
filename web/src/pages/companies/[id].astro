@@ -33,24 +33,27 @@ const LABEL: Record<string, string> = {
   "Greedy Algorithms": "greedy problems", Intervals: "intervals", Tries: "tries", "Bit Manipulation": "bit manipulation",
   "Math And Geometry": "math", Advanced: "advanced data structures",
 };
-const BANK: [RegExp, string][] = [[/graph/i, "graphs"], [/dynamic/i, "dynamic programming"], [/tree|linked/i, "trees"], [/search|sort/i, "binary search"], [/stack|queue|window/i, "stacks"], [/hash|count|array|string/i, "arrays and strings"]];
+const BANK: [RegExp, string][] = [[/design/i, "data-structure design"], [/graph/i, "graphs"], [/dynamic/i, "dynamic programming"], [/tree|linked/i, "trees"], [/search|sort/i, "binary search"], [/stack|queue|window/i, "stacks"], [/hash|count|array|string/i, "arrays and strings"]];
+const topicOf = (i: number | null) => {
+  const q = i === null ? undefined : c.problems[i];
+  const m = q && c.modules[q.module];
+  if (!q || !m) return undefined;
+  return m.bank ? BANK.find(([re]) => re.test(m.techniques[q.technique]?.title ?? ""))?.[1] : LABEL[m.title];
+};
 const counts = new Map<string, number>();
 for (const e of p.entries) {
-  const q = e.problem === null ? undefined : c.problems[e.problem];
-  const m = q && c.modules[q.module];
-  if (!q || !m) continue;
-  const label = m.bank ? BANK.find(([re]) => re.test(m.techniques[q.technique]?.title ?? ""))?.[1] : LABEL[m.title];
+  const label = topicOf(e.problem);
   if (label) counts.set(label, (counts.get(label) ?? 0) + 1);
 }
 const topics = [...counts].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([t]) => t);
 // The serial comma stays only when a topic has its own "and" ("trees, arrays and strings, and heaps").
 const joined = new Intl.ListFormat("en", { type: "conjunction" }).format(topics);
 const list = topics.some((t) => t.includes(" and ")) ? joined : joined.replace(", and ", " and ");
-// The example is the most distinctive of the set's first ten problems: the one the fewest
-// other company sets share, so pages don't all say "Two Sum".
+// The example comes from a topic the lead names. Of the first ten that do, it is the one the
+// fewest other company sets share, so pages don't all say "Two Sum".
 const shared = new Map<number, number>();
 for (const set of c.playlists) for (const e of set.entries) if (e.problem !== null) shared.set(e.problem, (shared.get(e.problem) ?? 0) + 1);
-const lead10 = p.entries.slice(0, 10).flatMap((e) => (e.problem === null ? [] : [e.problem]));
+const lead10 = p.entries.flatMap((e) => (e.problem !== null && topics.includes(topicOf(e.problem) ?? "") ? [e.problem] : [])).slice(0, 10);
 const pick = lead10.reduce<number | undefined>((best, i) => (best === undefined || (shared.get(i) ?? 0) < (shared.get(best) ?? 0) ? i : best), undefined);
 const example = pick !== undefined ? c.problems[pick] : undefined;
 // A few sets point to companies that own them; the note names each one, so each name becomes a link.
@@ -61,7 +64,7 @@ const related = (p.related ?? []).flatMap((s) => {
 const relatedNote = p.related_note && related.length > 0 ? linkCompanies(p.related_note, related) : undefined;
 ---
 
-<Base title={`${p.title} prep`} nav="companies" description={`${n} problems to practice for ${p.title} interviews, most asked first, and the techniques they cover. A practice plan, not a list of actual interview questions`}>
+<Base title={`${p.title} prep`} nav="companies" description={`${n} problems to practice for ${p.title} interviews and the techniques they cover. A practice plan, not a list of actual interview questions`}>
   <div class="page cos" data-cos="prep" data-playlist={p.id} data-slug={slug}>
     <nav class="crumbs" aria-label="Breadcrumb"><a href={ROUTES.companies}>Companies</a><Fragment set:html={chevronRight().value} /><span>{p.group}</span></nav>
     <div class="prep-head">
@@ -96,7 +99,7 @@ const relatedNote = p.related_note && related.length > 0 ? linkCompanies(p.relat
           </div>
         </div>
         <p class="active-technique" data-active-technique hidden aria-live="polite"></p>
-        <ol class="panel set queue" aria-label={`${p.title} practice set, most asked first`} data-set>
+        <ol class="panel set queue" aria-label={`${p.title} practice set`} data-set>
           <Fragment set:html={p.entries.map((e, i) => setRow(c, e, i + 1, undefined, undefined, 0, slug).value).join("")} />
         </ol>
         {n > SET_FOLD && <button type="button" class="btn btn-ghost btn-flush more" data-show-all aria-expanded="false">Show all {n}</button>}

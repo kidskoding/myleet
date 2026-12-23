@@ -1,18 +1,61 @@
-# Sources (checked 2026-11-15):
-# - MongoDB Jointaro New York report (Jul 2025): https://www.jointaro.com/interviews/companies/mongodb/experiences/software-engineer-new-york-ny-july-1-2025-no-offer-neutral-0cd8e470
-# - MongoDB Glassdoor software engineer reports (2025): https://www.glassdoor.co.in/Interview/MongoDB-Software-Engineer-Interview-Questions-EI_IE433703.0,7_KO8,25.htm
 title = "MongoDB"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on arrays, strings, and data-structure design"
-review_modules = ["01_arrays_and_hashing", "05_binary_search", "07_trees", "08_heaps", "09_backtracking", "10_graphs", "11_dp", "13_intervals", "14_tries", "17_advanced"]
+review_modules = ["03_stacks_and_queues", "05_binary_search", "01_arrays_and_hashing"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/mongodb/experiences/software-engineer-new-york-ny-july-1-2025-no-offer-neutral-0cd8e470", # MongoDB Jointaro New York report (Jul 2025)
+  "https://www.glassdoor.co.in/Interview/MongoDB-Software-Engineer-Interview-Questions-EI_IE433703.0,7_KO8,25.htm", # MongoDB Glassdoor software engineer reports (2025)
+  "https://prachub.com/interview-experiences/mongodb-software-engineer-interview-experience-phone-screen-three-vo-rounds-and-an-hm-round-rejected", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/mongodb-software-engineer-interview-experience-json-traversal-and-handwritten-tests", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/mongodb-software-engineer-interview-experience-read-write-lock-and-db-internals-passed-the-same-night", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/mongodb-software-engineer-interview-experience-failed-the-first-round-unioniterator-question", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/mongodb-software-engineer-interview-experience-positive-crawler-feedback-then-rejection-the-next-day", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/mongodb-senior-software-engineer-interview-experience-six-rounds-including-a-code-review-director-wanted-more-seniority", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/mongodb-sde-3-interview-beginning-with-a-recruiter-and-assessment-2348", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/mongodb-software-engineer-interview-a-completed-technical-screen-3010", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/mongodb-software-engineer-interview-rate-limiter-concurrency-and-databases-4101", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/mongodb-software-engineer-3-technical-screen-with-a-concurrent-web-crawler-4827", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/mongodb-software-engineer-interview-with-a-karat-dynamic-programming-problem-5238", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/mongodb-software-engineer-interview-two-array-questions-an-lru-cache-lld-and-a-sharding-heavy-system-design", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/mongodb-software-engineer-internship-interview-with-a-project-focused-screen-2346", # Apr 2025, location not checked
+]
 
 [[entries]]
-title = "Group Anagrams"
-url = "https://leetcode.com/problems/group-anagrams/"
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
 
 [[entries]]
 title = "Logger Rate Limiter"
 url = "https://leetcode.com/problems/logger-rate-limiter/"
+
+[[entries]]
+title = "Design Hit Counter"
+url = "https://leetcode.com/problems/design-hit-counter/"
+
+[[entries]]
+title = "Time Based Key-Value Store"
+url = "https://leetcode.com/problems/time-based-key-value-store/"
+
+[[entries]]
+title = "Product of Array Except Self"
+url = "https://leetcode.com/problems/product-of-array-except-self/"
+
+[[entries]]
+title = "Intersection of Two Arrays"
+url = "https://leetcode.com/problems/intersection-of-two-arrays/"
+
+[[entries]]
+title = "Merge Two Binary Trees"
+url = "https://leetcode.com/problems/merge-two-binary-trees/"
+
+[[entries]]
+title = "Peeking Iterator"
+url = "https://leetcode.com/problems/peeking-iterator/"
+
+[[entries]]
+title = "Group Anagrams"
+url = "https://leetcode.com/problems/group-anagrams/"
 
 [[entries]]
 title = "Design File System"
@@ -165,31 +208,3 @@ url = "https://leetcode.com/problems/minimum-jumps-to-reach-home/"
 [[entries]]
 title = "Compare Version Numbers"
 url = "https://leetcode.com/problems/compare-version-numbers/"
-
-[[entries]]
-title = "K-th Smallest in Lexicographical Order"
-url = "https://leetcode.com/problems/k-th-smallest-in-lexicographical-order/"
-
-[[entries]]
-title = "Lowest Common Ancestor of a Binary Tree III"
-url = "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree-iii/"
-
-[[entries]]
-title = "Sort Integers by The Power Value"
-url = "https://leetcode.com/problems/sort-integers-by-the-power-value/"
-
-[[entries]]
-title = "Transpose Matrix"
-url = "https://leetcode.com/problems/transpose-matrix/"
-
-[[entries]]
-title = "Sum of Even Numbers After Queries"
-url = "https://leetcode.com/problems/sum-of-even-numbers-after-queries/"
-
-[[entries]]
-title = "Kth Smallest Element in a Sorted Matrix"
-url = "https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/"
-
-[[entries]]
-title = "Count the Number of Houses at a Certain Distance II"
-url = "https://leetcode.com/problems/count-the-number-of-houses-at-a-certain-distance-ii/"

@@ -2,7 +2,11 @@ title = "Aurora"
 group = "AI & Startups"
 focus = "Live coding focuses on graphs, heaps, intervals, and dynamic programming"
 review_modules = ["10_graphs", "08_heaps", "13_intervals", "16_math_geometry", "11_dp", "05_binary_search"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/aurora-innovation-software-engineer-interview-with-a-45-minute-graph-traversal-screen-3cdebf5158", # Aug 2025, location not checked
+  "https://prachub.com/interview-experiences/aurora-software-engineer-interview-with-react-mongodb-and-authentication-questions-33215", # Jun 2025, location not checked
+]
 
 [[entries]]
 title = "Minimize Maximum of Array"

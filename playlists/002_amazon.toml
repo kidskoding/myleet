@@ -1,186 +1,235 @@
-# Sources (checked 2026-11-15):
-# - Glassdoor Amazon interview reports (2025): https://static.glassdoor.it/Interview/Amazon--Software-Development-Engineer-Interview-Questions-EI_IE6036.0,6_KO7,37_IP18.htm
-# - Jointaro Amazon reports (2025): https://www.jointaro.com/interviews/companies/amazon/experiences/software-development-engineer-sde-ii-austin-tx-october-12-2025-accepted-offer-positive-3c92609e
-# - Jointaro Amazon new grad report (Oct 2025): https://www.jointaro.com/interviews/companies/amazon/experiences/software-engineer-new-grad-seattle-wa-october-5-2025-no-offer-positive-378a7a91
-# - Glassdoor Amazon SDE reviews (2025, graphs, DP, greedy, trees, arrays): https://www.glassdoor.com/Interview/Amazon-Interview-E6036-RVW96994011.htm
-# - Amazon's own prep topics (graphs, trees, hash tables, heaps): https://amazon.jobs/content/en/how-we-hire/interview-prep/software-development-topics
-# - Aug 2025 Austin TX report: https://www.jointaro.com/interviews/companies/amazon/experiences/software-development-engineer-sde-austin-tx-august-26-2025-no-offer-neutral-221d173d
-# - Sep 2025 Seattle WA report: https://www.jointaro.com/interviews/companies/amazon/experiences/software-development-engineer-sde1-seattle-wa-september-1-2025-no-offer-positive-e3be8df8
-# - Jul 2026 United States report: https://prachub.com/interview-experiences/amazon-software-engineer-interview-four-round-onsite-loop-with-bar-raiser-5ecf83b769
-# - Jul 2026 United States report: https://prachub.com/interview-experiences/amazon-development-center-u-s-software-engineer-interview-consecutive-loop-with-bar-raiser-0a7badc8de
 title = "Amazon"
 group = "Big Tech"
-focus = "Live coding focuses on arrays, strings, heaps, and trees"
-review_modules = ["01_arrays_and_hashing", "07_trees", "08_heaps", "10_graphs", "12_greedy_algorithms", "13_intervals"]
-
-[[entries]]
-title = "Insert Interval"
-url = "https://leetcode.com/problems/insert-interval/"
-
-[[entries]]
-title = "Merge Intervals"
-url = "https://leetcode.com/problems/merge-intervals/"
-
-[[entries]]
-title = "Min Stack"
-url = "https://leetcode.com/problems/min-stack/"
-
-[[entries]]
-title = "Merge k Sorted Lists"
-url = "https://leetcode.com/problems/merge-k-sorted-lists/"
-
-[[entries]]
-title = "Course Schedule"
-url = "https://leetcode.com/problems/course-schedule/"
-
-[[entries]]
-title = "Unique Paths"
-url = "https://leetcode.com/problems/unique-paths/"
-
-[[entries]]
-title = "Group Anagrams"
-url = "https://leetcode.com/problems/group-anagrams/"
-
-[[entries]]
-title = "Word Break"
-url = "https://leetcode.com/problems/word-break/"
-
-[[entries]]
-title = "Top K Frequent Elements"
-url = "https://leetcode.com/problems/top-k-frequent-elements/"
-
-[[entries]]
-title = "Longest Consecutive Sequence"
-url = "https://leetcode.com/problems/longest-consecutive-sequence/"
-
-[[entries]]
-title = "Valid Sudoku"
-url = "https://leetcode.com/problems/valid-sudoku/"
-
-[[entries]]
-title = "Encode and Decode Strings"
-url = "https://leetcode.com/problems/encode-and-decode-strings/"
-
-[[entries]]
-title = "Majority Element II"
-url = "https://leetcode.com/problems/majority-element-ii/"
-
-[[entries]]
-title = "4Sum II"
-url = "https://leetcode.com/problems/4sum-ii/"
-
-[[entries]]
-title = "Brick Wall"
-url = "https://leetcode.com/problems/brick-wall/"
-
-[[entries]]
-title = "Custom Sort String"
-url = "https://leetcode.com/problems/custom-sort-string/"
-
-[[entries]]
-title = "Encode and Decode TinyURL"
-url = "https://leetcode.com/problems/encode-and-decode-tinyurl/"
-
-[[entries]]
-title = "Rotate Array"
-url = "https://leetcode.com/problems/rotate-array/"
-
-[[entries]]
-title = "First Missing Positive"
-url = "https://leetcode.com/problems/first-missing-positive/"
-
-[[entries]]
-title = "Meeting Rooms II"
-url = "https://leetcode.com/problems/meeting-rooms-ii/"
-
-[[entries]]
-title = "K Closest Points to Origin"
-url = "https://leetcode.com/problems/k-closest-points-to-origin/"
-
-[[entries]]
-title = "Task Scheduler"
-url = "https://leetcode.com/problems/task-scheduler/"
-
-[[entries]]
-title = "Top K Frequent Words"
-url = "https://leetcode.com/problems/top-k-frequent-words/"
-
-[[entries]]
-title = "Reorganize String"
-url = "https://leetcode.com/problems/reorganize-string/"
-
-[[entries]]
-title = "Kth Largest Element in an Array"
-url = "https://leetcode.com/problems/kth-largest-element-in-an-array/"
-
-[[entries]]
-title = "Find Median from Data Stream"
-url = "https://leetcode.com/problems/find-median-from-data-stream/"
-
-[[entries]]
-title = "IPO"
-url = "https://leetcode.com/problems/ipo/"
-
-[[entries]]
-title = "Sliding Window Median"
-url = "https://leetcode.com/problems/sliding-window-median/"
-
-[[entries]]
-title = "Binary Tree Level Order Traversal"
-url = "https://leetcode.com/problems/binary-tree-level-order-traversal/"
-
-[[entries]]
-title = "Binary Tree Zigzag Level Order Traversal"
-url = "https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/"
-
-[[entries]]
-title = "Lowest Common Ancestor of a Binary Search Tree"
-url = "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/"
-
-[[entries]]
-title = "Populating Next Right Pointers in Each Node"
-url = "https://leetcode.com/problems/populating-next-right-pointers-in-each-node/"
-
-[[entries]]
-title = "Vertical Order Traversal of a Binary Tree"
-url = "https://leetcode.com/problems/vertical-order-traversal-of-a-binary-tree/"
-
-[[entries]]
-title = "Binary Tree Maximum Path Sum"
-url = "https://leetcode.com/problems/binary-tree-maximum-path-sum/"
-
-[[entries]]
-title = "Number of Islands"
-url = "https://leetcode.com/problems/number-of-islands/"
+focus = "Live coding focuses on graphs, strings, trees, and data-structure design"
+review_modules = ["10_graphs", "01_arrays_and_hashing", "07_trees", "08_heaps", "04_sliding_window", "13_intervals"]
+checked = "2026-12-23"
+reports = [
+  "https://static.glassdoor.it/Interview/Amazon--Software-Development-Engineer-Interview-Questions-EI_IE6036.0,6_KO7,37_IP18.htm", # Glassdoor Amazon interview reports (2025)
+  "https://www.jointaro.com/interviews/companies/amazon/experiences/software-development-engineer-sde-ii-austin-tx-october-12-2025-accepted-offer-positive-3c92609e", # Jointaro Amazon reports (2025)
+  "https://www.jointaro.com/interviews/companies/amazon/experiences/software-engineer-new-grad-seattle-wa-october-5-2025-no-offer-positive-378a7a91", # Jointaro Amazon new grad report (Oct 2025)
+  "https://www.glassdoor.com/Interview/Amazon-Interview-E6036-RVW96994011.htm", # Glassdoor Amazon SDE reviews (2025, graphs, DP, greedy, trees, arrays)
+  "https://www.jointaro.com/interviews/companies/amazon/experiences/software-development-engineer-sde-austin-tx-august-26-2025-no-offer-neutral-221d173d", # Aug 2025 Austin TX report
+  "https://www.jointaro.com/interviews/companies/amazon/experiences/software-development-engineer-sde1-seattle-wa-september-1-2025-no-offer-positive-e3be8df8", # Sep 2025 Seattle WA report
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-experience-leetcode-1373-an-instagram-photo-sharing-design-and-a-java-retry-question", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-experience-online-assessment-with-a-coins-problem-and-a-bug-fixing-task", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-sde2-interview-experience-four-virtual-onsite-rounds-and-a-bar-raiser-who-kept-pushing-back", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-with-cache-design-dependency-coding-and-tests-39078", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-sde-ii-interview-with-an-lru-cache-and-ai-assisted-debugging-39575", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-senior-software-engineer-interview-experience-an-aws-screen-with-bfs-and-a-dfs-follow-up", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-experience-an-aws-sde-ii-loop-from-graphs-to-gaming-statistics", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-experience-an-ec2-onsite-rejection-on-olap-design", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-experience-an-sde-ii-oa-with-delivery-grids-and-movie-db-debugging", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-experience-connecting-accounts-through-shared-attributes", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-experience-merge-conflicts-and-django-debugging-in-100-minutes", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-experience-two-coding-rounds-a-priority-buffer-and-notification-system-design", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-experience-sde-ii-oa-with-a-full-stack-debugging-round-and-work-simulation", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-experience-four-rounds-youtube-design-and-recruiter-silence", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-experience-sde-ii-loop-with-amazon-locker-and-inventory-design", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-experience-sde-ii-packet-routing-and-consistent-hashing", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-experience-online-assessment-with-a-bug-fixing-ai-coding-task", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-new-grad-software-engineer-interview-experience-four-round-cplusplus-vo-in-canada-auto-rejected-on-day-five", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-with-a-work-style-simulation-and-leadership-interviews-30309", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-sde-ii-hackerrank-assessment-with-an-ai-assisted-codebase-task-39348", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-ai-assisted-debugging-oa-four-rounds-and-an-sde-1-offer", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-intern-software-engineer-interview-experience-oa-with-a-coding-question-a-bug-fix-and-work-simulation", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-intern-software-engineer-interview-experience-oa-with-coding-work-simulation-and-work-style-sections", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-new-grad-software-engineer-interview-experience-oa-then-four-one-hour-vo-rounds-in-python-heavy-on-lp", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-experience-three-rounds-of-graphs-system-design-and-leadership-principles", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-senior-software-engineer-interview-experience-l6-phone-screen-with-an-impatient-interviewer-lca-follow-up-stuck", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-on-anagrams-file-search-and-system-design-19345", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-with-a-work-style-assessment-and-recorded-video-round-29877", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-with-test-planning-and-five-technical-rounds-29878", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/amazon-software-engineer-interview-with-topological-sorting-and-a-back-to-back-loop-29876", # Sep 2026, location not checked
+]
 
 [[entries]]
 title = "LRU Cache"
 url = "https://leetcode.com/problems/lru-cache/"
 
 [[entries]]
+title = "Number of Islands"
+url = "https://leetcode.com/problems/number-of-islands/"
+
+[[entries]]
+title = "Course Schedule"
+url = "https://leetcode.com/problems/course-schedule/"
+
+[[entries]]
+title = "Course Schedule II"
+url = "https://leetcode.com/problems/course-schedule-ii/"
+
+[[entries]]
+title = "Two Sum"
+url = "https://leetcode.com/problems/two-sum/"
+
+[[entries]]
+title = "Longest Substring Without Repeating Characters"
+url = "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+
+[[entries]]
+title = "Lowest Common Ancestor of a Binary Tree"
+url = "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/"
+
+[[entries]]
+title = "Meeting Rooms II"
+url = "https://leetcode.com/problems/meeting-rooms-ii/"
+
+[[entries]]
 title = "Rotting Oranges"
 url = "https://leetcode.com/problems/rotting-oranges/"
 
 [[entries]]
-title = "Evaluate Division"
-url = "https://leetcode.com/problems/evaluate-division/"
+title = "Top K Frequent Elements"
+url = "https://leetcode.com/problems/top-k-frequent-elements/"
 
 [[entries]]
-title = "Employee Importance"
-url = "https://leetcode.com/problems/employee-importance/"
+title = "Merge k Sorted Lists"
+url = "https://leetcode.com/problems/merge-k-sorted-lists/"
 
 [[entries]]
-title = "Keys and Rooms"
-url = "https://leetcode.com/problems/keys-and-rooms/"
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
 
 [[entries]]
-title = "Clone Graph"
-url = "https://leetcode.com/problems/clone-graph/"
+title = "Search in Rotated Sorted Array"
+url = "https://leetcode.com/problems/search-in-rotated-sorted-array/"
 
 [[entries]]
-title = "Max Area of Island"
-url = "https://leetcode.com/problems/max-area-of-island/"
+title = "Valid Parentheses"
+url = "https://leetcode.com/problems/valid-parentheses/"
 
 [[entries]]
-title = "Surrounded Regions"
-url = "https://leetcode.com/problems/surrounded-regions/"
+title = "Maximum Coins From K Consecutive Bags"
+url = "https://leetcode.com/problems/maximum-coins-from-k-consecutive-bags/"
+
+[[entries]]
+title = "Word Ladder"
+url = "https://leetcode.com/problems/word-ladder/"
+
+[[entries]]
+title = "Word Search II"
+url = "https://leetcode.com/problems/word-search-ii/"
+
+[[entries]]
+title = "Word Search"
+url = "https://leetcode.com/problems/word-search/"
+
+[[entries]]
+title = "Best Time to Buy and Sell Stock"
+url = "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"
+
+[[entries]]
+title = "Binary Tree Right Side View"
+url = "https://leetcode.com/problems/binary-tree-right-side-view/"
+
+[[entries]]
+title = "Sliding Window Maximum"
+url = "https://leetcode.com/problems/sliding-window-maximum/"
+
+[[entries]]
+title = "Find Median from Data Stream"
+url = "https://leetcode.com/problems/find-median-from-data-stream/"
+
+[[entries]]
+title = "Insert Interval"
+url = "https://leetcode.com/problems/insert-interval/"
+
+[[entries]]
+title = "Meeting Rooms"
+url = "https://leetcode.com/problems/meeting-rooms/"
+
+[[entries]]
+title = "Maximal Square"
+url = "https://leetcode.com/problems/maximal-square/"
+
+[[entries]]
+title = "Shortest Path in a Grid with Obstacles Elimination"
+url = "https://leetcode.com/problems/shortest-path-in-a-grid-with-obstacles-elimination/"
+
+[[entries]]
+title = "Koko Eating Bananas"
+url = "https://leetcode.com/problems/koko-eating-bananas/"
+
+[[entries]]
+title = "Trapping Rain Water"
+url = "https://leetcode.com/problems/trapping-rain-water/"
+
+[[entries]]
+title = "Implement Trie (Prefix Tree)"
+url = "https://leetcode.com/problems/implement-trie-prefix-tree/"
+
+[[entries]]
+title = "Lowest Common Ancestor of a Binary Search Tree"
+url = "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/"
+
+[[entries]]
+title = "Serialize and Deserialize Binary Tree"
+url = "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/"
+
+[[entries]]
+title = "Task Scheduler"
+url = "https://leetcode.com/problems/task-scheduler/"
+
+[[entries]]
+title = "Accounts Merge"
+url = "https://leetcode.com/problems/accounts-merge/"
+
+[[entries]]
+title = "LFU Cache"
+url = "https://leetcode.com/problems/lfu-cache/"
+
+[[entries]]
+title = "House Robber"
+url = "https://leetcode.com/problems/house-robber/"
+
+[[entries]]
+title = "Top K Frequent Words"
+url = "https://leetcode.com/problems/top-k-frequent-words/"
+
+[[entries]]
+title = "Group Anagrams"
+url = "https://leetcode.com/problems/group-anagrams/"
+
+[[entries]]
+title = "Edit Distance"
+url = "https://leetcode.com/problems/edit-distance/"
+
+[[entries]]
+title = "Minimum Window Substring"
+url = "https://leetcode.com/problems/minimum-window-substring/"
+
+[[entries]]
+title = "Walls and Gates"
+url = "https://leetcode.com/problems/walls-and-gates/"
+
+[[entries]]
+title = "Binary Tree Zigzag Level Order Traversal"
+url = "https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/"
+
+[[entries]]
+title = "Kth Largest Element in a Stream"
+url = "https://leetcode.com/problems/kth-largest-element-in-a-stream/"
+
+[[entries]]
+title = "Implement Queue using Stacks"
+url = "https://leetcode.com/problems/implement-queue-using-stacks/"
+
+[[entries]]
+title = "Time Based Key-Value Store"
+url = "https://leetcode.com/problems/time-based-key-value-store/"
+
+[[entries]]
+title = "Asteroid Collision"
+url = "https://leetcode.com/problems/asteroid-collision/"
+
+[[entries]]
+title = "Reverse Nodes in k-Group"
+url = "https://leetcode.com/problems/reverse-nodes-in-k-group/"
+
+[[entries]]
+title = "Subarray Sums Divisible by K"
+url = "https://leetcode.com/problems/subarray-sums-divisible-by-k/"
+
+[[entries]]
+title = "Min Stack"
+url = "https://leetcode.com/problems/min-stack/"

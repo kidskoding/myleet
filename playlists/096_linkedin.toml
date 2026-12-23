@@ -1,19 +1,139 @@
-# Sources (checked 2026-11-15):
-# - LinkedIn Jointaro report (Mar 2025): https://www.jointaro.com/interviews/companies/linkedin/experiences/software-engineer-united-states-march-25-2025-accepted-offer-positive-804372a9
-# - LinkedIn Jointaro Mountain View report (Mar 2025): https://www.jointaro.com/interviews/companies/linkedin/experiences/software-engineer-mountain-view-ca-march-1-2025-no-offer-positive-a5dda642
-# - LinkedIn LeetCode Discuss report (2025): https://leetcode.com/discuss/post/8359456/linkedin-software-engineer-interview-exp-dp7a/
 title = "LinkedIn"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on data-structure design, graphs, and trees"
-review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "06_linked_lists", "07_trees", "10_graphs", "17_advanced"]
+focus = "Live coding focuses on arrays, strings, trees, and data-structure design"
+review_modules = ["02_two_pointers", "07_trees", "01_arrays_and_hashing", "16_math_geometry", "10_graphs", "03_stacks_and_queues"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/linkedin/experiences/software-engineer-united-states-march-25-2025-accepted-offer-positive-804372a9", # LinkedIn Jointaro report (Mar 2025)
+  "https://www.jointaro.com/interviews/companies/linkedin/experiences/software-engineer-mountain-view-ca-march-1-2025-no-offer-positive-a5dda642", # LinkedIn Jointaro Mountain View report (Mar 2025)
+  "https://leetcode.com/discuss/post/8359456/linkedin-software-engineer-interview-exp-dp7a/", # LinkedIn LeetCode Discuss report (2025)
+  "https://prachub.com/interview-experiences/linkedin-senior-software-engineer-interview-experience-infra-phone-screen-rejected-the-same-day", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-seniorplus-software-engineer-interview-experience-ai-assisted-coding-a-failed-design-round-and-still-an-offer", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-systems-and-infrastructure-role-phone-screen-1-round", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-interview-experience-design-deep-dive-and-an-ad-click-impression-coding-round-did-not-go-well", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-interview-experience-five-back-to-back-rounds-after-a-layoff-offer-within-weeks", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-interview-experience-phone-screen-with-two-easy-questions-onsite-invite-a-week-later", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-senior-software-engineer-interview-experience-rejected-after-the-kv-store-design-round", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-interview-with-javascript-rest-and-a-front-end-component-39118", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-interview-rate-limiter-a-coding-with-ai-round-and-a-top-n-most-shared-articles-design", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-senior-software-engineer-interview-experience-five-rounds-failed-ai-coding-and-system-design", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-interview-experience-interviewer-couldnt-follow-my-one-pass-dfs-trick", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-interview-experience-a-five-round-ic2-loop-with-an-ai-coding-round", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-interview-in-spring-2024-13309", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-interview-with-ai-assisted-coding-and-recommendation-system-design-39556", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-senior-software-engineer-interview-experience-failed-the-system-design-round-one-year-cooldown", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-interview-experience-two-of-four-ai-coding-tasks-completed", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-interview-experience-two-optimal-solutions-in-a-60-minute-screen", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-staff-software-engineer-all-o-1-data-structure-problem-8442", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-interview-with-a-maximum-subarray-coding-problem-831", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-interview-with-a-technical-screen-on-explaining-code-833", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-interview-experience-five-rounds-no-hard-problems-all-about-depth", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-interview-with-breadth-first-and-depth-first-search-832", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-swe-intern-interview-with-an-assessment-and-superday-828", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-interview-with-a-coding-and-debugging-loop-834", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-seven-online-rounds-8443", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-interview-with-math-pow-and-cache-eviction-2827", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-interview-experience-phone-screen-to-full-onsite-rejected-on-code-quality", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/linkedin-senior-software-engineer-interview-with-a-technical-phone-screen-and-five-onsite-rounds-829", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-interview-with-recruiter-guidance-and-dynamic-programming-830", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/linkedin-software-engineer-interview-with-two-coding-rounds-and-a-project-deep-dive-837", # Mar 2025, location not checked
+]
 
 [[entries]]
 title = "LRU Cache"
 url = "https://leetcode.com/problems/lru-cache/"
 
 [[entries]]
+title = "Maximum Subarray"
+url = "https://leetcode.com/problems/maximum-subarray/"
+
+[[entries]]
+title = "Valid Palindrome"
+url = "https://leetcode.com/problems/valid-palindrome/"
+
+[[entries]]
+title = "Valid Parentheses"
+url = "https://leetcode.com/problems/valid-parentheses/"
+
+[[entries]]
+title = "Pow(x, n)"
+url = "https://leetcode.com/problems/powx-n/"
+
+[[entries]]
+title = "Maximum Product Subarray"
+url = "https://leetcode.com/problems/maximum-product-subarray/"
+
+[[entries]]
+title = "Letter Combinations of a Phone Number"
+url = "https://leetcode.com/problems/letter-combinations-of-a-phone-number/"
+
+[[entries]]
+title = "Find Leaves of Binary Tree"
+url = "https://leetcode.com/problems/find-leaves-of-binary-tree/"
+
+[[entries]]
+title = "All O`one Data Structure"
+url = "https://leetcode.com/problems/all-oone-data-structure/"
+
+[[entries]]
+title = "Number of Subsequences That Satisfy the Given Sum Condition"
+url = "https://leetcode.com/problems/number-of-subsequences-that-satisfy-the-given-sum-condition/"
+
+[[entries]]
+title = "Minimum Window Substring"
+url = "https://leetcode.com/problems/minimum-window-substring/"
+
+[[entries]]
+title = "Walls and Gates"
+url = "https://leetcode.com/problems/walls-and-gates/"
+
+[[entries]]
 title = "Course Schedule II"
 url = "https://leetcode.com/problems/course-schedule-ii/"
+
+[[entries]]
+title = "Closest Binary Search Tree Value II"
+url = "https://leetcode.com/problems/closest-binary-search-tree-value-ii/"
+
+[[entries]]
+title = "Largest Number"
+url = "https://leetcode.com/problems/largest-number/"
+
+[[entries]]
+title = "Shortest Word Distance II"
+url = "https://leetcode.com/problems/shortest-word-distance-ii/"
+
+[[entries]]
+title = "Max Points on a Line"
+url = "https://leetcode.com/problems/max-points-on-a-line/"
+
+[[entries]]
+title = "Maximum Depth of Binary Tree"
+url = "https://leetcode.com/problems/maximum-depth-of-binary-tree/"
+
+[[entries]]
+title = "Binary Tree Zigzag Level Order Traversal"
+url = "https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/"
+
+[[entries]]
+title = "Lowest Common Ancestor of a Binary Tree"
+url = "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/"
+
+[[entries]]
+title = "Find K Pairs with Smallest Sums"
+url = "https://leetcode.com/problems/find-k-pairs-with-smallest-sums/"
+
+[[entries]]
+title = "Logger Rate Limiter"
+url = "https://leetcode.com/problems/logger-rate-limiter/"
+
+[[entries]]
+title = "Merge Two Binary Trees"
+url = "https://leetcode.com/problems/merge-two-binary-trees/"
+
+[[entries]]
+title = "Reverse String"
+url = "https://leetcode.com/problems/reverse-string/"
 
 [[entries]]
 title = "Course Schedule IV"
@@ -78,91 +198,3 @@ url = "https://leetcode.com/problems/find-closest-node-to-given-two-nodes/"
 [[entries]]
 title = "Most Stones Removed with Same Row or Column"
 url = "https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/"
-
-[[entries]]
-title = "Largest Color Value in a Directed Graph"
-url = "https://leetcode.com/problems/largest-color-value-in-a-directed-graph/"
-
-[[entries]]
-title = "Smallest String With Swaps"
-url = "https://leetcode.com/problems/smallest-string-with-swaps/"
-
-[[entries]]
-title = "Regions Cut By Slashes"
-url = "https://leetcode.com/problems/regions-cut-by-slashes/"
-
-[[entries]]
-title = "Lowest Common Ancestor of Deepest Leaves"
-url = "https://leetcode.com/problems/lowest-common-ancestor-of-deepest-leaves/"
-
-[[entries]]
-title = "Min Cost Climbing Stairs"
-url = "https://leetcode.com/problems/min-cost-climbing-stairs/"
-
-[[entries]]
-title = "Binary Tree Pruning"
-url = "https://leetcode.com/problems/binary-tree-pruning/"
-
-[[entries]]
-title = "Redundant Connection II"
-url = "https://leetcode.com/problems/redundant-connection-ii/"
-
-[[entries]]
-title = "Count Good Nodes in Binary Tree"
-url = "https://leetcode.com/problems/count-good-nodes-in-binary-tree/"
-
-[[entries]]
-title = "Maximum Binary Tree"
-url = "https://leetcode.com/problems/maximum-binary-tree/"
-
-[[entries]]
-title = "Construct Binary Tree from Inorder and Postorder Traversal"
-url = "https://leetcode.com/problems/construct-binary-tree-from-inorder-and-postorder-traversal/"
-
-[[entries]]
-title = "Russian Doll Envelopes"
-url = "https://leetcode.com/problems/russian-doll-envelopes/"
-
-[[entries]]
-title = "House Robber III"
-url = "https://leetcode.com/problems/house-robber-iii/"
-
-[[entries]]
-title = "Longest Palindromic Subsequence"
-url = "https://leetcode.com/problems/longest-palindromic-subsequence/"
-
-[[entries]]
-title = "Palindromic Substrings"
-url = "https://leetcode.com/problems/palindromic-substrings/"
-
-[[entries]]
-title = "Delete and Earn"
-url = "https://leetcode.com/problems/delete-and-earn/"
-
-[[entries]]
-title = "Bricks Falling When Hit"
-url = "https://leetcode.com/problems/bricks-falling-when-hit/"
-
-[[entries]]
-title = "Perfect Squares"
-url = "https://leetcode.com/problems/perfect-squares/"
-
-[[entries]]
-title = "Combination Sum IV"
-url = "https://leetcode.com/problems/combination-sum-iv/"
-
-[[entries]]
-title = "Find if Path Exists in Graph"
-url = "https://leetcode.com/problems/find-if-path-exists-in-graph/"
-
-[[entries]]
-title = "Target Sum"
-url = "https://leetcode.com/problems/target-sum/"
-
-[[entries]]
-title = "Ones and Zeroes"
-url = "https://leetcode.com/problems/ones-and-zeroes/"
-
-[[entries]]
-title = "Longest Increasing Path in a Matrix"
-url = "https://leetcode.com/problems/longest-increasing-path-in-a-matrix/"

@@ -1,8 +1,43 @@
 title = "DocuSign"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on arrays, strings, graphs, and trees"
+focus = "Live coding focuses on arrays and strings"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "04_sliding_window", "03_stacks_and_queues", "08_heaps", "10_graphs", "07_trees"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/docusign-software-engineer-senior-role-screening-and-withdrawal-9553", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/docusign-software-engineer-interview-with-three-technical-rounds-over-a-month-25833", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/docusign-senior-software-engineer-interview-a-coding-round-soon-after-the-recruiter-screen-13699", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/docusign-software-engineer-interview-on-coding-and-cap-tradeoffs-5133", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/docusign-software-engineer-assessment-on-a-data-structure-and-concurrency-4851", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/docusign-software-engineer-interview-with-timed-dsa-and-dbms-problems-69d0beae84", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/docusign-software-engineer-interview-on-recursive-traversal-and-word-game-design-5132", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/docusign-software-engineer-lru-cache-and-distributed-payments-design-9547", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/docusign-software-engineer-interview-with-six-conversations-7413", # Jan 2026, location not checked
+]
 
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Top K Frequent Elements"
+url = "https://leetcode.com/problems/top-k-frequent-elements/"
+
+[[entries]]
+title = "Insert Delete GetRandom O(1)"
+url = "https://leetcode.com/problems/insert-delete-getrandom-o1/"
+
+[[entries]]
+title = "Subarray Sum Equals K"
+url = "https://leetcode.com/problems/subarray-sum-equals-k/"
+
+[[entries]]
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
+
+[[entries]]
+title = "Two Sum"
+url = "https://leetcode.com/problems/two-sum/"
 
 [[entries]]
 title = "Longest Balanced Subarray I"
@@ -179,27 +214,3 @@ url = "https://leetcode.com/problems/first-completely-painted-row-or-column/"
 [[entries]]
 title = "Count Non Decreasing Arrays With Given Digit Sums"
 url = "https://leetcode.com/problems/count-non-decreasing-arrays-with-given-digit-sums/"
-
-[[entries]]
-title = "HTML Entity Parser"
-url = "https://leetcode.com/problems/html-entity-parser/"
-
-[[entries]]
-title = "Identify the Largest Outlier in an Array"
-url = "https://leetcode.com/problems/identify-the-largest-outlier-in-an-array/"
-
-[[entries]]
-title = "Path Sum"
-url = "https://leetcode.com/problems/path-sum/"
-
-[[entries]]
-title = "Delete Node in a BST"
-url = "https://leetcode.com/problems/delete-node-in-a-bst/"
-
-[[entries]]
-title = "Accounts Merge"
-url = "https://leetcode.com/problems/accounts-merge/"
-
-[[entries]]
-title = "Possible Bipartition"
-url = "https://leetcode.com/problems/possible-bipartition/"

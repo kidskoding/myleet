@@ -1,87 +1,250 @@
 title = "Google"
 group = "Big Tech"
-focus = "Live coding focuses on graphs, dynamic programming, trees, and binary search"
-review_modules = ["01_arrays_and_hashing", "05_binary_search", "07_trees", "10_graphs", "11_dp", "17_advanced"]
-
-[[entries]]
-title = "Word Ladder"
-url = "https://leetcode.com/problems/word-ladder/"
-
-[[entries]]
-title = "Course Schedule"
-url = "https://leetcode.com/problems/course-schedule/"
-
-[[entries]]
-title = "Alien Dictionary"
-url = "https://leetcode.com/problems/alien-dictionary/"
+focus = "Live coding focuses on graphs, dynamic programming, trees, and arrays and strings"
+review_modules = ["10_graphs", "01_arrays_and_hashing", "07_trees", "08_heaps", "13_intervals", "14_tries"]
+checked = "2026-12-23"
+reports = [
+  "https://leetcode.com/discuss/post/6806755/google-sde-l3l4-virtual-onsite-ii-iii-iv-j43g/", # May 2025, Taipei, Taiwan
+  "https://leetcode.com/discuss/post/6762636/google-swe-l3-interview-experience-selec-dm2l/", # Feb to Mar 2025, location not shown
+  "https://prachub.com/interview-experiences/google-software-engineer-interview-experience-l4-rejection-after-a-communication-round-and-an-ai-coding-round", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/google-software-engineer-interview-experience-one-onsite-question-leetcode-777-with-two-follow-ups", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/google-intern-software-engineer-interview-experience-vague-api-problem-in-round-two-rejected-the-next-day", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/google-software-engineer-interview-experience-circuit-breaker-code-comprehension-then-using-ai-and-fixing-its-mistakes", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/google-software-engineer-interview-with-a-target-level-discussion-and-graph-traversal-39219", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/google-intern-software-engineer-interview-experience-two-back-to-back-vo-rounds-then-two-host-calls", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/google-intern-software-engineer-interview-experience-merging-two-sequences-after-a-no-show-first-round", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/google-intern-software-engineer-interview-experience-binary-tree-node-counting-question", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/google-l4-software-engineer-back-to-back-coding-interviews-34623", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/google-software-engineer-coding-interview-on-counting-lakes-35167", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/google-l3-software-engineer-and-sre-interview-on-tree-height-37788", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/google-intern-software-engineer-interview-experience-online-assessment-with-two-very-easy-questions", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/google-software-engineer-interview-experience-perfect-wake-number-coding-round-bq-rescheduled", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/google-intern-software-engineer-interview-experience-a-huge-yaml-merge-problem-and-a-knapsack-that-wants-quickselect", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/google-software-engineer-interview-experience-back-to-back-phone-screens-behavioral-then-an-http-router", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/google-software-engineer-interview-experience-in-person-onsite-with-a-design-round-and-a-train-schedule-question", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/google-l5-software-engineer-interview-with-an-l5-interview-loop-and-team-matching-11267", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/google-software-engineer-interview-on-top-k-movie-ratings-from-a-stream-17097", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/google-software-engineer-interview-on-spiral-matrix-traversal-and-file-filter-design-19308", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/google-l4-software-engineer-loop-with-virtual-and-in-person-coding-21008", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/google-software-engineer-interview-senior-loop-with-a-sweep-line-screen-and-config-rollout-design", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/google-l4-software-engineer-interview-experience-round-2-with-two-coding-questions-and-a-url-router", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/google-software-engineer-interview-experience-phone-screen-googlyness-and-two-graph-heavy-onsite-rounds", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/google-software-engineer-interview-experience-behavioral-plus-a-percentkeypercent-env-var-parser-rejected-after-r1", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/google-senior-software-engineer-interview-experience-findbestanagram-three-bqs-downleveled-from-l5-to-l4-after-r1", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/google-intern-software-engineer-interview-experience-10-minute-resume-grill-then-first-missing-positive-in-o-1-space", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/google-intern-software-engineer-interview-experience-two-oa-questions-score-buckets-and-reading-chapters-by-day", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/google-software-engineer-interview-experience-l4-most-active-user-coding-went-fine-rejected-after-a-relentless-bq-round", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/google-software-engineer-interview-experience-two-onsite-coding-rounds-and-communication-friction", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/google-software-engineer-interview-experience-ai-coding-on-a-vm-then-bq-passed-r1", # Aug 2026, location not checked
+]
 
 [[entries]]
 title = "Number of Islands"
 url = "https://leetcode.com/problems/number-of-islands/"
 
 [[entries]]
-title = "Edit Distance"
-url = "https://leetcode.com/problems/edit-distance/"
-
-[[entries]]
-title = "Longest Increasing Subsequence"
-url = "https://leetcode.com/problems/longest-increasing-subsequence/"
-
-[[entries]]
-title = "Koko Eating Bananas"
-url = "https://leetcode.com/problems/koko-eating-bananas/"
-
-[[entries]]
-title = "Capacity To Ship Packages Within D Days"
-url = "https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/"
-
-[[entries]]
-title = "Split Array Largest Sum"
-url = "https://leetcode.com/problems/split-array-largest-sum/"
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
 
 [[entries]]
 title = "Median of Two Sorted Arrays"
 url = "https://leetcode.com/problems/median-of-two-sorted-arrays/"
 
 [[entries]]
-title = "Search in Rotated Sorted Array"
-url = "https://leetcode.com/problems/search-in-rotated-sorted-array/"
+title = "Meeting Rooms II"
+url = "https://leetcode.com/problems/meeting-rooms-ii/"
 
 [[entries]]
-title = "Find Minimum in Rotated Sorted Array"
-url = "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/"
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
 
 [[entries]]
-title = "Time Based Key-Value Store"
-url = "https://leetcode.com/problems/time-based-key-value-store/"
+title = "Implement Trie (Prefix Tree)"
+url = "https://leetcode.com/problems/implement-trie-prefix-tree/"
 
 [[entries]]
-title = "Magnetic Force Between Two Balls"
-url = "https://leetcode.com/problems/magnetic-force-between-two-balls/"
+title = "Shortest Path in a Grid with Obstacles Elimination"
+url = "https://leetcode.com/problems/shortest-path-in-a-grid-with-obstacles-elimination/"
 
 [[entries]]
-title = "Minimum Number of Days to Make m Bouquets"
-url = "https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/"
+title = "Course Schedule II"
+url = "https://leetcode.com/problems/course-schedule-ii/"
 
 [[entries]]
-title = "Serialize and Deserialize Binary Tree"
-url = "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/"
+title = "Find Median from Data Stream"
+url = "https://leetcode.com/problems/find-median-from-data-stream/"
+
+[[entries]]
+title = "Design Search Autocomplete System"
+url = "https://leetcode.com/problems/design-search-autocomplete-system/"
+
+[[entries]]
+title = "Nested List Weight Sum"
+url = "https://leetcode.com/problems/nested-list-weight-sum/"
+
+[[entries]]
+title = "Kth Largest Element in a Stream"
+url = "https://leetcode.com/problems/kth-largest-element-in-a-stream/"
+
+[[entries]]
+title = "01 Matrix"
+url = "https://leetcode.com/problems/01-matrix/"
+
+[[entries]]
+title = "Rotate Image"
+url = "https://leetcode.com/problems/rotate-image/"
+
+[[entries]]
+title = "Spiral Matrix"
+url = "https://leetcode.com/problems/spiral-matrix/"
+
+[[entries]]
+title = "Range Sum Query 2D - Immutable"
+url = "https://leetcode.com/problems/range-sum-query-2d-immutable/"
+
+[[entries]]
+title = "Swap Adjacent in LR String"
+url = "https://leetcode.com/problems/swap-adjacent-in-lr-string/"
+
+[[entries]]
+title = "Path With Minimum Effort"
+url = "https://leetcode.com/problems/path-with-minimum-effort/"
+
+[[entries]]
+title = "Design Tic-Tac-Toe"
+url = "https://leetcode.com/problems/design-tic-tac-toe/"
+
+[[entries]]
+title = "Task Scheduler"
+url = "https://leetcode.com/problems/task-scheduler/"
+
+[[entries]]
+title = "Graph Valid Tree"
+url = "https://leetcode.com/problems/graph-valid-tree/"
+
+[[entries]]
+title = "3Sum"
+url = "https://leetcode.com/problems/3sum/"
+
+[[entries]]
+title = "Binary Tree Zigzag Level Order Traversal"
+url = "https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/"
+
+[[entries]]
+title = "Binary Tree Right Side View"
+url = "https://leetcode.com/problems/binary-tree-right-side-view/"
 
 [[entries]]
 title = "Lowest Common Ancestor of a Binary Tree"
 url = "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/"
 
 [[entries]]
-title = "Binary Tree Maximum Path Sum"
-url = "https://leetcode.com/problems/binary-tree-maximum-path-sum/"
+title = "Serialize and Deserialize Binary Tree"
+url = "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/"
 
 [[entries]]
-title = "Validate Binary Search Tree"
-url = "https://leetcode.com/problems/validate-binary-search-tree/"
+title = "Find Minimum in Rotated Sorted Array"
+url = "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/"
 
 [[entries]]
-title = "All Nodes Distance K in Binary Tree"
-url = "https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/"
+title = "Walls and Gates"
+url = "https://leetcode.com/problems/walls-and-gates/"
+
+[[entries]]
+title = "Longest Increasing Subsequence"
+url = "https://leetcode.com/problems/longest-increasing-subsequence/"
+
+[[entries]]
+title = "Design In-Memory File System"
+url = "https://leetcode.com/problems/design-in-memory-file-system/"
+
+[[entries]]
+title = "Number of Visible People in a Queue"
+url = "https://leetcode.com/problems/number-of-visible-people-in-a-queue/"
+
+[[entries]]
+title = "Range Module"
+url = "https://leetcode.com/problems/range-module/"
+
+[[entries]]
+title = "Russian Doll Envelopes"
+url = "https://leetcode.com/problems/russian-doll-envelopes/"
+
+[[entries]]
+title = "Random Pick with Weight"
+url = "https://leetcode.com/problems/random-pick-with-weight/"
+
+[[entries]]
+title = "Path Sum III"
+url = "https://leetcode.com/problems/path-sum-iii/"
+
+[[entries]]
+title = "Unique Paths"
+url = "https://leetcode.com/problems/unique-paths/"
+
+[[entries]]
+title = "Two Sum"
+url = "https://leetcode.com/problems/two-sum/"
+
+[[entries]]
+title = "Hand of Straights"
+url = "https://leetcode.com/problems/hand-of-straights/"
+
+[[entries]]
+title = "Max Area of Island"
+url = "https://leetcode.com/problems/max-area-of-island/"
+
+[[entries]]
+title = "Number of Matching Subsequences"
+url = "https://leetcode.com/problems/number-of-matching-subsequences/"
+
+[[entries]]
+title = "Describe the Painting"
+url = "https://leetcode.com/problems/describe-the-painting/"
+
+[[entries]]
+title = "Maximum Good Subarray Sum"
+url = "https://leetcode.com/problems/maximum-good-subarray-sum/"
+
+[[entries]]
+title = "Maximum Subarray"
+url = "https://leetcode.com/problems/maximum-subarray/"
+
+[[entries]]
+title = "Word Search"
+url = "https://leetcode.com/problems/word-search/"
+
+[[entries]]
+title = "Shortest Path in Binary Matrix"
+url = "https://leetcode.com/problems/shortest-path-in-binary-matrix/"
+
+[[entries]]
+title = "Cheapest Flights Within K Stops"
+url = "https://leetcode.com/problems/cheapest-flights-within-k-stops/"
+
+[[entries]]
+title = "Merge Two Binary Trees"
+url = "https://leetcode.com/problems/merge-two-binary-trees/"
+
+[[entries]]
+title = "Partition Equal Subset Sum"
+url = "https://leetcode.com/problems/partition-equal-subset-sum/"
+
+[[entries]]
+title = "Course Schedule"
+url = "https://leetcode.com/problems/course-schedule/"
+
+[[entries]]
+title = "Word Ladder"
+url = "https://leetcode.com/problems/word-ladder/"
+
+[[entries]]
+title = "Alien Dictionary"
+url = "https://leetcode.com/problems/alien-dictionary/"
+
+[[entries]]
+title = "Accounts Merge"
+url = "https://leetcode.com/problems/accounts-merge/"
 
 [[entries]]
 title = "Clone Graph"
@@ -92,105 +255,25 @@ title = "Pacific Atlantic Water Flow"
 url = "https://leetcode.com/problems/pacific-atlantic-water-flow/"
 
 [[entries]]
-title = "Network Delay Time"
-url = "https://leetcode.com/problems/network-delay-time/"
-
-[[entries]]
 title = "Is Graph Bipartite?"
 url = "https://leetcode.com/problems/is-graph-bipartite/"
-
-[[entries]]
-title = "Graph Valid Tree"
-url = "https://leetcode.com/problems/graph-valid-tree/"
-
-[[entries]]
-title = "Minimum Height Trees"
-url = "https://leetcode.com/problems/minimum-height-trees/"
-
-[[entries]]
-title = "Word Search II"
-url = "https://leetcode.com/problems/word-search-ii/"
-
-[[entries]]
-title = "Word Search"
-url = "https://leetcode.com/problems/word-search/"
-
-[[entries]]
-title = "N-Queens"
-url = "https://leetcode.com/problems/n-queens/"
-
-[[entries]]
-title = "Permutations"
-url = "https://leetcode.com/problems/permutations/"
-
-[[entries]]
-title = "Subsets"
-url = "https://leetcode.com/problems/subsets/"
-
-[[entries]]
-title = "Combination Sum"
-url = "https://leetcode.com/problems/combination-sum/"
-
-[[entries]]
-title = "Generate Parentheses"
-url = "https://leetcode.com/problems/generate-parentheses/"
-
-[[entries]]
-title = "Restore IP Addresses"
-url = "https://leetcode.com/problems/restore-ip-addresses/"
 
 [[entries]]
 title = "Coin Change"
 url = "https://leetcode.com/problems/coin-change/"
 
 [[entries]]
-title = "Partition Equal Subset Sum"
-url = "https://leetcode.com/problems/partition-equal-subset-sum/"
-
-[[entries]]
 title = "Word Break"
 url = "https://leetcode.com/problems/word-break/"
+
+[[entries]]
+title = "Edit Distance"
+url = "https://leetcode.com/problems/edit-distance/"
 
 [[entries]]
 title = "Longest Common Subsequence"
 url = "https://leetcode.com/problems/longest-common-subsequence/"
 
 [[entries]]
-title = "Burst Balloons"
-url = "https://leetcode.com/problems/burst-balloons/"
-
-[[entries]]
-title = "Decode Ways"
-url = "https://leetcode.com/problems/decode-ways/"
-
-[[entries]]
-title = "Regular Expression Matching"
-url = "https://leetcode.com/problems/regular-expression-matching/"
-
-[[entries]]
-title = "The Skyline Problem"
-url = "https://leetcode.com/problems/the-skyline-problem/"
-
-[[entries]]
-title = "Merge Intervals"
-url = "https://leetcode.com/problems/merge-intervals/"
-
-[[entries]]
-title = "Sliding Window Maximum"
-url = "https://leetcode.com/problems/sliding-window-maximum/"
-
-[[entries]]
-title = "Minimum Window Substring"
-url = "https://leetcode.com/problems/minimum-window-substring/"
-
-[[entries]]
-title = "Trapping Rain Water"
-url = "https://leetcode.com/problems/trapping-rain-water/"
-
-[[entries]]
-title = "Largest Rectangle in Histogram"
-url = "https://leetcode.com/problems/largest-rectangle-in-histogram/"
-
-[[entries]]
-title = "Find Median from Data Stream"
-url = "https://leetcode.com/problems/find-median-from-data-stream/"
+title = "Binary Tree Maximum Path Sum"
+url = "https://leetcode.com/problems/binary-tree-maximum-path-sum/"

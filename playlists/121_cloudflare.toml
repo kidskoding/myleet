@@ -1,11 +1,18 @@
-# Sources (checked 2026-11-15):
-# - Cloudflare Jointaro London report (Jan 2025): https://www.jointaro.com/interviews/companies/cloudflare/experiences/software-engineer-london-england-january-1-2025-no-offer-positive-965712ca
-# - Cloudflare Jointaro intern report (Nov 2025): https://www.jointaro.com/interviews/companies/cloudflare/experiences/software-engineer-intern-united-states-november-1-2025-no-offer-positive-7f5a5a91
-# - Cloudflare PracHub report (2025): https://prachub.com/interview-experiences/cloudflare-software-engineer-interview-experience-hm-chat-hr-screen-then-a-key-value-store-round-where-ai-wrote-my-crypto
 title = "Cloudflare"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on data-structure design, bit manipulation, and tries"
 review_modules = ["15_bit_manipulation", "14_tries", "13_intervals", "01_arrays_and_hashing", "17_advanced"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/cloudflare/experiences/software-engineer-london-england-january-1-2025-no-offer-positive-965712ca", # Cloudflare Jointaro London report (Jan 2025)
+  "https://www.jointaro.com/interviews/companies/cloudflare/experiences/software-engineer-intern-united-states-november-1-2025-no-offer-positive-7f5a5a91", # Cloudflare Jointaro intern report (Nov 2025)
+  "https://prachub.com/interview-experiences/cloudflare-inc-software-engineer-interview-with-coding-debugging-and-several-later-stages-2840", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/cloudflare-software-engineer-interview-with-a-collaborative-technical-loop-2841", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/cloudflare-software-engineer-interview-with-hackerrank-and-lru-cache-coding-2839", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/cloudflare-software-engineer-interview-experience-two-month-wait-then-advanced-to-technical-the-same-night", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/cloudflare-software-engineer-interview-experience-hm-chat-hr-screen-then-a-key-value-store-round-where-ai-wrote-my-crypto", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/cloudflare-senior-software-engineer-interview-with-missed-appointments-2842", # Feb 2025, location not checked
+]
 
 [[entries]]
 title = "LRU Cache"

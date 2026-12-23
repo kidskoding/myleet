@@ -2,7 +2,15 @@ title = "Retool"
 group = "AI & Startups"
 focus = "Live coding focuses on parsing, arrays, strings, trees, and dynamic programming"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "04_sliding_window", "07_trees", "11_dp"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/retool-software-engineer-technical-screen-on-system-design-5807", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/retool-software-engineer-screen-with-a-medium-array-problem-and-a-hard-follow-up-5806", # Apr 2025, location not checked
+]
 
+[[entries]]
+title = "Random Pick with Weight"
+url = "https://leetcode.com/problems/random-pick-with-weight/"
 
 [[entries]]
 title = "Design SQL"
@@ -179,7 +187,3 @@ url = "https://leetcode.com/problems/increment-submatrices-by-one/"
 [[entries]]
 title = "Subsets II"
 url = "https://leetcode.com/problems/subsets-ii/"
-
-[[entries]]
-title = "Design Graph With Shortest Path Calculator"
-url = "https://leetcode.com/problems/design-graph-with-shortest-path-calculator/"

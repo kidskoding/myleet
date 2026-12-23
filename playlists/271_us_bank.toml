@@ -2,7 +2,7 @@ title = "U.S. Bank"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, and stacks"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues", "06_linked_lists", "11_dp"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Maximum Nesting Depth of Two Valid Parentheses Strings"

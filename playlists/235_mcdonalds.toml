@@ -2,7 +2,10 @@ title = "McDonald's"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, stacks, sliding window, and linked lists"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "04_sliding_window", "06_linked_lists", "07_trees", "02_two_pointers"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/mcdonalds-global-office-in-india-software-engineer-interview-experience-timed-coding-57852f8b09", # Jul 2026, location not checked
+]
 
 [[entries]]
 title = "Most Visited Sector in  a Circular Track"

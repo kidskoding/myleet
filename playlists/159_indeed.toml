@@ -2,7 +2,15 @@ title = "Indeed"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on arrays, strings, and heaps"
 review_modules = ["01_arrays_and_hashing", "08_heaps", "02_two_pointers", "04_sliding_window", "07_trees"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/indeed-com-software-engineer-interview-with-karat-and-a-three-week-interview-process-22428", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/indeed-senior-software-engineer-ii-interview-on-karat-and-streaming-medians-15816", # Jan 2025, location not checked
+]
 
+[[entries]]
+title = "Find Median from Data Stream"
+url = "https://leetcode.com/problems/find-median-from-data-stream/"
 
 [[entries]]
 title = "Query Kth Smallest Trimmed Number"
@@ -179,7 +187,3 @@ url = "https://leetcode.com/problems/find-k-pairs-with-smallest-sums/"
 [[entries]]
 title = "Design Twitter"
 url = "https://leetcode.com/problems/design-twitter/"
-
-[[entries]]
-title = "Longest Substring of One Repeating Character"
-url = "https://leetcode.com/problems/longest-substring-of-one-repeating-character/"

@@ -1,10 +1,20 @@
-# Sources (checked 2026-11-15):
-# - Fiserv Glassdoor internship report (May 2025): https://www.glassdoor.com.ar/Interview/Fiserv-Software-Engineer-Internship-Interview-Questions-EI_IE1384.0,6_KO7,35.htm
-# - Fiserv Glassdoor report (2025): https://www.glassdoor.com.au/Interview/Fiserv-Interview-E1384-RVW89384201.htm
 title = "Fiserv"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on arrays, strings, and trees"
+focus = "Live coding focuses on arrays, strings, and dynamic programming"
 review_modules = ["01_arrays_and_hashing", "13_intervals", "12_greedy_algorithms", "11_dp", "03_stacks_and_queues", "07_trees"]
+checked = "2026-12-23"
+reports = [
+  "https://www.glassdoor.com.ar/Interview/Fiserv-Software-Engineer-Internship-Interview-Questions-EI_IE1384.0,6_KO7,35.htm", # Fiserv Glassdoor internship report (May 2025)
+  "https://www.glassdoor.com.au/Interview/Fiserv-Interview-E1384-RVW89384201.htm", # Fiserv Glassdoor report (2025)
+  "https://prachub.com/interview-experiences/fiserv-software-engineer-interview-on-angular-java-and-api-design-4980", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/fiserv-software-engineer-interview-on-java-fundamentals-and-teamwork-4981", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/fiserv-software-engineer-interview-across-several-rounds-on-experience-and-technical-knowledge-12335", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/fiserv-software-engineer-interview-focused-on-a-legacy-tool-7418", # Jul 2025, location not checked
+]
+
+[[entries]]
+title = "Valid Palindrome"
+url = "https://leetcode.com/problems/valid-palindrome/"
 
 [[entries]]
 title = "Reverse String"
@@ -145,7 +155,3 @@ url = "https://leetcode.com/problems/remove-adjacent-almost-equal-characters/"
 [[entries]]
 title = "Rotated Digits"
 url = "https://leetcode.com/problems/rotated-digits/"
-
-[[entries]]
-title = "Remove Boxes"
-url = "https://leetcode.com/problems/remove-boxes/"

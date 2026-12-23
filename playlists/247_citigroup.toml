@@ -1,11 +1,13 @@
-# Sources (checked 2026-11-15):
 # Estimate from 4 candidate reports, three of them search snippets (low confidence); kept small and general
-# - Glassdoor Citi review, Sep 2023 Tampa FL, and other Citi developer reviews (search snippets): https://static.glassdoor.com.mx/Interview/Citi-Software-Developer-Engineer-Interview-Questions-EI_IE8843.0,4_KO5,32_IP5.htm
-# - Jun 2026 location not shown senior Java report: https://leetcode.com/discuss/post/8329847/
 title = "Citigroup"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, and backtracking"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "09_backtracking"]
+checked = "2026-12-23"
+reports = [
+  "https://static.glassdoor.com.mx/Interview/Citi-Software-Developer-Engineer-Interview-Questions-EI_IE8843.0,4_KO5,32_IP5.htm", # Glassdoor Citi review, Sep 2023 Tampa FL, and other Citi developer reviews (search snippets)
+  "https://leetcode.com/discuss/post/8329847/", # Jun 2026 location not shown senior Java report
+]
 
 [[entries]]
 title = "Two Sum"

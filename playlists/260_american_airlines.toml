@@ -2,7 +2,11 @@ title = "American Airlines"
 group = "Fortune 500"
 focus = "Live coding focuses on intervals, heaps, graphs, and greedy"
 review_modules = ["01_arrays_and_hashing", "13_intervals", "10_graphs", "08_heaps", "12_greedy_algorithms", "05_binary_search"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/american-airlines-software-engineer-onsite-with-collaborative-coding-17581", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/american-airlines-software-engineer-interview-with-javascript-coding-on-microsoft-teams-22386", # Aug 2025, location not checked
+]
 
 [[entries]]
 title = "Lucky Numbers in a Matrix"

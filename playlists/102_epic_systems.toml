@@ -1,19 +1,73 @@
-# Sources (checked 2026-11-15):
-# - Epic Jointaro intern report (Sep 2025): https://www.jointaro.com/interviews/companies/epic-systems/experiences/software-engineer-internship-madison-wisconsin-september-26-2025-no-offer-neutral-ed119138
-# - Epic Jointaro report (Nov 2025): https://www.jointaro.com/interviews/companies/epic-systems/experiences/software-developer-united-states-november-14-2025-no-offer-positive-a5ba144e
-# - Epic Jointaro report (Oct 2025): https://www.jointaro.com/interviews/companies/epic-systems/experiences/software-engineer-united-states-october-29-2025-no-offer-neutral-e8635129
 title = "Epic Systems"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on backtracking, graphs, arrays, and strings"
 review_modules = ["01_arrays_and_hashing", "07_trees", "10_graphs", "06_linked_lists", "09_backtracking", "13_intervals"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/epic-systems/experiences/software-engineer-internship-madison-wisconsin-september-26-2025-no-offer-neutral-ed119138", # Epic Jointaro intern report (Sep 2025)
+  "https://www.jointaro.com/interviews/companies/epic-systems/experiences/software-developer-united-states-november-14-2025-no-offer-positive-a5ba144e", # Epic Jointaro report (Nov 2025)
+  "https://www.jointaro.com/interviews/companies/epic-systems/experiences/software-engineer-united-states-october-29-2025-no-offer-neutral-e8635129", # Epic Jointaro report (Oct 2025)
+  "https://prachub.com/interview-experiences/epic-software-engineer-interview-with-a-proctored-coding-and-logic-assessment-16292", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-interview-with-a-timed-assessment-and-four-hour-virtual-day-20059", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-four-part-online-technical-test-10043", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-referral-coding-assessment-and-rejection-10044", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-redirected-application-and-assessments-10046", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-interview-experience-miis-logic-puzzles-and-four-coding-tasks", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/epic-new-grad-software-engineer-interview-experience-epic-just-switched-oa-question-banks-old-one-is-useless", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-assessment-with-logic-and-a-made-up-language-6473", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-interview-with-a-long-remote-assessment-1197", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-interview-phone-screen-and-r-sum-discussion-4449", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-interview-timed-quick-math-and-four-coding-questions-4614", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-interview-with-a-multi-part-assessment-6475", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-onsite-evolving-patient-database-design-and-backtracking-a1eee8bef6", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-interview-with-coding-and-prioritization-1200", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-mixed-assessment-and-final-coding-round-10040", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-skills-assessment-and-healthcare-design-case-10038", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-math-logic-and-coding-assessment-10042", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-fictional-language-assessment-and-clock-exercise-10031", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-medication-scheduling-design-exercise-10030", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-online-logic-and-coding-test-10036", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-plain-text-coding-and-three-hour-assessment-10032", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-varied-online-assessment-and-phone-screen-10033", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-urgent-care-scheduling-system-design-10023", # Jul 2025, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-resume-phone-screen-and-honorlock-test-10021", # Jun 2025, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-timed-assessment-and-customer-prioritization-10018", # Jun 2025, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-visual-and-verbal-aptitude-assessment-10019", # Jun 2025, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-interview-starting-with-a-role-webinar-1196", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/epic-software-engineer-online-assessment-on-logic-math-and-coding-1192", # Mar 2025, location not checked
+]
 
 [[entries]]
-title = "Subsets"
-url = "https://leetcode.com/problems/subsets/"
+title = "Median of Two Sorted Arrays"
+url = "https://leetcode.com/problems/median-of-two-sorted-arrays/"
 
 [[entries]]
 title = "Permutations"
 url = "https://leetcode.com/problems/permutations/"
+
+[[entries]]
+title = "Valid Anagram"
+url = "https://leetcode.com/problems/valid-anagram/"
+
+[[entries]]
+title = "Word Search"
+url = "https://leetcode.com/problems/word-search/"
+
+[[entries]]
+title = "Valid Parentheses"
+url = "https://leetcode.com/problems/valid-parentheses/"
+
+[[entries]]
+title = "Longest Palindromic Substring"
+url = "https://leetcode.com/problems/longest-palindromic-substring/"
+
+[[entries]]
+title = "Letter Combinations of a Phone Number"
+url = "https://leetcode.com/problems/letter-combinations-of-a-phone-number/"
+
+[[entries]]
+title = "Subsets"
+url = "https://leetcode.com/problems/subsets/"
 
 [[entries]]
 title = "Number of Islands"
@@ -138,27 +192,3 @@ url = "https://leetcode.com/problems/design-order-management-system/"
 [[entries]]
 title = "Design Excel Sum Formula"
 url = "https://leetcode.com/problems/design-excel-sum-formula/"
-
-[[entries]]
-title = "New 21 Game"
-url = "https://leetcode.com/problems/new-21-game/"
-
-[[entries]]
-title = "Number of Dice Rolls With Target Sum"
-url = "https://leetcode.com/problems/number-of-dice-rolls-with-target-sum/"
-
-[[entries]]
-title = "Pascal's Triangle"
-url = "https://leetcode.com/problems/pascals-triangle/"
-
-[[entries]]
-title = "Remove Comments"
-url = "https://leetcode.com/problems/remove-comments/"
-
-[[entries]]
-title = "Shortest Word Distance III"
-url = "https://leetcode.com/problems/shortest-word-distance-iii/"
-
-[[entries]]
-title = "Dice Roll Simulation"
-url = "https://leetcode.com/problems/dice-roll-simulation/"

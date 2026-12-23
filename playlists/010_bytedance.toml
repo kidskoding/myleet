@@ -1,24 +1,44 @@
-# Sources (checked 2026-11-15):
-# - 1point3acres ByteDance onsite 2025 (2025): https://www.1point3acres.com/interview/thread/1146853
-# - 1point3acres ByteDance OA (Sep 2025): https://www.1point3acres.com/interview/thread/1085020
-# - Jointaro TikTok report (Jun 2025): https://www.jointaro.com/interviews/companies/tiktok/experiences/software-engineer-san-jose-ca-june-20-2025-accepted-offer-positive-eb4d3d6f/
-# - Apr 2026 location not shown report: https://prachub.com/interview-experiences/bytedance-seniorplus-software-engineer-interview-experience-three-onsite-rounds-then-ghosted
-# - Sep 2026 location not shown report: https://prachub.com/interview-experiences/bytedance-software-engineer-interview-experience-three-rounds-and-an-hr-call-then-silence
-# - Jan 2026 location not shown report: https://prachub.com/interview-experiences/bytedance-software-engineer-interview-experience-merge-intervals-then-course-schedule
-# - Apr 2026 Bay Area interviewers report: https://prachub.com/interview-experiences/bytedance-seniorplus-software-engineer-interview-experience-two-easy-rounds-then-a-camera-off-grilling-in-chinese
-# - May 2026 location not shown report: https://prachub.com/interview-experiences/bytedance-software-engineer-interview-experience-five-onsite-rounds-in-two-days-two-hards-and-a-last-minute-add-on-round
 title = "ByteDance"
 group = "Big Tech"
-focus = "Live coding focuses on graphs, sliding window, and data-structure design"
-review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "07_trees", "10_graphs", "11_dp", "13_intervals"]
+focus = "Live coding focuses on graphs, strings, arrays, and data-structure design"
+review_modules = ["10_graphs", "04_sliding_window", "01_arrays_and_hashing", "07_trees", "08_heaps", "09_backtracking"]
+checked = "2026-12-23"
+reports = [
+  "https://www.1point3acres.com/interview/thread/1146853", # 1point3acres ByteDance onsite 2025 (2025)
+  "https://www.1point3acres.com/interview/thread/1085020", # 1point3acres ByteDance OA (Sep 2025)
+  "https://www.jointaro.com/interviews/companies/tiktok/experiences/software-engineer-san-jose-ca-june-20-2025-accepted-offer-positive-eb4d3d6f/", # Jointaro TikTok report (Jun 2025)
+  "https://prachub.com/interview-experiences/bytedance-senior-software-engineer-interview-experience-hr-said-no-coding-then-i-spent-about-25-minutes-writing-cplusplus-for-pico", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-software-engineer-interview-experience-tiktok-phone-screen-with-two-leetcode-originals", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-new-grad-software-engineer-interview-experience-a-constant-space-calculator-follow-up-and-an-order-state-machine-at-tiktok", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-intern-software-engineer-interview-experience-tiktok-usds-2027-log-analyzer", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-software-engineer-interview-experience-one-hour-technical-screen-rejection-the-same-evening", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-software-engineer-interview-experience-four-rounds-on-the-infra-team-verbal-offer-then-rescinded", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-software-engineer-interview-experience-failed-the-tiktok-live-phone-screen-on-graph-coloring", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-intern-software-engineer-interview-experience-e-commerce-backend-one-technical-round-ending-on-spiral-matrix-follow-ups", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-software-engineer-interview-experience-three-rounds-and-an-hr-call-then-silence", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-new-grad-software-engineer-interview-experience-tiktok-e-commerce-first-round-tic-tac-toe-game-over-check-pushed-down-to-o-1", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-new-grad-software-engineer-interview-experience-graph-coding-then-a-ticket-booking-system-design", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-new-grad-software-engineer-interview-experience-backend-fundamentals-databases-and-one-dfs-problem", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-seniorplus-software-engineer-interview-experience-ai-qa-workflow-design-and-an-unfinished-merge-intervals", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-software-engineer-interview-experience-alien-dictionary-and-one-costly-indentation-bug", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-inc-software-engineer-interview-a-recruiter-screen-and-distributed-systems-questions-13764", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-software-engineer-interview-experience-five-onsite-rounds-in-two-days-two-hards-and-a-last-minute-add-on-round", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-software-engineer-interview-with-an-early-communication-screen-2232", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-intern-software-engineer-interview-experience-four-difficult-online-assessment-questions", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-seniorplus-software-engineer-interview-experience-three-onsite-rounds-then-ghosted", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-seniorplus-software-engineer-interview-experience-two-easy-rounds-then-a-camera-off-grilling-in-chinese", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-software-engineer-interview-experience-lru-cache-with-a-ttl-twist-passed-with-unfinished-code", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-software-engineer-interview-with-resume-follow-ups-and-an-assessment-2231", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-software-engineer-interview-experience-merge-intervals-then-course-schedule", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-software-engineer-interview-experience-passed-round-1-failed-round-2-after-solving-two-of-three-problems", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/bytedance-inc-swe-intern-interview-with-coding-screens-and-an-unanswered-assessment-2230", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/bytedance-front-end-developer-interview-with-an-introductory-hr-call-2233", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/bytedance-software-engineer-interview-with-background-questions-and-live-coding-2235", # Mar 2025, location not checked
+]
 
 [[entries]]
-title = "Word Search II"
-url = "https://leetcode.com/problems/word-search-ii/"
-
-[[entries]]
-title = "Longest Substring Without Repeating Characters"
-url = "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
 
 [[entries]]
 title = "Course Schedule II"
@@ -29,20 +49,136 @@ title = "Course Schedule"
 url = "https://leetcode.com/problems/course-schedule/"
 
 [[entries]]
-title = "Merge Intervals"
-url = "https://leetcode.com/problems/merge-intervals/"
-
-[[entries]]
-title = "LRU Cache"
-url = "https://leetcode.com/problems/lru-cache/"
-
-[[entries]]
 title = "Minimum Window Substring"
 url = "https://leetcode.com/problems/minimum-window-substring/"
 
 [[entries]]
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
+
+[[entries]]
+title = "Alien Dictionary"
+url = "https://leetcode.com/problems/alien-dictionary/"
+
+[[entries]]
+title = "Number of Islands"
+url = "https://leetcode.com/problems/number-of-islands/"
+
+[[entries]]
+title = "Longest Substring Without Repeating Characters"
+url = "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+
+[[entries]]
+title = "Spiral Matrix"
+url = "https://leetcode.com/problems/spiral-matrix/"
+
+[[entries]]
+title = "Top K Frequent Elements"
+url = "https://leetcode.com/problems/top-k-frequent-elements/"
+
+[[entries]]
 title = "Find Median from Data Stream"
 url = "https://leetcode.com/problems/find-median-from-data-stream/"
+
+[[entries]]
+title = "Word Search"
+url = "https://leetcode.com/problems/word-search/"
+
+[[entries]]
+title = "Word Search II"
+url = "https://leetcode.com/problems/word-search-ii/"
+
+[[entries]]
+title = "Possible Bipartition"
+url = "https://leetcode.com/problems/possible-bipartition/"
+
+[[entries]]
+title = "Design Tic-Tac-Toe"
+url = "https://leetcode.com/problems/design-tic-tac-toe/"
+
+[[entries]]
+title = "Basic Calculator"
+url = "https://leetcode.com/problems/basic-calculator/"
+
+[[entries]]
+title = "Design HashMap"
+url = "https://leetcode.com/problems/design-hashmap/"
+
+[[entries]]
+title = "Number of Distinct Islands"
+url = "https://leetcode.com/problems/number-of-distinct-islands/"
+
+[[entries]]
+title = "Non-overlapping Intervals"
+url = "https://leetcode.com/problems/non-overlapping-intervals/"
+
+[[entries]]
+title = "Construct Binary Tree from Preorder and Postorder Traversal"
+url = "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-postorder-traversal/"
+
+[[entries]]
+title = "Regular Expression Matching"
+url = "https://leetcode.com/problems/regular-expression-matching/"
+
+[[entries]]
+title = "Max Consecutive Ones III"
+url = "https://leetcode.com/problems/max-consecutive-ones-iii/"
+
+[[entries]]
+title = "Min Stack"
+url = "https://leetcode.com/problems/min-stack/"
+
+[[entries]]
+title = "Meeting Scheduler"
+url = "https://leetcode.com/problems/meeting-scheduler/"
+
+[[entries]]
+title = "Pow(x, n)"
+url = "https://leetcode.com/problems/powx-n/"
+
+[[entries]]
+title = "House Robber III"
+url = "https://leetcode.com/problems/house-robber-iii/"
+
+[[entries]]
+title = "LFU Cache"
+url = "https://leetcode.com/problems/lfu-cache/"
+
+[[entries]]
+title = "Path Sum II"
+url = "https://leetcode.com/problems/path-sum-ii/"
+
+[[entries]]
+title = "Longest Substring with At Most Two Distinct Characters"
+url = "https://leetcode.com/problems/longest-substring-with-at-most-two-distinct-characters/"
+
+[[entries]]
+title = "Restore IP Addresses"
+url = "https://leetcode.com/problems/restore-ip-addresses/"
+
+[[entries]]
+title = "Sliding Window Maximum"
+url = "https://leetcode.com/problems/sliding-window-maximum/"
+
+[[entries]]
+title = "All Paths From Source to Target"
+url = "https://leetcode.com/problems/all-paths-from-source-to-target/"
+
+[[entries]]
+title = "Kth Largest Element in an Array"
+url = "https://leetcode.com/problems/kth-largest-element-in-an-array/"
+
+[[entries]]
+title = "Split Message Based on Limit"
+url = "https://leetcode.com/problems/split-message-based-on-limit/"
+
+[[entries]]
+title = "Binary Tree Level Order Traversal"
+url = "https://leetcode.com/problems/binary-tree-level-order-traversal/"
+
+[[entries]]
+title = "Subarray Product Less Than K"
+url = "https://leetcode.com/problems/subarray-product-less-than-k/"
 
 [[entries]]
 title = "Minimum Height Trees"
@@ -51,175 +187,3 @@ url = "https://leetcode.com/problems/minimum-height-trees/"
 [[entries]]
 title = "Accounts Merge"
 url = "https://leetcode.com/problems/accounts-merge/"
-
-[[entries]]
-title = "Cheapest Flights Within K Stops"
-url = "https://leetcode.com/problems/cheapest-flights-within-k-stops/"
-
-[[entries]]
-title = "Employee Importance"
-url = "https://leetcode.com/problems/employee-importance/"
-
-[[entries]]
-title = "Keys and Rooms"
-url = "https://leetcode.com/problems/keys-and-rooms/"
-
-[[entries]]
-title = "Clone Graph"
-url = "https://leetcode.com/problems/clone-graph/"
-
-[[entries]]
-title = "Number of Islands"
-url = "https://leetcode.com/problems/number-of-islands/"
-
-[[entries]]
-title = "Max Area of Island"
-url = "https://leetcode.com/problems/max-area-of-island/"
-
-[[entries]]
-title = "Surrounded Regions"
-url = "https://leetcode.com/problems/surrounded-regions/"
-
-[[entries]]
-title = "Making A Large Island"
-url = "https://leetcode.com/problems/making-a-large-island/"
-
-[[entries]]
-title = "Critical Connections in a Network"
-url = "https://leetcode.com/problems/critical-connections-in-a-network/"
-
-[[entries]]
-title = "Bricks Falling When Hit"
-url = "https://leetcode.com/problems/bricks-falling-when-hit/"
-
-[[entries]]
-title = "Redundant Connection II"
-url = "https://leetcode.com/problems/redundant-connection-ii/"
-
-[[entries]]
-title = "Longest Substring with At Most K Distinct Characters"
-url = "https://leetcode.com/problems/longest-substring-with-at-most-k-distinct-characters/"
-
-[[entries]]
-title = "Maximum Number of Vowels in a Substring of Given Length"
-url = "https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/"
-
-[[entries]]
-title = "Number of Sub-arrays of Size K and Average Greater than or Equal to Threshold"
-url = "https://leetcode.com/problems/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold/"
-
-[[entries]]
-title = "Grumpy Bookstore Owner"
-url = "https://leetcode.com/problems/grumpy-bookstore-owner/"
-
-[[entries]]
-title = "Maximum Points You Can Obtain from Cards"
-url = "https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/"
-
-[[entries]]
-title = "K Radius Subarray Averages"
-url = "https://leetcode.com/problems/k-radius-subarray-averages/"
-
-[[entries]]
-title = "Substring with Concatenation of All Words"
-url = "https://leetcode.com/problems/substring-with-concatenation-of-all-words/"
-
-[[entries]]
-title = "Minimum Window Subsequence"
-url = "https://leetcode.com/problems/minimum-window-subsequence/"
-
-[[entries]]
-title = "Sliding Window Maximum"
-url = "https://leetcode.com/problems/sliding-window-maximum/"
-
-[[entries]]
-title = "Satisfiability of Equality Equations"
-url = "https://leetcode.com/problems/satisfiability-of-equality-equations/"
-
-[[entries]]
-title = "Smallest String With Swaps"
-url = "https://leetcode.com/problems/smallest-string-with-swaps/"
-
-[[entries]]
-title = "Most Stones Removed with Same Row or Column"
-url = "https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/"
-
-[[entries]]
-title = "Regions Cut By Slashes"
-url = "https://leetcode.com/problems/regions-cut-by-slashes/"
-
-[[entries]]
-title = "Number of Islands II"
-url = "https://leetcode.com/problems/number-of-islands-ii/"
-
-[[entries]]
-title = "Koko Eating Bananas"
-url = "https://leetcode.com/problems/koko-eating-bananas/"
-
-[[entries]]
-title = "Maximal Square"
-url = "https://leetcode.com/problems/maximal-square/"
-
-[[entries]]
-title = "Corporate Flight Bookings"
-url = "https://leetcode.com/problems/corporate-flight-bookings/"
-
-[[entries]]
-title = "Subarrays with K Different Integers"
-url = "https://leetcode.com/problems/subarrays-with-k-different-integers/"
-
-[[entries]]
-title = "Longest Increasing Subsequence"
-url = "https://leetcode.com/problems/longest-increasing-subsequence/"
-
-[[entries]]
-title = "House Robber III"
-url = "https://leetcode.com/problems/house-robber-iii/"
-
-[[entries]]
-title = "Search a 2D Matrix"
-url = "https://leetcode.com/problems/search-a-2d-matrix/"
-
-[[entries]]
-title = "Search a 2D Matrix II"
-url = "https://leetcode.com/problems/search-a-2d-matrix-ii/"
-
-[[entries]]
-title = "Find a Peak Element II"
-url = "https://leetcode.com/problems/find-a-peak-element-ii/"
-
-[[entries]]
-title = "H-Index II"
-url = "https://leetcode.com/problems/h-index-ii/"
-
-[[entries]]
-title = "Search in a Sorted Array of Unknown Size"
-url = "https://leetcode.com/problems/search-in-a-sorted-array-of-unknown-size/"
-
-[[entries]]
-title = "Find First and Last Position of Element in Sorted Array"
-url = "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/"
-
-[[entries]]
-title = "Find in Mountain Array"
-url = "https://leetcode.com/problems/find-in-mountain-array/"
-
-[[entries]]
-title = "Find Minimum in Rotated Sorted Array II"
-url = "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array-ii/"
-
-[[entries]]
-title = "Split Array Largest Sum"
-url = "https://leetcode.com/problems/split-array-largest-sum/"
-
-[[entries]]
-title = "Lowest Common Ancestor of a Binary Tree"
-url = "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/"
-
-[[entries]]
-title = "All Nodes Distance K in Binary Tree"
-url = "https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/"
-
-[[entries]]
-title = "Binary Search Tree Iterator"
-url = "https://leetcode.com/problems/binary-search-tree-iterator/"

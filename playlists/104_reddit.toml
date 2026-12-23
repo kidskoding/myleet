@@ -1,11 +1,26 @@
-# Sources (checked 2026-11-15):
-# - Reddit Jointaro report (Nov 2025): https://www.jointaro.com/interviews/companies/reddit/experiences/software-engineer-united-states-november-1-2025-no-offer-positive-5e826ab8
-# - Reddit Jointaro senior report (Jul 2025): https://www.jointaro.com/interviews/companies/reddit/experiences/senior-software-engineer-canada-july-17-2025-no-offer-neutral-820c8490
-# - Reddit Jointaro new grad report (Sep 2025): https://www.jointaro.com/interviews/companies/reddit/experiences/new-grad-software-engineer-new-york-ny-september-30-2025-no-offer-neutral-113aaa42
 title = "Reddit"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on trees, graphs, parsing, and intervals"
+focus = "Live coding focuses on graphs, parsing, and intervals"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "04_sliding_window", "03_stacks_and_queues", "10_graphs", "07_trees"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/reddit/experiences/software-engineer-united-states-november-1-2025-no-offer-positive-5e826ab8", # Reddit Jointaro report (Nov 2025)
+  "https://www.jointaro.com/interviews/companies/reddit/experiences/senior-software-engineer-canada-july-17-2025-no-offer-neutral-820c8490", # Reddit Jointaro senior report (Jul 2025)
+  "https://www.jointaro.com/interviews/companies/reddit/experiences/new-grad-software-engineer-new-york-ny-september-30-2025-no-offer-neutral-113aaa42", # Reddit Jointaro new grad report (Sep 2025)
+  "https://prachub.com/interview-experiences/reddit-software-engineer-interview-experience-tennis-scoring-phone-screen-still-waiting", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/reddit-software-engineer-interview-experience-three-positive-rounds-and-a-rejection", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/reddit-software-engineer-interview-experience-tennis-scoring-question-ran-out-of-time-on-part-3", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/reddit-software-engineer-interview-experience-a-word-search-rule-clarified-too-late", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/reddit-senior-android-developer-screen-on-rectangular-regions-in-a-2d-array-17717", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/reddit-backend-engineer-interview-experience-load-balancer-deep-dive-and-a-one-week-offer", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/reddit-software-engineer-interview-with-a-tcp-server-design-round-19673", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/reddit-software-engineering-internship-with-a-three-round-virtual-onsite-21290", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/reddit-full-stack-engineer-phone-screen-and-design-interviews-10830", # Dec 2024, location not checked
+]
+
+[[entries]]
+title = "Word Search"
+url = "https://leetcode.com/problems/word-search/"
 
 [[entries]]
 title = "Logger Rate Limiter"
@@ -190,7 +205,3 @@ url = "https://leetcode.com/problems/course-schedule/"
 [[entries]]
 title = "4Sum II"
 url = "https://leetcode.com/problems/4sum-ii/"
-
-[[entries]]
-title = "Serialize and Deserialize Binary Tree"
-url = "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/"

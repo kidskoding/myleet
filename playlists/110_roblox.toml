@@ -1,15 +1,51 @@
-# Sources (checked 2026-11-15):
-# - Roblox Jointaro senior report (Jul 2025): https://www.jointaro.com/interviews/companies/roblox/experiences/senior-software-engineer-san-mateo-ca-july-20-2025-no-offer-positive-787ad794/
-# - Roblox Jointaro new grad report (Sep 2025): https://www.jointaro.com/interviews/companies/roblox/experiences/new-grad-software-engineer-united-states-september-23-2025-no-offer-neutral-23015254/
-# - Roblox Jointaro report (Nov 2025): https://www.jointaro.com/interviews/companies/roblox/experiences/software-engineer-united-states-november-19-2025-no-offer-positive-ac4530ed/
 title = "Roblox"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on stacks, tries, and graphs at medium to hard difficulty"
-review_modules = ["01_arrays_and_hashing", "05_binary_search", "07_trees", "08_heaps", "09_backtracking", "10_graphs", "11_dp", "13_intervals", "16_math_geometry"]
+focus = "Live coding focuses on graphs, tries, arrays, and strings"
+review_modules = ["14_tries", "10_graphs", "07_trees", "13_intervals", "04_sliding_window", "08_heaps"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/roblox/experiences/senior-software-engineer-san-mateo-ca-july-20-2025-no-offer-positive-787ad794/", # Roblox Jointaro senior report (Jul 2025)
+  "https://www.jointaro.com/interviews/companies/roblox/experiences/new-grad-software-engineer-united-states-september-23-2025-no-offer-neutral-23015254/", # Roblox Jointaro new grad report (Sep 2025)
+  "https://www.jointaro.com/interviews/companies/roblox/experiences/software-engineer-united-states-november-19-2025-no-offer-positive-ac4530ed/", # Roblox Jointaro report (Nov 2025)
+  "https://prachub.com/interview-experiences/roblox-principal-software-engineer-interview-experience-match-3-coding-round-on-codesignal", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/roblox-seniorplus-software-engineer-interview-experience-one-hour-system-design-on-a-desktop-resource-loader", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-interview-with-three-interviews-in-a-single-day-30313", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-interview-experience-a-full-loop-ending-in-a-scope-mismatch", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-interview-with-a-game-based-cognitive-assessment-26287", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-interview-with-roblox-games-matrices-and-two-coding-interviews-30314", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-interview-experience-hat-assignments-in-an-early-career-onsite", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-three-puzzle-games-and-coding-assessment-8996", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-interview-experience-puzzle-game-assessment-then-a-match-3-and-autocomplete-phone-screen", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-interview-experience-2027-intern-new-grad-oa-games-and-coding", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/roblox-senior-frontend-engineer-interview-experience-phone-screen-piano-keys-coding-challenge", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-interview-experience-a-robot-navigating-a-laser-covered-grid", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-assessment-on-inventory-system-design-and-grid-islands-18045", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-game-based-assessment-and-technical-rounds-8998", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-referral-and-binary-tree-serialization-interview-8999", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-feature-redesign-and-systems-interview-513", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-game-assessment-backtracking-and-conflict-questions-514", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-codesignal-and-two-game-exercises-9000", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-four-part-game-and-coding-assessment-8987", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-automated-coding-and-game-assessment-8983", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-factory-and-cars-codesignal-and-written-assessment-8980", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-factory-output-and-terrain-games-8978", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-games-behavioral-essay-and-hackerrank-8977", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-two-long-game-assessments-and-coding-8979", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-two-puzzle-games-essay-and-coding-questions-8982", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-interview-experience-one-technical-screen-a-rare-trie-heap-question-no-offer", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-interview-on-dependency-ordering-and-mobile-system-design-18047", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-factory-and-robot-assessment-and-virtual-onsite-8972", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-four-part-online-assessment-and-timed-coding-8970", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/roblox-software-engineer-strategy-games-and-obstacle-courses-8975", # Sep 2025, location not checked
+]
 
 [[entries]]
-title = "Daily Temperatures"
-url = "https://leetcode.com/problems/daily-temperatures/"
+title = "Candy Crush"
+url = "https://leetcode.com/problems/candy-crush/"
+
+[[entries]]
+title = "Design Search Autocomplete System"
+url = "https://leetcode.com/problems/design-search-autocomplete-system/"
 
 [[entries]]
 title = "Implement Trie (Prefix Tree)"
@@ -18,6 +54,46 @@ url = "https://leetcode.com/problems/implement-trie-prefix-tree/"
 [[entries]]
 title = "Course Schedule II"
 url = "https://leetcode.com/problems/course-schedule-ii/"
+
+[[entries]]
+title = "Number of Islands"
+url = "https://leetcode.com/problems/number-of-islands/"
+
+[[entries]]
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Serialize and Deserialize Binary Tree"
+url = "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/"
+
+[[entries]]
+title = "Minimum Window Substring"
+url = "https://leetcode.com/problems/minimum-window-substring/"
+
+[[entries]]
+title = "Task Scheduler"
+url = "https://leetcode.com/problems/task-scheduler/"
+
+[[entries]]
+title = "Number of Ways to Wear Different Hats to Each Other"
+url = "https://leetcode.com/problems/number-of-ways-to-wear-different-hats-to-each-other/"
+
+[[entries]]
+title = "Maximal Square"
+url = "https://leetcode.com/problems/maximal-square/"
+
+[[entries]]
+title = "Invert Binary Tree"
+url = "https://leetcode.com/problems/invert-binary-tree/"
+
+[[entries]]
+title = "Daily Temperatures"
+url = "https://leetcode.com/problems/daily-temperatures/"
 
 [[entries]]
 title = "Time Needed to Inform All Employees"
@@ -148,49 +224,5 @@ title = "N-Queens"
 url = "https://leetcode.com/problems/n-queens/"
 
 [[entries]]
-title = "Number of Islands"
-url = "https://leetcode.com/problems/number-of-islands/"
-
-[[entries]]
 title = "Max Area of Island"
 url = "https://leetcode.com/problems/max-area-of-island/"
-
-[[entries]]
-title = "Number of Ways to Wear Different Hats to Each Other"
-url = "https://leetcode.com/problems/number-of-ways-to-wear-different-hats-to-each-other/"
-
-[[entries]]
-title = "Unique Paths II"
-url = "https://leetcode.com/problems/unique-paths-ii/"
-
-[[entries]]
-title = "House Robber"
-url = "https://leetcode.com/problems/house-robber/"
-
-[[entries]]
-title = "Binary Tree Maximum Path Sum"
-url = "https://leetcode.com/problems/binary-tree-maximum-path-sum/"
-
-[[entries]]
-title = "House Robber II"
-url = "https://leetcode.com/problems/house-robber-ii/"
-
-[[entries]]
-title = "Decode Ways"
-url = "https://leetcode.com/problems/decode-ways/"
-
-[[entries]]
-title = "Serialize and Deserialize Binary Tree"
-url = "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/"
-
-[[entries]]
-title = "K Closest Points to Origin"
-url = "https://leetcode.com/problems/k-closest-points-to-origin/"
-
-[[entries]]
-title = "Process Tasks Using Servers"
-url = "https://leetcode.com/problems/process-tasks-using-servers/"
-
-[[entries]]
-title = "Single-Threaded CPU"
-url = "https://leetcode.com/problems/single-threaded-cpu/"

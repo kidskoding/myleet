@@ -139,9 +139,9 @@ zero tests can never be passed, so every folder needs at least one.
 ## Company Playlists
 
 Company sets live in `playlists/<company>.toml`: `title`, `focus`,
-`review_modules`, and one ordered list of `[[entries]]` with `title` and `url`.
-Entries whose LeetCode URL matches a curriculum problem are tracked by the trainer;
-the rest open in the browser.
+`review_modules`, `checked`, `reports`, and one ordered list of `[[entries]]` with
+`title` and `url`. Every entry must match a curriculum or `bank/` problem. Use the
+`refresh-company` skill to research one.
 
 - No warmup, core, or stretch tiers
 - No fixed problem count. Cover the company's core live-coding techniques

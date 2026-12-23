@@ -1,10 +1,13 @@
-# Sources (checked 2026-11-15):
-# - Yahoo Jointaro Mumbai report (Aug 2025): https://www.jointaro.com/interviews/companies/yahoo/experiences/software-development-engineer-sde-mumbai-august-6-2025-declined-offer-negative-4dab2a80
-# - Yahoo Jointaro intern report (Feb 2025): https://www.jointaro.com/interviews/companies/yahoo/experiences/software-engineerinternship-united-states-february-1-2025-no-offer-neutral-170ae53c
 title = "Yahoo"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on arrays, strings, stacks, dynamic programming, and graphs"
 review_modules = ["01_arrays_and_hashing", "07_trees", "08_heaps", "10_graphs", "17_advanced"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/yahoo/experiences/software-development-engineer-sde-mumbai-august-6-2025-declined-offer-negative-4dab2a80", # Yahoo Jointaro Mumbai report (Aug 2025)
+  "https://www.jointaro.com/interviews/companies/yahoo/experiences/software-engineerinternship-united-states-february-1-2025-no-offer-neutral-170ae53c", # Yahoo Jointaro intern report (Feb 2025)
+  "https://prachub.com/interview-experiences/yahoo-senior-software-engineer-interview-on-evaluating-arithmetic-expressions-5247", # Jun 2026, location not checked
+]
 
 [[entries]]
 title = "Two Sum"

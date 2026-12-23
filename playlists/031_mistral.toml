@@ -1,8 +1,22 @@
 title = "Mistral AI"
 group = "AI & Startups"
-focus = "Live coding focuses on parsing, arrays, strings, dynamic programming, and heaps"
+focus = "Live coding focuses on parsing, arrays, strings, and dynamic programming"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "04_sliding_window", "08_heaps", "11_dp"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/mistral-ai-software-engineer-interview-on-a-calculator-and-slow-llm-calls-37310", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/mistral-ai-devx-software-engineer-interview-on-load-balancing-and-ci-cd-5809", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/mistral-ai-software-engineer-interview-experience-two-codesignal-rounds-ran-out-of-time-on-the-dp-question", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/mistral-ai-software-engineer-interview-on-production-rag-and-agent-design-5808", # Feb 2025, location not checked
+]
 
+[[entries]]
+title = "Basic Calculator"
+url = "https://leetcode.com/problems/basic-calculator/"
+
+[[entries]]
+title = "Sliding Window Maximum"
+url = "https://leetcode.com/problems/sliding-window-maximum/"
 
 [[entries]]
 title = "Minimum Remove to Make Valid Parentheses"
@@ -15,10 +29,6 @@ url = "https://leetcode.com/problems/4sum-ii/"
 [[entries]]
 title = "Find All Duplicates in an Array"
 url = "https://leetcode.com/problems/find-all-duplicates-in-an-array/"
-
-[[entries]]
-title = "Basic Calculator"
-url = "https://leetcode.com/problems/basic-calculator/"
 
 [[entries]]
 title = "Longest Consecutive Sequence"
@@ -179,7 +189,3 @@ url = "https://leetcode.com/problems/combination-sum-iv/"
 [[entries]]
 title = "Maximum Absolute Sum of Any Subarray"
 url = "https://leetcode.com/problems/maximum-absolute-sum-of-any-subarray/"
-
-[[entries]]
-title = "The Skyline Problem"
-url = "https://leetcode.com/problems/the-skyline-problem/"

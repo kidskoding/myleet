@@ -2,7 +2,16 @@ title = "SoFi"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on arrays, strings, dynamic programming, greedy, and intervals"
 review_modules = ["01_arrays_and_hashing", "11_dp", "12_greedy_algorithms", "08_heaps", "13_intervals", "05_binary_search"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/sofi-software-engineer-interview-experience-graph-traversal-and-backtracking-64029d1614", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/sofi-software-engineer-interview-experience-four-rounds-rejected-on-the-second-attempt", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/sofi-software-engineer-interview-experience-positive-feedback-then-strung-along", # Jul 2025, location not checked
+]
 
+[[entries]]
+title = "Permutations"
+url = "https://leetcode.com/problems/permutations/"
 
 [[entries]]
 title = "Permutations III"
@@ -143,7 +152,3 @@ url = "https://leetcode.com/problems/remove-sub-folders-from-the-filesystem/"
 [[entries]]
 title = "Reverse Words in a String II"
 url = "https://leetcode.com/problems/reverse-words-in-a-string-ii/"
-
-[[entries]]
-title = "Wildcard Matching"
-url = "https://leetcode.com/problems/wildcard-matching/"

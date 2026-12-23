@@ -2,7 +2,7 @@ title = "Saronic"
 group = "AI & Startups"
 focus = "Live coding focuses on graphs and heaps"
 review_modules = ["10_graphs", "16_math_geometry", "08_heaps", "17_advanced", "09_backtracking", "05_binary_search"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Lowest Common Ancestor of a Binary Tree III"

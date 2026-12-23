@@ -2,7 +2,40 @@ title = "Two Sigma"
 group = "Trading Firms"
 focus = "Live coding focuses on arrays, strings, dynamic programming, and graphs"
 review_modules = ["16_math_geometry", "11_dp", "08_heaps", "03_stacks_and_queues", "09_backtracking", "10_graphs"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/two-sigma-software-engineer-interview-experience-failed-the-ood-phone-screen-with-all-my-test-cases-passing", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/two-sigma-sre-devops-engineer-interview-with-a-dfs-optimization-problem-30326", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/two-sigma-software-engineer-interview-on-graphs-and-merging-sorted-lists-16217", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/two-sigma-software-engineer-interview-on-huffman-coding-and-trees-17158", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/two-sigma-quantitative-software-engineer-interview-experience-order-matching-hackerrank-then-a-quant-systems-deep-dive", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/two-sigma-new-grad-software-engineer-interview-experience-two-oa-questions-advanced-the-next-day", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/two-sigma-software-engineer-interview-with-six-technical-and-behavioral-rounds-6357", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/two-sigma-software-engineer-interview-starting-with-a-timed-coding-test-1739", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/two-sigma-software-engineer-interview-with-hackerrank-and-a-technical-loop-1738", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/two-sigma-software-engineer-interview-experience-rejected-after-one-technical-screen-on-a-huffman-style-encoding-problem", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/two-sigma-first-year-software-engineering-internship-interview-with-hard-dynamic-programming-6356", # Apr 2025, location not checked
+]
 
+[[entries]]
+title = "Number of Orders in the Backlog"
+url = "https://leetcode.com/problems/number-of-orders-in-the-backlog/"
+
+[[entries]]
+title = "Minimum Window Substring"
+url = "https://leetcode.com/problems/minimum-window-substring/"
+
+[[entries]]
+title = "Merge Two Sorted Lists"
+url = "https://leetcode.com/problems/merge-two-sorted-lists/"
+
+[[entries]]
+title = "Encode and Decode Strings"
+url = "https://leetcode.com/problems/encode-and-decode-strings/"
+
+[[entries]]
+title = "Maximize Amount After Two Days of Conversions"
+url = "https://leetcode.com/problems/maximize-amount-after-two-days-of-conversions/"
 
 [[entries]]
 title = "Number of Islands"
@@ -163,23 +196,3 @@ url = "https://leetcode.com/problems/bus-routes/"
 [[entries]]
 title = "Palindrome Partitioning"
 url = "https://leetcode.com/problems/palindrome-partitioning/"
-
-[[entries]]
-title = "House Robber"
-url = "https://leetcode.com/problems/house-robber/"
-
-[[entries]]
-title = "Shortest Path in a Grid with Obstacles Elimination"
-url = "https://leetcode.com/problems/shortest-path-in-a-grid-with-obstacles-elimination/"
-
-[[entries]]
-title = "Unique Paths"
-url = "https://leetcode.com/problems/unique-paths/"
-
-[[entries]]
-title = "House Robber III"
-url = "https://leetcode.com/problems/house-robber-iii/"
-
-[[entries]]
-title = "Russian Doll Envelopes"
-url = "https://leetcode.com/problems/russian-doll-envelopes/"

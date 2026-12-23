@@ -1,10 +1,27 @@
-# Sources (checked 2026-11-15):
-# - Expedia Glassdoor London report (2025): https://www.glassdoor.com.hk/Interview/Expedia-Group-Interview-E9876-RVW54624217.htm
-# - Expedia Glassdoor software engineer reports (2025): https://www.glassdoor.co.uk/Interview/Expedia-Group-Interview-E9876-RVW14122970.htm
 title = "Expedia Group"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on arrays, strings, and intervals"
+focus = "Live coding focuses on arrays, strings, and binary search"
 review_modules = ["03_stacks_and_queues", "05_binary_search", "08_heaps", "01_arrays_and_hashing", "04_sliding_window", "07_trees", "10_graphs", "13_intervals", "11_dp"]
+checked = "2026-12-23"
+reports = [
+  "https://www.glassdoor.com.hk/Interview/Expedia-Group-Interview-E9876-RVW54624217.htm", # Expedia Glassdoor London report (2025)
+  "https://www.glassdoor.co.uk/Interview/Expedia-Group-Interview-E9876-RVW14122970.htm", # Expedia Glassdoor software engineer reports (2025)
+  "https://prachub.com/interview-experiences/expedia-software-engineer-interview-with-hirevue-and-a-technical-loop-1323", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/expedia-software-engineer-interview-with-two-back-to-back-rounds-1322", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/expedia-inc-software-engineer-interview-with-a-quick-hr-response-23535", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/expedia-software-engineer-interview-gas-station-binary-search-coupon-cancellation-lld-and-a-rejection", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/expedia-senior-software-engineer-interview-experience-hr-ghosted-for-a-month-before-the-virtual-onsite", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/expedia-software-engineer-interview-with-a-notification-service-design-1321", # Feb 2025, location not checked
+  "https://prachub.com/interview-experiences/expedia-inc-software-engineer-interview-a-month-of-software-engineering-interviews-13672", # Jan 2025, location not checked
+]
+
+[[entries]]
+title = "Gas Station"
+url = "https://leetcode.com/problems/gas-station/"
+
+[[entries]]
+title = "Permutations"
+url = "https://leetcode.com/problems/permutations/"
 
 [[entries]]
 title = "Two Sum"
@@ -13,6 +30,10 @@ url = "https://leetcode.com/problems/two-sum/"
 [[entries]]
 title = "Valid Parentheses"
 url = "https://leetcode.com/problems/valid-parentheses/"
+
+[[entries]]
+title = "String Compression"
+url = "https://leetcode.com/problems/string-compression/"
 
 [[entries]]
 title = "Merge Intervals"
@@ -193,15 +214,3 @@ url = "https://leetcode.com/problems/combinations/"
 [[entries]]
 title = "Letter Combinations of a Phone Number"
 url = "https://leetcode.com/problems/letter-combinations-of-a-phone-number/"
-
-[[entries]]
-title = "Two Furthest Houses With Different Colors"
-url = "https://leetcode.com/problems/two-furthest-houses-with-different-colors/"
-
-[[entries]]
-title = "Describe the Painting"
-url = "https://leetcode.com/problems/describe-the-painting/"
-
-[[entries]]
-title = "Unique Substrings With Equal Digit Frequency"
-url = "https://leetcode.com/problems/unique-substrings-with-equal-digit-frequency/"

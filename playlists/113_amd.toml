@@ -1,11 +1,43 @@
-# Sources (checked 2026-11-15):
-# - AMD Jointaro Bengaluru report (Sep 2025): https://www.jointaro.com/interviews/companies/amd/experiences/software-engineer-bengaluru-september-1-2025-no-offer-positive-822b4f62
-# - AMD Jointaro India report (Sep 2025): https://www.jointaro.com/interviews/companies/amd/experiences/software-engineer-india-september-7-2025-no-offer-neutral-489680e5
-# - AMD Jointaro UK senior report (Jun 2025): https://www.jointaro.com/interviews/companies/amd/experiences/senior-software-engineer-united-kingdom-june-1-2025-no-offer-neutral-62ed14af
 title = "AMD"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on data-structure design, dynamic programming, trees, and graphs"
+focus = "Live coding focuses on arrays, strings, data-structure design, and graphs"
 review_modules = ["15_bit_manipulation", "01_arrays_and_hashing", "02_two_pointers", "06_linked_lists", "08_heaps", "13_intervals"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/amd/experiences/software-engineer-bengaluru-september-1-2025-no-offer-positive-822b4f62", # AMD Jointaro Bengaluru report (Sep 2025)
+  "https://www.jointaro.com/interviews/companies/amd/experiences/software-engineer-india-september-7-2025-no-offer-neutral-489680e5", # AMD Jointaro India report (Sep 2025)
+  "https://www.jointaro.com/interviews/companies/amd/experiences/senior-software-engineer-united-kingdom-june-1-2025-no-offer-neutral-62ed14af", # AMD Jointaro UK senior report (Jun 2025)
+  "https://prachub.com/interview-experiences/amd-software-engineer-interview-experience-three-rounds-from-cplusplus-and-devops-basics-to-lru-cache", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/amd-software-engineer-interview-experience-gpu-systems-inference-and-an-offer", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/amd-software-engineer-interview-whatsapp-style-design-and-dp-questions-45606b72fe", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/amd-construction-group-software-engineer-interview-experience-medium-leetcode-rtl-and-cuda-optimization-questions-c332dfa182", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/amd-software-engineer-interview-hr-screen-technical-round-and-final-panel-4716", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/amd-software-engineer-interview-with-a-conversational-recruiter-discussion-1552", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/amd-software-engineer-campus-interview-with-two-technical-rounds-1557", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/amd-software-engineer-interview-with-a-technical-phone-screen-23657", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/amd-software-developer-intern-interview-with-behavioral-and-technical-halves-1554", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/amd-software-engineer-interview-memory-allocator-lld-whatsapp-design-and-two-dp-questions", # Jan 2025, location not checked
+]
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Reverse Words in a String"
+url = "https://leetcode.com/problems/reverse-words-in-a-string/"
+
+[[entries]]
+title = "Binary Tree Right Side View"
+url = "https://leetcode.com/problems/binary-tree-right-side-view/"
+
+[[entries]]
+title = "Transpose Matrix"
+url = "https://leetcode.com/problems/transpose-matrix/"
+
+[[entries]]
+title = "Design Linked List"
+url = "https://leetcode.com/problems/design-linked-list/"
 
 [[entries]]
 title = "Shortest Path in Binary Matrix"
@@ -170,23 +202,3 @@ url = "https://leetcode.com/problems/count-of-range-sum/"
 [[entries]]
 title = "Maximum Size Subarray Sum Equals k"
 url = "https://leetcode.com/problems/maximum-size-subarray-sum-equals-k/"
-
-[[entries]]
-title = "Count Square Submatrices with All Ones"
-url = "https://leetcode.com/problems/count-square-submatrices-with-all-ones/"
-
-[[entries]]
-title = "Minimum Bit Flips to Convert Number"
-url = "https://leetcode.com/problems/minimum-bit-flips-to-convert-number/"
-
-[[entries]]
-title = "Maximum Subarray Sum with One Deletion"
-url = "https://leetcode.com/problems/maximum-subarray-sum-with-one-deletion/"
-
-[[entries]]
-title = "Lowest Common Ancestor of Deepest Leaves"
-url = "https://leetcode.com/problems/lowest-common-ancestor-of-deepest-leaves/"
-
-[[entries]]
-title = "Vertical Order Traversal of a Binary Tree"
-url = "https://leetcode.com/problems/vertical-order-traversal-of-a-binary-tree/"

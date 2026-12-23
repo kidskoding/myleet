@@ -2,7 +2,13 @@ title = "Chevron"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, intervals, binary search, and trees"
 review_modules = ["01_arrays_and_hashing", "05_binary_search", "07_trees", "10_graphs", "11_dp"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/chevron-software-engineering-internship-interview-with-a-job-fair-referral-and-sorting-questions-11707", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/chevron-software-engineer-career-fair-interview-on-star-and-duplicate-arrays-17240", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/chevron-software-engineer-interview-on-a-hackathon-and-palindrome-checking-16512", # Jun 2025, location not checked
+  "https://prachub.com/interview-experiences/chevron-electronics-engineer-intern-interview-with-a-zoom-information-session-28495", # Oct 2025, location not checked
+]
 
 [[entries]]
 title = "Minimum Score Triangulation of Polygon"

@@ -2,7 +2,11 @@ title = "USAA"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, stacks, sliding window, and dynamic programming"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "04_sliding_window", "11_dp", "07_trees", "06_linked_lists"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/usaa-software-engineer-interview-with-a-three-question-online-coding-test-11244", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/usaa-early-career-software-engineer-interview-with-three-rounds-28824", # Mar 2026, location not checked
+]
 
 [[entries]]
 title = "Teemo Attacking"

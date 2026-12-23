@@ -1,18 +1,20 @@
-# Sources (checked 2026-11-15):
 # Estimate from 9 candidate reports (medium confidence); the Power Day coding round is one of four rounds
-# - Sep 2024 Plano TX senior report: https://leetcode.com/discuss/post/6667919/
-# - Sep 2025 location not shown report: https://leetcode.com/discuss/post/7203408/
-# - Jul 2026 McLean VA lead report: https://leetcode.com/discuss/post/8429221/
-# - Apr 2024 US senior backend report: https://leetcode.com/discuss/post/5033011/
-# - Aug 2026 location not shown lead report: https://prachub.com/interview-experiences/capital-one-lead-software-engineer-interview-experience-power-day-across-two-days
-# - Sep 2026 location not shown report: https://prachub.com/interview-experiences/capital-one-software-engineer-interview-experience-power-day-with-case-behavioral-coding-and-system-design
-# - Oct 2026 location not shown new grad report: https://prachub.com/interview-experiences/capital-one-new-grad-software-engineer-interview-experience-power-day-with-behavioral-case-study-and-agentic-coding
-# - Jun 2021 location not shown report: https://leetcode.com/discuss/interview-question/1277236/capital-one-power-day-questions/
-# - Mar 2024 McLean VA new grad report: https://leetcode.com/discuss/post/4875572/
 title = "Capital One"
 group = "Fortune 500"
 focus = "Live coding focuses on data-structure design, arrays, strings, and heaps"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "08_heaps", "02_two_pointers"]
+checked = "2026-11-15"
+reports = [
+  "https://leetcode.com/discuss/post/6667919/", # Sep 2024 Plano TX senior report
+  "https://leetcode.com/discuss/post/7203408/", # Sep 2025 location not shown report
+  "https://leetcode.com/discuss/post/8429221/", # Jul 2026 McLean VA lead report
+  "https://leetcode.com/discuss/post/5033011/", # Apr 2024 US senior backend report
+  "https://prachub.com/interview-experiences/capital-one-lead-software-engineer-interview-experience-power-day-across-two-days", # Aug 2026 location not shown lead report
+  "https://prachub.com/interview-experiences/capital-one-software-engineer-interview-experience-power-day-with-case-behavioral-coding-and-system-design", # Sep 2026 location not shown report
+  "https://prachub.com/interview-experiences/capital-one-new-grad-software-engineer-interview-experience-power-day-with-behavioral-case-study-and-agentic-coding", # Oct 2026 location not shown new grad report
+  "https://leetcode.com/discuss/interview-question/1277236/capital-one-power-day-questions/", # Jun 2021 location not shown report
+  "https://leetcode.com/discuss/post/4875572/", # Mar 2024 McLean VA new grad report
+]
 
 [[entries]]
 title = "Simple Bank System"

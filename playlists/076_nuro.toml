@@ -1,8 +1,41 @@
 title = "Nuro"
 group = "AI & Startups"
-focus = "Live coding focuses on graphs, heaps, and intervals"
+focus = "Live coding focuses on arrays, two pointers, and graphs"
 review_modules = ["10_graphs", "08_heaps", "16_math_geometry", "13_intervals", "09_backtracking", "11_dp"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/nuro-l4-software-engineer-interview-experience-weighted-random-pick-and-a-gpu-cpu-job-queue-design", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/nuro-software-engineer-interview-experience-rejected-on-my-first-cplusplus-interview-a-merge-k-sorted-lists-variant", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/nuro-software-engineer-interview-experience-unprepared-system-design-plus-an-easy-coding-round", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/nuro-software-engineer-interview-experience-in-person-onsite-and-an-mvcc-follow-up", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/nuro-software-engineer-interview-experience-scheduling-rounds-and-an-onsite-rejection", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/nuro-intern-software-engineer-interview-experience-minesweeper-and-a-non-thread-safe-video-player-in-one-90-minute-round", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/nuro-intern-software-engineer-interview-experience-a-thread-safe-video-player-and-a-symmetric-points-leetcode", # Feb 2026, location not checked
+]
 
+[[entries]]
+title = "Random Pick with Weight"
+url = "https://leetcode.com/problems/random-pick-with-weight/"
+
+[[entries]]
+title = "Merge k Sorted Lists"
+url = "https://leetcode.com/problems/merge-k-sorted-lists/"
+
+[[entries]]
+title = "Container With Most Water"
+url = "https://leetcode.com/problems/container-with-most-water/"
+
+[[entries]]
+title = "Trapping Rain Water"
+url = "https://leetcode.com/problems/trapping-rain-water/"
+
+[[entries]]
+title = "Course Schedule II"
+url = "https://leetcode.com/problems/course-schedule-ii/"
+
+[[entries]]
+title = "Minesweeper"
+url = "https://leetcode.com/problems/minesweeper/"
 
 [[entries]]
 title = "Verify Preorder Sequence in Binary Search Tree"
@@ -123,27 +156,3 @@ url = "https://leetcode.com/problems/detonate-the-maximum-bombs/"
 [[entries]]
 title = "Self Crossing"
 url = "https://leetcode.com/problems/self-crossing/"
-
-[[entries]]
-title = "Find Right Interval"
-url = "https://leetcode.com/problems/find-right-interval/"
-
-[[entries]]
-title = "Reverse Integer"
-url = "https://leetcode.com/problems/reverse-integer/"
-
-[[entries]]
-title = "Determine if Two Events Have Conflict"
-url = "https://leetcode.com/problems/determine-if-two-events-have-conflict/"
-
-[[entries]]
-title = "Meeting Rooms II"
-url = "https://leetcode.com/problems/meeting-rooms-ii/"
-
-[[entries]]
-title = "K Closest Points to Origin"
-url = "https://leetcode.com/problems/k-closest-points-to-origin/"
-
-[[entries]]
-title = "The Maze II"
-url = "https://leetcode.com/problems/the-maze-ii/"

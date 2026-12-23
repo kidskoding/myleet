@@ -2,9 +2,19 @@ title = "HashiCorp"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on graphs, data-structure design, arrays, and strings"
 review_modules = ["10_graphs", "17_advanced", "01_arrays_and_hashing", "07_trees", "03_stacks_and_queues"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/hashicorp-senior-software-engineer-interview-with-codesignal-and-design-rounds-5213", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/hashicorp-software-engineer-interview-on-codesignal-and-delivery-tradeoffs-5212", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/hashicorp-software-engineer-virtual-onsite-with-two-coding-and-two-design-interviews-5211", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/hashicorp-sr-sde-interview-eight-rounds-and-a-code-review-exercise-13686", # Dec 2024, location not checked
+]
 related = ["ibm"]
 related_note = "IBM bought HashiCorp in 2025, so the IBM set is good practice too"
 
+[[entries]]
+title = "Find the Index of the First Occurrence in a String"
+url = "https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/"
 
 [[entries]]
 title = "Count Number of Texts"
@@ -181,7 +191,3 @@ url = "https://leetcode.com/problems/sort-the-matrix-diagonally/"
 [[entries]]
 title = "Sort the Students by Their Kth Score"
 url = "https://leetcode.com/problems/sort-the-students-by-their-kth-score/"
-
-[[entries]]
-title = "Shortest Path in a Grid with Obstacles Elimination"
-url = "https://leetcode.com/problems/shortest-path-in-a-grid-with-obstacles-elimination/"

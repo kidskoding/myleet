@@ -2,7 +2,11 @@ title = "Virtu Financial"
 group = "Trading Firms"
 focus = "Live coding focuses on intervals, heaps, and simulation"
 review_modules = ["16_math_geometry", "11_dp", "08_heaps", "03_stacks_and_queues", "09_backtracking", "10_graphs"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/virtu-financial-software-engineer-interview-with-four-timed-hackerrank-problems-39062", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/virtu-financial-software-engineer-interview-with-hackerrank-combinatorics-and-project-questions-39067", # Nov 2026, location not checked
+]
 
 [[entries]]
 title = "Divide Intervals Into Minimum Number of Groups"

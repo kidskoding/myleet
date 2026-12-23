@@ -2,7 +2,25 @@ title = "Perplexity"
 group = "AI & Startups"
 focus = "Live coding focuses on graphs and tries"
 review_modules = ["03_stacks_and_queues", "08_heaps", "13_intervals", "14_tries", "18_mixed_interview_practice"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/perplexity-ai-software-engineer-live-coding-on-a-file-system-39352", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/perplexity-software-engineer-interview-experience-phone-screen-with-a-six-part-resource-coordinator-problem", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/perplexity-software-engineer-interview-experience-phone-screen-rejected-after-a-file-system-question-ran-over-time", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/perplexity-software-engineer-interview-experience-a-4-part-todo-list-for-ai-coding-round", # Apr 2026, location not checked
+]
 
+[[entries]]
+title = "Design In-Memory File System"
+url = "https://leetcode.com/problems/design-in-memory-file-system/"
+
+[[entries]]
+title = "Simplify Path"
+url = "https://leetcode.com/problems/simplify-path/"
+
+[[entries]]
+title = "Course Schedule II"
+url = "https://leetcode.com/problems/course-schedule-ii/"
 
 [[entries]]
 title = "Search in a Sorted Array of Unknown Size"
@@ -179,15 +197,3 @@ url = "https://leetcode.com/problems/asteroid-collision/"
 [[entries]]
 title = "Best Time to Buy and Sell Stock with Cooldown"
 url = "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/"
-
-[[entries]]
-title = "Last Stone Weight"
-url = "https://leetcode.com/problems/last-stone-weight/"
-
-[[entries]]
-title = "Sort Characters By Frequency"
-url = "https://leetcode.com/problems/sort-characters-by-frequency/"
-
-[[entries]]
-title = "Constrained Subsequence Sum"
-url = "https://leetcode.com/problems/constrained-subsequence-sum/"

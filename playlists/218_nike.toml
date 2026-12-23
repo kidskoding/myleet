@@ -1,19 +1,23 @@
-# Sources (checked 2026-11-15):
 # Estimate from 12 candidate reports (medium confidence for the topics, low for US loops); most named problems come from Nike's Bengaluru office
-# - May 2025 location not shown SDE 1 report: https://leetcode.com/discuss/post/6739533/
-# - Oct 2025 Bengaluru (non-US) SDE 2 report: https://leetcode.com/discuss/post/7284017/
-# - Nov 2025 Bengaluru (non-US) SDE 3 report: https://leetcode.com/discuss/post/7318007/
-# - Nov 2025 location not shown report: https://leetcode.com/discuss/post/7349349/
-# - Feb 2026 location not shown SE-2 report: https://leetcode.com/discuss/post/7546131/
-# - Feb 2026 location not shown SWE-1 report: https://leetcode.com/discuss/post/7562425/
-# - Mar 2026 location not shown SDE-2 report: https://leetcode.com/discuss/post/7650496/
-# - Aug 2026 location not shown SDE 3 report: https://leetcode.com/discuss/post/8445593/
-# - Oct 2026 location not shown SDE 3 report: https://leetcode.com/discuss/post/8586321/
 # - Glassdoor NIKE reviews including New York NY (search snippets; review pages not identified)
 title = "Nike"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, binary search, and data-structure design"
 review_modules = ["01_arrays_and_hashing", "05_binary_search", "03_stacks_and_queues", "11_dp", "09_backtracking"]
+checked = "2026-12-23"
+reports = [
+  "https://leetcode.com/discuss/post/6739533/", # May 2025 location not shown SDE 1 report
+  "https://leetcode.com/discuss/post/7284017/", # Oct 2025 Bengaluru (non-US) SDE 2 report
+  "https://leetcode.com/discuss/post/7318007/", # Nov 2025 Bengaluru (non-US) SDE 3 report
+  "https://leetcode.com/discuss/post/7349349/", # Nov 2025 location not shown report
+  "https://leetcode.com/discuss/post/7546131/", # Feb 2026 location not shown SE-2 report
+  "https://leetcode.com/discuss/post/7562425/", # Feb 2026 location not shown SWE-1 report
+  "https://leetcode.com/discuss/post/7650496/", # Mar 2026 location not shown SDE-2 report
+  "https://leetcode.com/discuss/post/8445593/", # Aug 2026 location not shown SDE 3 report
+  "https://leetcode.com/discuss/post/8586321/", # Oct 2026 location not shown SDE 3 report
+  "https://prachub.com/interview-experiences/nike-software-engineer-i-walk-in-interview-in-bengaluru-2351", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/nike-software-engineer-interview-with-node-js-and-cloud-file-system-design-27811", # Oct 2026, location not checked
+]
 
 [[entries]]
 title = "Longest Consecutive Sequence"

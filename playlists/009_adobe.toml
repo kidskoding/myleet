@@ -1,11 +1,116 @@
-# Sources (checked 2026-11-15):
-# - Glassdoor Adobe report (2025): https://www.glassdoor.com.au/Interview/Adobe-Interview-E1090-RVW98731624.htm
-# - Jointaro Adobe report (Aug 2025): https://www.jointaro.com/interviews/companies/adobe/experiences/software-development-engineer-sde-bengaluru-august-1-2025-no-offer-positive-eaa89294
-# - Jointaro Adobe internship report (Oct 2025): https://www.jointaro.com/interviews/companies/adobe/experiences/software-engineerinternship-united-states-october-21-2025-no-offer-positive-9367e156
 title = "Adobe"
 group = "Big Tech"
-focus = "Live coding focuses on linked lists and heaps at medium to hard difficulty"
-review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues", "10_graphs", "11_dp", "16_math_geometry"]
+focus = "Live coding focuses on trees, linked lists, arrays, and strings"
+review_modules = ["06_linked_lists", "07_trees", "10_graphs", "04_sliding_window", "08_heaps", "03_stacks_and_queues"]
+checked = "2026-12-23"
+reports = [
+  "https://www.glassdoor.com.au/Interview/Adobe-Interview-E1090-RVW98731624.htm", # Glassdoor Adobe report (2025)
+  "https://www.jointaro.com/interviews/companies/adobe/experiences/software-development-engineer-sde-bengaluru-august-1-2025-no-offer-positive-eaa89294", # Jointaro Adobe report (Aug 2025)
+  "https://www.jointaro.com/interviews/companies/adobe/experiences/software-engineerinternship-united-states-october-21-2025-no-offer-positive-9367e156", # Jointaro Adobe internship report (Oct 2025)
+  "https://prachub.com/interview-experiences/adobe-software-engineer-interview-on-dynamic-programming-and-graph-algorithms-16417", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-interview-with-a-timed-hackerrank-assessment-and-noncoding-interviews-30302", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-candidate-withdrawal-after-rescheduling-16423", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-interview-experience-unit-conversion-and-ticket-confirmation-debugging", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-technical-screen-with-dynamic-programming-and-trees-6093", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-interview-graph-traversal-and-distributed-backend-design-3373", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-interview-on-typescript-and-collaborative-editor-design-6094", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-intern-interview-on-java-jvm-and-concurrency-39412", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/adobe-python-developer-interview-with-a-phone-screen-on-python-oop-714", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-interview-with-data-structures-oop-and-operating-systems-711", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-interview-with-hackerrank-and-varied-technical-rounds-715", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-interview-experience-five-relaxed-rounds-built-around-oop-and-api-design", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/adobe-shecodes-software-engineer-interview-on-java-fundamentals-7051", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-interview-on-explaining-and-optimizing-7048", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-interview-with-a-competitive-technical-round-7050", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-interview-with-a-deeper-technical-discussion-7120", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-interview-with-an-ambiguous-algorithm-prompt-7119", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-assessment-with-32-questions-in-90-minutes-7122", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-campus-assessment-with-cs-fundamentals-7117", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-interview-experience-scala-trivia-then-a-surprise-leetcode-classic", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-interview-with-a-linked-list-question-6740", # Aug 2025, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-onsite-with-four-technical-interviews-6738", # Jul 2025, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-interview-experience-four-rounds-team-shutdown-and-a-month-long-wait-for-rejection", # Jul 2025, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineering-internship-interview-with-a-monitored-coding-assessment-712", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/adobe-senior-software-engineer-interview-with-a-frontend-focused-onsite-713", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-interview-with-four-rounds-on-c-and-cs-fundamentals-717", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/adobe-software-engineer-interview-on-a-messaging-service-and-a-full-stack-app-16415", # Dec 2024, location not checked
+]
+
+[[entries]]
+title = "Lowest Common Ancestor of a Binary Tree"
+url = "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/"
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Merge Two Sorted Lists"
+url = "https://leetcode.com/problems/merge-two-sorted-lists/"
+
+[[entries]]
+title = "Lowest Common Ancestor of a Binary Tree II"
+url = "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree-ii/"
+
+[[entries]]
+title = "Shortest Path in a Grid with Obstacles Elimination"
+url = "https://leetcode.com/problems/shortest-path-in-a-grid-with-obstacles-elimination/"
+
+[[entries]]
+title = "Binary Tree Level Order Traversal"
+url = "https://leetcode.com/problems/binary-tree-level-order-traversal/"
+
+[[entries]]
+title = "Longest Substring Without Repeating Characters"
+url = "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+
+[[entries]]
+title = "Flatten Nested List Iterator"
+url = "https://leetcode.com/problems/flatten-nested-list-iterator/"
+
+[[entries]]
+title = "Find Median from Data Stream"
+url = "https://leetcode.com/problems/find-median-from-data-stream/"
+
+[[entries]]
+title = "Merge k Sorted Lists"
+url = "https://leetcode.com/problems/merge-k-sorted-lists/"
+
+[[entries]]
+title = "Next Greater Element I"
+url = "https://leetcode.com/problems/next-greater-element-i/"
+
+[[entries]]
+title = "Intersection of Two Linked Lists"
+url = "https://leetcode.com/problems/intersection-of-two-linked-lists/"
+
+[[entries]]
+title = "Validate Binary Search Tree"
+url = "https://leetcode.com/problems/validate-binary-search-tree/"
+
+[[entries]]
+title = "Subarray Sum Equals K"
+url = "https://leetcode.com/problems/subarray-sum-equals-k/"
+
+[[entries]]
+title = "Wildcard Matching"
+url = "https://leetcode.com/problems/wildcard-matching/"
+
+[[entries]]
+title = "Evaluate Division"
+url = "https://leetcode.com/problems/evaluate-division/"
+
+[[entries]]
+title = "Course Schedule II"
+url = "https://leetcode.com/problems/course-schedule-ii/"
+
+[[entries]]
+title = "Linked List Cycle"
+url = "https://leetcode.com/problems/linked-list-cycle/"
+
+[[entries]]
+title = "Longest Duplicate Substring"
+url = "https://leetcode.com/problems/longest-duplicate-substring/"
 
 [[entries]]
 title = "Course Schedule"
@@ -66,87 +171,3 @@ url = "https://leetcode.com/problems/remove-nth-node-from-end-of-list/"
 [[entries]]
 title = "Delete the Middle Node of a Linked List"
 url = "https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/"
-
-[[entries]]
-title = "Reverse Nodes in k-Group"
-url = "https://leetcode.com/problems/reverse-nodes-in-k-group/"
-
-[[entries]]
-title = "Merge k Sorted Lists"
-url = "https://leetcode.com/problems/merge-k-sorted-lists/"
-
-[[entries]]
-title = "All O`one Data Structure"
-url = "https://leetcode.com/problems/all-oone-data-structure/"
-
-[[entries]]
-title = "Maximum Product After K Increments"
-url = "https://leetcode.com/problems/maximum-product-after-k-increments/"
-
-[[entries]]
-title = "Kth Largest Element in an Array"
-url = "https://leetcode.com/problems/kth-largest-element-in-an-array/"
-
-[[entries]]
-title = "K Closest Points to Origin"
-url = "https://leetcode.com/problems/k-closest-points-to-origin/"
-
-[[entries]]
-title = "Meeting Rooms II"
-url = "https://leetcode.com/problems/meeting-rooms-ii/"
-
-[[entries]]
-title = "Remove Stones to Minimize the Total"
-url = "https://leetcode.com/problems/remove-stones-to-minimize-the-total/"
-
-[[entries]]
-title = "Trapping Rain Water II"
-url = "https://leetcode.com/problems/trapping-rain-water-ii/"
-
-[[entries]]
-title = "Find Median from Data Stream"
-url = "https://leetcode.com/problems/find-median-from-data-stream/"
-
-[[entries]]
-title = "Count Sub Islands"
-url = "https://leetcode.com/problems/count-sub-islands/"
-
-[[entries]]
-title = "Minimum Cost to Make at Least One Valid Path in a Grid"
-url = "https://leetcode.com/problems/minimum-cost-to-make-at-least-one-valid-path-in-a-grid/"
-
-[[entries]]
-title = "Nearest Exit from Entrance in Maze"
-url = "https://leetcode.com/problems/nearest-exit-from-entrance-in-maze/"
-
-[[entries]]
-title = "Map of Highest Peak"
-url = "https://leetcode.com/problems/map-of-highest-peak/"
-
-[[entries]]
-title = "The Maze"
-url = "https://leetcode.com/problems/the-maze/"
-
-[[entries]]
-title = "Minimum Moves to Reach Target with Rotations"
-url = "https://leetcode.com/problems/minimum-moves-to-reach-target-with-rotations/"
-
-[[entries]]
-title = "Populating Next Right Pointers in Each Node"
-url = "https://leetcode.com/problems/populating-next-right-pointers-in-each-node/"
-
-[[entries]]
-title = "Lowest Common Ancestor of Deepest Leaves"
-url = "https://leetcode.com/problems/lowest-common-ancestor-of-deepest-leaves/"
-
-[[entries]]
-title = "4Sum II"
-url = "https://leetcode.com/problems/4sum-ii/"
-
-[[entries]]
-title = "Wildcard Matching"
-url = "https://leetcode.com/problems/wildcard-matching/"
-
-[[entries]]
-title = "Brick Wall"
-url = "https://leetcode.com/problems/brick-wall/"

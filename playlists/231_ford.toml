@@ -2,7 +2,12 @@ title = "Ford"
 group = "Fortune 500"
 focus = "Live coding focuses on data-structure design, arrays, strings, intervals, and graphs"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "06_linked_lists", "10_graphs", "13_intervals"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/ford-software-engineer-interview-with-a-90-minute-combined-screen-2301", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/ford-software-engineer-interview-with-a-programming-challenge-2300", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/ford-software-engineer-interview-on-palindromes-and-architecture-whiteboarding-17335", # Jun 2025, location not checked
+]
 
 [[entries]]
 title = "Design Parking System"

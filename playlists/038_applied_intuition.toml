@@ -1,8 +1,69 @@
 title = "Applied Intuition"
 group = "AI & Startups"
 focus = "Live coding focuses on graphs, intervals, simulation, and parsing"
-review_modules = ["03_stacks_and_queues", "10_graphs", "13_intervals", "16_math_geometry", "18_mixed_interview_practice"]
+review_modules = ["10_graphs", "13_intervals", "16_math_geometry", "05_binary_search", "01_arrays_and_hashing", "03_stacks_and_queues"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-interview-with-a-difficult-graph-question-about-ranges-39209", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-interview-experience-phone-screen-then-an-onsite-with-a-transactional-key-value-store", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-interview-experience-game-of-life-scaled-to-1m-x-1m-in-a-phone-screen", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-interview-experience-ai-assisted-virtual-onsite-building-a-query-api-over-mcap-driving-logs", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-interview-experience-45-minute-phone-screen-with-merge-segments", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-interview-on-robotics-data-and-grid-coding-17899", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-interview-with-extensive-behavioral-and-math-questions-33642", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-interview-experience-real-time-3d-playback-design-then-a-2-hour-ai-assisted-build", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-interview-experience-an-unclear-car-location-api-and-binary-search-hints", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-interview-experience-aggressive-interruptions-on-a-coding-phone-screen", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-coderpad-screen-on-bit-packed-network-data-19098", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-interview-with-graph-coding-questions-and-a-difficult-ending-30161", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-technical-screen-on-graph-coding-5008", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-interview-with-hard-coding-in-c-5009", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-interview-with-coderpad-debugging-5010", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-interview-on-grid-search-and-ring-buffers-17901", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-coding-screen-on-graph-traversal-17897", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-interview-through-a-recruiter-screen-at-ghc-22497", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-onsite-with-coding-design-and-career-questions-17893", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-interview-experience-a-45-minute-screen-and-a-transactional-key-value-store-question", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-interview-experience-recursion-blocked-in-favor-of-a-stack", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-interview-experience-an-lru-based-event-scheduler-screen", # Jul 2025, location not checked
+  "https://prachub.com/interview-experiences/applied-intuition-software-engineer-interview-with-six-remote-onsite-rounds-17892", # Jun 2025, location not checked
+]
 
+[[entries]]
+title = "Evaluate Division"
+url = "https://leetcode.com/problems/evaluate-division/"
+
+[[entries]]
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
+
+[[entries]]
+title = "Game of Life"
+url = "https://leetcode.com/problems/game-of-life/"
+
+[[entries]]
+title = "Time Based Key-Value Store"
+url = "https://leetcode.com/problems/time-based-key-value-store/"
+
+[[entries]]
+title = "Design HashMap"
+url = "https://leetcode.com/problems/design-hashmap/"
+
+[[entries]]
+title = "Find Duplicate File in System"
+url = "https://leetcode.com/problems/find-duplicate-file-in-system/"
+
+[[entries]]
+title = "Course Schedule II"
+url = "https://leetcode.com/problems/course-schedule-ii/"
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Design Circular Queue"
+url = "https://leetcode.com/problems/design-circular-queue/"
 
 [[entries]]
 title = "Valid Square"
@@ -151,39 +212,3 @@ url = "https://leetcode.com/problems/partition-to-k-equal-sum-subsets/"
 [[entries]]
 title = "Power Grid Maintenance"
 url = "https://leetcode.com/problems/power-grid-maintenance/"
-
-[[entries]]
-title = "Search a 2D Matrix"
-url = "https://leetcode.com/problems/search-a-2d-matrix/"
-
-[[entries]]
-title = "Predict the Winner"
-url = "https://leetcode.com/problems/predict-the-winner/"
-
-[[entries]]
-title = "Shortest Subarray with Sum at Least K"
-url = "https://leetcode.com/problems/shortest-subarray-with-sum-at-least-k/"
-
-[[entries]]
-title = "Reorder Data in Log Files"
-url = "https://leetcode.com/problems/reorder-data-in-log-files/"
-
-[[entries]]
-title = "Robot Bounded In Circle"
-url = "https://leetcode.com/problems/robot-bounded-in-circle/"
-
-[[entries]]
-title = "Walking Robot Simulation"
-url = "https://leetcode.com/problems/walking-robot-simulation/"
-
-[[entries]]
-title = "Next Greater Element I"
-url = "https://leetcode.com/problems/next-greater-element-i/"
-
-[[entries]]
-title = "Reverse Substrings Between Each Pair of Parentheses"
-url = "https://leetcode.com/problems/reverse-substrings-between-each-pair-of-parentheses/"
-
-[[entries]]
-title = "Minimum Interval to Include Each Query"
-url = "https://leetcode.com/problems/minimum-interval-to-include-each-query/"

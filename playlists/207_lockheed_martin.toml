@@ -2,7 +2,13 @@ title = "Lockheed Martin"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, linked lists, trees, and graphs"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues", "07_trees", "10_graphs"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/lockheed-martin-software-engineer-interview-on-large-datasets-and-array-logic-18359", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/lockheed-martin-software-engineer-interview-three-person-zoom-and-cs-fundamentals-3100", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/lockheed-martin-entry-level-software-engineer-interview-with-c-fizzbuzz-18358", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/lockheed-martin-senior-software-engineer-interview-with-a-one-hour-interview-covering-c-and-past-work-26242", # Nov 2025, location not checked
+]
 
 [[entries]]
 title = "Two Sum"

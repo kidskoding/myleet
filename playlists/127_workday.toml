@@ -1,10 +1,37 @@
-# Sources (checked 2026-11-15):
-# - Workday Glassdoor software engineer reports (2025): https://www2.glassdoor.com.au/Interview/Workday-Software-Engineer-Interview-Questions-EI_IE197851.0,7_KO8,25.htm
-# - Workday Glassdoor SDE reports (2025): https://www.glassdoor.com/Interview/Workday-Software-Development-Engineer-SDE-Interview-Questions-EI_IE197851.0,7_KO8,41.htm
 title = "Workday"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on arrays and strings"
 review_modules = ["01_arrays_and_hashing", "13_intervals", "07_trees", "10_graphs", "08_heaps", "12_greedy_algorithms"]
+checked = "2026-12-23"
+reports = [
+  "https://www2.glassdoor.com.au/Interview/Workday-Software-Engineer-Interview-Questions-EI_IE197851.0,7_KO8,25.htm", # Workday Glassdoor software engineer reports (2025)
+  "https://www.glassdoor.com/Interview/Workday-Software-Development-Engineer-SDE-Interview-Questions-EI_IE197851.0,7_KO8,41.htm", # Workday Glassdoor SDE reports (2025)
+  "https://prachub.com/interview-experiences/workday-software-engineer-interview-starting-with-a-recruiter-conversation-22287", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/workday-software-engineer-first-screen-with-hackerrank-sets-and-maps-7406", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/workday-software-engineer-interview-with-unexpected-technical-emphasis-7407", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/workday-full-stack-software-engineer-interview-on-fundamentals-7408", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/workday-software-engineer-campus-assessment-with-aptitude-and-sql-7405", # Aug 2025, location not checked
+  "https://prachub.com/interview-experiences/workday-software-engineer-interview-with-code-review-and-design-patterns-7409", # Jul 2025, location not checked
+  "https://prachub.com/interview-experiences/workday-software-engineer-interview-with-a-palindrome-coding-problem-7410", # May 2025, location not checked
+  "https://prachub.com/interview-experiences/workday-senior-software-engineer-interview-with-infrastructure-and-automation-1978", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/workday-software-engineering-internship-interview-with-an-hour-long-technical-round-1979", # Mar 2025, location not checked
+]
+
+[[entries]]
+title = "Unique Binary Search Trees"
+url = "https://leetcode.com/problems/unique-binary-search-trees/"
+
+[[entries]]
+title = "Swapping Nodes in a Linked List"
+url = "https://leetcode.com/problems/swapping-nodes-in-a-linked-list/"
+
+[[entries]]
+title = "Valid Palindrome"
+url = "https://leetcode.com/problems/valid-palindrome/"
+
+[[entries]]
+title = "Subsets"
+url = "https://leetcode.com/problems/subsets/"
 
 [[entries]]
 title = "Two Sum"
@@ -177,19 +204,3 @@ url = "https://leetcode.com/problems/make-k-subarray-sums-equal/"
 [[entries]]
 title = "Pancake Sorting"
 url = "https://leetcode.com/problems/pancake-sorting/"
-
-[[entries]]
-title = "Meeting Rooms"
-url = "https://leetcode.com/problems/meeting-rooms/"
-
-[[entries]]
-title = "Make Sum Divisible by P"
-url = "https://leetcode.com/problems/make-sum-divisible-by-p/"
-
-[[entries]]
-title = "Make the Prefix Sum Non-negative"
-url = "https://leetcode.com/problems/make-the-prefix-sum-non-negative/"
-
-[[entries]]
-title = "Longest Duplicate Substring"
-url = "https://leetcode.com/problems/longest-duplicate-substring/"

@@ -1,15 +1,151 @@
-# Sources (checked 2026-11-15):
-# - Bloomberg LeetCode Discuss senior report (Nov 2025): https://leetcode.com/discuss/interview-experience/7363661
-# - Bloomberg Jointaro report (Nov 2025): https://www.jointaro.com/interviews/companies/bloomberg-lp/experiences/software-engineer-november-14-2025-no-offer-positive-643f56d4
-# - Bloomberg Jointaro report (Oct 2025): https://www.jointaro.com/interviews/companies/bloomberg-lp/experiences/software-engineer-october-21-2025-no-offer-positive-889e3ae9
 title = "Bloomberg"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on intervals, arrays, strings, and stacks"
-review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "06_linked_lists", "10_graphs", "13_intervals", "17_advanced"]
+focus = "Live coding focuses on arrays, strings, linked lists, and trees"
+review_modules = ["06_linked_lists", "01_arrays_and_hashing", "03_stacks_and_queues", "10_graphs", "13_intervals", "08_heaps"]
+checked = "2026-12-23"
+reports = [
+  "https://leetcode.com/discuss/interview-experience/7363661", # Bloomberg LeetCode Discuss senior report (Nov 2025)
+  "https://www.jointaro.com/interviews/companies/bloomberg-lp/experiences/software-engineer-november-14-2025-no-offer-positive-643f56d4", # Bloomberg Jointaro report (Nov 2025)
+  "https://www.jointaro.com/interviews/companies/bloomberg-lp/experiences/software-engineer-october-21-2025-no-offer-positive-889e3ae9", # Bloomberg Jointaro report (Oct 2025)
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-experience-first-round-was-ai-assisted-debugging-of-a-booking-system", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-senior-software-engineer-coding-on-trees-and-task-dependencies-39361", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-experience-two-teams-two-technical-screens-rejected-by-both", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-on-merge-intervals-scheduling-and-parsing-15978", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-decode-string-screen-stock-exchange-design-and-meeting-rooms-ii", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-experience-two-passed-screens-filled-openings-and-a-virtual-onsite", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-lp-senior-software-engineer-interview-with-25-minutes-for-system-design-12250", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-lp-senior-software-engineer-interview-with-binary-search-questions-and-an-intensive-onsite-12255", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-starting-with-a-half-hour-recruiter-screen-7078", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-on-linked-lists-and-scaling-past-projects-18053", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-through-two-technical-rounds-7079", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-experience-detecting-fraudulent-transactions-within-60-minutes", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-on-data-structures-and-portfolio-design-451", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-on-graph-and-tree-follow-ups-452", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-on-news-alerts-and-canary-deployments-449", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-on-stock-tickers-and-url-shortening-448", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-experience-top-k-frequent-elements-phone-screen", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-on-a-timed-trie-problem-454", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-experience-simplified-grep-friend-request-math-and-a-bq-round", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-intern-interview-with-a-binary-search-problem-2801", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-experience-final-round-focused-entirely-on-my-solo-full-stack-project", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-new-grad-software-engineer-interview-experience-rejected-after-a-van-eck-sequence-question", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-new-grad-software-engineer-interview-experience-a-ghc-resume-pickup-ends-in-a-failed-first-virtual-onsite", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-experience-phone-screen-super-day-and-em-round-to-offer", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-experience-three-onsite-rounds-in-one-day", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-experience-two-rough-phone-screens-and-a-cryptic-tree-puzzle", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-internship-interview-on-binary-search-and-runtime-458", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-software-engineer-interview-on-bfs-and-linked-list-copying-453", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-new-grad-software-engineer-interview-on-topological-sorting-and-paths-459", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/bloomberg-senior-software-engineer-interview-on-class-design-and-financial-logic-456", # Mar 2025, location not checked
+]
+
+[[entries]]
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
 
 [[entries]]
 title = "Meeting Rooms II"
 url = "https://leetcode.com/problems/meeting-rooms-ii/"
+
+[[entries]]
+title = "Decode String"
+url = "https://leetcode.com/problems/decode-string/"
+
+[[entries]]
+title = "Valid Parentheses"
+url = "https://leetcode.com/problems/valid-parentheses/"
+
+[[entries]]
+title = "Valid Anagram"
+url = "https://leetcode.com/problems/valid-anagram/"
+
+[[entries]]
+title = "Coin Change"
+url = "https://leetcode.com/problems/coin-change/"
+
+[[entries]]
+title = "Odd Even Linked List"
+url = "https://leetcode.com/problems/odd-even-linked-list/"
+
+[[entries]]
+title = "Add Two Numbers II"
+url = "https://leetcode.com/problems/add-two-numbers-ii/"
+
+[[entries]]
+title = "Invalid Transactions"
+url = "https://leetcode.com/problems/invalid-transactions/"
+
+[[entries]]
+title = "Top K Frequent Elements"
+url = "https://leetcode.com/problems/top-k-frequent-elements/"
+
+[[entries]]
+title = "All O`one Data Structure"
+url = "https://leetcode.com/problems/all-oone-data-structure/"
+
+[[entries]]
+title = "Subarray Product Less Than K"
+url = "https://leetcode.com/problems/subarray-product-less-than-k/"
+
+[[entries]]
+title = "Maximum Nesting Depth of the Parentheses"
+url = "https://leetcode.com/problems/maximum-nesting-depth-of-the-parentheses/"
+
+[[entries]]
+title = "Validate Binary Search Tree"
+url = "https://leetcode.com/problems/validate-binary-search-tree/"
+
+[[entries]]
+title = "Flatten a Multilevel Doubly Linked List"
+url = "https://leetcode.com/problems/flatten-a-multilevel-doubly-linked-list/"
+
+[[entries]]
+title = "Reverse Linked List"
+url = "https://leetcode.com/problems/reverse-linked-list/"
+
+[[entries]]
+title = "Binary Tree Vertical Order Traversal"
+url = "https://leetcode.com/problems/binary-tree-vertical-order-traversal/"
+
+[[entries]]
+title = "Copy List with Random Pointer"
+url = "https://leetcode.com/problems/copy-list-with-random-pointer/"
+
+[[entries]]
+title = "Range Sum Query 2D - Mutable"
+url = "https://leetcode.com/problems/range-sum-query-2d-mutable/"
+
+[[entries]]
+title = "Number of Islands"
+url = "https://leetcode.com/problems/number-of-islands/"
+
+[[entries]]
+title = "Alien Dictionary"
+url = "https://leetcode.com/problems/alien-dictionary/"
+
+[[entries]]
+title = "Two City Scheduling"
+url = "https://leetcode.com/problems/two-city-scheduling/"
+
+[[entries]]
+title = "Word Search"
+url = "https://leetcode.com/problems/word-search/"
+
+[[entries]]
+title = "Shortest Word Distance"
+url = "https://leetcode.com/problems/shortest-word-distance/"
+
+[[entries]]
+title = "Rotate Image"
+url = "https://leetcode.com/problems/rotate-image/"
+
+[[entries]]
+title = "Course Schedule II"
+url = "https://leetcode.com/problems/course-schedule-ii/"
+
+[[entries]]
+title = "Implement Trie (Prefix Tree)"
+url = "https://leetcode.com/problems/implement-trie-prefix-tree/"
 
 [[entries]]
 title = "Longest Substring Without Repeating Characters"
@@ -56,10 +192,6 @@ title = "Implement Trie II (Prefix Tree)"
 url = "https://leetcode.com/problems/implement-trie-ii-prefix-tree/"
 
 [[entries]]
-title = "Valid Parentheses"
-url = "https://leetcode.com/problems/valid-parentheses/"
-
-[[entries]]
 title = "Encode and Decode TinyURL"
 url = "https://leetcode.com/problems/encode-and-decode-tinyurl/"
 
@@ -70,103 +202,3 @@ url = "https://leetcode.com/problems/evaluate-reverse-polish-notation/"
 [[entries]]
 title = "Largest Rectangle in Histogram"
 url = "https://leetcode.com/problems/largest-rectangle-in-histogram/"
-
-[[entries]]
-title = "Asteroid Collision"
-url = "https://leetcode.com/problems/asteroid-collision/"
-
-[[entries]]
-title = "Remove All Adjacent Duplicates in String II"
-url = "https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string-ii/"
-
-[[entries]]
-title = "Remove K Digits"
-url = "https://leetcode.com/problems/remove-k-digits/"
-
-[[entries]]
-title = "Maximum Frequency Stack"
-url = "https://leetcode.com/problems/maximum-frequency-stack/"
-
-[[entries]]
-title = "Remove Duplicate Letters"
-url = "https://leetcode.com/problems/remove-duplicate-letters/"
-
-[[entries]]
-title = "Online Stock Span"
-url = "https://leetcode.com/problems/online-stock-span/"
-
-[[entries]]
-title = "Validate Stack Sequences"
-url = "https://leetcode.com/problems/validate-stack-sequences/"
-
-[[entries]]
-title = "Implement Queue using Stacks"
-url = "https://leetcode.com/problems/implement-queue-using-stacks/"
-
-[[entries]]
-title = "Minimum Add to Make Parentheses Valid"
-url = "https://leetcode.com/problems/minimum-add-to-make-parentheses-valid/"
-
-[[entries]]
-title = "IPO"
-url = "https://leetcode.com/problems/ipo/"
-
-[[entries]]
-title = "Ugly Number II"
-url = "https://leetcode.com/problems/ugly-number-ii/"
-
-[[entries]]
-title = "Longest Word in Dictionary"
-url = "https://leetcode.com/problems/longest-word-in-dictionary/"
-
-[[entries]]
-title = "Custom Sort String"
-url = "https://leetcode.com/problems/custom-sort-string/"
-
-[[entries]]
-title = "Course Schedule III"
-url = "https://leetcode.com/problems/course-schedule-iii/"
-
-[[entries]]
-title = "Camelcase Matching"
-url = "https://leetcode.com/problems/camelcase-matching/"
-
-[[entries]]
-title = "Insert into a Binary Search Tree"
-url = "https://leetcode.com/problems/insert-into-a-binary-search-tree/"
-
-[[entries]]
-title = "Delete Node in a BST"
-url = "https://leetcode.com/problems/delete-node-in-a-bst/"
-
-[[entries]]
-title = "Inorder Successor in BST"
-url = "https://leetcode.com/problems/inorder-successor-in-bst/"
-
-[[entries]]
-title = "Minimum Number of Refueling Stops"
-url = "https://leetcode.com/problems/minimum-number-of-refueling-stops/"
-
-[[entries]]
-title = "My Calendar II"
-url = "https://leetcode.com/problems/my-calendar-ii/"
-
-[[entries]]
-title = "Car Fleet"
-url = "https://leetcode.com/problems/car-fleet/"
-
-[[entries]]
-title = "Implement Stack using Queues"
-url = "https://leetcode.com/problems/implement-stack-using-queues/"
-
-[[entries]]
-title = "132 Pattern"
-url = "https://leetcode.com/problems/132-pattern/"
-
-[[entries]]
-title = "Sum of Subarray Minimums"
-url = "https://leetcode.com/problems/sum-of-subarray-minimums/"
-
-[[entries]]
-title = "Number of Flowers in Full Bloom"
-url = "https://leetcode.com/problems/number-of-flowers-in-full-bloom/"

@@ -1,27 +1,57 @@
-# Sources (checked 2026-11-15):
-# - Jointaro Netflix report (Nov 2025): https://www.jointaro.com/interviews/companies/netflix/experiences/software-engineer-internship-los-gatos-california-november-11-2025-no-offer-positive-d09e5ef6
-# - PracHub Netflix report (2025): https://prachub.com/interview-experiences/netflix-software-engineer-interview-experience-two-phone-screens-then-a-week-of-silence-before-rejection
-# - AlgoMonster Netflix guide (2025): https://algo.monster/interview-guides/netflix
 title = "Netflix"
 group = "Big Tech"
 focus = "Live coding focuses on data-structure design, intervals, and greedy"
 review_modules = ["01_arrays_and_hashing", "06_linked_lists", "08_heaps", "10_graphs", "13_intervals", "17_advanced"]
-
-[[entries]]
-title = "LRU Cache"
-url = "https://leetcode.com/problems/lru-cache/"
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/netflix/experiences/software-engineer-internship-los-gatos-california-november-11-2025-no-offer-positive-d09e5ef6", # Jointaro Netflix report (Nov 2025)
+  "https://prachub.com/interview-experiences/netflix-senior-software-engineer-interview-experience-phone-screen-on-a-key-value-store-with-ttl-rejected", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/netflix-software-engineer-interview-experience-data-platform-loop-rejected-after-the-final-system-design-round", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/netflix-software-engineer-interview-experience-two-back-to-back-coding-rounds-and-a-no-feedback-rejection", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/netflix-software-engineer-interview-experience-an-open-book-coding-screen-that-still-ended-in-rejection", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/netflix-l5-ads-backend-engineer-interview-on-viewport-rendering-and-team-matching-17708", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/netflix-software-engineer-interview-with-deep-coding-and-project-follow-ups-1252", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/netflix-software-engineer-interview-on-product-coding-and-culture-17243", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/netflix-software-engineer-interview-experience-first-ever-system-design-round-a-subscription-system-and-an-offer", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/netflix-seniorplus-software-engineer-interview-experience-four-onsite-rounds-on-the-ads-team-then-ghosted-during-a-freeze", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/netflix-software-engineer-interview-with-seven-culture-and-fit-rounds-17242", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/netflix-new-grad-software-engineer-interview-with-a-take-home-app-and-architecture-review-19093", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/netflix-software-engineer-interview-experience-two-bq-rounds-left-me-with-no-signal", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/netflix-senior-software-engineer-interview-experience-onsite-loop-in-the-ads-org-topo-sort-system-design-and-two-bqs", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/netflix-software-engineer-interview-from-codesignal-to-system-design-19281", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/netflix-software-engineer-onsite-on-system-design-incidents-and-culture-19279", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/netflix-software-engineer-interview-experience-two-phone-screens-then-a-week-of-silence-before-rejection", # Aug 2025, location not checked
+  "https://prachub.com/interview-experiences/netflix-l5-senior-software-engineer-interview-with-a-practical-design-prompt-1256", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/netflix-software-engineer-interview-on-projects-mapreduce-and-system-design-1239", # Mar 2025, location not checked
+]
 
 [[entries]]
 title = "Course Schedule II"
 url = "https://leetcode.com/problems/course-schedule-ii/"
 
 [[entries]]
-title = "Merge Intervals"
-url = "https://leetcode.com/problems/merge-intervals/"
-
-[[entries]]
 title = "Longest Substring Without Repeating Characters"
 url = "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+
+[[entries]]
+title = "Time Based Key-Value Store"
+url = "https://leetcode.com/problems/time-based-key-value-store/"
+
+[[entries]]
+title = "Design Authentication Manager"
+url = "https://leetcode.com/problems/design-authentication-manager/"
+
+[[entries]]
+title = "Network Delay Time"
+url = "https://leetcode.com/problems/network-delay-time/"
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
 
 [[entries]]
 title = "Task Scheduler"
@@ -30,10 +60,6 @@ url = "https://leetcode.com/problems/task-scheduler/"
 [[entries]]
 title = "Design Hit Counter"
 url = "https://leetcode.com/problems/design-hit-counter/"
-
-[[entries]]
-title = "Time Based Key-Value Store"
-url = "https://leetcode.com/problems/time-based-key-value-store/"
 
 [[entries]]
 title = "Design Twitter"
@@ -154,11 +180,3 @@ url = "https://leetcode.com/problems/single-threaded-cpu/"
 [[entries]]
 title = "Longest Substring with At Most K Distinct Characters"
 url = "https://leetcode.com/problems/longest-substring-with-at-most-k-distinct-characters/"
-
-[[entries]]
-title = "Smallest Range Covering Elements from K Lists"
-url = "https://leetcode.com/problems/smallest-range-covering-elements-from-k-lists/"
-
-[[entries]]
-title = "Fruit Into Baskets"
-url = "https://leetcode.com/problems/fruit-into-baskets/"

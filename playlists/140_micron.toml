@@ -1,10 +1,30 @@
-# Sources (checked 2026-11-15):
-# - Micron Jointaro Visakhapatnam report (Sep 2025): https://www.jointaro.com/interviews/companies/micron-technology/experiences/software-engineer-visakhapatnam-andhra-pradesh-september-1-2025-no-offer-positive-892e5d34
-# - Micron Jointaro India report (Nov 2025): https://www.jointaro.com/interviews/companies/micron-technology/experiences/software-engineer-india-november-18-2025-no-offer-neutral-60c00544
 title = "Micron"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on tries, trees, and graphs"
+focus = "Live coding focuses on arrays, strings, trees, and graphs"
 review_modules = ["01_arrays_and_hashing", "06_linked_lists", "07_trees", "15_bit_manipulation", "16_math_geometry"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/micron-technology/experiences/software-engineer-visakhapatnam-andhra-pradesh-september-1-2025-no-offer-positive-892e5d34", # Micron Jointaro Visakhapatnam report (Sep 2025)
+  "https://www.jointaro.com/interviews/companies/micron-technology/experiences/software-engineer-india-november-18-2025-no-offer-neutral-60c00544", # Micron Jointaro India report (Nov 2025)
+  "https://prachub.com/interview-experiences/micron-software-engineer-interview-on-dram-graphs-and-architecture-17328", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/micron-software-engineer-interview-from-aptitude-screening-to-teams-5043", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/micron-software-engineer-interview-on-bfs-sql-joins-and-career-choices-17783", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/micron-software-engineer-interview-with-a-five-ball-weighing-puzzle-16195", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/micron-software-engineer-interview-on-java-linked-lists-and-osi-layers-17787", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/micron-software-engineer-interview-on-recursion-patterns-and-file-i-o-17318", # Dec 2024, location not checked
+]
+
+[[entries]]
+title = "Middle of the Linked List"
+url = "https://leetcode.com/problems/middle-of-the-linked-list/"
+
+[[entries]]
+title = "Fibonacci Number"
+url = "https://leetcode.com/problems/fibonacci-number/"
+
+[[entries]]
+title = "Find Greatest Common Divisor of Array"
+url = "https://leetcode.com/problems/find-greatest-common-divisor-of-array/"
 
 [[entries]]
 title = "Product of Array Except Self"
@@ -181,15 +201,3 @@ url = "https://leetcode.com/problems/find-players-with-zero-or-one-losses/"
 [[entries]]
 title = "Single Number"
 url = "https://leetcode.com/problems/single-number/"
-
-[[entries]]
-title = "Find The First Player to win K Games in a Row"
-url = "https://leetcode.com/problems/find-the-first-player-to-win-k-games-in-a-row/"
-
-[[entries]]
-title = "3Sum Smaller"
-url = "https://leetcode.com/problems/3sum-smaller/"
-
-[[entries]]
-title = "Prefix and Suffix Search"
-url = "https://leetcode.com/problems/prefix-and-suffix-search/"

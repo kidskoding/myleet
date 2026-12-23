@@ -2,7 +2,7 @@ title = "MetLife"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, stacks, linked lists, and trees"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "06_linked_lists", "07_trees", "11_dp"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Find All Good Indices"

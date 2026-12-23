@@ -1,13 +1,33 @@
-# Sources (checked 2026-11-15):
-# - Jointaro xAI report (May 2025): https://www.jointaro.com/interviews/companies/xai/experiences/software-engineer-japan-may-29-2025-no-offer-neutral-6f33a8bf
-# - Jointaro xAI report (Sep 2025): https://www.jointaro.com/interviews/companies/xai/experiences/software-engineer-united-states-september-26-2025-no-offer-neutral-f9d20572
-# - Exponent xAI guide (2025): https://www.tryexponent.com/guides/xai-software-engineer-interview
 title = "xAI"
 group = "AI & Startups"
 focus = "Live coding focuses on data-structure design and simulation"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "08_heaps", "13_intervals", "18_mixed_interview_practice"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/xai/experiences/software-engineer-japan-may-29-2025-no-offer-neutral-6f33a8bf", # Jointaro xAI report (May 2025)
+  "https://www.jointaro.com/interviews/companies/xai/experiences/software-engineer-united-states-september-26-2025-no-offer-neutral-f9d20572", # Jointaro xAI report (Sep 2025)
+  "https://prachub.com/interview-experiences/xai-software-engineer-interview-on-url-shortening-ttl-and-concurrency-18370", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/xai-software-engineer-interview-on-simulation-python-async-and-project-work-17123", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/xai-software-engineer-interview-on-java-code-review-and-an-offer-later-rescinded-18371", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/xai-software-engineer-interview-on-an-undo-and-redo-text-editor-18369", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/xai-software-engineer-interview-with-a-15-minute-screen-and-two-coding-rounds-4903", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/xai-software-engineer-interview-experience-hc-canceled-the-night-before-rerouted-to-a-rushed-15-minute-coding-screen", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/xai-software-engineer-codesignal-screen-on-c-array-shapes-17119", # Sep 2025, location not checked
+]
 related = ["spacex"]
 related_note = "SpaceX bought xAI in 2026, so the SpaceX set is good practice too"
+
+[[entries]]
+title = "LFU Cache"
+url = "https://leetcode.com/problems/lfu-cache/"
+
+[[entries]]
+title = "Time Based Key-Value Store"
+url = "https://leetcode.com/problems/time-based-key-value-store/"
+
+[[entries]]
+title = "Implement Trie (Prefix Tree)"
+url = "https://leetcode.com/problems/implement-trie-prefix-tree/"
 
 [[entries]]
 title = "Design In-Memory File System"
@@ -44,10 +64,6 @@ url = "https://leetcode.com/problems/array-with-elements-not-equal-to-average-of
 [[entries]]
 title = "Sort an Array"
 url = "https://leetcode.com/problems/sort-an-array/"
-
-[[entries]]
-title = "LFU Cache"
-url = "https://leetcode.com/problems/lfu-cache/"
 
 [[entries]]
 title = "Encode and Decode TinyURL"
@@ -192,11 +208,3 @@ url = "https://leetcode.com/problems/read-n-characters-given-read4/"
 [[entries]]
 title = "Top K Frequent Elements"
 url = "https://leetcode.com/problems/top-k-frequent-elements/"
-
-[[entries]]
-title = "Least Number of Unique Integers after K Removals"
-url = "https://leetcode.com/problems/least-number-of-unique-integers-after-k-removals/"
-
-[[entries]]
-title = "Single-Threaded CPU"
-url = "https://leetcode.com/problems/single-threaded-cpu/"

@@ -2,7 +2,11 @@ title = "Northrop Grumman"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, linked lists, trees, and graphs"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues", "07_trees", "15_bit_manipulation"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/northrop-grumman-software-engineer-interview-with-a-30-minute-technical-call-2144", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/northrop-grumman-software-engineer-interview-with-a-teams-panel-2143", # Mar 2025, location not checked
+]
 
 [[entries]]
 title = "Count Nodes With the Highest Score"

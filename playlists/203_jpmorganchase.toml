@@ -1,23 +1,42 @@
-# Sources (checked 2026-11-15):
 # Estimate from 7 candidate reports (low confidence); coding is one block of a three-round Super Day and few posts name the problem
-# - Jul 2026 Palo Alto CA report: https://prachub.com/interview-experiences/jpmorgan-chase-and-software-engineer-interview-timed-super-day-b339304888
-# - Jul 2026 New York NY report: https://prachub.com/interview-experiences/jp-morgan-chase-software-engineer-interview-hackerrank-and-super-day-f6553dc4ed
-# - Jul 2026 Bengaluru (non-US) report: https://prachub.com/interview-experiences/jpmorganchase-software-engineer-interview-precise-coding-and-a-same-day-superday-a72007310b
-# - Q4 2025 location not shown SE3 report: https://leetcode.com/discuss/post/7488400/
-# - Jun 2026 location not shown SDE-2 report: https://leetcode.com/discuss/post/8306752/
-# - Aug 2026 location not shown SDE II report: https://leetcode.com/discuss/post/8462953/
 title = "JPMorganChase"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, data-structure design, greedy, and heaps"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "08_heaps", "12_greedy_algorithms", "06_linked_lists"]
-
-[[entries]]
-title = "Maximum Subarray"
-url = "https://leetcode.com/problems/maximum-subarray/"
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/jpmorgan-chase-and-software-engineer-interview-timed-super-day-b339304888", # Jul 2026 Palo Alto CA report
+  "https://prachub.com/interview-experiences/jp-morgan-chase-software-engineer-interview-hackerrank-and-super-day-f6553dc4ed", # Jul 2026 New York NY report
+  "https://prachub.com/interview-experiences/jpmorganchase-software-engineer-interview-precise-coding-and-a-same-day-superday-a72007310b", # Jul 2026 Bengaluru (non-US) report
+  "https://leetcode.com/discuss/post/7488400/", # Q4 2025 location not shown SE3 report
+  "https://leetcode.com/discuss/post/8306752/", # Jun 2026 location not shown SDE-2 report
+  "https://leetcode.com/discuss/post/8462953/", # Aug 2026 location not shown SDE II report
+  "https://prachub.com/interview-experiences/jpmorgan-chase-software-engineer-interview-with-cs-questions-and-live-problem-solving-2187", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/jpmorgan-chase-software-engineer-superday-three-interviews-and-a-two-pointer-problem-4472", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/jpmorgan-chase-software-engineer-interview-three-rounds-and-two-coding-questions-4683", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/jpmorgan-chase-software-engineer-interview-with-java-hashmap-internals-746", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/jpmorgan-chase-software-engineer-interview-with-rest-apis-and-dependency-injection-748", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/jpmorgan-chase-software-engineer-interview-technical-screen-and-a-long-superday-4672", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/jpmorgan-chase-software-engineer-interview-with-java-and-time-series-system-design-2821", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/jpmorgan-chase-software-engineer-interview-in-plano-java-and-project-discussion-3376", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/jpmorgan-chase-etse-software-engineer-interview-with-a-recorded-video-round-4879", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/jpmorgan-chase-co-tech-connect-program-interview-through-the-new-graduate-program-23839", # Feb 2025, location not checked
+  "https://prachub.com/interview-experiences/jpmorgan-chase-software-engineer-iii-interview-with-four-rounds-25851", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/jpmorgan-chase-software-engineer-interview-from-hirevue-through-superday-6046", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/jpmorgan-chase-software-engineer-iii-powerday-with-pull-request-review-6047", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/jpmorgan-chase-software-engineer-interview-with-a-level-change-6545", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/jpmorgan-chase-software-engineer-interview-across-five-rounds-6979", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/jpmorgan-chase-software-engineer-interview-on-java-and-payment-design-7808", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/jpmorgan-chase-software-engineer-interview-starting-with-the-prospective-team-6978", # Jun 2026, location not checked
+]
 
 [[entries]]
 title = "Logger Rate Limiter"
 url = "https://leetcode.com/problems/logger-rate-limiter/"
+
+[[entries]]
+title = "Maximum Subarray"
+url = "https://leetcode.com/problems/maximum-subarray/"
 
 [[entries]]
 title = "Design a Food Rating System"

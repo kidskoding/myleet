@@ -2,7 +2,12 @@ title = "Booking.com"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on arrays, strings, sliding window, intervals, and heaps"
 review_modules = ["01_arrays_and_hashing", "04_sliding_window", "08_heaps", "10_graphs", "12_greedy_algorithms", "13_intervals"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/booking-com-software-engineer-technical-interview-one-practical-problem-in-an-hour-4446", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/booking-com-software-engineer-interview-starting-with-online-coding-7621", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/booking-com-software-engineer-interview-with-java-and-changing-language-expectations-770", # Mar 2025, location not checked
+]
 
 [[entries]]
 title = "Bulls and Cows"

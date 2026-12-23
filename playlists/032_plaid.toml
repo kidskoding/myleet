@@ -1,8 +1,33 @@
 title = "Plaid"
 group = "AI & Startups"
-focus = "Live coding focuses on graphs, arrays, strings, intervals, and heaps"
+focus = "Live coding focuses on graphs, arrays, strings, and heaps"
 review_modules = ["01_arrays_and_hashing", "04_sliding_window", "07_trees", "08_heaps", "10_graphs", "11_dp", "13_intervals", "14_tries", "16_math_geometry", "17_advanced"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/plaid-software-engineer-interview-experience-eval-list-validation-then-cycle-detection-in-a-graph", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/plaid-software-engineer-interview-experience-two-hour-screen-ends-on-a-syntax-error", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/plaid-software-engineer-interview-experience-a-new-rule-chain-validation-question-in-the-screen", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/plaid-software-engineer-interview-experience-coding-round-with-a-3-milestone-pipeline-problem", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/plaid-software-engineer-interview-with-codesignal-and-api-fundamentals-18422", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/plaid-software-engineer-interview-experience-positive-feedback-rejected-for-background-mismatch", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/plaid-software-engineer-interview-focused-on-algorithmic-design-3414a9926b", # Jan 2026, location not checked
+]
 
+[[entries]]
+title = "Course Schedule II"
+url = "https://leetcode.com/problems/course-schedule-ii/"
+
+[[entries]]
+title = "Parsing A Boolean Expression"
+url = "https://leetcode.com/problems/parsing-a-boolean-expression/"
+
+[[entries]]
+title = "Evaluate Division"
+url = "https://leetcode.com/problems/evaluate-division/"
+
+[[entries]]
+title = "Single-Threaded CPU"
+url = "https://leetcode.com/problems/single-threaded-cpu/"
 
 [[entries]]
 title = "Number of Closed Islands"
@@ -167,19 +192,3 @@ url = "https://leetcode.com/problems/reverse-words-in-a-string/"
 [[entries]]
 title = "Detect Cycles in 2D Grid"
 url = "https://leetcode.com/problems/detect-cycles-in-2d-grid/"
-
-[[entries]]
-title = "Left and Right Sum Differences"
-url = "https://leetcode.com/problems/left-and-right-sum-differences/"
-
-[[entries]]
-title = "Maximum Sum of Two Non-Overlapping Subarrays"
-url = "https://leetcode.com/problems/maximum-sum-of-two-non-overlapping-subarrays/"
-
-[[entries]]
-title = "Remove Covered Intervals"
-url = "https://leetcode.com/problems/remove-covered-intervals/"
-
-[[entries]]
-title = "Trapping Rain Water II"
-url = "https://leetcode.com/problems/trapping-rain-water-ii/"

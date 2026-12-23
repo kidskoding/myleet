@@ -2,7 +2,21 @@ title = "Canva"
 group = "AI & Startups"
 focus = "Live coding focuses on data-structure design, tries, arrays, strings, and graphs"
 review_modules = ["01_arrays_and_hashing", "10_graphs", "14_tries", "16_math_geometry", "18_mixed_interview_practice"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/canva-senior-software-engineer-interview-experience-five-rounds-downleveled-after-a-map-coding-round", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/canva-software-engineer-interview-with-ai-assisted-coding-and-collaborative-editing-design-1227", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/canva-software-engineer-interview-on-product-design-code-review-and-team-matching-16177", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/canva-software-engineer-interview-with-a-recruiter-screen-and-ai-assisted-coding-11300", # Aug 2025, location not checked
+  "https://prachub.com/interview-experiences/canva-software-engineer-interview-with-an-ai-assisted-canvas-exercise-21426", # Aug 2025, location not checked
+  "https://prachub.com/interview-experiences/canva-senior-frontend-engineer-interview-with-ambiguous-allocation-coding-1230", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/canva-software-engineer-interview-with-a-recruiter-screen-and-live-implementation-1224", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/canva-software-engineer-interview-with-java-fundamentals-and-system-design-1221", # Mar 2025, location not checked
+]
 
+[[entries]]
+title = "Design HashMap"
+url = "https://leetcode.com/problems/design-hashmap/"
 
 [[entries]]
 title = "Replace Words"
@@ -179,7 +193,3 @@ url = "https://leetcode.com/problems/make-lexicographically-smallest-array-by-sw
 [[entries]]
 title = "Mark Elements on Array by Performing Queries"
 url = "https://leetcode.com/problems/mark-elements-on-array-by-performing-queries/"
-
-[[entries]]
-title = "Design Skiplist"
-url = "https://leetcode.com/problems/design-skiplist/"

@@ -2,7 +2,11 @@ title = "Pfizer"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, and intervals"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues", "12_greedy_algorithms", "11_dp"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/pfizer-software-engineer-intern-interview-on-projects-hasura-and-graphql-17373", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/pfizer-software-engineer-interview-on-team-workflow-and-resource-constraints-16812", # Sep 2026, location not checked
+]
 
 [[entries]]
 title = "Smallest Missing Non-negative Integer After Operations"

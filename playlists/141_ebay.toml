@@ -1,8 +1,64 @@
 title = "eBay"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on arrays, strings, stacks, trees, and backtracking"
-review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "04_sliding_window", "07_trees", "09_backtracking", "14_tries"]
+review_modules = ["03_stacks_and_queues", "08_heaps", "07_trees", "02_two_pointers", "04_sliding_window", "11_dp"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/ebay-software-engineer-interview-experience-four-rounds-from-ada-integer-validation-to-a-url-shortener", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/ebay-mts-interview-with-debugging-design-and-ai-assisted-coding-39617", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/ebay-software-engineer-interview-experience-meeting-rooms-with-streaming-constraints", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/ebay-software-engineer-interview-with-postgresql-internals-and-timestamped-windows-39572", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/ebay-software-engineer-interview-experience-an-onsite-with-no-leetcode", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/ebay-software-engineer-interview-experience-ai-coding-phone-screen-rejected-after-onsite-coding-round", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/ebay-software-engineer-interview-experience-three-onsite-rounds-with-two-system-designs", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/ebay-senior-software-engineer-interview-with-a-difficult-technical-process-25287", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/ebay-senior-software-engineer-interview-experience-rejected-after-a-forced-js-coding-screen", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/ebay-software-engineer-interview-on-java-c-and-codesignal-477", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/ebay-software-engineer-interview-across-four-rounds-2167", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/ebay-software-engineer-interview-with-three-technical-rounds-27810", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/ebay-software-engineer-interview-on-java-caching-unit-tests-and-infinite-scroll-473", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/ebay-software-engineer-interview-experience-five-onsite-rounds-and-a-cs102-refresher", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/ebay-android-software-engineer-interview-on-a-partially-built-android-app-476", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/ebay-ios-software-developer-interview-on-codesignal-and-app-debugging-479", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/ebay-senior-software-engineer-interview-on-refactoring-and-backend-design-481", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/ebay-software-engineer-internship-interview-from-ripplematch-to-live-coding-478", # Mar 2025, location not checked
+]
 
+[[entries]]
+title = "Meeting Rooms II"
+url = "https://leetcode.com/problems/meeting-rooms-ii/"
+
+[[entries]]
+title = "Diameter of Binary Tree"
+url = "https://leetcode.com/problems/diameter-of-binary-tree/"
+
+[[entries]]
+title = "Valid Number"
+url = "https://leetcode.com/problems/valid-number/"
+
+[[entries]]
+title = "Container With Most Water"
+url = "https://leetcode.com/problems/container-with-most-water/"
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Longest Substring Without Repeating Characters"
+url = "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+
+[[entries]]
+title = "Climbing Stairs"
+url = "https://leetcode.com/problems/climbing-stairs/"
+
+[[entries]]
+title = "Daily Temperatures"
+url = "https://leetcode.com/problems/daily-temperatures/"
+
+[[entries]]
+title = "Design Hit Counter"
+url = "https://leetcode.com/problems/design-hit-counter/"
 
 [[entries]]
 title = "Maximum Binary Tree"
@@ -167,39 +223,3 @@ url = "https://leetcode.com/problems/matchsticks-to-square/"
 [[entries]]
 title = "Average of Levels in Binary Tree"
 url = "https://leetcode.com/problems/average-of-levels-in-binary-tree/"
-
-[[entries]]
-title = "Minimum Number of Swaps to Make the String Balanced"
-url = "https://leetcode.com/problems/minimum-number-of-swaps-to-make-the-string-balanced/"
-
-[[entries]]
-title = "Minimum Operations to Make All Array Elements Equal"
-url = "https://leetcode.com/problems/minimum-operations-to-make-all-array-elements-equal/"
-
-[[entries]]
-title = "N-Queens"
-url = "https://leetcode.com/problems/n-queens/"
-
-[[entries]]
-title = "Shortest Unsorted Continuous Subarray"
-url = "https://leetcode.com/problems/shortest-unsorted-continuous-subarray/"
-
-[[entries]]
-title = "Minimum Time to Visit All Houses"
-url = "https://leetcode.com/problems/minimum-time-to-visit-all-houses/"
-
-[[entries]]
-title = "Next Greater Element I"
-url = "https://leetcode.com/problems/next-greater-element-i/"
-
-[[entries]]
-title = "Restore the Array From Adjacent Pairs"
-url = "https://leetcode.com/problems/restore-the-array-from-adjacent-pairs/"
-
-[[entries]]
-title = "Number of Divisible Substrings"
-url = "https://leetcode.com/problems/number-of-divisible-substrings/"
-
-[[entries]]
-title = "Robot Room Cleaner"
-url = "https://leetcode.com/problems/robot-room-cleaner/"

@@ -1,10 +1,52 @@
-# Sources (checked 2026-11-15):
-# - Affirm Jointaro Canada report (Jul 2025): https://www.jointaro.com/interviews/companies/affirm/experiences/software-engineer-canada-july-1-2025-accepted-offer-positive-4705fc45
-# - Affirm Interview Query guide (2025): https://www.interviewquery.com/guides/affirm-software-engineer
 title = "Affirm"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on arrays, strings, data-structure design, and simulation"
 review_modules = ["01_arrays_and_hashing", "04_sliding_window", "05_binary_search", "07_trees", "08_heaps", "10_graphs", "11_dp", "12_greedy_algorithms", "13_intervals", "16_math_geometry", "17_advanced"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/affirm/experiences/software-engineer-canada-july-1-2025-accepted-offer-positive-4705fc45", # Affirm Jointaro Canada report (Jul 2025)
+  "https://prachub.com/interview-experiences/affirm-software-engineer-interview-experience-one-hour-tech-screen-with-a-debugging-part-and-a-suspicious-data-detector", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/affirm-software-engineer-interview-with-a-recruiter-screen-and-timed-coding-29500", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/affirm-software-engineer-interview-experience-failed-the-easy-card-game-problem-in-the-technical-screen", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/affirm-senior-software-engineer-interview-on-random-dictionary-values-and-system-design-18244", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/affirm-software-engineer-interview-on-substrings-and-json-data-16591", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/affirm-software-engineer-i-python-joins-across-three-csvs-14733", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/affirm-software-engineer-interview-live-coding-on-a-finance-scenario-4626", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/affirm-software-engineer-interview-with-live-python-coding-3285", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/affirm-software-engineer-interview-experience-fraud-detection-coding-and-a-payment-system-design-round", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/affirm-software-engineer-interview-with-hr-and-two-technical-rounds-1963", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/affirm-software-engineer-interview-with-two-coding-rounds-and-payment-design-1961", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/affirm-software-engineer-interview-on-card-shuffling-and-company-hierarchies-16580", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/affirm-software-engineer-interview-on-log-parsing-and-financial-data-modeling-19002", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/affirm-software-engineer-interview-on-flattening-trees-and-linked-list-operations-16590", # Jun 2025, location not checked
+  "https://prachub.com/interview-experiences/affirm-software-engineer-interview-with-a-practical-one-hour-technical-round-1965", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/affirm-software-engineer-interview-with-an-early-technical-screen-1962", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/affirm-new-grad-software-engineer-interview-after-a-linkedin-recruiter-message-1967", # Feb 2025, location not checked
+]
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Maximum Size Subarray Sum Equals k"
+url = "https://leetcode.com/problems/maximum-size-subarray-sum-equals-k/"
+
+[[entries]]
+title = "Shortest Uncommon Substring in an Array"
+url = "https://leetcode.com/problems/shortest-uncommon-substring-in-an-array/"
+
+[[entries]]
+title = "House Robber"
+url = "https://leetcode.com/problems/house-robber/"
+
+[[entries]]
+title = "Flatten Binary Tree to Linked List"
+url = "https://leetcode.com/problems/flatten-binary-tree-to-linked-list/"
+
+[[entries]]
+title = "Find Minimum in Rotated Sorted Array"
+url = "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/"
 
 [[entries]]
 title = "Insert Delete GetRandom O(1)"
@@ -155,10 +197,6 @@ title = "Make K-Subarray Sums Equal"
 url = "https://leetcode.com/problems/make-k-subarray-sums-equal/"
 
 [[entries]]
-title = "Shortest Uncommon Substring in an Array"
-url = "https://leetcode.com/problems/shortest-uncommon-substring-in-an-array/"
-
-[[entries]]
 title = "Masking Personal Information"
 url = "https://leetcode.com/problems/masking-personal-information/"
 
@@ -169,23 +207,3 @@ url = "https://leetcode.com/problems/number-of-ways-to-separate-numbers/"
 [[entries]]
 title = "Make Sum Divisible by P"
 url = "https://leetcode.com/problems/make-sum-divisible-by-p/"
-
-[[entries]]
-title = "Frequency of the Most Frequent Element"
-url = "https://leetcode.com/problems/frequency-of-the-most-frequent-element/"
-
-[[entries]]
-title = "Find Pivot Index"
-url = "https://leetcode.com/problems/find-pivot-index/"
-
-[[entries]]
-title = "Make the Prefix Sum Non-negative"
-url = "https://leetcode.com/problems/make-the-prefix-sum-non-negative/"
-
-[[entries]]
-title = "Maximum Distance in Arrays"
-url = "https://leetcode.com/problems/maximum-distance-in-arrays/"
-
-[[entries]]
-title = "Cherry Pickup"
-url = "https://leetcode.com/problems/cherry-pickup/"

@@ -2,7 +2,11 @@ title = "Caterpillar"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, stacks, binary search, and trees"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "05_binary_search", "07_trees", "10_graphs"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/caterpillar-senior-software-engineer-interview-starting-with-a-recruiter-screen-24827", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/caterpillar-software-engineer-assessment-on-java-arrays-and-stacks-17078", # Sep 2026, location not checked
+]
 
 [[entries]]
 title = "Binary Searchable Numbers in an Unsorted Array"

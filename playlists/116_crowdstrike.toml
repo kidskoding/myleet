@@ -1,10 +1,32 @@
-# Sources (checked 2026-11-15):
-# - CrowdStrike Jointaro Israel report (Apr 2025): https://www.jointaro.com/interviews/companies/crowdstrike/experiences/software-engineer-israel-april-11-2025-no-offer-neutral-e0c9022f
-# - CrowdStrike Jointaro senior report (Mar 2025): https://www.jointaro.com/interviews/companies/crowdstrike/experiences/senior-software-engineer-united-states-march-3-2025-no-offer-neutral-0d70dc27
 title = "CrowdStrike"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on trees and data-structure design"
+focus = "Live coding focuses on arrays, strings, data-structure design, and sliding window"
 review_modules = ["01_arrays_and_hashing", "04_sliding_window", "15_bit_manipulation", "05_binary_search", "10_graphs"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/crowdstrike/experiences/software-engineer-israel-april-11-2025-no-offer-neutral-e0c9022f", # CrowdStrike Jointaro Israel report (Apr 2025)
+  "https://www.jointaro.com/interviews/companies/crowdstrike/experiences/senior-software-engineer-united-states-march-3-2025-no-offer-neutral-0d70dc27", # CrowdStrike Jointaro senior report (Mar 2025)
+  "https://prachub.com/interview-experiences/crowdstrike-software-engineer-interview-on-project-architecture-and-concurrency-7439", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/crowdstrike-senior-software-engineer-interview-on-detection-prioritization-36640", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/crowdstrike-software-engineer-interview-timed-dsa-security-fundamentals-and-shared-ide-coding-4566", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/crowdstrike-senior-software-engineer-interview-experience-take-home-event-system-design-code-review-and-a-redis-style-cache", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/crowdstrike-senior-software-engineer-interview-experience-a-string-templating-coding-round-then-a-rejection", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/crowdstrike-software-engineer-interview-leetcode-pair-take-home-api-and-a-remote-onsite-with-lld-and-hld", # Aug 2025, location not checked
+  "https://prachub.com/interview-experiences/crowdstrike-senior-frontend-engineer-interview-real-time-dashboard-design-and-live-coding-4562", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/crowdstrike-senior-software-engineer-interview-a-months-long-loop-and-a-data-structure-exercise-13729", # Dec 2024, location not checked
+]
+
+[[entries]]
+title = "Encode and Decode Strings"
+url = "https://leetcode.com/problems/encode-and-decode-strings/"
+
+[[entries]]
+title = "Number of Islands"
+url = "https://leetcode.com/problems/number-of-islands/"
+
+[[entries]]
+title = "Find And Replace in String"
+url = "https://leetcode.com/problems/find-and-replace-in-string/"
 
 [[entries]]
 title = "Logger Rate Limiter"
@@ -181,15 +203,3 @@ url = "https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-n
 [[entries]]
 title = "Contains Duplicate II"
 url = "https://leetcode.com/problems/contains-duplicate-ii/"
-
-[[entries]]
-title = "Maximum Absolute Sum of Any Subarray"
-url = "https://leetcode.com/problems/maximum-absolute-sum-of-any-subarray/"
-
-[[entries]]
-title = "Populating Next Right Pointers in Each Node"
-url = "https://leetcode.com/problems/populating-next-right-pointers-in-each-node/"
-
-[[entries]]
-title = "Serialize and Deserialize Binary Tree"
-url = "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/"

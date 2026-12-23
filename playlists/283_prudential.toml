@@ -2,7 +2,7 @@ title = "Prudential"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, intervals, binary search, and trees"
 review_modules = ["01_arrays_and_hashing", "05_binary_search", "07_trees", "11_dp", "12_greedy_algorithms"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Soup Servings"

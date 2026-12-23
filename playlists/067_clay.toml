@@ -2,7 +2,7 @@ title = "Clay"
 group = "AI & Startups"
 focus = "Live coding focuses on arrays, strings, intervals, graphs, and tries"
 review_modules = ["01_arrays_and_hashing", "10_graphs", "13_intervals", "14_tries", "08_heaps", "04_sliding_window"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Maximum Profitable Triplets With Increasing Prices I"

@@ -1,13 +1,15 @@
-# Sources (checked 2026-11-15):
 # Estimate from 5 candidate reports (low confidence); every report that names a problem is from outside the US
-# - Jul 2026 Pune (non-US) report: https://prachub.com/interview-experiences/mastercard-software-engineer-interview-a-rushed-ev-design-and-bfs-coding-round-e272076713
-# - Sep 2026 Pune (non-US) AI engineer report: https://leetcode.com/discuss/post/8539984/
-# - May 2024 India (non-US) SDE-II report: https://leetcode.com/discuss/post/5175448/
-# - Glassdoor software engineer reports (location not shown): https://clear.glassdoor.nl/Interview/Mastercard-Software-Engineer-Interview-Questions-EI_IE3677.0,10_KO11,28_IP6.htm
 title = "Mastercard"
 group = "Fortune 500"
 focus = "Live coding focuses on data-structure design, arrays, strings, graphs, and linked lists"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "06_linked_lists", "10_graphs"]
+checked = "2026-11-15"
+reports = [
+  "https://prachub.com/interview-experiences/mastercard-software-engineer-interview-a-rushed-ev-design-and-bfs-coding-round-e272076713", # Jul 2026 Pune (non-US) report
+  "https://leetcode.com/discuss/post/8539984/", # Sep 2026 Pune (non-US) AI engineer report
+  "https://leetcode.com/discuss/post/5175448/", # May 2024 India (non-US) SDE-II report
+  "https://clear.glassdoor.nl/Interview/Mastercard-Software-Engineer-Interview-Questions-EI_IE3677.0,10_KO11,28_IP6.htm", # Glassdoor software engineer reports (location not shown)
+]
 
 [[entries]]
 title = "Integer to English Words"

@@ -2,7 +2,7 @@ title = "Together AI"
 group = "AI & Startups"
 focus = "Live coding focuses on graphs, heaps, intervals, and data-structure design"
 review_modules = ["08_heaps", "10_graphs", "13_intervals", "17_advanced", "18_mixed_interview_practice"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Minimum Processing Time"

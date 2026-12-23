@@ -2,7 +2,10 @@ title = "Epic Games"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on graphs, arrays, strings, and simulation"
 review_modules = ["10_graphs", "16_math_geometry", "11_dp", "09_backtracking", "17_advanced"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/epic-games-gameplay-systems-engineer-intern-interview-with-a-recruiter-screen-and-gameplay-programming-questions-13354", # Feb 2025, location not checked
+]
 
 [[entries]]
 title = "Spiral Matrix II"

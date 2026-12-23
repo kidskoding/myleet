@@ -1,11 +1,18 @@
-# Sources (checked 2026-11-15):
-# - Datadog Jointaro report (Aug 2025): https://www.jointaro.com/interviews/companies/datadog/experiences/software-engineer-united-states-august-12-2025-no-offer-negative-3bb08840
-# - Datadog Jointaro NY report (May 2025): https://www.jointaro.com/interviews/companies/datadog/experiences/software-engineer-new-york-new-york-may-1-2025-no-offer-positive-1f3d13a6
-# - Datadog Jointaro Paris report (Oct 2025): https://www.jointaro.com/interviews/companies/datadog/experiences/senior-software-engineer-paris-october-1-2025-accepted-offer-positive-ec203d92/
 title = "Datadog"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on arrays, strings, dynamic programming, and sliding window"
 review_modules = ["01_arrays_and_hashing", "04_sliding_window", "07_trees", "08_heaps", "10_graphs", "11_dp", "13_intervals", "14_tries", "17_advanced"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/datadog/experiences/software-engineer-united-states-august-12-2025-no-offer-negative-3bb08840", # Datadog Jointaro report (Aug 2025)
+  "https://www.jointaro.com/interviews/companies/datadog/experiences/software-engineer-new-york-new-york-may-1-2025-no-offer-positive-1f3d13a6", # Datadog Jointaro NY report (May 2025)
+  "https://www.jointaro.com/interviews/companies/datadog/experiences/senior-software-engineer-paris-october-1-2025-accepted-offer-positive-ec203d92/", # Datadog Jointaro Paris report (Oct 2025)
+  "https://prachub.com/interview-experiences/datadog-software-engineer-live-log-stream-coding-question-9022", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/datadog-senior-software-engineer-interview-experience-four-round-onsite-with-an-ai-coding-round-rejected-on-senior-signal", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/datadog-software-engineer-interview-on-array-products-and-system-design-16430", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/datadog-junior-software-engineer-interview-on-sliding-windows-and-event-driven-systems-18222", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/datadog-software-engineer-interview-on-logging-problems-design-and-team-match-18703", # Nov 2025, location not checked
+]
 
 [[entries]]
 title = "Product of Array Except Self"

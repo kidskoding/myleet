@@ -2,7 +2,11 @@ title = "Etsy"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on arrays, strings, heaps, sliding window, and trees"
 review_modules = ["01_arrays_and_hashing", "08_heaps", "07_trees", "10_graphs", "11_dp", "05_binary_search"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/etsy-staff-software-engineer-interview-with-a-narrowly-scoped-design-round-1974", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/etsy-software-engineer-interview-with-javascript-flask-debugging-and-system-design-21064", # Oct 2025, location not checked
+]
 
 [[entries]]
 title = "Maximum Increasing Triplet Value"

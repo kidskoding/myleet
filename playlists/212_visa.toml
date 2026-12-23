@@ -1,13 +1,15 @@
-# Sources (checked 2026-11-15):
 # Estimate from 6 candidate reports, half of them search snippets (low confidence); most posts name topics, not problems, and several are from outside the US
-# - Nov 2025 Austin TX intern report: https://www.jointaro.com/interviews/companies/visa/experiences/software-engineer-internship-austin-texas-november-4-2025-no-offer-positive-3e93422c
-# - Apr 2025 Austin TX staff report: https://www.jointaro.com/interviews/companies/visa/experiences/staff-software-engineer-austin-tx-april-1-2025-no-offer-positive-9c18460a/
-# - Feb 2026 location not shown staff report: https://leetcode.com/discuss/post/7564195/
-# - Nov 2026 location not shown report: https://leetcode.com/discuss/post/8606869/
 title = "Visa"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, graphs, and dynamic programming"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "10_graphs", "11_dp", "12_greedy_algorithms"]
+checked = "2026-11-15"
+reports = [
+  "https://www.jointaro.com/interviews/companies/visa/experiences/software-engineer-internship-austin-texas-november-4-2025-no-offer-positive-3e93422c", # Nov 2025 Austin TX intern report
+  "https://www.jointaro.com/interviews/companies/visa/experiences/staff-software-engineer-austin-tx-april-1-2025-no-offer-positive-9c18460a/", # Apr 2025 Austin TX staff report
+  "https://leetcode.com/discuss/post/7564195/", # Feb 2026 location not shown staff report
+  "https://leetcode.com/discuss/post/8606869/", # Nov 2026 location not shown report
+]
 
 [[entries]]
 title = "Hand of Straights"

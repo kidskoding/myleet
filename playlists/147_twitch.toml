@@ -2,7 +2,16 @@ title = "Twitch"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on graphs, heaps, trees, arrays, and strings"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "04_sliding_window", "03_stacks_and_queues", "08_heaps", "10_graphs", "07_trees"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/twitch-software-engineer-interview-with-an-lru-cache-and-several-rounds-over-weeks-29113", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/twitch-backend-engineer-interview-with-aws-system-design-prompts-ba066d3e21", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/twitch-software-engineer-interview-experience-first-ever-interview-four-round-onsite-no-offer", # Oct 2025, location not checked
+]
 
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
 
 [[entries]]
 title = "Step-By-Step Directions From a Binary Tree Node to Another"
@@ -179,7 +188,3 @@ url = "https://leetcode.com/problems/most-profitable-path-in-a-tree/"
 [[entries]]
 title = "Task Scheduler"
 url = "https://leetcode.com/problems/task-scheduler/"
-
-[[entries]]
-title = "Check if There Is a Valid Parentheses String Path"
-url = "https://leetcode.com/problems/check-if-there-is-a-valid-parentheses-string-path/"

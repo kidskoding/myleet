@@ -2,7 +2,7 @@ title = "3M"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, stacks, binary search, and trees"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "05_binary_search", "07_trees", "09_backtracking"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Sell Diminishing-Valued Colored Balls"

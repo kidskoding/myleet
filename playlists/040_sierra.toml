@@ -1,8 +1,18 @@
 title = "Sierra"
 group = "AI & Startups"
-focus = "Live coding focuses on graphs, intervals, and linked lists"
+focus = "Live coding focuses on intervals, linked lists, and trees"
 review_modules = ["03_stacks_and_queues", "04_sliding_window", "06_linked_lists", "10_graphs", "13_intervals"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/sierra-software-engineer-interview-experience-three-part-pagination-token-budget-and-dedup-coding-problem", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/sierra-software-engineer-interview-experience-45-minute-agent-coding-round-on-conversation-history", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/sierra-software-engineer-interview-experience-45-minute-screen-on-conversation-history-rejected", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/sierra-software-engineer-interview-that-ended-after-the-technical-screen-8166", # Jul 2026, location not checked
+]
 
+[[entries]]
+title = "Read N Characters Given read4 II - Call Multiple Times"
+url = "https://leetcode.com/problems/read-n-characters-given-read4-ii-call-multiple-times/"
 
 [[entries]]
 title = "Check Completeness of a Binary Tree"
@@ -179,7 +189,3 @@ url = "https://leetcode.com/problems/minimum-falling-path-sum/"
 [[entries]]
 title = "Corporate Flight Bookings"
 url = "https://leetcode.com/problems/corporate-flight-bookings/"
-
-[[entries]]
-title = "As Far from Land as Possible"
-url = "https://leetcode.com/problems/as-far-from-land-as-possible/"

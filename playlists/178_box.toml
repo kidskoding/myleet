@@ -1,14 +1,28 @@
-# Sources (checked 2026-11-15):
-# - Box Glassdoor report (2025): https://www.glassdoor.sg/Interview/Box-Interview-E254092-RVW96789882.htm
-# - Box Glassdoor report (2025): https://www.glassdoor.ca/Interview/Box-Interview-E254092-RVW91405966.htm
 title = "Box"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on arrays, strings, heaps, and bit manipulation"
+focus = "Live coding focuses on arrays, strings, and bit manipulation"
 review_modules = ["07_trees", "01_arrays_and_hashing", "10_graphs", "06_linked_lists", "03_stacks_and_queues", "14_tries"]
+checked = "2026-12-23"
+reports = [
+  "https://www.glassdoor.sg/Interview/Box-Interview-E254092-RVW96789882.htm", # Box Glassdoor report (2025)
+  "https://www.glassdoor.ca/Interview/Box-Interview-E254092-RVW91405966.htm", # Box Glassdoor report (2025)
+  "https://prachub.com/interview-experiences/box-software-engineer-interview-with-a-two-hour-technical-screen-and-lld-round-4aef391194", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/box-frontend-engineer-interview-unclear-final-coding-feedback-58c5939b81", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/box-software-engineer-interview-react-todo-list-and-full-stack-tasks-4405e0c41d", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/box-senior-software-engineer-interview-with-bit-manipulation-and-hash-tables-11128", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/box-software-engineer-interview-with-full-stack-design-and-a-project-retrospective-18716", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/box-senior-software-engineer-interview-experience-aced-five-rounds-failed-on-the-resume-deep-dive", # Aug 2025, location not checked
+  "https://prachub.com/interview-experiences/box-software-engineer-frontend-and-backend-interview-loop-10727", # Jun 2025, location not checked
+  "https://prachub.com/interview-experiences/box-frontend-software-engineer-interview-on-eventemitter-and-a-dropdown-18714", # Mar 2025, location not checked
+]
 
 [[entries]]
 title = "Top K Frequent Words"
 url = "https://leetcode.com/problems/top-k-frequent-words/"
+
+[[entries]]
+title = "Logger Rate Limiter"
+url = "https://leetcode.com/problems/logger-rate-limiter/"
 
 [[entries]]
 title = "Count Primes"
@@ -153,7 +167,3 @@ url = "https://leetcode.com/problems/minimum-sensors-to-cover-grid/"
 [[entries]]
 title = "Bitwise AND of Numbers Range"
 url = "https://leetcode.com/problems/bitwise-and-of-numbers-range/"
-
-[[entries]]
-title = "K Closest Points to Origin"
-url = "https://leetcode.com/problems/k-closest-points-to-origin/"

@@ -1,10 +1,24 @@
-# Sources (checked 2026-11-15):
-# - Okta Jointaro India staff report (Feb 2025): https://www.jointaro.com/interviews/companies/okta/experiences/staff-software-engineer-india-february-1-2025-accepted-offer-positive-a0e8a851
-# - Okta Jointaro intern report (Oct 2025): https://www.jointaro.com/interviews/companies/okta/experiences/software-engineer-intern-october-13-2025-no-offer-positive-a1ad86ce
 title = "Okta"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on heaps and graphs"
 review_modules = ["01_arrays_and_hashing", "04_sliding_window", "08_heaps", "10_graphs", "18_mixed_interview_practice"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/okta/experiences/staff-software-engineer-india-february-1-2025-accepted-offer-positive-a0e8a851", # Okta Jointaro India staff report (Feb 2025)
+  "https://www.jointaro.com/interviews/companies/okta/experiences/software-engineer-intern-october-13-2025-no-offer-positive-a1ad86ce", # Okta Jointaro intern report (Oct 2025)
+  "https://prachub.com/interview-experiences/okta-staff-backend-engineer-interview-experience-a-token-bucket-take-home-and-cross-domain-login", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/okta-software-engineer-interview-experience-one-hour-phone-screen-with-bq-and-a-codesignal-pagination-api", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/okta-senior-software-engineer-interview-with-a-code-challenge-and-architecture-round-1225", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/okta-staff-software-engineer-interview-with-a-bfs-style-codesignal-exercise-1222", # Mar 2025, location not checked
+]
+
+[[entries]]
+title = "Find Minimum in Rotated Sorted Array"
+url = "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/"
+
+[[entries]]
+title = "Logger Rate Limiter"
+url = "https://leetcode.com/problems/logger-rate-limiter/"
 
 [[entries]]
 title = "Kth Largest Element in an Array"
@@ -185,11 +199,3 @@ url = "https://leetcode.com/problems/find-the-safest-path-in-a-grid/"
 [[entries]]
 title = "K Highest Ranked Items Within a Price Range"
 url = "https://leetcode.com/problems/k-highest-ranked-items-within-a-price-range/"
-
-[[entries]]
-title = "Design Event Manager"
-url = "https://leetcode.com/problems/design-event-manager/"
-
-[[entries]]
-title = "Nth Magical Number"
-url = "https://leetcode.com/problems/nth-magical-number/"

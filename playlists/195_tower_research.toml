@@ -2,7 +2,10 @@ title = "Tower Research Capital"
 group = "Trading Firms"
 focus = "Live coding focuses on heaps, graphs, arrays, and strings"
 review_modules = ["16_math_geometry", "11_dp", "08_heaps", "03_stacks_and_queues", "09_backtracking", "10_graphs"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/tower-research-capital-software-engineer-interview-with-deep-c-questions-7233", # Jul 2025, location not checked
+]
 
 [[entries]]
 title = "Single-Threaded CPU"

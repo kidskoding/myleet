@@ -2,7 +2,7 @@ title = "Writer"
 group = "AI & Startups"
 focus = "Live coding focuses on parsing, tries, stacks, and backtracking"
 review_modules = ["14_tries", "01_arrays_and_hashing", "03_stacks_and_queues", "09_backtracking", "07_trees", "06_linked_lists"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Find the Score of All Prefixes of an Array"

@@ -1,11 +1,43 @@
-# Sources (checked 2026-11-15):
-# - Spotify Jointaro NY report (Feb 2025): https://www.jointaro.com/interviews/companies/spotify/experiences/software-engineer-new-york-ny-february-26-2025-accepted-offer-positive-2d2d7808/
-# - Spotify Jointaro London report (Jun 2025): https://www.jointaro.com/interviews/companies/spotify/experiences/software-engineer-london-england-june-1-2025-no-offer-neutral-25c6c3bb
-# - Spotify Jointaro US report (Jun 2025): https://www.jointaro.com/interviews/companies/spotify/experiences/software-engineer-united-states-june-6-2025-no-offer-neutral-9a9ddcc1
 title = "Spotify"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on arrays, strings, and heaps"
 review_modules = ["01_arrays_and_hashing", "04_sliding_window", "06_linked_lists", "08_heaps", "10_graphs", "11_dp", "14_tries"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/spotify/experiences/software-engineer-new-york-ny-february-26-2025-accepted-offer-positive-2d2d7808/", # Spotify Jointaro NY report (Feb 2025)
+  "https://www.jointaro.com/interviews/companies/spotify/experiences/software-engineer-london-england-june-1-2025-no-offer-neutral-25c6c3bb", # Spotify Jointaro London report (Jun 2025)
+  "https://www.jointaro.com/interviews/companies/spotify/experiences/software-engineer-united-states-june-6-2025-no-offer-neutral-9a9ddcc1", # Spotify Jointaro US report (Jun 2025)
+  "https://prachub.com/interview-experiences/spotify-software-engineer-ii-interview-over-two-and-a-half-months-13271", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/spotify-software-engineer-interview-with-a-hard-dynamic-programming-question-in-the-first-round-24741", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/spotify-backend-engineer-interview-experience-playlist-image-upload-design-and-an-ai-heavy-behavioral-round", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/spotify-software-engineer-interview-on-java-garbage-collection-and-top-two-elements-16196", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/spotify-software-engineer-interview-with-a-75-minute-side-project-and-coding-session-7d32bd3b8f", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/spotify-software-engineer-interview-on-technical-fundamentals-and-project-work-30212", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/spotify-backend-engineer-interview-with-unexpected-domain-questions-d7334e4ebb", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/spotify-full-stack-engineer-interview-backend-tech-screen-changed-to-web-tech-screen-460410c0b0", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/spotify-backend-engineer-interview-with-phone-behavioral-and-coding-rounds-1284", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/spotify-software-engineer-interview-with-a-short-march-recruiter-call-22343", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/spotify-backend-engineer-interview-across-several-application-cycles-26356", # Jul 2025, location not checked
+  "https://prachub.com/interview-experiences/spotify-software-engineer-interview-in-three-stages-13266", # Jun 2025, location not checked
+  "https://prachub.com/interview-experiences/spotify-software-engineer-interview-with-a-lightweight-technical-screen-1282", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/spotify-software-engineer-interview-with-music-recommendations-and-incident-discussion-1389", # Feb 2025, location not checked
+]
+
+[[entries]]
+title = "Longest Substring Without Repeating Characters"
+url = "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+
+[[entries]]
+title = "Analyze User Website Visit Pattern"
+url = "https://leetcode.com/problems/analyze-user-website-visit-pattern/"
+
+[[entries]]
+title = "Median of Two Sorted Arrays"
+url = "https://leetcode.com/problems/median-of-two-sorted-arrays/"
+
+[[entries]]
+title = "Fibonacci Number"
+url = "https://leetcode.com/problems/fibonacci-number/"
 
 [[entries]]
 title = "Kth Largest Element in an Array"
@@ -128,16 +160,8 @@ title = "Longest Common Subsequence"
 url = "https://leetcode.com/problems/longest-common-subsequence/"
 
 [[entries]]
-title = "Analyze User Website Visit Pattern"
-url = "https://leetcode.com/problems/analyze-user-website-visit-pattern/"
-
-[[entries]]
 title = "Stream of Characters"
 url = "https://leetcode.com/problems/stream-of-characters/"
-
-[[entries]]
-title = "Longest Substring Without Repeating Characters"
-url = "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
 
 [[entries]]
 title = "LRU Cache"
@@ -182,11 +206,3 @@ url = "https://leetcode.com/problems/container-with-most-water/"
 [[entries]]
 title = "Rotting Oranges"
 url = "https://leetcode.com/problems/rotting-oranges/"
-
-[[entries]]
-title = "Top K Frequent Elements"
-url = "https://leetcode.com/problems/top-k-frequent-elements/"
-
-[[entries]]
-title = "Substring with Concatenation of All Words"
-url = "https://leetcode.com/problems/substring-with-concatenation-of-all-words/"

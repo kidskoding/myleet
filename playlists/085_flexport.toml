@@ -1,8 +1,36 @@
 title = "Flexport"
 group = "AI & Startups"
-focus = "Live coding focuses on dynamic programming, graphs, intervals, arrays, and strings"
+focus = "Live coding focuses on dynamic programming, graphs, arrays, and strings"
 review_modules = ["09_backtracking", "10_graphs", "11_dp", "13_intervals", "17_advanced"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/flexport-software-engineer-interview-experience-60-minute-coding-round-with-max-area-of-island-and-a-string-problem", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/flexport-software-engineer-interview-experience-onsite-word-guessing-algorithm-question-no-offer", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/flexport-software-engineer-interview-on-graphs-and-a-shipping-bid-system-18812", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/flexport-software-engineer-interview-on-object-design-and-voyage-capacity-18811", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/flexport-software-engineer-interview-on-grid-shortest-paths-and-object-design-18810", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/flexport-software-engineer-interview-with-a-letter-combinations-follow-up-21100", # Jul 2025, location not checked
+]
 
+[[entries]]
+title = "Max Area of Island"
+url = "https://leetcode.com/problems/max-area-of-island/"
+
+[[entries]]
+title = "Meeting Rooms II"
+url = "https://leetcode.com/problems/meeting-rooms-ii/"
+
+[[entries]]
+title = "Shortest Path in Binary Matrix"
+url = "https://leetcode.com/problems/shortest-path-in-binary-matrix/"
+
+[[entries]]
+title = "Letter Combinations of a Phone Number"
+url = "https://leetcode.com/problems/letter-combinations-of-a-phone-number/"
+
+[[entries]]
+title = "Number of Orders in the Backlog"
+url = "https://leetcode.com/problems/number-of-orders-in-the-backlog/"
 
 [[entries]]
 title = "Split a String Into the Max Number of Unique Substrings"
@@ -93,10 +121,6 @@ title = "Subarray Product Less Than K"
 url = "https://leetcode.com/problems/subarray-product-less-than-k/"
 
 [[entries]]
-title = "Letter Combinations of a Phone Number"
-url = "https://leetcode.com/problems/letter-combinations-of-a-phone-number/"
-
-[[entries]]
 title = "Maximum Path Quality of a Graph"
 url = "https://leetcode.com/problems/maximum-path-quality-of-a-graph/"
 
@@ -153,10 +177,6 @@ title = "Shortest Path in a Grid with Obstacles Elimination"
 url = "https://leetcode.com/problems/shortest-path-in-a-grid-with-obstacles-elimination/"
 
 [[entries]]
-title = "Number of Orders in the Backlog"
-url = "https://leetcode.com/problems/number-of-orders-in-the-backlog/"
-
-[[entries]]
 title = "Maximum Subtree of the Same Color"
 url = "https://leetcode.com/problems/maximum-subtree-of-the-same-color/"
 
@@ -183,15 +203,3 @@ url = "https://leetcode.com/problems/minimum-cost-of-a-path-with-special-roads/"
 [[entries]]
 title = "Find All Numbers Disappeared in an Array"
 url = "https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array/"
-
-[[entries]]
-title = "Partition Array into Disjoint Intervals"
-url = "https://leetcode.com/problems/partition-array-into-disjoint-intervals/"
-
-[[entries]]
-title = "Insert Interval"
-url = "https://leetcode.com/problems/insert-interval/"
-
-[[entries]]
-title = "Burst Balloons"
-url = "https://leetcode.com/problems/burst-balloons/"

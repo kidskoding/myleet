@@ -1,10 +1,16 @@
-# Sources (checked 2026-11-15):
 # Estimate from 3 candidate reports, all search snippets and none from the US (low confidence); kept small and general
-# - Glassdoor Bank of America reviews, Hyderabad (non-US) and location not shown (search snippets): https://dataford.io/interview-guides/bank-of-america/software-engineer/experiences
 title = "Bank of America"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, and linked lists"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues", "06_linked_lists"]
+checked = "2026-12-23"
+reports = [
+  "https://dataford.io/interview-guides/bank-of-america/software-engineer/experiences", # Glassdoor Bank of America reviews, Hyderabad (non-US) and location not shown (search snippets)
+  "https://prachub.com/interview-experiences/bank-of-america-merrill-lynch-software-engineer-interview-with-java-and-architecture-questions-27319", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/bank-of-america-merrill-lynch-software-engineer-interview-on-java-kafka-and-microservices-5341", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/bank-of-america-merrill-lynch-software-engineer-interview-on-java-internals-5342", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/bank-of-america-merrill-lynch-software-engineer-interview-on-payment-processing-5340", # May 2026, location not checked
+]
 
 [[entries]]
 title = "Two Sum"

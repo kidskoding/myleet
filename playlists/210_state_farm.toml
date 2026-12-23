@@ -2,7 +2,13 @@ title = "State Farm"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, linked lists, and data-structure design"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "04_sliding_window", "06_linked_lists", "16_math_geometry"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/state-farm-software-engineer-interview-with-hirevue-and-a-sliding-window-median-question-24805", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/state-farm-software-engineer-hirevue-2048-and-array-parsing-14650", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/state-farm-software-engineer-interview-with-hirevue-and-a-basic-coding-exercise-33541", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/state-farm-software-engineer-automated-behavioral-and-string-compression-assessment-14653", # Jun 2025, location not checked
+]
 
 [[entries]]
 title = "Add Digits"

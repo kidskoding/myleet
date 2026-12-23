@@ -1,11 +1,79 @@
-# Sources (checked 2026-11-15):
-# - DoorDash Jointaro report (Aug 2025): https://www.jointaro.com/interviews/companies/doordash/experiences/software-engineer-united-states-august-1-2025-no-offer-positive-c088a985/
-# - DoorDash Jointaro Seattle report (Mar 2025): https://www.jointaro.com/interviews/companies/doordash/experiences/software-engineer-seattle-wa-march-31-2025-no-offer-neutral-16d61b8b
-# - DoorDash 1point3acres onsite report (2025): https://www.1point3acres.com/interview/thread/1156257
 title = "DoorDash"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on trees, heaps, arrays, and strings at medium to hard difficulty"
-review_modules = ["01_arrays_and_hashing", "02_two_pointers", "04_sliding_window", "03_stacks_and_queues", "08_heaps", "10_graphs", "07_trees"]
+review_modules = ["10_graphs", "01_arrays_and_hashing", "05_binary_search", "13_intervals", "03_stacks_and_queues"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/doordash/experiences/software-engineer-united-states-august-1-2025-no-offer-positive-c088a985/", # DoorDash Jointaro report (Aug 2025)
+  "https://www.jointaro.com/interviews/companies/doordash/experiences/software-engineer-seattle-wa-march-31-2025-no-offer-neutral-16d61b8b", # DoorDash Jointaro Seattle report (Mar 2025)
+  "https://www.1point3acres.com/interview/thread/1156257", # DoorDash 1point3acres onsite report (2025)
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-experience-open-book-rounds-with-ai-coding-and-debugging-then-team-match", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-senior-backend-engineer-interview-experience-warehouse-orders-and-concurrent-eta-queries", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-experience-refund-server-donation-design-and-debugging", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-experience-four-rounds-debugging-food-review-design-ai-coding-with-a-dag-bq", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-full-stack-engineer-interview-experience-a-secondhand-account-of-ai-coding-rounds", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-experience-payments-ai-workflows-and-routing-debugging", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-experience-payments-and-ai-assisted-tracking", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-experience-dasher-pay-phone-screen-with-a-surprise-sweep-line-and-peak-windows-follow-up", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-coding-interview-on-dasher-payouts-34087", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-experience-bootstrap-phone-screen-consistent-hashing-debug-round-ai-coding-dag-rejected", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-experience-resilience-payments-and-concurrent-dispatch", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-experience-five-onsite-rounds-including-a-live-ai-coding-challenge", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-senior-software-engineer-refund-services-debugging-and-job-scheduler-design-14701", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-on-api-design-product-thinking-and-ai-assisted-coding-18081", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-on-transaction-design-and-live-coding-18080", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-with-debugging-and-an-api-exercise-21406", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-senior-software-engineer-interview-experience-rejected-after-the-ai-coding-round-went-badly", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-experience-four-round-onsite-with-an-ai-assisted-coding-round", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-experience-recruiter-call-to-a-four-round-virtual-onsite-no-offer", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-experience-four-round-virtual-onsite-rejected-in-three-days", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-onsite-with-debugging-and-next-day-rejection-6186", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-on-dispatch-and-active-orders-6188", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-experience-great-feedback-then-the-role-vanished-in-a-re-org", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-experience-onsite-with-three-coding-rounds-dressed-up-as-delivery-problems", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-senior-software-engineer-interview-on-data-modeling-and-etl-design-333", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-on-codecraft-debugging-and-rewards-design-338", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-experience-system-design-a-dasher-debugging-round-and-an-ai-pair-programming-round", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-developer-interview-on-walls-and-gates-and-kotlin-coroutines-337", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-software-engineer-interview-on-project-depth-and-an-android-build-task-336", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/doordash-new-grad-software-engineer-onsite-on-graphs-dp-and-code-review-17332", # Mar 2026, location not checked
+]
+
+[[entries]]
+title = "Insert Delete GetRandom O(1)"
+url = "https://leetcode.com/problems/insert-delete-getrandom-o1/"
+
+[[entries]]
+title = "Koko Eating Bananas"
+url = "https://leetcode.com/problems/koko-eating-bananas/"
+
+[[entries]]
+title = "Walls and Gates"
+url = "https://leetcode.com/problems/walls-and-gates/"
+
+[[entries]]
+title = "01 Matrix"
+url = "https://leetcode.com/problems/01-matrix/"
+
+[[entries]]
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
+
+[[entries]]
+title = "Minimum Remove to Make Valid Parentheses"
+url = "https://leetcode.com/problems/minimum-remove-to-make-valid-parentheses/"
+
+[[entries]]
+title = "Longest Increasing Path in a Matrix"
+url = "https://leetcode.com/problems/longest-increasing-path-in-a-matrix/"
+
+[[entries]]
+title = "Valid Anagram"
+url = "https://leetcode.com/problems/valid-anagram/"
+
+[[entries]]
+title = "Design File System"
+url = "https://leetcode.com/problems/design-file-system/"
 
 [[entries]]
 title = "K Closest Points to Origin"
@@ -38,10 +106,6 @@ url = "https://leetcode.com/problems/meeting-rooms/"
 [[entries]]
 title = "Reorganize String"
 url = "https://leetcode.com/problems/reorganize-string/"
-
-[[entries]]
-title = "Merge Intervals"
-url = "https://leetcode.com/problems/merge-intervals/"
 
 [[entries]]
 title = "Insert Interval"
@@ -126,35 +190,3 @@ url = "https://leetcode.com/problems/flood-fill/"
 [[entries]]
 title = "All Nodes Distance K in Binary Tree"
 url = "https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/"
-
-[[entries]]
-title = "Path Sum III"
-url = "https://leetcode.com/problems/path-sum-iii/"
-
-[[entries]]
-title = "Shortest Path to Get All Keys"
-url = "https://leetcode.com/problems/shortest-path-to-get-all-keys/"
-
-[[entries]]
-title = "Subsets"
-url = "https://leetcode.com/problems/subsets/"
-
-[[entries]]
-title = "Permutations"
-url = "https://leetcode.com/problems/permutations/"
-
-[[entries]]
-title = "Combination Sum"
-url = "https://leetcode.com/problems/combination-sum/"
-
-[[entries]]
-title = "Find Center of Star Graph"
-url = "https://leetcode.com/problems/find-center-of-star-graph/"
-
-[[entries]]
-title = "Word Search"
-url = "https://leetcode.com/problems/word-search/"
-
-[[entries]]
-title = "Minimum Moves to Reach Target with Rotations"
-url = "https://leetcode.com/problems/minimum-moves-to-reach-target-with-rotations/"

@@ -2,7 +2,18 @@ title = "Baseten"
 group = "AI & Startups"
 focus = "Live coding focuses on parsing and bit manipulation"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "08_heaps", "15_bit_manipulation", "18_mixed_interview_practice"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/baseten-software-engineer-interview-experience-screen-plus-4-round-vo-rejected-two-weeks-later", # Aug 2026, location not checked
+]
 
+[[entries]]
+title = "Mini Parser"
+url = "https://leetcode.com/problems/mini-parser/"
+
+[[entries]]
+title = "Parse Lisp Expression"
+url = "https://leetcode.com/problems/parse-lisp-expression/"
 
 [[entries]]
 title = "Number of Equal Count Substrings"
@@ -39,10 +50,6 @@ url = "https://leetcode.com/problems/queue-reconstruction-by-height/"
 [[entries]]
 title = "Range Sum Query - Mutable"
 url = "https://leetcode.com/problems/range-sum-query-mutable/"
-
-[[entries]]
-title = "Parse Lisp Expression"
-url = "https://leetcode.com/problems/parse-lisp-expression/"
 
 [[entries]]
 title = "Two Sum II - Input Array Is Sorted"
@@ -179,7 +186,3 @@ url = "https://leetcode.com/problems/partition-array-into-disjoint-intervals/"
 [[entries]]
 title = "Range Sum Query 2D - Mutable"
 url = "https://leetcode.com/problems/range-sum-query-2d-mutable/"
-
-[[entries]]
-title = "Count Subarrays With Median K"
-url = "https://leetcode.com/problems/count-subarrays-with-median-k/"

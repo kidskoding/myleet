@@ -2,7 +2,7 @@ title = "Kroger"
 group = "Fortune 500"
 focus = "Live coding focuses on two pointers, trees, arrays, strings, and linked lists"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues", "04_sliding_window", "06_linked_lists"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Maximum Number of Upgradable Servers"

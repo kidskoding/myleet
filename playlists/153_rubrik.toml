@@ -1,11 +1,25 @@
-# Sources (checked 2026-11-15):
-# - Rubrik LeetCode Discuss G5 report (2025): https://leetcode.com/discuss/interview-experience/6794886
-# - Rubrik Jointaro Santa Clara report (Nov 2025): https://www.jointaro.com/interviews/companies/rubrik/experiences/software-engineer-santa-clara-california-november-1-2025-no-offer-neutral-51f48bc0
-# - Rubrik Jointaro report (Oct 2025): https://www.jointaro.com/interviews/companies/rubrik/experiences/software-engineer-october-16-2025-no-offer-neutral-47ccdcfd
 title = "Rubrik"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on graphs and data-structure design at medium to hard difficulty"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues", "13_intervals", "18_mixed_interview_practice"]
+checked = "2026-12-23"
+reports = [
+  "https://leetcode.com/discuss/interview-experience/6794886", # Rubrik LeetCode Discuss G5 report (2025)
+  "https://www.jointaro.com/interviews/companies/rubrik/experiences/software-engineer-santa-clara-california-november-1-2025-no-offer-neutral-51f48bc0", # Rubrik Jointaro Santa Clara report (Nov 2025)
+  "https://www.jointaro.com/interviews/companies/rubrik/experiences/software-engineer-october-16-2025-no-offer-neutral-47ccdcfd", # Rubrik Jointaro report (Oct 2025)
+  "https://prachub.com/interview-experiences/rubrik-software-engineer-interview-experience-a-reverse-trie-for-threat-scores-then-one-reader-and-multiple-writers", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/rubrik-software-engineer-interview-with-a-difficult-online-coding-assessment-1205", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/rubrik-software-engineer-intern-interview-with-recruiter-and-oop-questions-1203", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/rubrik-intern-frontend-engineer-interview-experience-90-minute-oa-solved-just-one-of-three-problems", # Feb 2026, location not checked
+]
+
+[[entries]]
+title = "Longest Common Suffix Queries"
+url = "https://leetcode.com/problems/longest-common-suffix-queries/"
+
+[[entries]]
+title = "Put Marbles in Bags"
+url = "https://leetcode.com/problems/put-marbles-in-bags/"
 
 [[entries]]
 title = "Course Schedule II"
@@ -198,11 +212,3 @@ url = "https://leetcode.com/problems/remove-duplicates-from-sorted-array-ii/"
 [[entries]]
 title = "Fizz Buzz"
 url = "https://leetcode.com/problems/fizz-buzz/"
-
-[[entries]]
-title = "Remove Colored Pieces if Both Neighbors are the Same Color"
-url = "https://leetcode.com/problems/remove-colored-pieces-if-both-neighbors-are-the-same-color/"
-
-[[entries]]
-title = "Mirror Reflection"
-url = "https://leetcode.com/problems/mirror-reflection/"

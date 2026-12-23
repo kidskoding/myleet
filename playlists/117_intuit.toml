@@ -1,11 +1,66 @@
-# Sources (checked 2026-11-15):
-# - Intuit Jointaro San Diego report (Jul 2025): https://www.jointaro.com/interviews/companies/intuit/experiences/software-engineer-san-diego-ca-july-20-2025-no-offer-neutral-ce0c9a7d
-# - Intuit Jointaro New York report (Feb 2025): https://www.jointaro.com/interviews/companies/intuit/experiences/software-engineer-new-york-ny-february-28-2025-no-offer-neutral-9317a5bd
-# - Intuit Glassdoor Bengaluru report (Aug 2025): https://static.glassdoor.at/Interview/Intuit-Staff-Software-Developer-Interview-Questions-EI_IE2293.0,6_KO7,31_IP2.htm
 title = "Intuit"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on sliding window, arrays, and strings"
-review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "08_heaps", "10_graphs", "11_dp", "13_intervals"]
+focus = "Live coding focuses on arrays, strings, and dynamic programming"
+review_modules = ["11_dp", "10_graphs", "02_two_pointers", "03_stacks_and_queues", "08_heaps"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/intuit/experiences/software-engineer-san-diego-ca-july-20-2025-no-offer-neutral-ce0c9a7d", # Intuit Jointaro San Diego report (Jul 2025)
+  "https://www.jointaro.com/interviews/companies/intuit/experiences/software-engineer-new-york-ny-february-28-2025-no-offer-neutral-9317a5bd", # Intuit Jointaro New York report (Feb 2025)
+  "https://static.glassdoor.at/Interview/Intuit-Staff-Software-Developer-Interview-Questions-EI_IE2293.0,6_KO7,31_IP2.htm", # Intuit Glassdoor Bengaluru report (Aug 2025)
+  "https://prachub.com/interview-experiences/intuit-senior-software-engineer-interview-experience-service-scheduler-coding-and-an-llm-classification-design-question", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/intuit-software-engineer-interview-with-a-take-home-build-and-project-presentation-16448", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/intuit-software-engineer-build-challenge-with-coding-assistants-allowed-7338", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/intuit-staff-software-engineer-interview-experience-two-long-screens-and-a-final-round-rejection", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/intuit-software-engineer-interview-through-a-recruiting-partner-7339", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/intuit-software-engineer-interview-with-a-repository-based-evaluation-7340", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/intuit-software-engineer-assessment-with-sql-dsa-and-bash-1275", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/intuit-software-engineer-interview-with-take-home-work-and-a-short-turnaround-1271", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/intuit-senior-software-engineer-screen-on-a-fixed-size-queue-18963", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/intuit-software-engineer-assessment-beyond-the-listed-stack-7341", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/intuit-software-engineer-interview-with-a-proctored-three-part-assessment-1273", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/intuit-software-engineer-interview-with-graph-coding-and-an-agency-introduction-1269", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/intuit-software-engineer-interview-with-live-spring-api-implementation-1267", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/intuit-software-engineer-assessment-on-calculator-coding-sql-and-bash-5199", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/intuit-staff-software-engineer-interview-with-an-application-building-craft-round-7337", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/intuit-software-engineer-interview-with-uptime-crew-rounds-7344", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/intuit-staff-software-engineer-interview-experience-laid-off-craft-demo-and-an-ai-round-then-an-offer", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/intuit-software-engineer-interview-on-number-of-islands-and-system-design-17796", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/intuit-software-engineer-interview-experience-phone-screen-with-an-ai-prompting-round-then-silence", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/intuit-senior-software-engineer-interview-with-a-shared-repository-and-user-stories-1263", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/intuit-software-engineer-ii-interview-with-java-spring-and-several-formats-1265", # Mar 2025, location not checked
+]
+
+[[entries]]
+title = "Basic Calculator III"
+url = "https://leetcode.com/problems/basic-calculator-iii/"
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Word Break"
+url = "https://leetcode.com/problems/word-break/"
+
+[[entries]]
+title = "Number of Islands"
+url = "https://leetcode.com/problems/number-of-islands/"
+
+[[entries]]
+title = "Valid Palindrome"
+url = "https://leetcode.com/problems/valid-palindrome/"
+
+[[entries]]
+title = "Valid Parentheses"
+url = "https://leetcode.com/problems/valid-parentheses/"
+
+[[entries]]
+title = "Sliding Window Median"
+url = "https://leetcode.com/problems/sliding-window-median/"
+
+[[entries]]
+title = "Logger Rate Limiter"
+url = "https://leetcode.com/problems/logger-rate-limiter/"
 
 [[entries]]
 title = "Minimum Size Subarray Sum"
@@ -132,10 +187,6 @@ title = "Divide Intervals Into Minimum Number of Groups"
 url = "https://leetcode.com/problems/divide-intervals-into-minimum-number-of-groups/"
 
 [[entries]]
-title = "Basic Calculator III"
-url = "https://leetcode.com/problems/basic-calculator-iii/"
-
-[[entries]]
 title = "Coin Change II"
 url = "https://leetcode.com/problems/coin-change-ii/"
 
@@ -178,31 +229,3 @@ url = "https://leetcode.com/problems/count-islands-with-total-value-divisible-by
 [[entries]]
 title = "Length of the Longest Subsequence That Sums to Target"
 url = "https://leetcode.com/problems/length-of-the-longest-subsequence-that-sums-to-target/"
-
-[[entries]]
-title = "Pascal's Triangle"
-url = "https://leetcode.com/problems/pascals-triangle/"
-
-[[entries]]
-title = "Number of Distinct Substrings in a String"
-url = "https://leetcode.com/problems/number-of-distinct-substrings-in-a-string/"
-
-[[entries]]
-title = "Most Profitable Path in a Tree"
-url = "https://leetcode.com/problems/most-profitable-path-in-a-tree/"
-
-[[entries]]
-title = "Alien Dictionary"
-url = "https://leetcode.com/problems/alien-dictionary/"
-
-[[entries]]
-title = "Longest Balanced Subarray I"
-url = "https://leetcode.com/problems/longest-balanced-subarray-i/"
-
-[[entries]]
-title = "Max Area of Island"
-url = "https://leetcode.com/problems/max-area-of-island/"
-
-[[entries]]
-title = "Longest Subarray of 1's After Deleting One Element"
-url = "https://leetcode.com/problems/longest-subarray-of-1s-after-deleting-one-element/"

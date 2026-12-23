@@ -2,7 +2,7 @@ title = "Procter & Gamble"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, two pointers, sliding window, and trees"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "04_sliding_window", "07_trees", "11_dp"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Stone Game II"

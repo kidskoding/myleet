@@ -2,7 +2,11 @@ title = "Progressive"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, linked lists, trees, and data-structure design"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues", "06_linked_lists", "07_trees"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/progressive-backend-builds-refactoring-and-inference-serving-36452", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/progressive-insurance-software-engineer-interview-recruiter-screen-and-star-format-2999", # Mar 2025, location not checked
+]
 
 [[entries]]
 title = "Design a File Sharing System"

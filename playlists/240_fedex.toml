@@ -2,7 +2,7 @@ title = "FedEx"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, stacks, linked lists, and trees"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "10_graphs", "12_greedy_algorithms", "13_intervals"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Alternating Groups II"

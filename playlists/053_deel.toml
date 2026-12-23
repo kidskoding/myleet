@@ -2,7 +2,12 @@ title = "Deel"
 group = "AI & Startups"
 focus = "Live coding focuses on arrays, strings, sliding window, intervals, and data-structure design"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "04_sliding_window", "10_graphs", "13_intervals"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/deel-senior-backend-engineer-interview-covering-stack-experience-and-employment-terms-3314", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/deel-senior-full-stack-engineer-interview-for-a-backend-heavy-opening-3313", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/deel-software-engineer-interview-take-home-and-expectations-on-working-hours-3312", # Mar 2025, location not checked
+]
 
 [[entries]]
 title = "Minimum Number of Days to Make m Bouquets"

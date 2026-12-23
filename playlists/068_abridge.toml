@@ -1,8 +1,15 @@
 title = "Abridge"
 group = "AI & Startups"
-focus = "Live coding focuses on sliding window, two pointers, arrays, strings, and dynamic programming"
+focus = "Live coding focuses on two pointers, arrays, strings, and dynamic programming"
 review_modules = ["04_sliding_window", "01_arrays_and_hashing", "02_two_pointers", "11_dp", "03_stacks_and_queues", "07_trees"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/abridge-new-grad-software-engineer-interview-experience-three-python-tasks-and-an-update-order-follow-up", # Oct 2026, location not checked
+]
 
+[[entries]]
+title = "Top K Frequent Words"
+url = "https://leetcode.com/problems/top-k-frequent-words/"
 
 [[entries]]
 title = "Count and Say"
@@ -135,7 +142,3 @@ url = "https://leetcode.com/problems/word-pattern-ii/"
 [[entries]]
 title = "K-diff Pairs in an Array"
 url = "https://leetcode.com/problems/k-diff-pairs-in-an-array/"
-
-[[entries]]
-title = "Count Number of Nice Subarrays"
-url = "https://leetcode.com/problems/count-number-of-nice-subarrays/"

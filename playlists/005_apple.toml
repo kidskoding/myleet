@@ -1,37 +1,174 @@
-# Sources (checked 2026-11-15):
-# - Jointaro Apple report (Aug 2025): https://www.jointaro.com/interviews/companies/apple/experiences/software-engineer-singapore-august-18-2025-no-offer-positive-bf14b825/
-# - Jointaro Apple report (Jun 2025): https://www.jointaro.com/interviews/companies/apple/experiences/software-engineer-cupertino-ca-june-23-2025-no-offer-neutral-1179c538
-# - PracHub Apple report (2025): https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-three-day-onsite-full-of-behavioral-questions-then-ghosted
-# - Nov 2025 New York NY report: https://prachub.com/interview-experiences/apple-new-grad-software-engineer-interview-experience-aced-every-round-rejected-at-hiring-committee
-# - Jun 2026 location not shown report: https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-six-onsite-rounds-that-felt-like-six-different-companies
-# - Aug 2026 location not shown report: https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-three-phone-rounds-three-virtual-onsite-rounds-rejected
-# - Aug 2026 location not shown report: https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-two-phone-screens-then-a-four-round-onsite
-# - Jul 2026 Austin TX report: https://prachub.com/interview-experiences/apple-software-engineer-interview-timing-circuits-and-coding-under-pressure-f1f32c3524
-# - Sep 2025 location not shown report: https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-poker-system-design-ood-rock-paper-scissors-and-two-hiring-manager-rounds
 title = "Apple"
 group = "Big Tech"
-focus = "Live coding focuses on arrays, strings, data-structure design, and trees"
-review_modules = ["01_arrays_and_hashing", "06_linked_lists", "07_trees", "09_backtracking", "10_graphs", "13_intervals"]
+focus = "Live coding focuses on arrays, strings, linked lists, and data-structure design"
+review_modules = ["06_linked_lists", "10_graphs", "02_two_pointers", "13_intervals", "03_stacks_and_queues", "07_trees"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/apple/experiences/software-engineer-singapore-august-18-2025-no-offer-positive-bf14b825/", # Jointaro Apple report (Aug 2025)
+  "https://www.jointaro.com/interviews/companies/apple/experiences/software-engineer-cupertino-ca-june-23-2025-no-offer-neutral-1179c538", # Jointaro Apple report (Jun 2025)
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-phone-screen-failed-on-a-long-readme-coding-problem", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-with-a-javascript-library-exercise-31988", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-with-five-virtual-onsite-rounds-and-detailed-feedback-31989", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-senior-software-engineer-interview-experience-food-rating-system-phone-screen-rejected-after-a-peek-pop-bug", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-two-screens-and-a-difficult-language-switch", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-java-only-coderpad-screen-with-a-progressive-store-hours-problem", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-on-closest-pairs-voting-apis-and-hotel-booking-16321", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-on-binary-search-greedy-coding-and-past-projects-17991", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-with-three-behavioral-conversations-29955", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-coding-system-design-and-behavioral-loop-8928", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-with-two-interview-loops-and-an-lru-cache-question-39159", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-phone-screen-rejection-after-a-bug-free-lru", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-resume-deep-dive-then-a-plant-poisoning-grid-problem", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-straight-to-code-phone-screen-multi-family-unit-conversion-graph-in-java", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-sde-agentic-ai-interview-on-contrastive-loss-transformers-and-computer-vision-12121", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-an-aiml-cplusplus-thread-safety-screen", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-network-counts-and-a-3d-walk", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-three-phone-rounds-three-virtual-onsite-rounds-rejected", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-virtual-onsite-with-top-k-urls-design-html-parser-and-lru-cache", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-two-phone-screens-then-a-four-round-onsite", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-five-virtual-rounds-and-a-verbal-offer", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-remote-k8s-role-passed-two-screens-then-bumped-for-an-internal-transfer", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-two-phone-screens-easy-coding-then-a-distributed-cache-design", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-timing-circuits-and-coding-under-pressure-f1f32c3524", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-full-stack-engineer-interview-experience-react-js-and-java-coding-rounds", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-on-a-4-4-grid-and-min-max-components-17045", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-technical-screens-on-bit-manipulation-5875", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-intern-software-engineer-interview-experience-two-panels-and-an-hm-round-mostly-about-vibe", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-experience-six-onsite-rounds-that-felt-like-six-different-companies", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/apple-software-engineer-interview-with-a-go-tree-traversal-problem-2170", # May 2026, location not checked
+]
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
+
+[[entries]]
+title = "Design Hit Counter"
+url = "https://leetcode.com/problems/design-hit-counter/"
+
+[[entries]]
+title = "Meeting Rooms II"
+url = "https://leetcode.com/problems/meeting-rooms-ii/"
+
+[[entries]]
+title = "Insert Interval"
+url = "https://leetcode.com/problems/insert-interval/"
+
+[[entries]]
+title = "Reverse Linked List"
+url = "https://leetcode.com/problems/reverse-linked-list/"
+
+[[entries]]
+title = "String Compression"
+url = "https://leetcode.com/problems/string-compression/"
+
+[[entries]]
+title = "Intersection of Two Linked Lists"
+url = "https://leetcode.com/problems/intersection-of-two-linked-lists/"
+
+[[entries]]
+title = "Shortest Path in Binary Matrix"
+url = "https://leetcode.com/problems/shortest-path-in-binary-matrix/"
+
+[[entries]]
+title = "Search in Rotated Sorted Array"
+url = "https://leetcode.com/problems/search-in-rotated-sorted-array/"
+
+[[entries]]
+title = "Trapping Rain Water"
+url = "https://leetcode.com/problems/trapping-rain-water/"
+
+[[entries]]
+title = "Set Matrix Zeroes"
+url = "https://leetcode.com/problems/set-matrix-zeroes/"
 
 [[entries]]
 title = "Copy List with Random Pointer"
 url = "https://leetcode.com/problems/copy-list-with-random-pointer/"
 
 [[entries]]
+title = "Convert Binary Search Tree to Sorted Doubly Linked List"
+url = "https://leetcode.com/problems/convert-binary-search-tree-to-sorted-doubly-linked-list/"
+
+[[entries]]
 title = "All Nodes Distance K in Binary Tree"
 url = "https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/"
 
 [[entries]]
-title = "Best Time to Buy and Sell Stock"
-url = "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"
+title = "Surrounded Regions"
+url = "https://leetcode.com/problems/surrounded-regions/"
+
+[[entries]]
+title = "Design a Food Rating System"
+url = "https://leetcode.com/problems/design-a-food-rating-system/"
+
+[[entries]]
+title = "Validate Binary Search Tree"
+url = "https://leetcode.com/problems/validate-binary-search-tree/"
+
+[[entries]]
+title = "Evaluate Division"
+url = "https://leetcode.com/problems/evaluate-division/"
+
+[[entries]]
+title = "Design Bounded Blocking Queue"
+url = "https://leetcode.com/problems/design-bounded-blocking-queue/"
+
+[[entries]]
+title = "3Sum Closest"
+url = "https://leetcode.com/problems/3sum-closest/"
+
+[[entries]]
+title = "Merge Two Sorted Lists"
+url = "https://leetcode.com/problems/merge-two-sorted-lists/"
 
 [[entries]]
 title = "Valid Parentheses"
 url = "https://leetcode.com/problems/valid-parentheses/"
 
 [[entries]]
-title = "LRU Cache"
-url = "https://leetcode.com/problems/lru-cache/"
+title = "Valid Palindrome"
+url = "https://leetcode.com/problems/valid-palindrome/"
+
+[[entries]]
+title = "Implement Trie (Prefix Tree)"
+url = "https://leetcode.com/problems/implement-trie-prefix-tree/"
+
+[[entries]]
+title = "Design Tic-Tac-Toe"
+url = "https://leetcode.com/problems/design-tic-tac-toe/"
+
+[[entries]]
+title = "Find K Closest Elements"
+url = "https://leetcode.com/problems/find-k-closest-elements/"
+
+[[entries]]
+title = "Rotting Oranges"
+url = "https://leetcode.com/problems/rotting-oranges/"
+
+[[entries]]
+title = "Remove Linked List Elements"
+url = "https://leetcode.com/problems/remove-linked-list-elements/"
+
+[[entries]]
+title = "Course Schedule II"
+url = "https://leetcode.com/problems/course-schedule-ii/"
+
+[[entries]]
+title = "Power of Two"
+url = "https://leetcode.com/problems/power-of-two/"
+
+[[entries]]
+title = "Reverse String"
+url = "https://leetcode.com/problems/reverse-string/"
+
+[[entries]]
+title = "Best Time to Buy and Sell Stock"
+url = "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"
 
 [[entries]]
 title = "Car Pooling"
@@ -68,147 +205,3 @@ url = "https://leetcode.com/problems/valid-sudoku/"
 [[entries]]
 title = "Encode and Decode Strings"
 url = "https://leetcode.com/problems/encode-and-decode-strings/"
-
-[[entries]]
-title = "Majority Element II"
-url = "https://leetcode.com/problems/majority-element-ii/"
-
-[[entries]]
-title = "4Sum II"
-url = "https://leetcode.com/problems/4sum-ii/"
-
-[[entries]]
-title = "Brick Wall"
-url = "https://leetcode.com/problems/brick-wall/"
-
-[[entries]]
-title = "Custom Sort String"
-url = "https://leetcode.com/problems/custom-sort-string/"
-
-[[entries]]
-title = "First Missing Positive"
-url = "https://leetcode.com/problems/first-missing-positive/"
-
-[[entries]]
-title = "Satisfiability of Equality Equations"
-url = "https://leetcode.com/problems/satisfiability-of-equality-equations/"
-
-[[entries]]
-title = "Smallest String With Swaps"
-url = "https://leetcode.com/problems/smallest-string-with-swaps/"
-
-[[entries]]
-title = "Most Stones Removed with Same Row or Column"
-url = "https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/"
-
-[[entries]]
-title = "Regions Cut By Slashes"
-url = "https://leetcode.com/problems/regions-cut-by-slashes/"
-
-[[entries]]
-title = "Shortest Palindrome"
-url = "https://leetcode.com/problems/shortest-palindrome/"
-
-[[entries]]
-title = "Binary Tree Right Side View"
-url = "https://leetcode.com/problems/binary-tree-right-side-view/"
-
-[[entries]]
-title = "Trim a Binary Search Tree"
-url = "https://leetcode.com/problems/trim-a-binary-search-tree/"
-
-[[entries]]
-title = "Recover Binary Search Tree"
-url = "https://leetcode.com/problems/recover-binary-search-tree/"
-
-[[entries]]
-title = "Binary Search Tree Iterator"
-url = "https://leetcode.com/problems/binary-search-tree-iterator/"
-
-[[entries]]
-title = "N-ary Tree Level Order Traversal"
-url = "https://leetcode.com/problems/n-ary-tree-level-order-traversal/"
-
-[[entries]]
-title = "Binary Tree Maximum Path Sum"
-url = "https://leetcode.com/problems/binary-tree-maximum-path-sum/"
-
-[[entries]]
-title = "Vertical Order Traversal of a Binary Tree"
-url = "https://leetcode.com/problems/vertical-order-traversal-of-a-binary-tree/"
-
-[[entries]]
-title = "Number of Islands"
-url = "https://leetcode.com/problems/number-of-islands/"
-
-[[entries]]
-title = "Course Schedule"
-url = "https://leetcode.com/problems/course-schedule/"
-
-[[entries]]
-title = "3Sum"
-url = "https://leetcode.com/problems/3sum/"
-
-[[entries]]
-title = "Surrounded Regions"
-url = "https://leetcode.com/problems/surrounded-regions/"
-
-[[entries]]
-title = "Max Area of Island"
-url = "https://leetcode.com/problems/max-area-of-island/"
-
-[[entries]]
-title = "Number of Provinces"
-url = "https://leetcode.com/problems/number-of-provinces/"
-
-[[entries]]
-title = "Course Schedule II"
-url = "https://leetcode.com/problems/course-schedule-ii/"
-
-[[entries]]
-title = "Making A Large Island"
-url = "https://leetcode.com/problems/making-a-large-island/"
-
-[[entries]]
-title = "Design Hit Counter"
-url = "https://leetcode.com/problems/design-hit-counter/"
-
-[[entries]]
-title = "Reconstruct Itinerary"
-url = "https://leetcode.com/problems/reconstruct-itinerary/"
-
-[[entries]]
-title = "Letter Combinations of a Phone Number"
-url = "https://leetcode.com/problems/letter-combinations-of-a-phone-number/"
-
-[[entries]]
-title = "Two Sum II - Input Array Is Sorted"
-url = "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/"
-
-[[entries]]
-title = "3Sum Closest"
-url = "https://leetcode.com/problems/3sum-closest/"
-
-[[entries]]
-title = "4Sum"
-url = "https://leetcode.com/problems/4sum/"
-
-[[entries]]
-title = "Parallel Courses III"
-url = "https://leetcode.com/problems/parallel-courses-iii/"
-
-[[entries]]
-title = "Remove Duplicates from Sorted Array II"
-url = "https://leetcode.com/problems/remove-duplicates-from-sorted-array-ii/"
-
-[[entries]]
-title = "Find First and Last Position of Element in Sorted Array"
-url = "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/"
-
-[[entries]]
-title = "Swim in Rising Water"
-url = "https://leetcode.com/problems/swim-in-rising-water/"
-
-[[entries]]
-title = "Search a 2D Matrix"
-url = "https://leetcode.com/problems/search-a-2d-matrix/"

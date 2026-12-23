@@ -1,8 +1,104 @@
 title = "Citadel / Citadel Securities"
 group = "Trading Firms"
 focus = "Live coding focuses on arrays, strings, dynamic programming, and data-structure design"
-review_modules = ["16_math_geometry", "11_dp", "08_heaps", "03_stacks_and_queues", "09_backtracking", "10_graphs"]
+review_modules = ["06_linked_lists", "08_heaps", "10_graphs", "14_tries", "04_sliding_window"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/citadel-intern-site-reliability-engineer-interview-experience-online-tech-screen-on-k8s-grpc-and-merge-two-sorted-lists", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/citadel-securities-software-engineer-interview-experience-lock-free-producer-consumer-currency-arbitrage-and-an-order-book", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/citadel-intern-software-engineer-interview-experience-merging-k-timestamped-price-feeds-into-a-running-price-in-technical-round-3", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/citadel-securities-software-engineer-interview-experience-trade-data-and-timestamp-precision", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/citadel-intern-software-engineer-interview-experience-a-deep-dive-on-the-classic-orderbook-problem", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/citadel-intern-software-engineer-interview-experience-file-deduplication-size-checks-and-reference-counts", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/citadel-software-engineer-interview-experience-spreadsheet-coding-round-rejected-for-weak-system-design", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/citadel-intern-software-engineer-interview-experience-a-course-schedule-variant-that-didnt-quite-run", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/citadel-securities-cplusplus-swe-interview-experience-onsite-design-round-interrupted-nonstop-by-a-confused-interviewer", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/citadel-software-engineer-interview-with-a-kth-largest-question-2927", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/citadel-software-engineer-interview-experience-two-first-rounds-and-progressive-matrix-questions", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/citadel-llc-software-engineer-intern-interview-with-linked-lists-and-graph-currency-conversion-33681", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/citadel-llc-devops-engineer-interview-with-hirevue-and-a-prefix-tree-question-41", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/citadel-llc-software-engineering-intern-interview-with-a-technical-assessment-and-virtual-onsite-49", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/citadel-llc-software-engineer-interview-with-a-recruiter-call-and-coding-assessment-43", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/citadel-llc-software-engineer-interview-with-a-roughly-108-minute-hackerrank-42", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/citadel-llc-software-engineer-interview-with-a-technical-screen-and-a-superday-40", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/citadel-software-engineer-interview-experience-2027-oa-two-problems-in-75-minutes", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/citadel-software-engineer-interview-experience-hackerrank-oa-two-coding-problems-in-75-minutes", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/citadel-software-engineer-interview-experience-oa-questions-matched-a-1point3acres-compilation", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/citadel-software-engineer-interview-experience-two-oa-problems-i-couldnt-solve-optimally", # Jul 2025, location not checked
+  "https://prachub.com/interview-experiences/citadel-software-development-engineer-internship-interview-with-a-hackerrank-assessment-2924", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/citadel-llc-software-engineer-interview-with-a-hackerrank-coding-screen-39", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/citadel-llc-software-engineer-interview-with-a-two-week-hackerrank-window-44", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/citadel-software-engineer-internship-interview-with-hackerrank-and-live-coding-2923", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/citadel-llc-software-engineer-interview-with-coding-and-technical-interviews-37", # Feb 2025, location not checked
+  "https://prachub.com/interview-experiences/citadel-llc-software-engineer-interview-with-a-new-york-engineering-loop-36", # Jan 2025, location not checked
+  "https://prachub.com/interview-experiences/citadel-llc-software-engineer-interview-with-an-online-assessment-and-two-week-turnaround-45", # Jan 2025, location not checked
+  "https://prachub.com/interview-experiences/citadel-llc-software-engineer-interview-with-a-timed-online-assessment-35", # Jan 2025, location not checked
+  "https://prachub.com/interview-experiences/citadel-llc-software-engineer-interview-with-recruiter-contact-and-a-technical-coding-round-38", # Jan 2025, location not checked
+]
 
+[[entries]]
+title = "Number of Orders in the Backlog"
+url = "https://leetcode.com/problems/number-of-orders-in-the-backlog/"
+
+[[entries]]
+title = "Merge Two Sorted Lists"
+url = "https://leetcode.com/problems/merge-two-sorted-lists/"
+
+[[entries]]
+title = "Merge k Sorted Lists"
+url = "https://leetcode.com/problems/merge-k-sorted-lists/"
+
+[[entries]]
+title = "Course Schedule II"
+url = "https://leetcode.com/problems/course-schedule-ii/"
+
+[[entries]]
+title = "Number of Islands"
+url = "https://leetcode.com/problems/number-of-islands/"
+
+[[entries]]
+title = "Reverse Linked List"
+url = "https://leetcode.com/problems/reverse-linked-list/"
+
+[[entries]]
+title = "Search Suggestions System"
+url = "https://leetcode.com/problems/search-suggestions-system/"
+
+[[entries]]
+title = "Implement Trie (Prefix Tree)"
+url = "https://leetcode.com/problems/implement-trie-prefix-tree/"
+
+[[entries]]
+title = "Stock Price Fluctuation"
+url = "https://leetcode.com/problems/stock-price-fluctuation/"
+
+[[entries]]
+title = "Design Excel Sum Formula"
+url = "https://leetcode.com/problems/design-excel-sum-formula/"
+
+[[entries]]
+title = "Kth Largest Element in an Array"
+url = "https://leetcode.com/problems/kth-largest-element-in-an-array/"
+
+[[entries]]
+title = "Network Delay Time"
+url = "https://leetcode.com/problems/network-delay-time/"
+
+[[entries]]
+title = "Longest Substring Without Repeating Characters"
+url = "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+
+[[entries]]
+title = "Design Bounded Blocking Queue"
+url = "https://leetcode.com/problems/design-bounded-blocking-queue/"
+
+[[entries]]
+title = "Meeting Rooms II"
+url = "https://leetcode.com/problems/meeting-rooms-ii/"
+
+[[entries]]
+title = "Largest Number"
+url = "https://leetcode.com/problems/largest-number/"
 
 [[entries]]
 title = "Maximum Subarray"
@@ -51,10 +147,6 @@ url = "https://leetcode.com/problems/reverse-pairs/"
 [[entries]]
 title = "LRU Cache"
 url = "https://leetcode.com/problems/lru-cache/"
-
-[[entries]]
-title = "Stock Price Fluctuation"
-url = "https://leetcode.com/problems/stock-price-fluctuation/"
 
 [[entries]]
 title = "Max Sum of Rectangle No Larger Than K"
@@ -107,63 +199,3 @@ url = "https://leetcode.com/problems/sqrtx/"
 [[entries]]
 title = "Longest Palindromic Substring"
 url = "https://leetcode.com/problems/longest-palindromic-substring/"
-
-[[entries]]
-title = "Find Median from Data Stream"
-url = "https://leetcode.com/problems/find-median-from-data-stream/"
-
-[[entries]]
-title = "Interleaving String"
-url = "https://leetcode.com/problems/interleaving-string/"
-
-[[entries]]
-title = "Longest Palindromic Subsequence"
-url = "https://leetcode.com/problems/longest-palindromic-subsequence/"
-
-[[entries]]
-title = "Merge k Sorted Lists"
-url = "https://leetcode.com/problems/merge-k-sorted-lists/"
-
-[[entries]]
-title = "Snapshot Array"
-url = "https://leetcode.com/problems/snapshot-array/"
-
-[[entries]]
-title = "LFU Cache"
-url = "https://leetcode.com/problems/lfu-cache/"
-
-[[entries]]
-title = "House Robber III"
-url = "https://leetcode.com/problems/house-robber-iii/"
-
-[[entries]]
-title = "Jump Game VI"
-url = "https://leetcode.com/problems/jump-game-vi/"
-
-[[entries]]
-title = "All O`one Data Structure"
-url = "https://leetcode.com/problems/all-oone-data-structure/"
-
-[[entries]]
-title = "House Robber II"
-url = "https://leetcode.com/problems/house-robber-ii/"
-
-[[entries]]
-title = "Delete and Earn"
-url = "https://leetcode.com/problems/delete-and-earn/"
-
-[[entries]]
-title = "Maximum Frequency Stack"
-url = "https://leetcode.com/problems/maximum-frequency-stack/"
-
-[[entries]]
-title = "Perfect Squares"
-url = "https://leetcode.com/problems/perfect-squares/"
-
-[[entries]]
-title = "Decode Ways"
-url = "https://leetcode.com/problems/decode-ways/"
-
-[[entries]]
-title = "Trapping Rain Water"
-url = "https://leetcode.com/problems/trapping-rain-water/"

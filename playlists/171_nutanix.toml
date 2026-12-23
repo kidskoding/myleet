@@ -1,10 +1,56 @@
-# Sources (checked 2026-11-15):
-# - Nutanix Glassdoor report (2025): https://www.glassdoor.com/Interview/Nutanix-Interview-E429159-RVW104060899.htm
-# - Nutanix Glassdoor report: https://www.glassdoor.ca/Interview/Nutanix-Interview-E429159-RVW97378716.htm
 title = "Nutanix"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on heaps, linked lists, stacks, and data-structure design"
-review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "04_sliding_window", "07_trees", "10_graphs"]
+focus = "Live coding focuses on linked lists, stacks, and data-structure design"
+review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "10_graphs", "06_linked_lists", "07_trees", "08_heaps"]
+checked = "2026-12-23"
+reports = [
+  "https://www.glassdoor.com/Interview/Nutanix-Interview-E429159-RVW104060899.htm", # Nutanix Glassdoor report (2025)
+  "https://www.glassdoor.ca/Interview/Nutanix-Interview-E429159-RVW97378716.htm", # Nutanix Glassdoor report
+  "https://prachub.com/interview-experiences/nutanix-senior-software-engineer-interview-experience-hackerrank-longest-consecutive-sequence-plus-networking-qanda", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/nutanix-senior-software-engineer-interview-experience-hit-counter-follow-ups", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/nutanix-software-engineer-single-go-and-graph-interview-9115", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/nutanix-seniorplus-software-engineer-interview-experience-guidelines-promised-three-rounds-got-two-algorithm-interviews-instead", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/nutanix-software-engineer-interview-experience-graph-states-and-cplusplus-debugging-a075ee5258", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/nutanix-software-engineer-interview-from-a-referral-to-systems-rounds-5240", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/nutanix-software-engineer-i-interview-on-browser-behavior-and-engineering-fundamentals-1298", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/nutanix-member-of-technical-staff-3-interview-with-systems-fundamentals-1296", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/nutanix-senior-software-engineer-lead-interview-with-low-level-design-1385", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/nutanix-mts-4-qa-interview-with-debugging-design-and-coding-1297", # Feb 2025, location not checked
+  "https://prachub.com/interview-experiences/nutanix-member-of-technical-staff-interview-with-four-stages-28347", # Feb 2025, location not checked
+  "https://prachub.com/interview-experiences/nutanix-software-engineering-internship-interview-on-a-geometric-binary-tree-18593", # Dec 2024, location not checked
+]
+
+[[entries]]
+title = "Longest Consecutive Sequence"
+url = "https://leetcode.com/problems/longest-consecutive-sequence/"
+
+[[entries]]
+title = "Design Hit Counter"
+url = "https://leetcode.com/problems/design-hit-counter/"
+
+[[entries]]
+title = "Path with Maximum Probability"
+url = "https://leetcode.com/problems/path-with-maximum-probability/"
+
+[[entries]]
+title = "Merge k Sorted Lists"
+url = "https://leetcode.com/problems/merge-k-sorted-lists/"
+
+[[entries]]
+title = "Kth Smallest Element in a BST"
+url = "https://leetcode.com/problems/kth-smallest-element-in-a-bst/"
+
+[[entries]]
+title = "Number of Recent Calls"
+url = "https://leetcode.com/problems/number-of-recent-calls/"
+
+[[entries]]
+title = "Set Matrix Zeroes"
+url = "https://leetcode.com/problems/set-matrix-zeroes/"
+
+[[entries]]
+title = "Meeting Rooms II"
+url = "https://leetcode.com/problems/meeting-rooms-ii/"
 
 [[entries]]
 title = "Top K Frequent Elements"
@@ -173,35 +219,3 @@ url = "https://leetcode.com/problems/reduce-array-size-to-the-half/"
 [[entries]]
 title = "Odd Even Jump"
 url = "https://leetcode.com/problems/odd-even-jump/"
-
-[[entries]]
-title = "Removing Minimum Number of Magic Beans"
-url = "https://leetcode.com/problems/removing-minimum-number-of-magic-beans/"
-
-[[entries]]
-title = "Smallest Missing Non-negative Integer After Operations"
-url = "https://leetcode.com/problems/smallest-missing-non-negative-integer-after-operations/"
-
-[[entries]]
-title = "Minimum Operations to Make Columns Strictly Increasing"
-url = "https://leetcode.com/problems/minimum-operations-to-make-columns-strictly-increasing/"
-
-[[entries]]
-title = "Smallest Range II"
-url = "https://leetcode.com/problems/smallest-range-ii/"
-
-[[entries]]
-title = "Stone Game IX"
-url = "https://leetcode.com/problems/stone-game-ix/"
-
-[[entries]]
-title = "Tag Validator"
-url = "https://leetcode.com/problems/tag-validator/"
-
-[[entries]]
-title = "Subsequence of Size K With the Largest Even Sum"
-url = "https://leetcode.com/problems/subsequence-of-size-k-with-the-largest-even-sum/"
-
-[[entries]]
-title = "Sum Game"
-url = "https://leetcode.com/problems/sum-game/"

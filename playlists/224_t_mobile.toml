@@ -2,7 +2,13 @@ title = "T-Mobile"
 group = "Fortune 500"
 focus = "Live coding focuses on graphs, arrays, strings, linked lists, and data-structure design"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "06_linked_lists", "10_graphs", "17_advanced"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/t-mobile-software-engineer-interview-on-strings-and-project-architecture-16236", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/t-mobile-software-engineer-interview-with-aptitude-testing-coding-and-api-scenarios-33093", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/t-mobile-software-engineer-interview-on-shortest-paths-and-oop-16235", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/t-mobile-software-engineer-interview-on-past-projects-and-learning-new-tools-18854", # Sep 2025, location not checked
+]
 
 [[entries]]
 title = "Design Log Storage System"

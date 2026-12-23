@@ -1,12 +1,15 @@
-# Sources (checked 2026-11-15):
 # Estimate from 5 candidate reports, three of them search snippets (low confidence); recent loops lean on Java and resume questions
-# - May 2022 New York NY associate report: https://leetcode.com/discuss/post/2068040/
-# - Apr 2024 location not shown SDE-3 report: https://leetcode.com/discuss/post/5027112/
 # - Glassdoor Atlanta GA and London (non-US) reviews (search snippets; review pages not identified)
 title = "BlackRock"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, and dynamic programming"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "11_dp"]
+checked = "2026-12-23"
+reports = [
+  "https://leetcode.com/discuss/post/2068040/", # May 2022 New York NY associate report
+  "https://leetcode.com/discuss/post/5027112/", # Apr 2024 location not shown SDE-3 report
+  "https://prachub.com/interview-experiences/blackrock-application-developer-interview-with-hackerrank-dynamic-programming-2255", # Mar 2026, location not checked
+]
 
 [[entries]]
 title = "Make Array Non-decreasing or Non-increasing"

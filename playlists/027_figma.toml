@@ -2,7 +2,29 @@ title = "Figma"
 group = "AI & Startups"
 focus = "Live coding focuses on arrays, strings, graphs, data-structure design, and intervals"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "07_trees", "09_backtracking", "10_graphs", "11_dp", "13_intervals", "14_tries", "16_math_geometry", "17_advanced"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/figma-senior-software-engineer-interview-experience-rejected-on-full-stack-coderpad-redirected-to-ai-product-then-no-headcount", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/figma-software-engineer-intern-interview-with-an-ai-assisted-version-control-coding-task-39184", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/figma-software-engineer-interview-experience-easy-first-problem-nested-parsing-follow-up-then-a-45-minute-bq", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/figma-ai-team-software-engineer-interview-experience-rejected-2-days-after-a-5-round-virtual-onsite", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/figma-software-engineer-interview-starting-with-written-application-questions-22527", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/figma-frontend-software-engineer-interview-on-implementation-and-system-design-18986", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/figma-software-engineer-interview-across-two-sessions-2151", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/figma-software-engineer-interview-with-coding-design-and-a-project-presentation-18985", # Dec 2024, location not checked
+]
 
+[[entries]]
+title = "Find if Path Exists in Graph"
+url = "https://leetcode.com/problems/find-if-path-exists-in-graph/"
+
+[[entries]]
+title = "Valid Parentheses"
+url = "https://leetcode.com/problems/valid-parentheses/"
+
+[[entries]]
+title = "Mini Parser"
+url = "https://leetcode.com/problems/mini-parser/"
 
 [[entries]]
 title = "Sparse Matrix Multiplication"
@@ -63,10 +85,6 @@ url = "https://leetcode.com/problems/redundant-connection/"
 [[entries]]
 title = "Reorder Routes to Make All Paths Lead to the City Zero"
 url = "https://leetcode.com/problems/reorder-routes-to-make-all-paths-lead-to-the-city-zero/"
-
-[[entries]]
-title = "Find if Path Exists in Graph"
-url = "https://leetcode.com/problems/find-if-path-exists-in-graph/"
 
 [[entries]]
 title = "Count Sub Islands"
@@ -175,11 +193,3 @@ url = "https://leetcode.com/problems/find-center-of-star-graph/"
 [[entries]]
 title = "Maximum Subarray Sum with One Deletion"
 url = "https://leetcode.com/problems/maximum-subarray-sum-with-one-deletion/"
-
-[[entries]]
-title = "3Sum"
-url = "https://leetcode.com/problems/3sum/"
-
-[[entries]]
-title = "Check if There Is a Valid Parentheses String Path"
-url = "https://leetcode.com/problems/check-if-there-is-a-valid-parentheses-string-path/"

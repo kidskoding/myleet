@@ -1,8 +1,76 @@
 title = "Rippling"
 group = "AI & Startups"
-focus = "Live coding focuses on intervals, graphs, arrays, strings, and trees"
-review_modules = ["01_arrays_and_hashing", "04_sliding_window", "03_stacks_and_queues", "05_binary_search", "07_trees", "08_heaps", "10_graphs", "11_dp", "13_intervals", "14_tries", "17_advanced"]
+focus = "Live coding focuses on graphs, arrays, strings, and trees"
+review_modules = ["02_two_pointers", "05_binary_search", "13_intervals", "07_trees", "03_stacks_and_queues", "15_bit_manipulation"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/rippling-software-engineer-interview-experience-future-employee-updates-and-sizing-a-news-aggregator-on-the-spot", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-interview-experience-the-delivery-billing-test-passed-when-i-changed-the-starting-timestamp-to-zero", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-senior-software-engineer-interview-experience-ai-assisted-coding-news-feed-design-then-a-rejection", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-interview-experience-ai-coding-phone-screen-rejected-with-detailed-feedback", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-senior-software-engineer-interview-experience-rejected-after-a-virtual-onsite-but-the-recruiter-walked-me-through-feedback", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-senior-software-engineer-interview-experience-ai-coding-system-design-and-a-project-slide-round-rejected", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-interview-experience-task-management-phone-screen-ran-out-of-time-before-part-3", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-interview-experience-virtual-onsite-rejection-after-ai-coding-system-design-and-project-deep-dive", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-interview-experience-pluggable-logger-phone-screen-rejected-after-using-cursor", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-technical-screen-interview-experience-delivery-cost-calculation-with-an-ai-assistant", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-senior-software-engineer-interview-experience-phone-screen-where-you-choose-whether-to-use-ai", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-interview-experience-one-hour-ai-assisted-phone-screen-on-camel-cards", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-interview-experience-explaining-an-expense-rules-engine-before-using-ai", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-senior-backend-engineer-interview-experience-an-onsite-where-the-coding-round-expected-you-to-use-ai", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-interview-experience-ai-assisted-logger-handlers-coding-round", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-interview-experience-ai-assisted-logger-handler-screen-on-hackerrank", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-intern-interview-with-hackerrank-and-graph-questions-29976", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-interview-median-of-two-sorted-arrays-access-management-lld-and-org-tree-height-follow-up", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-interview-with-exact-decimal-requirements-6433", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-interview-experience-an-extensible-expense-rule-engine", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-seniorplus-software-engineer-interview-experience-phone-screens-plus-a-four-part-ai-team-onsite-building-a-live-llm-chatbot", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-interview-experience-three-onsite-rounds-and-the-fastest-feedback-ive-seen", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-interview-experience-phone-screen-and-onsite-reject-struggling-with-the-ai-coding-rounds", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-phone-screen-with-a-weighted-graph-problem-2116", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-senior-software-engineer-interview-experience-an-11-minute-late-start-a-chaotic-round-and-a-recruiter-swap", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-interview-experience-an-ai-assisted-coding-round-on-poker-hand-comparisons", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-interview-experience-extensible-five-card-poker-evaluation", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-interview-experience-a-poker-ood-question-i-didnt-practice-for", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-interview-with-structured-recruiting-2115", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/rippling-software-engineer-interview-experience-coding-a-reimbursement-system-with-group-limits", # Sep 2025, location not checked
+]
 
+[[entries]]
+title = "Median of Two Sorted Arrays"
+url = "https://leetcode.com/problems/median-of-two-sorted-arrays/"
+
+[[entries]]
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
+
+[[entries]]
+title = "3Sum"
+url = "https://leetcode.com/problems/3sum/"
+
+[[entries]]
+title = "Lowest Common Ancestor of a Binary Tree"
+url = "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/"
+
+[[entries]]
+title = "First Unique Character in a String"
+url = "https://leetcode.com/problems/first-unique-character-in-a-string/"
+
+[[entries]]
+title = "Valid Parentheses"
+url = "https://leetcode.com/problems/valid-parentheses/"
+
+[[entries]]
+title = "Reverse Words in a String"
+url = "https://leetcode.com/problems/reverse-words-in-a-string/"
+
+[[entries]]
+title = "Single Number"
+url = "https://leetcode.com/problems/single-number/"
+
+[[entries]]
+title = "Simple Bank System"
+url = "https://leetcode.com/problems/simple-bank-system/"
 
 [[entries]]
 title = "Design a Food Rating System"
@@ -167,39 +235,3 @@ url = "https://leetcode.com/problems/using-a-robot-to-print-the-lexicographicall
 [[entries]]
 title = "Final Prices With a Special Discount in a Shop"
 url = "https://leetcode.com/problems/final-prices-with-a-special-discount-in-a-shop/"
-
-[[entries]]
-title = "Maximize Amount After Two Days of Conversions"
-url = "https://leetcode.com/problems/maximize-amount-after-two-days-of-conversions/"
-
-[[entries]]
-title = "Synonymous Sentences"
-url = "https://leetcode.com/problems/synonymous-sentences/"
-
-[[entries]]
-title = "Design Excel Sum Formula"
-url = "https://leetcode.com/problems/design-excel-sum-formula/"
-
-[[entries]]
-title = "Maximum Xor Product"
-url = "https://leetcode.com/problems/maximum-xor-product/"
-
-[[entries]]
-title = "Sentence Similarity II"
-url = "https://leetcode.com/problems/sentence-similarity-ii/"
-
-[[entries]]
-title = "Determine if Two Events Have Conflict"
-url = "https://leetcode.com/problems/determine-if-two-events-have-conflict/"
-
-[[entries]]
-title = "My Calendar II"
-url = "https://leetcode.com/problems/my-calendar-ii/"
-
-[[entries]]
-title = "01 Matrix"
-url = "https://leetcode.com/problems/01-matrix/"
-
-[[entries]]
-title = "Reorganize String"
-url = "https://leetcode.com/problems/reorganize-string/"

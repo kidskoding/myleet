@@ -1,19 +1,70 @@
-# Sources (checked 2026-11-15):
-# - Palo Alto Networks Jointaro new grad report (Sep 2025): https://www.jointaro.com/interviews/companies/palo-alto-networks/experiences/software-engineer-new-grad-santa-clara-ca-september-11-2025-accepted-offer-positive-a9979bbb
-# - Palo Alto Networks Jointaro Israel report (Mar 2025): https://www.jointaro.com/interviews/companies/palo-alto-networks/experiences/senior-software-engineer-israel-march-24-2025-no-offer-positive-5843d938/
-# - Palo Alto Networks Jointaro report (May 2025): https://www.jointaro.com/interviews/companies/palo-alto-networks/experiences/software-engineer-united-states-may-8-2025-no-offer-positive-932809d8
 title = "Palo Alto Networks"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on arrays, strings, dynamic programming, and data-structure design"
-review_modules = ["15_bit_manipulation", "01_arrays_and_hashing", "14_tries", "13_intervals", "10_graphs", "17_advanced"]
+focus = "Live coding focuses on arrays, strings, and sorting"
+review_modules = ["17_advanced", "13_intervals", "01_arrays_and_hashing", "04_sliding_window", "03_stacks_and_queues", "07_trees"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/palo-alto-networks/experiences/software-engineer-new-grad-santa-clara-ca-september-11-2025-accepted-offer-positive-a9979bbb", # Palo Alto Networks Jointaro new grad report (Sep 2025)
+  "https://www.jointaro.com/interviews/companies/palo-alto-networks/experiences/senior-software-engineer-israel-march-24-2025-no-offer-positive-5843d938/", # Palo Alto Networks Jointaro Israel report (Mar 2025)
+  "https://www.jointaro.com/interviews/companies/palo-alto-networks/experiences/software-engineer-united-states-may-8-2025-no-offer-positive-932809d8", # Palo Alto Networks Jointaro report (May 2025)
+  "https://prachub.com/interview-experiences/palo-alto-networks-software-engineer-interview-on-ai-scenarios-and-interval-merging-16826", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/palo-alto-networks-software-engineer-interview-on-system-design-and-python-optimization-16827", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/palo-alto-networks-software-engineer-leap-interview-on-parsing-and-graphs-17654", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/palo-alto-networks-early-career-software-engineer-interview-on-merge-sort-and-debugging-18651", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/palo-alto-networks-software-engineer-onsite-on-paper-and-next-day-rejection-6320", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/palo-alto-networks-full-stack-developer-interview-two-screens-and-a-four-round-onsite-3135", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/palo-alto-networks-junior-software-engineer-interview-48-hour-take-home-and-design-3138", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/palo-alto-networks-software-engineer-interview-after-a-hackathon-6322", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/palo-alto-networks-backend-engineer-interview-on-docker-and-a-take-home-16836", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/palo-alto-networks-software-engineer-interview-on-anagrams-memory-and-duplicate-files-18650", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/palo-alto-networks-software-engineer-interview-experience-five-onsite-rounds-rejected-via-candidate-portal", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/palo-alto-networks-software-engineer-coding-routing-and-network-security-14736", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/palo-alto-networks-software-engineer-interview-experience-sloppy-scheduling-no-lunch-and-a-surprisingly-easy-onsite", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/palo-alto-networks-software-engineer-interview-on-graphs-anagrams-and-os-fundamentals-18649", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/palo-alto-networks-software-engineer-interview-on-json-and-test-framework-design-16824", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/palo-alto-networks-software-engineer-interview-on-django-data-distribution-and-troubleshooting-18648", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/palo-alto-networks-software-engineer-interview-experience-an-algorithm-question-that-turned-into-system-design", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/palo-alto-networks-software-engineer-interview-experience-architecture-walkthrough-then-build-on-top-of-it", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/palo-alto-networks-senior-software-engineer-interview-four-months-of-coding-and-design-rounds-3137", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/palo-alto-networks-software-engineering-internship-assessment-and-two-zoom-rounds-3136", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/palo-alto-networks-software-engineer-interview-backend-design-and-python-networking-3134", # Mar 2025, location not checked
+]
 
 [[entries]]
-title = "LRU Cache"
-url = "https://leetcode.com/problems/lru-cache/"
+title = "Sort an Array"
+url = "https://leetcode.com/problems/sort-an-array/"
+
+[[entries]]
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
 
 [[entries]]
 title = "Group Anagrams"
 url = "https://leetcode.com/problems/group-anagrams/"
+
+[[entries]]
+title = "Find All Anagrams in a String"
+url = "https://leetcode.com/problems/find-all-anagrams-in-a-string/"
+
+[[entries]]
+title = "Largest Rectangle in Histogram"
+url = "https://leetcode.com/problems/largest-rectangle-in-histogram/"
+
+[[entries]]
+title = "Invert Binary Tree"
+url = "https://leetcode.com/problems/invert-binary-tree/"
+
+[[entries]]
+title = "Middle of the Linked List"
+url = "https://leetcode.com/problems/middle-of-the-linked-list/"
+
+[[entries]]
+title = "Merge Sorted Array"
+url = "https://leetcode.com/problems/merge-sorted-array/"
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
 
 [[entries]]
 title = "Number of Islands"
@@ -178,31 +229,3 @@ url = "https://leetcode.com/problems/path-sum-ii/"
 [[entries]]
 title = "House Robber III"
 url = "https://leetcode.com/problems/house-robber-iii/"
-
-[[entries]]
-title = "Remove All Adjacent Duplicates In String"
-url = "https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string/"
-
-[[entries]]
-title = "Add Two Numbers"
-url = "https://leetcode.com/problems/add-two-numbers/"
-
-[[entries]]
-title = "Restore IP Addresses"
-url = "https://leetcode.com/problems/restore-ip-addresses/"
-
-[[entries]]
-title = "Maximum Profit in Job Scheduling"
-url = "https://leetcode.com/problems/maximum-profit-in-job-scheduling/"
-
-[[entries]]
-title = "Find K Pairs with Smallest Sums"
-url = "https://leetcode.com/problems/find-k-pairs-with-smallest-sums/"
-
-[[entries]]
-title = "Interleaving String"
-url = "https://leetcode.com/problems/interleaving-string/"
-
-[[entries]]
-title = "Shortest Word Distance"
-url = "https://leetcode.com/problems/shortest-word-distance/"

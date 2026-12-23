@@ -2,7 +2,10 @@ title = "Fireworks AI"
 group = "AI & Startups"
 focus = "Live coding focuses on intervals, graphs, trees, and heaps"
 review_modules = ["07_trees", "08_heaps", "10_graphs", "13_intervals", "18_mixed_interview_practice"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/fireworks-ai-software-engineer-interview-infrastructure-and-production-trade-offs-3037", # May 2026, location not checked
+]
 
 [[entries]]
 title = "Count Good Nodes in Binary Tree"

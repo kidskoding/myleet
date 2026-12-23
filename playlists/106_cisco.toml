@@ -1,10 +1,73 @@
-# Sources (checked 2026-11-15):
-# - Cisco Jointaro intern report (Jun 2025): https://www.jointaro.com/interviews/companies/cisco/experiences/software-engineerinternship-san-jose-ca-june-24-2025-no-offer-positive-bd800f95
-# - Cisco Glassdoor new grad reports (2025): https://www.glassdoor.co.in/Interview/Cisco-Software-Engineer-New-Grad-Interview-Questions-EI_IE1425.0,5_KO6,32.htm
 title = "Cisco"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on arrays, strings, dynamic programming, and linked lists"
-review_modules = ["01_arrays_and_hashing", "04_sliding_window", "05_binary_search", "07_trees", "08_heaps", "10_graphs", "11_dp", "13_intervals", "14_tries", "17_advanced"]
+focus = "Live coding focuses on arrays, strings, linked lists, and trees"
+review_modules = ["06_linked_lists", "04_sliding_window", "03_stacks_and_queues", "07_trees", "01_arrays_and_hashing", "10_graphs"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/cisco/experiences/software-engineerinternship-san-jose-ca-june-24-2025-no-offer-positive-bd800f95", # Cisco Jointaro intern report (Jun 2025)
+  "https://www.glassdoor.co.in/Interview/Cisco-Software-Engineer-New-Grad-Interview-Questions-EI_IE1425.0,5_KO6,32.htm", # Cisco Glassdoor new grad reports (2025)
+  "https://prachub.com/interview-experiences/cisco-software-engineer-interview-agentic-ai-project-ipv4-validation-zigzag-traversal-and-networking", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/cisco-software-engineer-interview-on-dns-tcp-and-scaling-16071", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/cisco-software-engineer-london-onsite-on-c-synchronization-16140", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/cisco-new-grad-software-engineer-interview-on-sorting-with-exactly-two-swaps-16858", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/cisco-software-engineer-interview-with-multiple-onsite-rounds-and-c-and-linux-questions-29899", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/cisco-software-engineer-interview-experience-qa-questions-from-an-acquired-team", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/cisco-software-engineer-agent-assisted-take-home-and-code-review-5970", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/cisco-software-engineer-interview-with-graph-coding-and-socket-programming-5969", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/cisco-software-engineer-interview-after-direct-recruiter-outreach-7070", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/cisco-software-engineer-interview-oa-programming-barrier-and-design-discussion-747bbaeeb9", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/cisco-software-engineer-interview-experience-rejected-for-background-mismatch-after-a-resume-heavy-technical-screen", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/cisco-software-engineer-interview-on-distributed-queues-and-logic-puzzles-16150", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/cisco-software-engineer-interview-on-c-memory-and-wi-fi-concepts-5972", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/cisco-software-engineer-interview-experience-0b66c723ad", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/cisco-software-engineer-interview-with-a-project-and-r-sum-deep-dive-726", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/cisco-software-engineer-interview-with-conversational-rounds-and-basic-coding-722", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/cisco-software-engineer-interview-with-a-project-presentation-and-lru-cache-29515", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/cisco-software-engineer-interview-on-distributed-queues-and-a-weighing-puzzle-16062", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/cisco-full-stack-developer-interview-on-reading-unfamiliar-code-and-parentheses-16067", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/cisco-software-engineering-internship-interview-on-ping-arrays-and-linked-lists-18034", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/cisco-software-engineer-interview-on-project-scenarios-algorithms-and-unix-16059", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/cisco-software-engineer-interview-on-detecting-a-linked-list-cycle-16855", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/cisco-software-engineer-interview-with-string-coding-followed-by-team-interviews-728", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/cisco-junior-software-engineer-interview-with-a-90-minute-assessment-and-c-fundamentals-719", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/cisco-web-developer-interview-with-array-sorting-in-the-first-live-round-727", # Mar 2025, location not checked
+]
+
+[[entries]]
+title = "Linked List Cycle"
+url = "https://leetcode.com/problems/linked-list-cycle/"
+
+[[entries]]
+title = "Longest Substring Without Repeating Characters"
+url = "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Valid Parentheses"
+url = "https://leetcode.com/problems/valid-parentheses/"
+
+[[entries]]
+title = "Binary Tree Zigzag Level Order Traversal"
+url = "https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/"
+
+[[entries]]
+title = "Reverse Linked List"
+url = "https://leetcode.com/problems/reverse-linked-list/"
+
+[[entries]]
+title = "Rotate Array"
+url = "https://leetcode.com/problems/rotate-array/"
+
+[[entries]]
+title = "Number of Islands"
+url = "https://leetcode.com/problems/number-of-islands/"
+
+[[entries]]
+title = "Logger Rate Limiter"
+url = "https://leetcode.com/problems/logger-rate-limiter/"
 
 [[entries]]
 title = "House Robber"
@@ -37,10 +100,6 @@ url = "https://leetcode.com/problems/critical-connections-in-a-network/"
 [[entries]]
 title = "Course Schedule"
 url = "https://leetcode.com/problems/course-schedule/"
-
-[[entries]]
-title = "Logger Rate Limiter"
-url = "https://leetcode.com/problems/logger-rate-limiter/"
 
 [[entries]]
 title = "Course Schedule II"
@@ -173,35 +232,3 @@ url = "https://leetcode.com/problems/collect-coins-in-a-tree/"
 [[entries]]
 title = "Find the Largest Area of Square Inside Two Rectangles"
 url = "https://leetcode.com/problems/find-the-largest-area-of-square-inside-two-rectangles/"
-
-[[entries]]
-title = "Minimum Time to Collect All Apples in a Tree"
-url = "https://leetcode.com/problems/minimum-time-to-collect-all-apples-in-a-tree/"
-
-[[entries]]
-title = "Find Center of Star Graph"
-url = "https://leetcode.com/problems/find-center-of-star-graph/"
-
-[[entries]]
-title = "Contiguous Array"
-url = "https://leetcode.com/problems/contiguous-array/"
-
-[[entries]]
-title = "Split Linked List in Parts"
-url = "https://leetcode.com/problems/split-linked-list-in-parts/"
-
-[[entries]]
-title = "Diagonal Traverse"
-url = "https://leetcode.com/problems/diagonal-traverse/"
-
-[[entries]]
-title = "Rotate Image"
-url = "https://leetcode.com/problems/rotate-image/"
-
-[[entries]]
-title = "Rotate List"
-url = "https://leetcode.com/problems/rotate-list/"
-
-[[entries]]
-title = "Expressive Words"
-url = "https://leetcode.com/problems/expressive-words/"

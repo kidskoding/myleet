@@ -1,8 +1,36 @@
 title = "Harvey"
 group = "AI & Startups"
-focus = "Live coding focuses on graphs, intervals, and parsing"
+focus = "Live coding focuses on graphs, parsing, and stacks"
 review_modules = ["03_stacks_and_queues", "11_dp", "13_intervals", "14_tries", "18_mixed_interview_practice"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/harvey-senior-software-engineer-interview-experience-tech-screen-four-onsite-rounds-automated-rejection", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/harvey-software-engineer-interview-experience-spreadsheet-formula-engine-phone-screen-passed-that-night", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/harvey-software-engineer-interview-experience-phone-screen-building-an-excel-set-cell-get-cell-in-three-scopes", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/harvey-software-engineer-interview-on-r-trees-and-red-black-tree-rebalancing-16325", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/harvey-software-engineer-interview-a-recruiter-screen-before-technical-rounds-13688", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/harvey-software-engineer-phone-screen-with-practical-coding-6411", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/harvey-senior-frontend-engineer-interview-with-a-six-hour-assignment-6412", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/harvey-software-engineer-interview-with-a-recruiter-screen-and-stack-score-question-1878", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/harvey-software-engineer-interview-experience-a-file-system-question-and-a-hard-to-follow-interviewer", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/harvey-software-engineer-interview-experience-a-file-system-design-screen-with-a-confusing-interviewer", # Jul 2025, location not checked
+]
 
+[[entries]]
+title = "Design In-Memory File System"
+url = "https://leetcode.com/problems/design-in-memory-file-system/"
+
+[[entries]]
+title = "Design Excel Sum Formula"
+url = "https://leetcode.com/problems/design-excel-sum-formula/"
+
+[[entries]]
+title = "Design File System"
+url = "https://leetcode.com/problems/design-file-system/"
+
+[[entries]]
+title = "Simplify Path"
+url = "https://leetcode.com/problems/simplify-path/"
 
 [[entries]]
 title = "Add Bold Tag in String"
@@ -11,10 +39,6 @@ url = "https://leetcode.com/problems/add-bold-tag-in-string/"
 [[entries]]
 title = "Making File Names Unique"
 url = "https://leetcode.com/problems/making-file-names-unique/"
-
-[[entries]]
-title = "Design Excel Sum Formula"
-url = "https://leetcode.com/problems/design-excel-sum-formula/"
 
 [[entries]]
 title = "Bulls and Cows"
@@ -175,15 +199,3 @@ url = "https://leetcode.com/problems/minimum-cost-to-convert-string-i/"
 [[entries]]
 title = "Sum of Matrix After Queries"
 url = "https://leetcode.com/problems/sum-of-matrix-after-queries/"
-
-[[entries]]
-title = "Ransom Note"
-url = "https://leetcode.com/problems/ransom-note/"
-
-[[entries]]
-title = "Design Log Storage System"
-url = "https://leetcode.com/problems/design-log-storage-system/"
-
-[[entries]]
-title = "My Calendar I"
-url = "https://leetcode.com/problems/my-calendar-i/"

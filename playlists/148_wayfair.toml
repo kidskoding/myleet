@@ -1,10 +1,15 @@
-# Sources (checked 2026-11-15):
-# - Wayfair Interview Query guide (2025): https://interviewquery.com/interview-guides/wayfair-software-engineer
-# - Wayfair PracHub onsite report (2025): https://prachub.com/interview-experiences/wayfair-software-engineer-interview-experience-four-round-virtual-onsite-rejection
 title = "Wayfair"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on arrays and strings"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "04_sliding_window", "08_heaps", "10_graphs", "12_greedy_algorithms", "13_intervals"]
+checked = "2026-12-23"
+reports = [
+  "https://interviewquery.com/interview-guides/wayfair-software-engineer", # Wayfair Interview Query guide (2025)
+  "https://prachub.com/interview-experiences/wayfair-software-engineer-interview-experience-four-round-virtual-onsite-rejection", # Wayfair PracHub onsite report (2025)
+  "https://prachub.com/interview-experiences/wayfair-senior-software-engineer-screen-with-coding-and-design-39388", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/wayfair-software-engineer-interview-with-a-react-form-assessment-21099", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/wayfair-software-engineer-interview-experience-a-difficult-hackerrank-assessment-a15ab9c2fb", # Jul 2026, location not checked
+]
 
 [[entries]]
 title = "Validate IP Address"

@@ -2,7 +2,10 @@ title = "Starbucks"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, stacks, linked lists, and trees"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "04_sliding_window", "06_linked_lists", "07_trees", "02_two_pointers"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/starbucks-software-engineering-phone-screen-with-a-linked-list-problem-20618", # Mar 2026, location not checked
+]
 
 [[entries]]
 title = "Length of Last Word"

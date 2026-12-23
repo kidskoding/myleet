@@ -1,13 +1,15 @@
-# Sources (checked 2026-11-15):
 # Estimate from 9 candidate reports, five of them search snippets (low confidence); US reports are mostly internships
-# - Glassdoor American Express software engineer reports, Phoenix AZ and New York NY, 2025 (search snippets): https://static.glassdoor.ca/Interview/American-Express-Software-Engineer-Interview-Questions-EI_IE35.0,16_KO17,34.htm
-# - Feb 2025 location not shown Engineer II report: https://leetcode.com/discuss/post/6373050/
-# - Mar 2025 location not shown Engineer II report: https://leetcode.com/discuss/post/6567747/
-# - Aug 2025 location not shown Engineer II report: https://leetcode.com/discuss/post/7054525/
 title = "American Express"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, linked lists, stacks, and sliding window"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues", "04_sliding_window", "06_linked_lists"]
+checked = "2026-11-15"
+reports = [
+  "https://static.glassdoor.ca/Interview/American-Express-Software-Engineer-Interview-Questions-EI_IE35.0,16_KO17,34.htm", # Glassdoor American Express software engineer reports, Phoenix AZ and New York NY, 2025 (search snippets)
+  "https://leetcode.com/discuss/post/6373050/", # Feb 2025 location not shown Engineer II report
+  "https://leetcode.com/discuss/post/6567747/", # Mar 2025 location not shown Engineer II report
+  "https://leetcode.com/discuss/post/7054525/", # Aug 2025 location not shown Engineer II report
+]
 
 [[entries]]
 title = "Reverse String"

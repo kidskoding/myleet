@@ -1,8 +1,25 @@
 title = "Rivian"
 group = "AI & Startups"
-focus = "Live coding focuses on graphs, heaps, binary search, and intervals"
+focus = "Live coding focuses on graphs, binary search, and intervals"
 review_modules = ["01_arrays_and_hashing", "04_sliding_window", "05_binary_search", "07_trees", "08_heaps", "10_graphs", "11_dp", "12_greedy_algorithms", "13_intervals"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/rivian-software-engineer-interview-experience-four-one-hour-onsite-rounds-with-a-charging-station-path-problem", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/rivian-software-engineer-interview-with-live-coding-and-code-optimization-review-33611", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/rivian-software-engineer-interview-on-binary-search-python-and-can-17130", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/rivian-software-engineer-internship-phone-screen-and-medium-coding-rounds-3170", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/rivian-senior-software-engineer-interview-with-system-design-and-a-medium-coding-problem-11616", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/rivian-and-volkswagen-group-technologies-senior-software-engineer-interview-on-hash-maps-and-heaps-15957", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/rivian-software-engineer-intern-interview-in-two-back-to-back-rounds-13352", # Feb 2025, location not checked
+]
 
+[[entries]]
+title = "Path With Minimum Effort"
+url = "https://leetcode.com/problems/path-with-minimum-effort/"
+
+[[entries]]
+title = "Shortest Path in Binary Matrix"
+url = "https://leetcode.com/problems/shortest-path-in-binary-matrix/"
 
 [[entries]]
 title = "Minimize XOR"
@@ -175,11 +192,3 @@ url = "https://leetcode.com/problems/arranging-coins/"
 [[entries]]
 title = "Super Ugly Number"
 url = "https://leetcode.com/problems/super-ugly-number/"
-
-[[entries]]
-title = "Find K Pairs with Smallest Sums"
-url = "https://leetcode.com/problems/find-k-pairs-with-smallest-sums/"
-
-[[entries]]
-title = "Minimum Cost to Make at Least One Valid Path in a Grid"
-url = "https://leetcode.com/problems/minimum-cost-to-make-at-least-one-valid-path-in-a-grid/"

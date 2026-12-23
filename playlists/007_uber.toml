@@ -1,19 +1,151 @@
-# Sources (checked 2026-11-15):
-# - Jointaro Uber report (Nov 2025): https://www.jointaro.com/interviews/companies/uber/experiences/software-engineer-bellevue-washington-november-7-2025-no-offer-neutral-1eac8562
-# - Jointaro Uber report (Aug 2025): https://www.jointaro.com/interviews/companies/uber/experiences/software-engineer-new-york-ny-august-16-2025-no-offer-positive-473da68d
-# - Glassdoor Uber reports (2025): https://static.glassdoor.nl/Interview/Uber-Software-Engineer-Interview-Questions-EI_IE575263.0,4_KO5,22_IP3.htm
-# - Aug 2026 location not shown report: https://prachub.com/interview-experiences/uber-software-engineer-interview-experience-four-onsite-rounds-all-about-the-follow-ups
-# - Feb 2026 location not shown report: https://prachub.com/interview-experiences/uber-software-engineer-interview-experience-four-onsite-rounds-rejected-after-system-design
-# - Sep 2026 location not shown report: https://prachub.com/interview-experiences/uber-seniorplus-software-engineer-interview-experience-matrix-swaps-and-infrastructure-design
-# - Sep 2025 location not shown report: https://prachub.com/interview-experiences/uber-software-engineer-interview-experience-meeting-scheduler-follow-ups-paxos-raft-bq-and-a-driver-heatmap-system-design
 title = "Uber"
 group = "Big Tech"
-focus = "Live coding focuses on graphs, arrays, strings, and heaps"
-review_modules = ["01_arrays_and_hashing", "05_binary_search", "07_trees", "08_heaps", "10_graphs", "13_intervals"]
+focus = "Live coding focuses on graphs, trees, arrays, and intervals"
+review_modules = ["10_graphs", "08_heaps", "01_arrays_and_hashing", "17_advanced", "13_intervals", "03_stacks_and_queues"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/uber/experiences/software-engineer-bellevue-washington-november-7-2025-no-offer-neutral-1eac8562", # Jointaro Uber report (Nov 2025)
+  "https://www.jointaro.com/interviews/companies/uber/experiences/software-engineer-new-york-ny-august-16-2025-no-offer-positive-473da68d", # Jointaro Uber report (Aug 2025)
+  "https://static.glassdoor.nl/Interview/Uber-Software-Engineer-Interview-Questions-EI_IE575263.0,4_KO5,22_IP3.htm", # Glassdoor Uber reports (2025)
+  "https://prachub.com/interview-experiences/uber-senior-software-engineer-interview-experience-ai-llm-onsite-with-an-llm-pipeline-retry-design-question", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-l4-software-engineer-interview-with-parking-lot-design-and-a-kafka-follow-up-11913", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-software-engineer-ride-sharing-design-and-coding-interviews-10476", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-freight-software-engineer-interview-experience-dsa-a-file-system-lld-and-a-url-shortener-design", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-seniorplus-software-engineer-interview-experience-matrix-swaps-and-infrastructure-design", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-software-engineer-interview-experience-building-a-directory-tree-and-traversing-it-with-a-manual-stack", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-software-engineer-interview-starting-with-a-recruiter-screen-22760", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-software-engineer-interview-experience-tracking-the-earliest-unrepeated-visitor", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-senior-software-engineer-interview-experience-a-three-level-robot-path-optimization", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-freight-software-engineer-interview-experience-real-time-restaurant-analytics-dashboard-system-design-round", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-software-engineer-interview-experience-four-onsite-rounds-all-about-the-follow-ups", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-software-engineer-interview-a-september-2025-campus-interview-13683", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-software-engineer-interview-experience-phone-screen-onsite-with-graph-db-design-then-silence", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-intern-software-engineer-interview-experience-oa-with-a-delivery-cost-truck-collision-and-org-tree-broadcast-problem", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-software-engineer-interview-with-coding-and-product-case-discussions-5958", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-l4-software-engineer-interview-at-team-matching-6527", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-software-engineer-interview-with-top-k-frequent-elements-and-a-streaming-follow-up-5959", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-drivers-software-engineer-interview-recursive-strings-and-trees-1f4ed96bc5", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-l5a-software-engineer-interview-with-a-project-deep-dive-and-hard-dp-5951", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-sde-2-interview-on-splitwise-style-design-and-caching-speed-5952", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-software-engineer-interview-on-intervals-and-driver-rider-matching-5960", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-software-engineer-interview-with-clear-recruiting-communication-6526", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-senior-software-engineer-interview-experience-recruiter-outreach-and-a-pre-drawn-architecture-diagram", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-software-engineer-gaming-leaderboard-design-and-onsite-coding-501", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-software-engineer-graph-topological-sort-and-timed-live-coding-500", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-l4-software-engineer-interview-with-a-deep-system-design-discussion-5956", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-sde-2-onsite-with-a-deciding-low-level-design-round-5955", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-software-engineer-interview-on-fast-bfs-and-shortest-path-reconstruction-5961", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-software-engineer-phone-screen-on-a-queue-with-expiring-data-5957", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/uber-software-engineer-interview-experience-a-tournament-ranking-question-and-the-interviewers-wrong-hints", # Apr 2026, location not checked
+]
+
+[[entries]]
+title = "Top K Frequent Elements"
+url = "https://leetcode.com/problems/top-k-frequent-elements/"
+
+[[entries]]
+title = "Nearest Exit from Entrance in Maze"
+url = "https://leetcode.com/problems/nearest-exit-from-entrance-in-maze/"
 
 [[entries]]
 title = "Meeting Rooms II"
 url = "https://leetcode.com/problems/meeting-rooms-ii/"
+
+[[entries]]
+title = "Number of Islands"
+url = "https://leetcode.com/problems/number-of-islands/"
+
+[[entries]]
+title = "Cheapest Flights Within K Stops"
+url = "https://leetcode.com/problems/cheapest-flights-within-k-stops/"
+
+[[entries]]
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
+
+[[entries]]
+title = "Course Schedule II"
+url = "https://leetcode.com/problems/course-schedule-ii/"
+
+[[entries]]
+title = "Basic Calculator II"
+url = "https://leetcode.com/problems/basic-calculator-ii/"
+
+[[entries]]
+title = "Number of Islands II"
+url = "https://leetcode.com/problems/number-of-islands-ii/"
+
+[[entries]]
+title = "Group Anagrams"
+url = "https://leetcode.com/problems/group-anagrams/"
+
+[[entries]]
+title = "Minimum Number of Refueling Stops"
+url = "https://leetcode.com/problems/minimum-number-of-refueling-stops/"
+
+[[entries]]
+title = "Minimum Edge Reversals So Every Node Is Reachable"
+url = "https://leetcode.com/problems/minimum-edge-reversals-so-every-node-is-reachable/"
+
+[[entries]]
+title = "Open the Lock"
+url = "https://leetcode.com/problems/open-the-lock/"
+
+[[entries]]
+title = "Serialize and Deserialize N-ary Tree"
+url = "https://leetcode.com/problems/serialize-and-deserialize-n-ary-tree/"
+
+[[entries]]
+title = "Shortest Path in Binary Matrix"
+url = "https://leetcode.com/problems/shortest-path-in-binary-matrix/"
+
+[[entries]]
+title = "Boundary of Binary Tree"
+url = "https://leetcode.com/problems/boundary-of-binary-tree/"
+
+[[entries]]
+title = "Construct Quad Tree"
+url = "https://leetcode.com/problems/construct-quad-tree/"
+
+[[entries]]
+title = "Find the Closest Palindrome"
+url = "https://leetcode.com/problems/find-the-closest-palindrome/"
+
+[[entries]]
+title = "Shopping Offers"
+url = "https://leetcode.com/problems/shopping-offers/"
+
+[[entries]]
+title = "First Unique Number"
+url = "https://leetcode.com/problems/first-unique-number/"
+
+[[entries]]
+title = "Candy Crush"
+url = "https://leetcode.com/problems/candy-crush/"
+
+[[entries]]
+title = "Longest Increasing Path in a Matrix"
+url = "https://leetcode.com/problems/longest-increasing-path-in-a-matrix/"
+
+[[entries]]
+title = "Network Delay Time"
+url = "https://leetcode.com/problems/network-delay-time/"
+
+[[entries]]
+title = "Minesweeper"
+url = "https://leetcode.com/problems/minesweeper/"
+
+[[entries]]
+title = "Jump Game VI"
+url = "https://leetcode.com/problems/jump-game-vi/"
+
+[[entries]]
+title = "Swim in Rising Water"
+url = "https://leetcode.com/problems/swim-in-rising-water/"
+
+[[entries]]
+title = "Fruit Into Baskets"
+url = "https://leetcode.com/problems/fruit-into-baskets/"
 
 [[entries]]
 title = "K Closest Points to Origin"
@@ -22,10 +154,6 @@ url = "https://leetcode.com/problems/k-closest-points-to-origin/"
 [[entries]]
 title = "Alien Dictionary"
 url = "https://leetcode.com/problems/alien-dictionary/"
-
-[[entries]]
-title = "Minesweeper"
-url = "https://leetcode.com/problems/minesweeper/"
 
 [[entries]]
 title = "Car Pooling"
@@ -56,10 +184,6 @@ title = "Find the City With the Smallest Number of Neighbors at a Threshold Dist
 url = "https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/"
 
 [[entries]]
-title = "Cheapest Flights Within K Stops"
-url = "https://leetcode.com/problems/cheapest-flights-within-k-stops/"
-
-[[entries]]
 title = "Graph Valid Tree"
 url = "https://leetcode.com/problems/graph-valid-tree/"
 
@@ -74,99 +198,3 @@ url = "https://leetcode.com/problems/keys-and-rooms/"
 [[entries]]
 title = "Clone Graph"
 url = "https://leetcode.com/problems/clone-graph/"
-
-[[entries]]
-title = "Making A Large Island"
-url = "https://leetcode.com/problems/making-a-large-island/"
-
-[[entries]]
-title = "Critical Connections in a Network"
-url = "https://leetcode.com/problems/critical-connections-in-a-network/"
-
-[[entries]]
-title = "Bricks Falling When Hit"
-url = "https://leetcode.com/problems/bricks-falling-when-hit/"
-
-[[entries]]
-title = "Group Anagrams"
-url = "https://leetcode.com/problems/group-anagrams/"
-
-[[entries]]
-title = "Top K Frequent Elements"
-url = "https://leetcode.com/problems/top-k-frequent-elements/"
-
-[[entries]]
-title = "Longest Consecutive Sequence"
-url = "https://leetcode.com/problems/longest-consecutive-sequence/"
-
-[[entries]]
-title = "Valid Sudoku"
-url = "https://leetcode.com/problems/valid-sudoku/"
-
-[[entries]]
-title = "Encode and Decode Strings"
-url = "https://leetcode.com/problems/encode-and-decode-strings/"
-
-[[entries]]
-title = "Majority Element II"
-url = "https://leetcode.com/problems/majority-element-ii/"
-
-[[entries]]
-title = "4Sum II"
-url = "https://leetcode.com/problems/4sum-ii/"
-
-[[entries]]
-title = "First Missing Positive"
-url = "https://leetcode.com/problems/first-missing-positive/"
-
-[[entries]]
-title = "Kth Largest Element in an Array"
-url = "https://leetcode.com/problems/kth-largest-element-in-an-array/"
-
-[[entries]]
-title = "Maximum Product After K Increments"
-url = "https://leetcode.com/problems/maximum-product-after-k-increments/"
-
-[[entries]]
-title = "Find Median from Data Stream"
-url = "https://leetcode.com/problems/find-median-from-data-stream/"
-
-[[entries]]
-title = "Interval List Intersections"
-url = "https://leetcode.com/problems/interval-list-intersections/"
-
-[[entries]]
-title = "Maximum Number of Events That Can Be Attended"
-url = "https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended/"
-
-[[entries]]
-title = "Count Complete Tree Nodes"
-url = "https://leetcode.com/problems/count-complete-tree-nodes/"
-
-[[entries]]
-title = "Maximum Width of Binary Tree"
-url = "https://leetcode.com/problems/maximum-width-of-binary-tree/"
-
-[[entries]]
-title = "Binary Search Tree Iterator"
-url = "https://leetcode.com/problems/binary-search-tree-iterator/"
-
-[[entries]]
-title = "N-ary Tree Level Order Traversal"
-url = "https://leetcode.com/problems/n-ary-tree-level-order-traversal/"
-
-[[entries]]
-title = "Lowest Common Ancestor of a Binary Tree"
-url = "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/"
-
-[[entries]]
-title = "Binary Tree Pruning"
-url = "https://leetcode.com/problems/binary-tree-pruning/"
-
-[[entries]]
-title = "Binary Tree Maximum Path Sum"
-url = "https://leetcode.com/problems/binary-tree-maximum-path-sum/"
-
-[[entries]]
-title = "Vertical Order Traversal of a Binary Tree"
-url = "https://leetcode.com/problems/vertical-order-traversal-of-a-binary-tree/"

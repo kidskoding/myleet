@@ -1,10 +1,24 @@
-# Sources (checked 2026-11-15):
-# - Asana engineering interview guide: https://asana.com/eng/interview-guide
-# - Asana Glassdoor report (2025): https://www.glassdoor.com.au/Interview/Asana-Interview-E567443-RVW95832197.htm
 title = "Asana"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on data-structure design at medium to hard difficulty"
 review_modules = ["01_arrays_and_hashing", "04_sliding_window", "07_trees", "08_heaps", "10_graphs", "11_dp", "13_intervals", "14_tries", "17_advanced"]
+checked = "2026-12-23"
+reports = [
+  "https://www.glassdoor.com.au/Interview/Asana-Interview-E567443-RVW95832197.htm", # Asana Glassdoor report (2025)
+  "https://prachub.com/interview-experiences/asana-software-engineer-interview-experience-design-heavy-loop-after-lots-of-peer-mock-interviews", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/asana-software-engineer-interview-experience-two-onsites-rejected-over-communication-clarity", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/asana-software-engineer-interview-two-hour-oop-coding-session-8924b2dc30", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/asana-software-engineer-interview-with-live-dsa-and-an-open-ended-design-question-20702", # Jun 2025, location not checked
+  "https://prachub.com/interview-experiences/asana-software-engineer-interview-with-a-jigsaw-problem-and-api-specifications-20700", # Dec 2024, location not checked
+]
+
+[[entries]]
+title = "Find K Closest Elements"
+url = "https://leetcode.com/problems/find-k-closest-elements/"
+
+[[entries]]
+title = "Product of Array Except Self"
+url = "https://leetcode.com/problems/product-of-array-except-self/"
 
 [[entries]]
 title = "K Closest Points to Origin"
@@ -181,11 +195,3 @@ url = "https://leetcode.com/problems/number-of-common-factors/"
 [[entries]]
 title = "Minimize Length of Array Using Operations"
 url = "https://leetcode.com/problems/minimize-length-of-array-using-operations/"
-
-[[entries]]
-title = "Minimize Rounding Error to Meet Target"
-url = "https://leetcode.com/problems/minimize-rounding-error-to-meet-target/"
-
-[[entries]]
-title = "Minimize Malware Spread"
-url = "https://leetcode.com/problems/minimize-malware-spread/"

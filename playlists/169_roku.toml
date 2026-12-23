@@ -2,7 +2,12 @@ title = "Roku"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on heaps, intervals, graphs, and linked lists"
 review_modules = ["08_heaps", "01_arrays_and_hashing", "10_graphs", "13_intervals", "06_linked_lists", "07_trees"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/roku-senior-software-engineer-interview-with-memory-management-questions-11195", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/roku-inc-software-engineer-interview-with-an-unexpected-c-data-structures-screen-30267", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/roku-software-engineer-technical-interviews-on-past-projects-10767", # Mar 2026, location not checked
+]
 
 [[entries]]
 title = "Plus One Linked List"

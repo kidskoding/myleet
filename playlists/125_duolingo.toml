@@ -1,11 +1,34 @@
-# Sources (checked 2026-11-15):
-# - Duolingo Jointaro report (Sep 2025): https://www.jointaro.com/interviews/companies/duolingo/experiences/software-engineer-pittsburgh-pa-september-10-2025-no-offer-neutral-8ede2ca2
-# - Duolingo Jointaro intern report (Oct 2025): https://www.jointaro.com/interviews/companies/duolingo/experiences/software-engineer-internship-pittsburgh-pennsylvania-october-1-2025-accepted-offer-positive-1e790f29
-# - Duolingo PracHub report (2025): https://prachub.com/interview-experiences/duolingo-software-engineer-interview-with-codesignal-and-pair-coding-4966297374
 title = "Duolingo"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on arrays, strings, and graphs"
 review_modules = ["01_arrays_and_hashing", "11_dp", "09_backtracking", "14_tries", "12_greedy_algorithms", "10_graphs"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/duolingo/experiences/software-engineer-pittsburgh-pa-september-10-2025-no-offer-neutral-8ede2ca2", # Duolingo Jointaro report (Sep 2025)
+  "https://www.jointaro.com/interviews/companies/duolingo/experiences/software-engineer-internship-pittsburgh-pennsylvania-october-1-2025-accepted-offer-positive-1e790f29", # Duolingo Jointaro intern report (Oct 2025)
+  "https://prachub.com/interview-experiences/duolingo-software-engineer-interview-experience-75-minute-pair-programming-on-a-nested-translation-codebase", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/duolingo-software-engineer-interview-experience-timestamp-intervals-without-sorting-rejected", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/duolingo-software-engineer-pair-programming-and-system-design-interviews-10756", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/duolingo-intern-software-engineer-interview-experience-cloud-storage-oa-and-karat-printing-trouble", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/duolingo-software-engineer-tree-traversal-and-graph-coding-assessment-06ed8e0210", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/duolingo-software-engineer-onsite-on-debugging-and-infrastructure-code-review-10794", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/duolingo-software-engineer-interview-with-codesignal-and-pair-coding-4966297374", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/duolingo-swe-intern-interview-through-a-quick-internship-process-13030", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/duolingo-software-engineer-interview-with-a-take-home-and-an-uneven-process-22502", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/duolingo-senior-software-engineer-interview-spanning-pair-programming-code-review-and-design-2097", # Apr 2025, location not checked
+]
+
+[[entries]]
+title = "Longest Consecutive Sequence"
+url = "https://leetcode.com/problems/longest-consecutive-sequence/"
+
+[[entries]]
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
+
+[[entries]]
+title = "Binary Tree Preorder Traversal"
+url = "https://leetcode.com/problems/binary-tree-preorder-traversal/"
 
 [[entries]]
 title = "Number of Islands"
@@ -186,15 +209,3 @@ url = "https://leetcode.com/problems/snakes-and-ladders/"
 [[entries]]
 title = "Backspace String Compare"
 url = "https://leetcode.com/problems/backspace-string-compare/"
-
-[[entries]]
-title = "Check If Word Is Valid After Substitutions"
-url = "https://leetcode.com/problems/check-if-word-is-valid-after-substitutions/"
-
-[[entries]]
-title = "Group Shifted Strings"
-url = "https://leetcode.com/problems/group-shifted-strings/"
-
-[[entries]]
-title = "Number of Ways to Form a Target String Given a Dictionary"
-url = "https://leetcode.com/problems/number-of-ways-to-form-a-target-string-given-a-dictionary/"

@@ -1,11 +1,57 @@
-# Sources (checked 2026-11-15):
-# - Jointaro Palantir report (Nov 2025): https://www.jointaro.com/interviews/companies/palantir/experiences/softwre-engineer-united-states-november-20-2025-no-offer-neutral-a8aa38a0
-# - Jointaro Palantir intern report (Sep 2025): https://www.jointaro.com/interviews/companies/palantir/experiences/software-engineer-intern-united-states-september-27-2025-no-offer-neutral-57a1cb53
-# - Prepfully Palantir guide (2025): https://prepfully.com/video-interview-guides/palantir-swe-interview-format-interview-questions-
 title = "Palantir"
 group = "AI & Startups"
 focus = "Live coding focuses on graphs, data-structure design, and intervals"
 review_modules = ["01_arrays_and_hashing", "10_graphs", "11_dp", "13_intervals", "16_math_geometry", "17_advanced"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/palantir/experiences/softwre-engineer-united-states-november-20-2025-no-offer-neutral-a8aa38a0", # Jointaro Palantir report (Nov 2025)
+  "https://www.jointaro.com/interviews/companies/palantir/experiences/software-engineer-intern-united-states-september-27-2025-no-offer-neutral-57a1cb53", # Jointaro Palantir intern report (Sep 2025)
+  "https://prachub.com/interview-experiences/palantir-software-engineer-interview-with-a-surprise-final-technical-format-39604", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/palantir-intern-software-engineer-interview-experience-one-coding-question-on-summing-stock-prices-by-day", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/palantir-software-engineer-assessment-with-api-design-and-two-coding-problems-39606", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/palantir-software-engineer-interview-with-a-multi-part-assessment-and-card-game-question-39609", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/palantir-software-engineer-interview-with-an-open-ended-restaurant-review-app-prompt-39600", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/palantir-software-engineer-interview-with-rest-api-coding-and-a-virtual-onsite-39613", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/palantir-intern-software-engineer-interview-experience-three-part-fde-oa-building-a-grocery-coupon-system-watch-the-rounding", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/palantir-forward-deployed-software-engineer-interview-with-introspective-questions-4919", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/palantir-software-engineer-recruiter-interview-8011", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/palantir-technologies-software-engineer-interview-coding-rest-api-and-decomposition-a9a3cb98d3", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/palantir-software-engineer-interview-with-a-new-query-language-and-moon-survey-design-39611", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/palantir-software-engineer-interview-after-a-referral-1932", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/palantir-software-engineer-ii-interview-on-decomposition-and-frontend-implementation-18242", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/palantir-software-engineer-interview-with-decomposition-and-learning-rounds-1931", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/palantir-software-engineer-interview-with-outsourced-coding-and-a-foundry-project-18243", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/palantir-software-engineer-interview-with-a-timed-teams-coding-round-1930", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/palantir-software-engineer-interview-experience-graph-code-review-dijkstra-and-a-multithreaded-system-monitor", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/palantir-software-engineer-interview-with-hospital-medication-tracking-design-39598", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/palantir-senior-software-engineer-interview-experience-deep-dive-on-llm-agent-and-tool-calling-design", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/palantir-software-engineer-interview-with-a-stock-price-coding-problem-39595", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/palantir-software-engineer-interview-with-hash-maps-and-meeting-booking-design-39592", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/palantir-software-engineer-interview-with-sliding-windows-and-spatial-search-39593", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/palantir-forward-deployed-software-engineer-interview-with-decomposition-and-system-design-1925", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/palantir-forward-deployed-software-engineer-interview-with-remote-learning-and-decomposition-1927", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/palantir-forward-deployed-software-engineer-interview-on-card-game-design-18233", # Dec 2024, location not checked
+]
+
+[[entries]]
+title = "Meeting Rooms II"
+url = "https://leetcode.com/problems/meeting-rooms-ii/"
+
+[[entries]]
+title = "Network Delay Time"
+url = "https://leetcode.com/problems/network-delay-time/"
+
+[[entries]]
+title = "Partition Equal Subset Sum"
+url = "https://leetcode.com/problems/partition-equal-subset-sum/"
+
+[[entries]]
+title = "Best Time to Buy and Sell Stock II"
+url = "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/"
+
+[[entries]]
+title = "Longest Palindromic Substring"
+url = "https://leetcode.com/problems/longest-palindromic-substring/"
 
 [[entries]]
 title = "Merge Two Sorted Lists"
@@ -134,23 +180,3 @@ url = "https://leetcode.com/problems/n-queens/"
 [[entries]]
 title = "Non-overlapping Intervals"
 url = "https://leetcode.com/problems/non-overlapping-intervals/"
-
-[[entries]]
-title = "Interval List Intersections"
-url = "https://leetcode.com/problems/interval-list-intersections/"
-
-[[entries]]
-title = "My Calendar II"
-url = "https://leetcode.com/problems/my-calendar-ii/"
-
-[[entries]]
-title = "Alien Dictionary"
-url = "https://leetcode.com/problems/alien-dictionary/"
-
-[[entries]]
-title = "Group Anagrams"
-url = "https://leetcode.com/problems/group-anagrams/"
-
-[[entries]]
-title = "Valid Sudoku"
-url = "https://leetcode.com/problems/valid-sudoku/"

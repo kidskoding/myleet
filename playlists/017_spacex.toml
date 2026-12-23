@@ -2,7 +2,7 @@ title = "SpaceX"
 group = "AI & Startups"
 focus = "Live coding focuses on arrays, strings, intervals, simulation, and graphs"
 review_modules = ["03_stacks_and_queues", "08_heaps", "10_graphs", "15_bit_manipulation", "16_math_geometry"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Meeting Rooms II"

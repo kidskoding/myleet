@@ -2,7 +2,34 @@ title = "Ramp"
 group = "AI & Startups"
 focus = "Live coding focuses on data-structure design, arrays, strings, intervals, and graphs"
 review_modules = ["01_arrays_and_hashing", "04_sliding_window", "07_trees", "08_heaps", "10_graphs", "11_dp", "12_greedy_algorithms", "13_intervals", "16_math_geometry", "17_advanced"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/ramp-software-engineer-interview-experience-phone-screen-building-a-calendar-ui-in-45-minutes", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/ramp-software-engineer-interview-experience-60-minute-coderpad-maze-crawl-over-http-no-pass", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/ramp-software-engineer-interview-experience-url-maze-bfs-tech-screen-with-flaky-503s-and-a-silent-interviewer", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/ramp-software-engineer-interview-with-an-ai-assisted-coding-round-879", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/ramp-full-time-software-engineer-interview-across-the-full-loop-2205", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/ramp-software-engineer-interview-experience-url-maze-bfs-problem-rejected-over-a-debugging-miss", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/ramp-software-engineer-interview-with-frontend-coding-and-leadership-questions-880", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/ramp-swe-intern-interview-with-a-four-part-database-design-assessment-875", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/ramp-software-engineer-interview-experience-recursive-url-fetching-round-under-time-pressure", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/ramp-software-engineer-interview-experience-four-onsite-rounds-no-offer", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/ramp-software-engineer-codesignal-assessment-on-string-problems-and-code-quality-18326", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/ramp-software-engineer-interview-on-nested-apis-and-banking-system-design-18324", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/ramp-software-engineer-interview-with-a-two-hour-storage-design-assessment-876", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/ramp-software-engineer-interview-with-early-timed-coding-screens-882", # Feb 2025, location not checked
+  "https://prachub.com/interview-experiences/ramp-software-engineer-interview-with-a-technical-communication-screen-883", # Jan 2025, location not checked
+  "https://prachub.com/interview-experiences/ramp-software-engineer-internship-interview-with-a-90-minute-sequential-coding-assessment-13040", # Dec 2024, location not checked
+  "https://prachub.com/interview-experiences/ramp-swe-intern-interview-with-a-two-hour-codesignal-assessment-and-an-immediate-score-13038", # Dec 2024, location not checked
+]
 
+[[entries]]
+title = "Web Crawler"
+url = "https://leetcode.com/problems/web-crawler/"
+
+[[entries]]
+title = "The Maze"
+url = "https://leetcode.com/problems/the-maze/"
 
 [[entries]]
 title = "H-Index II"
@@ -175,11 +202,3 @@ url = "https://leetcode.com/problems/left-and-right-sum-differences/"
 [[entries]]
 title = "Is Graph Bipartite?"
 url = "https://leetcode.com/problems/is-graph-bipartite/"
-
-[[entries]]
-title = "Matrix Block Sum"
-url = "https://leetcode.com/problems/matrix-block-sum/"
-
-[[entries]]
-title = "Median of Two Sorted Arrays"
-url = "https://leetcode.com/problems/median-of-two-sorted-arrays/"

@@ -1,8 +1,124 @@
 title = "Salesforce"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on trees, arrays, strings, heaps, and greedy"
-review_modules = ["01_arrays_and_hashing", "06_linked_lists", "07_trees", "09_backtracking", "10_graphs", "11_dp"]
+focus = "Live coding focuses on arrays, strings, and linked lists"
+review_modules = ["06_linked_lists", "09_backtracking", "03_stacks_and_queues", "01_arrays_and_hashing", "08_heaps", "12_greedy_algorithms"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/salesforce-software-engineer-interview-experience-the-ai-labs-rotational-fellowship-interview-felt-like-a-pm-interview", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-software-engineer-interview-experience-hackerrank-an-ai-bug-fixing-assessment-then-dsa-lld-and-hld", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-software-engineer-interview-experience-intervals-and-an-ai-assisted-repository-oa", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-software-engineer-interview-experience-virtual-onsite-an-in-person-onsite-and-an-offer-the-next-day", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-senior-software-engineer-interview-experience-first-round-with-a-director-rate-limiter-and-credentials-questions", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-software-engineer-interview-on-task-ordering-histograms-and-watch-parties-16158", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-seniorplus-software-engineer-interview-experience-two-oa-questions-string-segmentation-and-power-of-two-operations", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-seniorplus-software-engineer-interview-experience-vp-chat-four-rounds-then-team-matching", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-software-engineer-screen-on-email-validation-and-agentforce-19205", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-software-engineer-coding-design-and-onsite-hiring-manager-round-10221", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-software-engineer-interview-hackerrank-assessment-and-a-grid-shortest-path-with-a-path-follow-up", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-seniorplus-software-engineer-interview-experience-lead-mts-loop-with-lld-and-a-cross-datacenter-file-transfer-hld", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-software-engineer-interview-with-high-and-low-level-design-7069", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-software-engineer-interview-with-two-design-rounds-7141", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-software-engineer-three-rounds-and-graph-question-9265", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-customer-success-engineer-interview-experience-hackerrank-through-techno-managerial-9fd055009d", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-software-engineer-interview-dfs-and-scalable-system-design-5207b17011", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-software-engineer-interview-two-hackerrank-nextgen-problems-4724", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-software-engineer-interview-experience-rushed-team-match-ghosted-before-the-onsite", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-software-engineer-interview-four-rounds-starting-with-the-hiring-manager-3816", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-success-engineer-interview-three-hackerrank-questions-4477", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-senior-software-engineer-interview-experience-online-round-one-onsite-day-of-eliminations-smts-offer-two-days-later", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-software-engineer-interview-with-a-90-minute-hackerrank-on-graphs-and-dp-736", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-software-engineer-interview-with-two-hackerrank-attempts-and-dynamic-programming-737", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-software-engineer-interview-experience-five-onsite-rounds-every-one-circles-back-to-multi-tenancy", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-software-engineer-interview-with-coding-and-reasoning-across-several-rounds-738", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-software-engineer-interview-on-flows-maximum-flow-and-a-personal-presentation-19211", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-senior-software-engineer-interview-experience-surprise-behavioral-block-before-a-leetcode-hard-onsite-ending-in-an-offer", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-senior-ai-engineer-interview-experience-onsite-coding-project-offer-the-next-day", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/salesforce-cloud-platform-engineer-interview-with-an-open-ended-design-prompt-38096", # Aug 2025, location not checked
+]
 
+[[entries]]
+title = "Meeting Rooms II"
+url = "https://leetcode.com/problems/meeting-rooms-ii/"
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Non-overlapping Intervals"
+url = "https://leetcode.com/problems/non-overlapping-intervals/"
+
+[[entries]]
+title = "Optimal Partition of String"
+url = "https://leetcode.com/problems/optimal-partition-of-string/"
+
+[[entries]]
+title = "Gray Code"
+url = "https://leetcode.com/problems/gray-code/"
+
+[[entries]]
+title = "Palindrome Partitioning"
+url = "https://leetcode.com/problems/palindrome-partitioning/"
+
+[[entries]]
+title = "Generate Parentheses"
+url = "https://leetcode.com/problems/generate-parentheses/"
+
+[[entries]]
+title = "Longest Palindromic Substring"
+url = "https://leetcode.com/problems/longest-palindromic-substring/"
+
+[[entries]]
+title = "Lowest Common Ancestor of a Binary Tree III"
+url = "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree-iii/"
+
+[[entries]]
+title = "Maximal Rectangle"
+url = "https://leetcode.com/problems/maximal-rectangle/"
+
+[[entries]]
+title = "Optimal Account Balancing"
+url = "https://leetcode.com/problems/optimal-account-balancing/"
+
+[[entries]]
+title = "Koko Eating Bananas"
+url = "https://leetcode.com/problems/koko-eating-bananas/"
+
+[[entries]]
+title = "3Sum"
+url = "https://leetcode.com/problems/3sum/"
+
+[[entries]]
+title = "Minimum Window Substring"
+url = "https://leetcode.com/problems/minimum-window-substring/"
+
+[[entries]]
+title = "Linked List Cycle"
+url = "https://leetcode.com/problems/linked-list-cycle/"
+
+[[entries]]
+title = "Intersection of Two Linked Lists"
+url = "https://leetcode.com/problems/intersection-of-two-linked-lists/"
+
+[[entries]]
+title = "Merge Two Sorted Lists"
+url = "https://leetcode.com/problems/merge-two-sorted-lists/"
+
+[[entries]]
+title = "Shortest Path in Binary Matrix"
+url = "https://leetcode.com/problems/shortest-path-in-binary-matrix/"
+
+[[entries]]
+title = "Top K Frequent Elements"
+url = "https://leetcode.com/problems/top-k-frequent-elements/"
+
+[[entries]]
+title = "Subarray Sum Equals K"
+url = "https://leetcode.com/problems/subarray-sum-equals-k/"
+
+[[entries]]
+title = "Min Stack"
+url = "https://leetcode.com/problems/min-stack/"
 
 [[entries]]
 title = "Find Bottom Left Tree Value"
@@ -87,87 +203,3 @@ url = "https://leetcode.com/problems/grumpy-bookstore-owner/"
 [[entries]]
 title = "Maximum Points You Can Obtain from Cards"
 url = "https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/"
-
-[[entries]]
-title = "Count Subarrays With Fixed Bounds"
-url = "https://leetcode.com/problems/count-subarrays-with-fixed-bounds/"
-
-[[entries]]
-title = "K Radius Subarray Averages"
-url = "https://leetcode.com/problems/k-radius-subarray-averages/"
-
-[[entries]]
-title = "Longest Subarray of 1's After Deleting One Element"
-url = "https://leetcode.com/problems/longest-subarray-of-1s-after-deleting-one-element/"
-
-[[entries]]
-title = "N-ary Tree Postorder Traversal"
-url = "https://leetcode.com/problems/n-ary-tree-postorder-traversal/"
-
-[[entries]]
-title = "Maximum Subarray Sum with One Deletion"
-url = "https://leetcode.com/problems/maximum-subarray-sum-with-one-deletion/"
-
-[[entries]]
-title = "Sliding Subarray Beauty"
-url = "https://leetcode.com/problems/sliding-subarray-beauty/"
-
-[[entries]]
-title = "Stream of Characters"
-url = "https://leetcode.com/problems/stream-of-characters/"
-
-[[entries]]
-title = "Number of Subarrays with Bounded Maximum"
-url = "https://leetcode.com/problems/number-of-subarrays-with-bounded-maximum/"
-
-[[entries]]
-title = "Partition Array into Disjoint Intervals"
-url = "https://leetcode.com/problems/partition-array-into-disjoint-intervals/"
-
-[[entries]]
-title = "Least Number of Unique Integers after K Removals"
-url = "https://leetcode.com/problems/least-number-of-unique-integers-after-k-removals/"
-
-[[entries]]
-title = "Sum of Prefix Scores of Strings"
-url = "https://leetcode.com/problems/sum-of-prefix-scores-of-strings/"
-
-[[entries]]
-title = "Minimize Maximum Pair Sum in Array"
-url = "https://leetcode.com/problems/minimize-maximum-pair-sum-in-array/"
-
-[[entries]]
-title = "Maximum Product After K Increments"
-url = "https://leetcode.com/problems/maximum-product-after-k-increments/"
-
-[[entries]]
-title = "Remove Stones to Minimize the Total"
-url = "https://leetcode.com/problems/remove-stones-to-minimize-the-total/"
-
-[[entries]]
-title = "Max Value of Equation"
-url = "https://leetcode.com/problems/max-value-of-equation/"
-
-[[entries]]
-title = "Binary Search Tree Iterator"
-url = "https://leetcode.com/problems/binary-search-tree-iterator/"
-
-[[entries]]
-title = "N-ary Tree Level Order Traversal"
-url = "https://leetcode.com/problems/n-ary-tree-level-order-traversal/"
-
-[[entries]]
-title = "Maximum Depth of N-ary Tree"
-url = "https://leetcode.com/problems/maximum-depth-of-n-ary-tree/"
-
-[[entries]]
-title = "Number of Sub-arrays of Size K and Average Greater than or Equal to Threshold"
-url = "https://leetcode.com/problems/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold/"
-
-[[entries]]
-title = "Construct Binary Tree from Preorder and Postorder Traversal"
-url = "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-postorder-traversal/"
-
-[[entries]]
-title = "Jump Game IV"
-url = "https://leetcode.com/problems/jump-game-iv/"

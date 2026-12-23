@@ -2,3 +2,4 @@ title = "Globex"
 group = "Big Tech"
 focus = "Live coding focuses on graphs"
 related_note = "Globex has a note but no related sets"
+reports = ["https://example.com/c"]

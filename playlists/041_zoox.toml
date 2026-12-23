@@ -2,7 +2,17 @@ title = "Zoox"
 group = "AI & Startups"
 focus = "Live coding focuses on graphs, simulation, intervals, arrays, and strings"
 review_modules = ["03_stacks_and_queues", "10_graphs", "13_intervals", "16_math_geometry", "17_advanced"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/zoox-software-engineer-interview-experience-go-trivia-output-prediction-and-roller-coaster-coding-on-onsite-day-one", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/zoox-software-engineer-interview-with-verbal-python-and-linux-questions-2807", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/zoox-software-engineer-interview-with-live-c-debugging-1190", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/zoox-software-engineer-intern-interview-with-a-90-minute-hackerrank-assessment-1185", # Mar 2025, location not checked
+]
 
+[[entries]]
+title = "Top K Frequent Elements"
+url = "https://leetcode.com/problems/top-k-frequent-elements/"
 
 [[entries]]
 title = "Design Phone Directory"
@@ -179,7 +189,3 @@ url = "https://leetcode.com/problems/insert-interval/"
 [[entries]]
 title = "Describe the Painting"
 url = "https://leetcode.com/problems/describe-the-painting/"
-
-[[entries]]
-title = "Basic Calculator"
-url = "https://leetcode.com/problems/basic-calculator/"

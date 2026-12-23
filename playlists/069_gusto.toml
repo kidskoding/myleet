@@ -2,7 +2,28 @@ title = "Gusto"
 group = "AI & Startups"
 focus = "Live coding focuses on simulation, arrays, strings, and intervals"
 review_modules = ["01_arrays_and_hashing", "05_binary_search", "12_greedy_algorithms", "13_intervals", "16_math_geometry"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/gusto-senior-software-engineer-interview-experience-money-distribution-tax-calculation-and-scheduling", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/gusto-software-engineer-interview-with-repeated-scheduling-and-communication-issues-7467b24cec", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/gusto-software-engineer-interview-on-implementation-across-departments-17760", # Aug 2025, location not checked
+  "https://prachub.com/interview-experiences/gusto-software-engineer-interview-with-a-payroll-distribution-coding-problem-28530", # Aug 2025, location not checked
+  "https://prachub.com/interview-experiences/gusto-software-engineer-technical-screen-with-an-unexpected-coding-format-17759", # May 2025, location not checked
+  "https://prachub.com/interview-experiences/gusto-staff-software-engineer-interview-with-payroll-design-and-repeated-coding-rounds-1368", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/gusto-software-engineering-internship-interview-with-payroll-system-design-26865", # Dec 2024, location not checked
+]
 
+[[entries]]
+title = "Find Median from Data Stream"
+url = "https://leetcode.com/problems/find-median-from-data-stream/"
+
+[[entries]]
+title = "Calculate Amount Paid in Taxes"
+url = "https://leetcode.com/problems/calculate-amount-paid-in-taxes/"
+
+[[entries]]
+title = "Integer to English Words"
+url = "https://leetcode.com/problems/integer-to-english-words/"
 
 [[entries]]
 title = "First Completely Painted Row or Column"
@@ -17,20 +38,12 @@ title = "Maximum Points After Enemy Battles"
 url = "https://leetcode.com/problems/maximum-points-after-enemy-battles/"
 
 [[entries]]
-title = "Integer to English Words"
-url = "https://leetcode.com/problems/integer-to-english-words/"
-
-[[entries]]
 title = "Maximum Total Importance of Roads"
 url = "https://leetcode.com/problems/maximum-total-importance-of-roads/"
 
 [[entries]]
 title = "Maximum Xor Product"
 url = "https://leetcode.com/problems/maximum-xor-product/"
-
-[[entries]]
-title = "Calculate Amount Paid in Taxes"
-url = "https://leetcode.com/problems/calculate-amount-paid-in-taxes/"
 
 [[entries]]
 title = "Merge Triplets to Form Target Triplet"
@@ -179,7 +192,3 @@ url = "https://leetcode.com/problems/maximum-number-of-events-that-can-be-attend
 [[entries]]
 title = "My Calendar II"
 url = "https://leetcode.com/problems/my-calendar-ii/"
-
-[[entries]]
-title = "Building Boxes"
-url = "https://leetcode.com/problems/building-boxes/"

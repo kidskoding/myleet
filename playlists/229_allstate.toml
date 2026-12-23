@@ -2,7 +2,10 @@ title = "Allstate"
 group = "Fortune 500"
 focus = "Live coding focuses on sliding window, arrays, strings, data-structure design, and linked lists"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues", "04_sliding_window", "06_linked_lists"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/allstate-software-engineer-interview-with-core-java-and-coding-2343", # Feb 2026, location not checked
+]
 
 [[entries]]
 title = "Count Subarrays Where Max Element Appears at Least K Times"

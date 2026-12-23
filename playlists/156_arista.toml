@@ -1,10 +1,98 @@
-# Sources (checked 2026-11-15):
-# - Arista Jointaro report (Oct 2025): https://www.jointaro.com/interviews/companies/arista-networks/experiences/software-engineer-october-22-2025-no-offer-negative-b9fe511e
-# - Arista 1point3acres onsite report (2025): https://www.1point3acres.com/interview/post/7240229
 title = "Arista Networks"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on arrays, strings, linked lists, and stacks"
-review_modules = ["03_stacks_and_queues", "04_sliding_window", "06_linked_lists", "07_trees", "09_backtracking"]
+focus = "Live coding focuses on linked lists, arrays, strings, and trees"
+review_modules = ["06_linked_lists", "01_arrays_and_hashing", "07_trees", "15_bit_manipulation", "02_two_pointers", "04_sliding_window"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/arista-networks/experiences/software-engineer-october-22-2025-no-offer-negative-b9fe511e", # Arista Jointaro report (Oct 2025)
+  "https://www.1point3acres.com/interview/post/7240229", # Arista 1point3acres onsite report (2025)
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-interview-on-linked-lists-and-c-memory-layout-20929", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/arista-software-engineer-interview-experience-two-interviewers-generic-stack-and-elevator-design", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-developer-internship-interview-on-linked-lists-and-prefix-search-18780", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-interview-on-c-and-c-memory-10759", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-interview-experience-oa-plus-a-virtual-round-on-threads-and-linked-lists", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-linked-list-and-tree-interview-experience-4786ca3e48", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-interviews-in-dublin-on-binary-search-trees-17723", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-interview-coderpad-pointers-bsts-and-linked-lists-4250", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-interview-with-hackerrank-and-live-coding-1219", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-interview-on-c-and-generic-stack-design-19360", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-interview-on-low-level-c-and-memory-1218", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-interview-with-language-specific-linked-list-coding-1212", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/arista-software-engineer-interview-experience-rejected-after-solving-both-problems-optimally", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-interview-with-c-design-and-network-topology-20935", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-interview-with-c-trees-and-systems-questions-20936", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-interview-on-palindromes-and-character-counts-16559", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-interview-c-signals-and-debugging-3954", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-interview-on-c-linked-lists-trees-and-networking-19370", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-interview-that-ended-during-salary-negotiations-20927", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-interview-with-a-longest-subarray-sum-question-33670", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/arista-software-engineer-interview-experience-one-and-done-after-a-c-cplusplus-screen", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-interview-on-c-trees-and-stacks-19356", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-coding-interview-in-vim-19357", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-interview-with-a-c-stack-implementation-20934", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-interview-with-a-string-problem-and-timed-live-coding-29907", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/arista-networks-software-engineer-interview-with-c-linked-list-problems-20919", # Dec 2024, location not checked
+]
+
+[[entries]]
+title = "Remove Linked List Elements"
+url = "https://leetcode.com/problems/remove-linked-list-elements/"
+
+[[entries]]
+title = "Validate Binary Search Tree"
+url = "https://leetcode.com/problems/validate-binary-search-tree/"
+
+[[entries]]
+title = "Reorder List"
+url = "https://leetcode.com/problems/reorder-list/"
+
+[[entries]]
+title = "Missing Number"
+url = "https://leetcode.com/problems/missing-number/"
+
+[[entries]]
+title = "Valid Palindrome"
+url = "https://leetcode.com/problems/valid-palindrome/"
+
+[[entries]]
+title = "Valid Anagram"
+url = "https://leetcode.com/problems/valid-anagram/"
+
+[[entries]]
+title = "Max Consecutive Ones III"
+url = "https://leetcode.com/problems/max-consecutive-ones-iii/"
+
+[[entries]]
+title = "Maximum Size Subarray Sum Equals k"
+url = "https://leetcode.com/problems/maximum-size-subarray-sum-equals-k/"
+
+[[entries]]
+title = "Odd Even Linked List"
+url = "https://leetcode.com/problems/odd-even-linked-list/"
+
+[[entries]]
+title = "Ransom Note"
+url = "https://leetcode.com/problems/ransom-note/"
+
+[[entries]]
+title = "Binary Tree Vertical Order Traversal"
+url = "https://leetcode.com/problems/binary-tree-vertical-order-traversal/"
+
+[[entries]]
+title = "Design HashMap"
+url = "https://leetcode.com/problems/design-hashmap/"
+
+[[entries]]
+title = "Sort List"
+url = "https://leetcode.com/problems/sort-list/"
+
+[[entries]]
+title = "Merge Operations to Turn Array Into a Palindrome"
+url = "https://leetcode.com/problems/merge-operations-to-turn-array-into-a-palindrome/"
+
+[[entries]]
+title = "Reverse Linked List"
+url = "https://leetcode.com/problems/reverse-linked-list/"
 
 [[entries]]
 title = "Implement Trie (Prefix Tree)"
@@ -41,10 +129,6 @@ url = "https://leetcode.com/problems/minimum-removals-to-balance-array/"
 [[entries]]
 title = "Maximum Depth of N-ary Tree"
 url = "https://leetcode.com/problems/maximum-depth-of-n-ary-tree/"
-
-[[entries]]
-title = "Merge Operations to Turn Array Into a Palindrome"
-url = "https://leetcode.com/problems/merge-operations-to-turn-array-into-a-palindrome/"
 
 [[entries]]
 title = "Interval List Intersections"
@@ -137,59 +221,3 @@ url = "https://leetcode.com/problems/swap-nodes-in-pairs/"
 [[entries]]
 title = "Swap For Longest Repeated Character Substring"
 url = "https://leetcode.com/problems/swap-for-longest-repeated-character-substring/"
-
-[[entries]]
-title = "Peak Index in a Mountain Array"
-url = "https://leetcode.com/problems/peak-index-in-a-mountain-array/"
-
-[[entries]]
-title = "Delete N Nodes After M Nodes of a Linked List"
-url = "https://leetcode.com/problems/delete-n-nodes-after-m-nodes-of-a-linked-list/"
-
-[[entries]]
-title = "Ternary Expression Parser"
-url = "https://leetcode.com/problems/ternary-expression-parser/"
-
-[[entries]]
-title = "Parse Lisp Expression"
-url = "https://leetcode.com/problems/parse-lisp-expression/"
-
-[[entries]]
-title = "Maximum XOR of Two Numbers in an Array"
-url = "https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/"
-
-[[entries]]
-title = "Using a Robot to Print the Lexicographically Smallest String"
-url = "https://leetcode.com/problems/using-a-robot-to-print-the-lexicographically-smallest-string/"
-
-[[entries]]
-title = "Delete the Middle Node of a Linked List"
-url = "https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/"
-
-[[entries]]
-title = "Parsing A Boolean Expression"
-url = "https://leetcode.com/problems/parsing-a-boolean-expression/"
-
-[[entries]]
-title = "Buildings With an Ocean View"
-url = "https://leetcode.com/problems/buildings-with-an-ocean-view/"
-
-[[entries]]
-title = "Check if a Parentheses String Can Be Valid"
-url = "https://leetcode.com/problems/check-if-a-parentheses-string-can-be-valid/"
-
-[[entries]]
-title = "Convert Binary Number in a Linked List to Integer"
-url = "https://leetcode.com/problems/convert-binary-number-in-a-linked-list-to-integer/"
-
-[[entries]]
-title = "Check If Word Is Valid After Substitutions"
-url = "https://leetcode.com/problems/check-if-word-is-valid-after-substitutions/"
-
-[[entries]]
-title = "Construct Smallest Number From DI String"
-url = "https://leetcode.com/problems/construct-smallest-number-from-di-string/"
-
-[[entries]]
-title = "Count Subarrays With Median K"
-url = "https://leetcode.com/problems/count-subarrays-with-median-k/"

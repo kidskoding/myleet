@@ -2,7 +2,14 @@ title = "Replit"
 group = "AI & Startups"
 focus = "Live coding focuses on data-structure design, parsing, graphs, and tries"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "07_trees", "08_heaps", "09_backtracking", "10_graphs", "11_dp", "13_intervals", "14_tries", "17_advanced"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/replit-new-grad-software-engineer-interview-experience-failed-my-only-technical-screen-on-an-ot-operations-problem", # Oct 2026, location not checked
+]
 
+[[entries]]
+title = "Edit Distance"
+url = "https://leetcode.com/problems/edit-distance/"
 
 [[entries]]
 title = "Design Event Manager"
@@ -179,7 +186,3 @@ url = "https://leetcode.com/problems/remove-covered-intervals/"
 [[entries]]
 title = "Reorganize String"
 url = "https://leetcode.com/problems/reorganize-string/"
-
-[[entries]]
-title = "Count Increasing Quadruplets"
-url = "https://leetcode.com/problems/count-increasing-quadruplets/"

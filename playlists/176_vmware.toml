@@ -2,7 +2,7 @@ title = "VMware"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on graphs and data-structure design"
 review_modules = ["10_graphs", "17_advanced", "01_arrays_and_hashing", "07_trees", "03_stacks_and_queues"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Circular Permutation in Binary Representation"

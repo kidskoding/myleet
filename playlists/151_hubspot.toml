@@ -1,8 +1,39 @@
 title = "HubSpot"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on arrays, strings, intervals, linked lists, and data-structure design"
+focus = "Live coding focuses on arrays, strings, and linked lists"
 review_modules = ["01_arrays_and_hashing", "04_sliding_window", "08_heaps", "13_intervals", "18_mixed_interview_practice"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/hubspot-software-engineer-interview-with-a-json-and-http-take-home-22333", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/hubspot-software-engineer-behavioral-and-technical-interviews-34073", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/hubspot-backend-engineer-codesignal-systems-design-and-project-deep-dive-ca6bd8df56", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/hubspot-senior-software-engineer-interview-experience-backend-track-loop-plus-a-late-javascript-round", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/hubspot-software-engineering-internship-interview-with-two-one-hour-technical-rounds-859", # May 2025, location not checked
+  "https://prachub.com/interview-experiences/hubspot-software-engineer-interview-with-two-system-design-rounds-and-a-take-home-854", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/hubspot-software-engineer-co-op-intern-interview-with-api-handling-and-a-streaming-design-round-864", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/hubspot-software-engineering-internship-interview-with-an-early-coding-assessment-863", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/hubspot-software-engineer-interview-with-a-long-final-design-and-coding-round-869", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/hubspot-software-engineer-interview-with-an-early-api-assignment-and-two-coding-sessions-871", # Feb 2025, location not checked
+  "https://prachub.com/interview-experiences/hubspot-software-engineer-interview-with-a-three-hour-json-and-api-exercise-856", # Feb 2025, location not checked
+  "https://prachub.com/interview-experiences/hubspot-software-engineer-interview-with-a-frontend-design-prompt-873", # Jan 2025, location not checked
+  "https://prachub.com/interview-experiences/hubspot-software-engineer-interview-with-an-api-take-home-after-a-linkedin-message-858", # Jan 2025, location not checked
+]
 
+[[entries]]
+title = "Merge Sorted Array"
+url = "https://leetcode.com/problems/merge-sorted-array/"
+
+[[entries]]
+title = "Merge Two Sorted Lists"
+url = "https://leetcode.com/problems/merge-two-sorted-lists/"
+
+[[entries]]
+title = "Evaluate Reverse Polish Notation"
+url = "https://leetcode.com/problems/evaluate-reverse-polish-notation/"
+
+[[entries]]
+title = "Sort an Array"
+url = "https://leetcode.com/problems/sort-an-array/"
 
 [[entries]]
 title = "Shortest Word Distance II"
@@ -27,10 +58,6 @@ url = "https://leetcode.com/problems/meeting-scheduler/"
 [[entries]]
 title = "Capacity To Ship Packages Within D Days"
 url = "https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/"
-
-[[entries]]
-title = "Merge Sorted Array"
-url = "https://leetcode.com/problems/merge-sorted-array/"
 
 [[entries]]
 title = "Throne Inheritance"
@@ -63,10 +90,6 @@ url = "https://leetcode.com/problems/stone-game-ix/"
 [[entries]]
 title = "Sum Game"
 url = "https://leetcode.com/problems/sum-game/"
-
-[[entries]]
-title = "Merge Two Sorted Lists"
-url = "https://leetcode.com/problems/merge-two-sorted-lists/"
 
 [[entries]]
 title = "Number of Ways to Arrive at Destination"
@@ -175,11 +198,3 @@ url = "https://leetcode.com/problems/reverse-nodes-in-even-length-groups/"
 [[entries]]
 title = "Find Players With Zero or One Losses"
 url = "https://leetcode.com/problems/find-players-with-zero-or-one-losses/"
-
-[[entries]]
-title = "My Calendar II"
-url = "https://leetcode.com/problems/my-calendar-ii/"
-
-[[entries]]
-title = "My Calendar I"
-url = "https://leetcode.com/problems/my-calendar-i/"

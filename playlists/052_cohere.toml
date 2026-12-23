@@ -2,7 +2,7 @@ title = "Cohere"
 group = "AI & Startups"
 focus = "Live coding focuses on greedy, arrays, strings, graphs, and intervals"
 review_modules = ["03_stacks_and_queues", "04_sliding_window", "08_heaps", "10_graphs", "18_mixed_interview_practice"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Maximum Star Sum of a Graph"

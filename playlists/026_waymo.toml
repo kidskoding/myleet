@@ -1,8 +1,67 @@
 title = "Waymo"
 group = "AI & Startups"
 focus = "Live coding focuses on graphs and intervals"
-review_modules = ["10_graphs", "13_intervals", "16_math_geometry", "08_heaps", "17_advanced"]
+review_modules = ["10_graphs", "03_stacks_and_queues"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/waymo-software-engineer-interview-experience-recruiter-hinted-at-graph-problems-got-a-drone-grid-question", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/waymo-software-engineer-interview-on-android-ui-parsing-and-api-design-17582", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/waymo-software-engineer-interview-experience-a-simulation-design-round-after-a-recruiter-reassurance", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/waymo-software-engineer-interview-with-an-ambiguous-coding-problem-and-waitlist-19208", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/waymo-software-engineer-interview-experience-45-minute-coding-phone-screen-rejected-for-slow-code", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/waymo-software-engineer-interview-on-grid-simulations-and-interval-operations-5996", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/waymo-software-engineer-interview-with-design-in-the-first-coding-round-7071", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/waymo-software-engineer-coding-interview-on-ancestors-and-a-maze-39334", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/waymo-senior-frontend-engineer-interview-experience-rejected-30-minutes-after-pushing-on-the-process", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/waymo-software-engineer-interview-experience-a-four-round-onsite-with-two-system-design-problems", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/waymo-software-engineer-interview-with-a-graph-traversal-decision-2194", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/waymo-software-engineer-interview-on-runnable-code-and-design-tradeoffs-5997", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/waymo-software-engineer-interview-experience-phone-screen-passed-rejected-after-a-four-round-virtual-onsite", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/waymo-infrastructure-software-engineer-interview-on-computer-vision-models-292", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/waymo-software-engineer-interview-two-robot-grid-problems-a-street-view-style-design-and-expressive-words", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/waymo-software-engineer-interview-with-a-technical-screen-23218", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/waymo-software-engineer-interview-on-project-depth-and-map-pathfinding-441", # Mar 2025, location not checked
+]
 
+[[entries]]
+title = "Shortest Distance from All Buildings"
+url = "https://leetcode.com/problems/shortest-distance-from-all-buildings/"
+
+[[entries]]
+title = "Best Meeting Point"
+url = "https://leetcode.com/problems/best-meeting-point/"
+
+[[entries]]
+title = "Number of Islands"
+url = "https://leetcode.com/problems/number-of-islands/"
+
+[[entries]]
+title = "Island Perimeter"
+url = "https://leetcode.com/problems/island-perimeter/"
+
+[[entries]]
+title = "The Maze"
+url = "https://leetcode.com/problems/the-maze/"
+
+[[entries]]
+title = "Shortest Path in Binary Matrix"
+url = "https://leetcode.com/problems/shortest-path-in-binary-matrix/"
+
+[[entries]]
+title = "Basic Calculator"
+url = "https://leetcode.com/problems/basic-calculator/"
+
+[[entries]]
+title = "Design Underground System"
+url = "https://leetcode.com/problems/design-underground-system/"
+
+[[entries]]
+title = "Delete Nodes And Return Forest"
+url = "https://leetcode.com/problems/delete-nodes-and-return-forest/"
+
+[[entries]]
+title = "Expressive Words"
+url = "https://leetcode.com/problems/expressive-words/"
 
 [[entries]]
 title = "Reorganize String"
@@ -85,10 +144,6 @@ title = "Minimum Area Rectangle"
 url = "https://leetcode.com/problems/minimum-area-rectangle/"
 
 [[entries]]
-title = "The Maze"
-url = "https://leetcode.com/problems/the-maze/"
-
-[[entries]]
 title = "Maximum Population Year"
 url = "https://leetcode.com/problems/maximum-population-year/"
 
@@ -167,39 +222,3 @@ url = "https://leetcode.com/problems/path-with-maximum-probability/"
 [[entries]]
 title = "Summary Ranges"
 url = "https://leetcode.com/problems/summary-ranges/"
-
-[[entries]]
-title = "Detect Cycles in 2D Grid"
-url = "https://leetcode.com/problems/detect-cycles-in-2d-grid/"
-
-[[entries]]
-title = "Map of Highest Peak"
-url = "https://leetcode.com/problems/map-of-highest-peak/"
-
-[[entries]]
-title = "Shortest Path to Get All Keys"
-url = "https://leetcode.com/problems/shortest-path-to-get-all-keys/"
-
-[[entries]]
-title = "Find the City With the Smallest Number of Neighbors at a Threshold Distance"
-url = "https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/"
-
-[[entries]]
-title = "Shortest Bridge"
-url = "https://leetcode.com/problems/shortest-bridge/"
-
-[[entries]]
-title = "Excel Sheet Column Number"
-url = "https://leetcode.com/problems/excel-sheet-column-number/"
-
-[[entries]]
-title = "Employee Importance"
-url = "https://leetcode.com/problems/employee-importance/"
-
-[[entries]]
-title = "Walls and Gates"
-url = "https://leetcode.com/problems/walls-and-gates/"
-
-[[entries]]
-title = "The Skyline Problem"
-url = "https://leetcode.com/problems/the-skyline-problem/"

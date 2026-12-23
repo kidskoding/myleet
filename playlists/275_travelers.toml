@@ -2,7 +2,10 @@ title = "Travelers"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, stacks, sliding window, and dynamic programming"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "04_sliding_window", "11_dp", "07_trees", "06_linked_lists"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/travelers-software-engineering-development-program-interview-after-an-online-application-24972", # Aug 2025, location not checked
+]
 
 [[entries]]
 title = "Maximum Height of a Triangle"

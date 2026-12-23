@@ -1,10 +1,19 @@
-# Sources (checked 2026-11-15):
-# - Samsara Glassdoor reports (2025): https://www.glassdoor.com.au/Interview/Samsara-Interview-E1169265-RVW96452193.htm
-# - Samsara Glassdoor London report: https://www.glassdoor.ie/Interview/Samsara-Interview-E1169265-RVW100802188.htm
 title = "Samsara"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on trees, arrays, strings, and parsing"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "09_backtracking", "13_intervals", "16_math_geometry"]
+checked = "2026-12-23"
+reports = [
+  "https://www.glassdoor.com.au/Interview/Samsara-Interview-E1169265-RVW96452193.htm", # Samsara Glassdoor reports (2025)
+  "https://www.glassdoor.ie/Interview/Samsara-Interview-E1169265-RVW100802188.htm", # Samsara Glassdoor London report
+  "https://prachub.com/interview-experiences/samsara-software-engineering-intern-timed-coderpad-and-string-parsing-14759", # Aug 2025, location not checked
+  "https://prachub.com/interview-experiences/samsara-software-engineer-interview-on-matrix-patterns-and-working-independently-17186", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/samsara-software-engineer-recruiter-screen-on-scaling-and-role-scope-17187", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/samsara-software-engineer-interview-on-timed-strings-python-and-go-18783", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/samsara-software-engineer-interview-with-markdown-to-html-coding-6518", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/samsara-software-engineer-interview-with-a-take-home-and-three-video-calls-18782", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/samsara-software-engineer-interview-assessment-phone-screen-and-system-design-onsite-3984", # Mar 2025, location not checked
+]
 
 [[entries]]
 title = "Valid Sudoku"

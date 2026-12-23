@@ -2,7 +2,12 @@ title = "Liberty Mutual"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, linked lists, and trees"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "04_sliding_window", "06_linked_lists", "08_heaps"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/liberty-mutual-software-engineer-codesignal-interview-on-debugging-and-hash-maps-16476", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/liberty-mutual-software-engineer-interview-on-hash-maps-debugging-and-teamwork-18980", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/liberty-mutual-software-engineer-interview-on-debugging-and-team-disagreements-16475", # Nov 2025, location not checked
+]
 
 [[entries]]
 title = "Find Duplicate File in System"

@@ -1,18 +1,63 @@
-# Sources (checked 2026-11-15):
-# - SAP Jointaro report (Oct 2025): https://www.jointaro.com/interviews/companies/sap/experiences/software-development-engineer-sde-october-10-2025-no-offer-neutral-6268eb26
-# - SAP Jointaro India report (Oct 2025): https://www.jointaro.com/interviews/companies/sap/experiences/software-engineer-india-october-15-2025-no-offer-positive-a964e998
 title = "SAP"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on arrays, strings, and graphs"
-review_modules = ["01_arrays_and_hashing", "02_two_pointers", "07_trees", "10_graphs", "03_stacks_and_queues"]
+focus = "Live coding focuses on arrays, strings, and linked lists"
+review_modules = ["01_arrays_and_hashing", "06_linked_lists", "02_two_pointers", "17_advanced"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/sap/experiences/software-development-engineer-sde-october-10-2025-no-offer-neutral-6268eb26", # SAP Jointaro report (Oct 2025)
+  "https://www.jointaro.com/interviews/companies/sap/experiences/software-engineer-india-october-15-2025-no-offer-positive-a964e998", # SAP Jointaro India report (Oct 2025)
+  "https://prachub.com/interview-experiences/sap-labs-software-engineer-interview-dsa-abap-and-behavioral-discussion-39f31ecfa1", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/sap-software-engineer-interview-dsa-rounds-and-behavioral-hr-discussion-bb3f68a469", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/sap-software-engineer-90-minute-interview-on-background-logic-and-abap-5699", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/sap-campus-software-engineer-assessment-with-two-coding-questions-5695", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/sap-software-engineer-group-technical-interview-and-coding-assignment-5700", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/sap-software-developer-intern-interview-with-project-questions-and-a-user-location-design-prompt-33696", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/sap-software-engineer-interview-on-finding-an-array-duplicate-5697", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/sap-software-engineer-online-interview-with-javascript-and-code-review-5701", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/sap-junior-software-engineer-interview-on-solid-arrays-and-systems-basics-5696", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/sap-software-engineer-interview-building-a-doubly-circular-linked-list-5698", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/sap-software-engineer-interview-on-docker-kubernetes-python-and-linux-5702", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/sap-software-engineer-interview-with-a-spring-boot-take-home-5703", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/sap-software-engineer-interview-with-technical-and-aptitude-rounds-24908", # Feb 2025, location not checked
+  "https://prachub.com/interview-experiences/sap-junior-software-developer-interview-with-hash-maps-arrays-and-live-coding-11588", # Dec 2024, location not checked
+  "https://prachub.com/interview-experiences/sap-software-developer-campus-interview-on-oop-linked-lists-and-permutations-17686", # Dec 2024, location not checked
+]
 
 [[entries]]
-title = "Permutations"
-url = "https://leetcode.com/problems/permutations/"
+title = "First Missing Positive"
+url = "https://leetcode.com/problems/first-missing-positive/"
+
+[[entries]]
+title = "Add Two Numbers"
+url = "https://leetcode.com/problems/add-two-numbers/"
+
+[[entries]]
+title = "Intersection of Two Linked Lists"
+url = "https://leetcode.com/problems/intersection-of-two-linked-lists/"
+
+[[entries]]
+title = "Group Anagrams"
+url = "https://leetcode.com/problems/group-anagrams/"
+
+[[entries]]
+title = "Find the Duplicate Number"
+url = "https://leetcode.com/problems/find-the-duplicate-number/"
+
+[[entries]]
+title = "Middle of the Linked List"
+url = "https://leetcode.com/problems/middle-of-the-linked-list/"
+
+[[entries]]
+title = "Merge Sorted Array"
+url = "https://leetcode.com/problems/merge-sorted-array/"
 
 [[entries]]
 title = "Sort an Array"
 url = "https://leetcode.com/problems/sort-an-array/"
+
+[[entries]]
+title = "Permutations"
+url = "https://leetcode.com/problems/permutations/"
 
 [[entries]]
 title = "Minimum Length of String After Deleting Similar Ends"
@@ -165,31 +210,3 @@ url = "https://leetcode.com/problems/sum-of-even-numbers-after-queries/"
 [[entries]]
 title = "Minimum Number of Days to Make m Bouquets"
 url = "https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/"
-
-[[entries]]
-title = "Find the Minimum Area to Cover All Ones II"
-url = "https://leetcode.com/problems/find-the-minimum-area-to-cover-all-ones-ii/"
-
-[[entries]]
-title = "The Number of the Smallest Unoccupied Chair"
-url = "https://leetcode.com/problems/the-number-of-the-smallest-unoccupied-chair/"
-
-[[entries]]
-title = "Search a 2D Matrix II"
-url = "https://leetcode.com/problems/search-a-2d-matrix-ii/"
-
-[[entries]]
-title = "Valid Perfect Square"
-url = "https://leetcode.com/problems/valid-perfect-square/"
-
-[[entries]]
-title = "Minimum Speed to Arrive on Time"
-url = "https://leetcode.com/problems/minimum-speed-to-arrive-on-time/"
-
-[[entries]]
-title = "Detect Cycles in 2D Grid"
-url = "https://leetcode.com/problems/detect-cycles-in-2d-grid/"
-
-[[entries]]
-title = "Guess the Word"
-url = "https://leetcode.com/problems/guess-the-word/"

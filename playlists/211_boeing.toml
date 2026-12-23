@@ -2,7 +2,11 @@ title = "Boeing"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, data-structure design, graphs, and intervals"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues", "07_trees", "10_graphs"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/boeing-software-engineer-interview-on-hashmap-internals-6549", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/boeing-software-engineer-interview-with-a-three-person-panel-8097", # Feb 2026, location not checked
+]
 
 [[entries]]
 title = "Two Sum"

@@ -1,11 +1,96 @@
-# Sources (checked 2026-11-15):
-# - Intel Jointaro Canada report (Aug 2025): https://www.jointaro.com/interviews/companies/intel/experiences/software-engineer-canada-august-7-2025-no-offer-neutral-fa6f5b31
-# - Intel Jointaro Hyderabad report (Jul 2025): https://www.jointaro.com/interviews/companies/intel/experiences/software-development-engineer-sde-hyderabad-july-4-2025-accepted-offer-positive-69ff912d
-# - Intel Jointaro Bengaluru report (Apr 2025): https://www.jointaro.com/interviews/companies/intel/experiences/software-engineer-bengaluru-april-18-2025-accepted-offer-positive-1a2e3653
 title = "Intel"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on data-structure design, trees, arrays, strings, and graphs"
-review_modules = ["15_bit_manipulation", "16_math_geometry", "05_binary_search", "02_two_pointers", "06_linked_lists", "03_stacks_and_queues"]
+focus = "Live coding focuses on arrays, strings, and linked lists"
+review_modules = ["02_two_pointers", "01_arrays_and_hashing", "05_binary_search", "03_stacks_and_queues", "06_linked_lists", "16_math_geometry"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/intel/experiences/software-engineer-canada-august-7-2025-no-offer-neutral-fa6f5b31", # Intel Jointaro Canada report (Aug 2025)
+  "https://www.jointaro.com/interviews/companies/intel/experiences/software-development-engineer-sde-hyderabad-july-4-2025-accepted-offer-positive-69ff912d", # Intel Jointaro Hyderabad report (Jul 2025)
+  "https://www.jointaro.com/interviews/companies/intel/experiences/software-engineer-bengaluru-april-18-2025-accepted-offer-positive-1a2e3653", # Intel Jointaro Bengaluru report (Apr 2025)
+  "https://prachub.com/interview-experiences/intel-software-engineer-interview-on-c-sql-acid-and-heat-transfer-17162", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/intel-corporation-software-engineer-interview-starting-with-an-online-application-22268", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/intel-software-engineer-agentic-ai-architecture-interview-10499", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/intel-software-engineer-technical-screen-and-assembly-exercise-10498", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/intel-software-engineer-interview-ee0be4561b", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/intel-software-engineer-interview-two-long-office-technical-rounds-ff9e4dee35", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/intel-corporation-software-engineer-interview-with-graphics-questions-in-a-frustrating-process-12726", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/intel-software-engineering-internship-screen-with-phone-keypad-decoding-17910", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/intel-software-engineer-three-hour-technical-loop-and-autocomplete-design-10496", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/intel-embedded-software-engineer-interview-with-the-cores-team-1345", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/intel-software-engineer-interview-with-a-whiteboard-phone-book-problem-1362", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/intel-software-engineer-campus-interview-for-a-10-12-month-internship-1348", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/intel-software-engineer-intern-interview-with-a-r-sum-deep-dive-1347", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/intel-software-engineer-interview-on-c-concurrency-and-architecture-1343", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/intel-software-engineer-python-projects-and-practical-coding-interview-10495", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/intel-software-engineer-team-specific-systems-and-concurrency-interview-10494", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/intel-software-engineer-crud-api-and-project-walkthrough-10501", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/intel-software-engineer-three-interviews-on-debugging-and-algorithms-10502", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/intel-software-engineer-three-consecutive-coding-interviews-10493", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/intel-software-engineer-graphics-c-and-team-interviews-10491", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/intel-software-engineer-hr-sponsorship-and-coding-interviews-10500", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/intel-software-engineer-semiconductor-troubleshooting-and-cmos-interview-10490", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/intel-software-engineer-interview-covering-malloc-coding-and-cs-basics-1340", # Feb 2025, location not checked
+]
+
+[[entries]]
+title = "Trapping Rain Water"
+url = "https://leetcode.com/problems/trapping-rain-water/"
+
+[[entries]]
+title = "Valid Parentheses"
+url = "https://leetcode.com/problems/valid-parentheses/"
+
+[[entries]]
+title = "Sort Colors"
+url = "https://leetcode.com/problems/sort-colors/"
+
+[[entries]]
+title = "String to Integer (atoi)"
+url = "https://leetcode.com/problems/string-to-integer-atoi/"
+
+[[entries]]
+title = "Encode and Decode Strings"
+url = "https://leetcode.com/problems/encode-and-decode-strings/"
+
+[[entries]]
+title = "Median of Two Sorted Arrays"
+url = "https://leetcode.com/problems/median-of-two-sorted-arrays/"
+
+[[entries]]
+title = "Merge Sorted Array"
+url = "https://leetcode.com/problems/merge-sorted-array/"
+
+[[entries]]
+title = "Linked List Cycle"
+url = "https://leetcode.com/problems/linked-list-cycle/"
+
+[[entries]]
+title = "Two Sum"
+url = "https://leetcode.com/problems/two-sum/"
+
+[[entries]]
+title = "Palindrome Number"
+url = "https://leetcode.com/problems/palindrome-number/"
+
+[[entries]]
+title = "Fibonacci Number"
+url = "https://leetcode.com/problems/fibonacci-number/"
+
+[[entries]]
+title = "Search a 2D Matrix II"
+url = "https://leetcode.com/problems/search-a-2d-matrix-ii/"
+
+[[entries]]
+title = "Reverse String"
+url = "https://leetcode.com/problems/reverse-string/"
+
+[[entries]]
+title = "Design Search Autocomplete System"
+url = "https://leetcode.com/problems/design-search-autocomplete-system/"
+
+[[entries]]
+title = "Network Delay Time"
+url = "https://leetcode.com/problems/network-delay-time/"
 
 [[entries]]
 title = "Number of Islands"
@@ -50,10 +135,6 @@ url = "https://leetcode.com/problems/swap-nodes-in-pairs/"
 [[entries]]
 title = "Rotate List"
 url = "https://leetcode.com/problems/rotate-list/"
-
-[[entries]]
-title = "Trapping Rain Water"
-url = "https://leetcode.com/problems/trapping-rain-water/"
 
 [[entries]]
 title = "Find Peak Element"
@@ -134,59 +215,3 @@ url = "https://leetcode.com/problems/check-if-it-is-a-good-array/"
 [[entries]]
 title = "Copy List with Random Pointer"
 url = "https://leetcode.com/problems/copy-list-with-random-pointer/"
-
-[[entries]]
-title = "Majority Element II"
-url = "https://leetcode.com/problems/majority-element-ii/"
-
-[[entries]]
-title = "Lowest Common Ancestor of a Binary Tree"
-url = "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/"
-
-[[entries]]
-title = "Reverse String"
-url = "https://leetcode.com/problems/reverse-string/"
-
-[[entries]]
-title = "Rotate Image"
-url = "https://leetcode.com/problems/rotate-image/"
-
-[[entries]]
-title = "Find the Closest Palindrome"
-url = "https://leetcode.com/problems/find-the-closest-palindrome/"
-
-[[entries]]
-title = "Product of Array Except Self"
-url = "https://leetcode.com/problems/product-of-array-except-self/"
-
-[[entries]]
-title = "Container With Most Water"
-url = "https://leetcode.com/problems/container-with-most-water/"
-
-[[entries]]
-title = "Number of Valid Words for Each Puzzle"
-url = "https://leetcode.com/problems/number-of-valid-words-for-each-puzzle/"
-
-[[entries]]
-title = "Longest Substring Without Repeating Characters"
-url = "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
-
-[[entries]]
-title = "LRU Cache"
-url = "https://leetcode.com/problems/lru-cache/"
-
-[[entries]]
-title = "Palindrome Number"
-url = "https://leetcode.com/problems/palindrome-number/"
-
-[[entries]]
-title = "Merge Intervals"
-url = "https://leetcode.com/problems/merge-intervals/"
-
-[[entries]]
-title = "Group Anagrams"
-url = "https://leetcode.com/problems/group-anagrams/"
-
-[[entries]]
-title = "01 Matrix"
-url = "https://leetcode.com/problems/01-matrix/"

@@ -3,3 +3,5 @@ group = "Big Tech"
 focus = "Live coding focuses on arrays and strings"
 related = ["globex", "nowhere"]
 related_note = "Acme is part of Initech, so its set is good practice too"
+checked = "December 2026"
+reports = ["http://example.com/a", "https://example.com/b", "https://example.com/b"]

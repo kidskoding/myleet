@@ -1,10 +1,26 @@
-# Sources (checked 2026-11-15):
-# - ServiceNow Jointaro report (Oct 2025): https://www.jointaro.com/interviews/companies/servicenow/experiences/software-engineer-united-states-october-1-2025-no-offer-positive-2ff93386
-# - ServiceNow LeetCode Discuss IC2 report (May 2025): https://leetcode.com/discuss/interview-experience/6749919
 title = "ServiceNow"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on arrays, strings, stacks, linked lists, and trees"
-review_modules = ["01_arrays_and_hashing", "02_two_pointers", "04_sliding_window", "07_trees", "10_graphs", "11_dp"]
+focus = "Live coding focuses on arrays, strings, stacks, and trees"
+review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "04_sliding_window", "07_trees", "10_graphs"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/servicenow/experiences/software-engineer-united-states-october-1-2025-no-offer-positive-2ff93386", # ServiceNow Jointaro report (Oct 2025)
+  "https://leetcode.com/discuss/interview-experience/6749919", # ServiceNow LeetCode Discuss IC2 report (May 2025)
+  "https://prachub.com/interview-experiences/servicenow-senior-software-engineer-interview-with-recursive-array-traversal-and-complexity-questions-39041", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/servicenow-frontend-engineer-interview-lru-cache-javascript-scoping-and-an-accepted-offer", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/servicenow-software-engineer-interview-experience-interrupted-technical-screen-ad57d805fd", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/servicenow-senior-software-engineer-interview-on-heaps-subarrays-and-a-group-presentation-18089", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/servicenow-software-engineer-interview-with-four-technical-rounds-22801", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/servicenow-software-engineer-interview-with-a-relaxed-start-6460", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/servicenow-associate-software-engineer-coding-and-design-interviews-10820", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/servicenow-staff-software-engineer-interview-on-news-vehicle-sales-and-parking-design-18090", # Dec 2024, location not checked
+  "https://prachub.com/interview-experiences/servicenow-associate-software-engineer-graph-and-coding-interviews-10738", # Dec 2024, location not checked
+  "https://prachub.com/interview-experiences/servicenow-software-engineer-intern-dsa-testing-and-dp-interviews-10772", # Dec 2024, location not checked
+]
+
+[[entries]]
+title = "Product of Array Except Self"
+url = "https://leetcode.com/problems/product-of-array-except-self/"
 
 [[entries]]
 title = "Valid Parentheses"
@@ -13,6 +29,30 @@ url = "https://leetcode.com/problems/valid-parentheses/"
 [[entries]]
 title = "LRU Cache"
 url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Longest Substring Without Repeating Characters"
+url = "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+
+[[entries]]
+title = "Kth Smallest Element in a BST"
+url = "https://leetcode.com/problems/kth-smallest-element-in-a-bst/"
+
+[[entries]]
+title = "Is Graph Bipartite?"
+url = "https://leetcode.com/problems/is-graph-bipartite/"
+
+[[entries]]
+title = "Minimum Processing Time"
+url = "https://leetcode.com/problems/minimum-processing-time/"
+
+[[entries]]
+title = "Find Minimum Diameter After Merging Two Trees"
+url = "https://leetcode.com/problems/find-minimum-diameter-after-merging-two-trees/"
+
+[[entries]]
+title = "Maximum Subarray"
+url = "https://leetcode.com/problems/maximum-subarray/"
 
 [[entries]]
 title = "Decode String"
@@ -177,31 +217,3 @@ url = "https://leetcode.com/problems/string-compression/"
 [[entries]]
 title = "Is Subsequence"
 url = "https://leetcode.com/problems/is-subsequence/"
-
-[[entries]]
-title = "Maximum Sum of Two Non-Overlapping Subarrays"
-url = "https://leetcode.com/problems/maximum-sum-of-two-non-overlapping-subarrays/"
-
-[[entries]]
-title = "Pacific Atlantic Water Flow"
-url = "https://leetcode.com/problems/pacific-atlantic-water-flow/"
-
-[[entries]]
-title = "Find Minimum Diameter After Merging Two Trees"
-url = "https://leetcode.com/problems/find-minimum-diameter-after-merging-two-trees/"
-
-[[entries]]
-title = "Remove Duplicates from Sorted List II"
-url = "https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/"
-
-[[entries]]
-title = "Amount of Time for Binary Tree to Be Infected"
-url = "https://leetcode.com/problems/amount-of-time-for-binary-tree-to-be-infected/"
-
-[[entries]]
-title = "N-th Tribonacci Number"
-url = "https://leetcode.com/problems/n-th-tribonacci-number/"
-
-[[entries]]
-title = "Remove Nodes From Linked List"
-url = "https://leetcode.com/problems/remove-nodes-from-linked-list/"

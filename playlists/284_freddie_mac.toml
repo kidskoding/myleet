@@ -2,7 +2,12 @@ title = "Freddie Mac"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, intervals, and dynamic programming"
 review_modules = ["01_arrays_and_hashing", "04_sliding_window", "10_graphs", "11_dp", "12_greedy_algorithms"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/freddie-mac-software-engineer-interview-on-caching-oop-and-past-projects-18206", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/freddie-mac-senior-software-engineer-interview-with-system-design-28908", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/freddie-mac-software-engineer-interview-with-project-deep-dives-and-adjacent-technologies-33637", # Oct 2026, location not checked
+]
 
 [[entries]]
 title = "Break a Palindrome"

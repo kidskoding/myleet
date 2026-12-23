@@ -22,12 +22,12 @@ const total = c.playlists.length;
 const gid = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 ---
 
-<Base title="Companies" nav="companies" description={`Practice sets for ${total} companies, with the most-asked problems first. Add the companies you're aiming for to your goals and your plan leans toward the techniques they ask about`}>
+<Base title="Companies" nav="companies" description={`Practice sets for ${total} companies, each built around the techniques its interviews tend to use. Add the companies you're aiming for to your goals and your plan leans toward the techniques they ask about`}>
   <div class="page cos" data-cos="index">
     <div class="head">
       <div>
         <h1>Companies</h1>
-        <p data-company-intro>Practice sets for {total} companies, each built around the techniques its interviews use most</p>
+        <p data-company-intro>Practice sets for {total} companies, each built around the techniques its interviews tend to use</p>
       </div>
       <label class="find"><Fragment set:html={icon("search").value} /><input type="search" aria-label="Find a company" placeholder="Find a company" data-find autocomplete="off" /><kbd>/</kbd></label>
     </div>

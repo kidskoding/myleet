@@ -2,7 +2,10 @@ title = "State Street"
 group = "Fortune 500"
 focus = "Live coding focuses on graphs, linked lists, arrays, and strings"
 review_modules = ["01_arrays_and_hashing", "06_linked_lists", "10_graphs", "11_dp", "17_advanced"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/state-street-senior-software-engineer-interview-with-java-multithreading-and-a-full-stack-take-home-29371", # Mar 2025, location not checked
+]
 
 [[entries]]
 title = "Detect Cycles in 2D Grid"

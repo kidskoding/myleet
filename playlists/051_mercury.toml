@@ -2,7 +2,14 @@ title = "Mercury"
 group = "AI & Startups"
 focus = "Live coding focuses on simulation, arrays, and strings"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "10_graphs", "17_advanced", "18_mixed_interview_practice"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/mercury-insurance-senior-sdet-interview-principal-engineer-and-practical-scenarios-3779", # Mar 2025, location not checked
+]
 
+[[entries]]
+title = "String Compression"
+url = "https://leetcode.com/problems/string-compression/"
 
 [[entries]]
 title = "Simple Bank System"
@@ -179,7 +186,3 @@ url = "https://leetcode.com/problems/count-alternating-subarrays/"
 [[entries]]
 title = "Minimum Falling Path Sum"
 url = "https://leetcode.com/problems/minimum-falling-path-sum/"
-
-[[entries]]
-title = "Last Substring in Lexicographical Order"
-url = "https://leetcode.com/problems/last-substring-in-lexicographical-order/"

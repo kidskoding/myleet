@@ -1,8 +1,22 @@
 title = "Toast"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on arrays, strings, and intervals"
+focus = "Live coding focuses on arrays, strings, and two pointers"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues", "12_greedy_algorithms", "13_intervals"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/toast-software-engineer-interview-experience-coding-screen-four-round-virtual-onsite-rejected", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/toast-software-engineer-interview-with-a-restaurant-system-coding-task-6471", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/toast-software-engineer-interview-on-stock-profit-and-troubleshooting-18893", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/toast-software-engineer-interview-on-nested-traversal-and-restaurant-design-5139", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/toast-inc-senior-software-engineer-interview-with-business-focused-engineering-questions-11641", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/toast-inc-software-engineer-interview-with-concurrency-questions-23633", # Jun 2025, location not checked
+  "https://prachub.com/interview-experiences/toast-software-engineer-interview-with-two-final-technical-rounds-6950", # May 2025, location not checked
+  "https://prachub.com/interview-experiences/toast-inc-senior-software-engineer-interview-with-scenario-based-system-design-11315", # Dec 2024, location not checked
+]
 
+[[entries]]
+title = "Best Time to Buy and Sell Stock"
+url = "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"
 
 [[entries]]
 title = "Two City Scheduling"
@@ -63,10 +77,6 @@ url = "https://leetcode.com/problems/jump-game/"
 [[entries]]
 title = "Minimum Jumps to Reach Home"
 url = "https://leetcode.com/problems/minimum-jumps-to-reach-home/"
-
-[[entries]]
-title = "Best Time to Buy and Sell Stock"
-url = "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"
 
 [[entries]]
 title = "Minimum Length of String After Deleting Similar Ends"

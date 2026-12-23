@@ -1,15 +1,82 @@
-# Sources (checked 2026-11-15):
-# - Jointaro Stripe report (Nov 2025): https://www.jointaro.com/interviews/companies/stripe/experiences/software-engineer-new-grad-united-states-november-5-2025-no-offer-neutral-d8d78bbd
-# - Jointaro Stripe SWE II report (Nov 2025): https://www.jointaro.com/interviews/companies/stripe/experiences/software-engineer-swe-ii-united-states-november-20-2025-no-offer-neutral-9638304d
-# - Interview Query Stripe guide (2025): https://interviewquery.com/interview-guides/stripe-software-engineer
 title = "Stripe"
 group = "AI & Startups"
-focus = "Live coding focuses on data-structure design and trees at medium to hard difficulty"
-review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "05_binary_search", "10_graphs", "13_intervals", "17_advanced"]
+focus = "Live coding focuses on arrays, strings, and data-structure design at medium to hard difficulty"
+review_modules = ["13_intervals", "10_graphs"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/stripe/experiences/software-engineer-new-grad-united-states-november-5-2025-no-offer-neutral-d8d78bbd", # Jointaro Stripe report (Nov 2025)
+  "https://www.jointaro.com/interviews/companies/stripe/experiences/software-engineer-swe-ii-united-states-november-20-2025-no-offer-neutral-9638304d", # Jointaro Stripe SWE II report (Nov 2025)
+  "https://prachub.com/interview-experiences/stripe-software-engineer-interview-experience-printing-a-monthly-calendar-without-date-libraries", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-intern-software-engineer-interview-experience-phone-screen-passed-then-a-month-of-silence", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineer-interview-experience-card-range-obfuscation-online-assessment", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineer-interview-experience-rejected-after-the-payment-reconciliation-round-ran-out-of-time", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineer-interview-with-ruby-debugging-and-traditional-coding-questions-39228", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineer-interview-with-recorded-proctoring-and-a-multipart-coding-task-39036", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineer-interview-experience-linked-merchant-matching-in-three-parts", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineer-interview-with-payment-events-and-an-unfamiliar-codebase-32004", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineer-assessment-with-multi-part-hash-map-problems-34089", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineer-interview-with-incremental-coding-and-api-response-parsing-33699", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-l3-software-engineer-interview-with-team-matching-followed-by-rejection-39035", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineer-interview-experience-three-part-payout-scheduling-screen", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-new-grad-software-engineer-interview-experience-four-part-split-tender-online-assessment", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-senior-software-engineer-interview-with-a-different-format-than-the-candidate-expected-13499", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-new-grad-software-engineer-interview-on-multi-part-order-pricing-18033", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineer-hackerrank-screen-on-transaction-data-19838", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineer-interview-experience-oa-a-great-recruiter-and-a-tree-rendering-vo-where-i-finished-two-parts", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineer-interview-experience-reconciliation-a-requests-307-bug-squash-bikemap-and-an-ai-exercise-no-offer", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineer-interview-experience-a-two-part-deployment-window-scheduler-oa-i-couldnt-finish", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-senior-software-engineer-interview-experience-bug-hunt-ai-pairing-and-map-drawing-rounds-no-system-design", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineering-internship-interview-on-api-integration-and-string-handling-18014", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineer-interview-with-an-online-coding-challenge-and-a-declined-offer-30431", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineer-interview-experience-unfinished-oa-on-game-scores-and-llm-api-calls", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-new-grad-software-engineer-interview-experience-a-60-minute-payment-state-machine-oa", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-staff-software-engineer-interview-experience-feature-flag-design-and-an-ai-coding-round-rejected", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineer-interview-experience-a-new-coding-question-a-blank-editor-never-reached-part-3-and-didnt-pass-the-phone-screen", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineer-interview-experience-three-parts-of-a-kyc-validation-problem", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineer-interview-experience-utc-deployment-windows-and-a-10-of-11-assessment", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineer-interview-experience-three-part-oa-on-data-center-routing", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/stripe-software-engineer-interview-with-hackerrank-and-practical-design-11589", # Jul 2026, location not checked
+]
+
+[[entries]]
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
+
+[[entries]]
+title = "Insert Interval"
+url = "https://leetcode.com/problems/insert-interval/"
+
+[[entries]]
+title = "Meeting Scheduler"
+url = "https://leetcode.com/problems/meeting-scheduler/"
+
+[[entries]]
+title = "Accounts Merge"
+url = "https://leetcode.com/problems/accounts-merge/"
+
+[[entries]]
+title = "Missing Ranges"
+url = "https://leetcode.com/problems/missing-ranges/"
+
+[[entries]]
+title = "Parsing A Boolean Expression"
+url = "https://leetcode.com/problems/parsing-a-boolean-expression/"
+
+[[entries]]
+title = "Mini Parser"
+url = "https://leetcode.com/problems/mini-parser/"
+
+[[entries]]
+title = "Logger Rate Limiter"
+url = "https://leetcode.com/problems/logger-rate-limiter/"
 
 [[entries]]
 title = "Evaluate Division"
 url = "https://leetcode.com/problems/evaluate-division/"
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
 
 [[entries]]
 title = "Cheapest Flights Within K Stops"
@@ -30,10 +97,6 @@ url = "https://leetcode.com/problems/design-a-leaderboard/"
 [[entries]]
 title = "Simplify Path"
 url = "https://leetcode.com/problems/simplify-path/"
-
-[[entries]]
-title = "Accounts Merge"
-url = "https://leetcode.com/problems/accounts-merge/"
 
 [[entries]]
 title = "Find a Peak Element II"
@@ -74,10 +137,6 @@ url = "https://leetcode.com/problems/decode-string/"
 [[entries]]
 title = "Maximum Frequency Stack"
 url = "https://leetcode.com/problems/maximum-frequency-stack/"
-
-[[entries]]
-title = "Insert Interval"
-url = "https://leetcode.com/problems/insert-interval/"
 
 [[entries]]
 title = "Divide Intervals Into Minimum Number of Groups"
@@ -130,31 +189,3 @@ url = "https://leetcode.com/problems/first-missing-positive/"
 [[entries]]
 title = "Word Break"
 url = "https://leetcode.com/problems/word-break/"
-
-[[entries]]
-title = "Restore IP Addresses"
-url = "https://leetcode.com/problems/restore-ip-addresses/"
-
-[[entries]]
-title = "Min Stack"
-url = "https://leetcode.com/problems/min-stack/"
-
-[[entries]]
-title = "Word Ladder II"
-url = "https://leetcode.com/problems/word-ladder-ii/"
-
-[[entries]]
-title = "Jump Game VI"
-url = "https://leetcode.com/problems/jump-game-vi/"
-
-[[entries]]
-title = "Fraction to Recurring Decimal"
-url = "https://leetcode.com/problems/fraction-to-recurring-decimal/"
-
-[[entries]]
-title = "Binary Tree Postorder Traversal"
-url = "https://leetcode.com/problems/binary-tree-postorder-traversal/"
-
-[[entries]]
-title = "Count Complete Tree Nodes"
-url = "https://leetcode.com/problems/count-complete-tree-nodes/"

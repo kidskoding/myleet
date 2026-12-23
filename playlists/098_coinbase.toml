@@ -1,19 +1,80 @@
-# Sources (checked 2026-11-15):
-# - Coinbase Jointaro Brazil report (Mar 2025): https://www.jointaro.com/interviews/companies/coinbase/experiences/software-engineer-brazil-march-1-2025-no-offer-positive-0f280168/
-# - Coinbase Jointaro Canada report (Jul 2025): https://www.jointaro.com/interviews/companies/coinbase/experiences/software-engineer-canada-july-29-2025-no-offer-positive-c6b45b41
-# - Coinbase Jointaro US report (Sep 2025): https://www.jointaro.com/interviews/companies/coinbase/experiences/software-development-engineer-sde-united-states-september-2-2025-no-offer-neutral-d31a2d9d
 title = "Coinbase"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on data-structure design and graphs"
-review_modules = ["01_arrays_and_hashing", "02_two_pointers", "04_sliding_window", "10_graphs", "11_dp", "08_heaps", "14_tries"]
+review_modules = ["05_binary_search", "03_stacks_and_queues", "08_heaps", "04_sliding_window", "01_arrays_and_hashing", "06_linked_lists"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/coinbase/experiences/software-engineer-brazil-march-1-2025-no-offer-positive-0f280168/", # Coinbase Jointaro Brazil report (Mar 2025)
+  "https://www.jointaro.com/interviews/companies/coinbase/experiences/software-engineer-canada-july-29-2025-no-offer-positive-c6b45b41", # Coinbase Jointaro Canada report (Jul 2025)
+  "https://www.jointaro.com/interviews/companies/coinbase/experiences/software-development-engineer-sde-united-states-september-2-2025-no-offer-neutral-d31a2d9d", # Coinbase Jointaro US report (Sep 2025)
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-interview-experience-mempool-block-packing-and-cpfp-phone-screen", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/coinbase-swe-intern-interview-after-a-linkedin-application-and-a-quick-recruiter-reply-12641", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-interview-on-sliding-windows-jwt-and-chat-app-design-17681", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-interview-on-rest-apis-and-a-low-level-calculator-16348", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-interview-with-incremental-coding-and-design-1057", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-interview-with-seven-problems-in-one-onsite-round-6324", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-interview-with-a-take-home-debugging-round-and-ui-design-39110", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-interview-experience-mempool-block-mining-problem-in-the-first-technical-round", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-interview-experience-four-onsite-rounds-mostly-production-code-not-leetcode", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-interview-experience-three-oas-a-block-mining-coding-round-and-two-ai-assisted-rounds", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-interview-on-cognitive-tests-and-linked-list-sorting-16339", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-interview-experience-a-coding-heavy-oa-on-the-cloud-storage-problem", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-interview-experience-oa-full-marks-then-rejected-after-the-virtual-onsite-coding-rounds", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/coinbase-new-grad-software-engineer-interview-on-multi-currency-wallet-design-17683", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-interview-experience-two-oas-and-a-90-minute-database-design-coding-test", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-pair-programming-on-an-employee-dashboard-17680", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-interview-experience-a-45-minute-phone-screen-building-a-url-shortener", # Aug 2025, location not checked
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-interview-experience-stuck-on-debounce-in-the-autocomplete-round", # Aug 2025, location not checked
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-interview-experience-crypto-system-design-a-handwritten-iterator-and-a-food-delivery-coding-round", # Jul 2025, location not checked
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-interview-experience-system-design-two-coding-rounds-and-a-pip-i-didnt-mention-to-the-recruiter", # Jul 2025, location not checked
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-intern-interview-with-a-tough-online-coding-assessment-1059", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-interview-with-timed-coding-and-iterator-design-1053", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/coinbase-software-engineer-interview-with-practical-coding-and-an-in-memory-file-system-1051", # Jan 2025, location not checked
+]
 
 [[entries]]
-title = "Flatten Nested List Iterator"
-url = "https://leetcode.com/problems/flatten-nested-list-iterator/"
+title = "Zigzag Iterator"
+url = "https://leetcode.com/problems/zigzag-iterator/"
+
+[[entries]]
+title = "Flatten 2D Vector"
+url = "https://leetcode.com/problems/flatten-2d-vector/"
 
 [[entries]]
 title = "Peeking Iterator"
 url = "https://leetcode.com/problems/peeking-iterator/"
+
+[[entries]]
+title = "Time Based Key-Value Store"
+url = "https://leetcode.com/problems/time-based-key-value-store/"
+
+[[entries]]
+title = "Task Scheduler II"
+url = "https://leetcode.com/problems/task-scheduler-ii/"
+
+[[entries]]
+title = "Moving Average from Data Stream"
+url = "https://leetcode.com/problems/moving-average-from-data-stream/"
+
+[[entries]]
+title = "Kth Largest Element in a Stream"
+url = "https://leetcode.com/problems/kth-largest-element-in-a-stream/"
+
+[[entries]]
+title = "Longest Substring Without Repeating Characters"
+url = "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+
+[[entries]]
+title = "Find the Duplicate Number"
+url = "https://leetcode.com/problems/find-the-duplicate-number/"
+
+[[entries]]
+title = "Sort List"
+url = "https://leetcode.com/problems/sort-list/"
+
+[[entries]]
+title = "Flatten Nested List Iterator"
+url = "https://leetcode.com/problems/flatten-nested-list-iterator/"
 
 [[entries]]
 title = "Task Scheduler"
@@ -116,10 +177,6 @@ title = "Palindrome Partitioning II"
 url = "https://leetcode.com/problems/palindrome-partitioning-ii/"
 
 [[entries]]
-title = "Find the Duplicate Number"
-url = "https://leetcode.com/problems/find-the-duplicate-number/"
-
-[[entries]]
 title = "Product of Array Except Self"
 url = "https://leetcode.com/problems/product-of-array-except-self/"
 
@@ -142,35 +199,3 @@ url = "https://leetcode.com/problems/valid-sudoku/"
 [[entries]]
 title = "Evaluate Division"
 url = "https://leetcode.com/problems/evaluate-division/"
-
-[[entries]]
-title = "Accounts Merge"
-url = "https://leetcode.com/problems/accounts-merge/"
-
-[[entries]]
-title = "Longest Valid Parentheses"
-url = "https://leetcode.com/problems/longest-valid-parentheses/"
-
-[[entries]]
-title = "Insert Interval"
-url = "https://leetcode.com/problems/insert-interval/"
-
-[[entries]]
-title = "LRU Cache"
-url = "https://leetcode.com/problems/lru-cache/"
-
-[[entries]]
-title = "Min Cost Climbing Stairs"
-url = "https://leetcode.com/problems/min-cost-climbing-stairs/"
-
-[[entries]]
-title = "Search in Rotated Sorted Array"
-url = "https://leetcode.com/problems/search-in-rotated-sorted-array/"
-
-[[entries]]
-title = "Kth Largest Element in an Array"
-url = "https://leetcode.com/problems/kth-largest-element-in-an-array/"
-
-[[entries]]
-title = "Cherry Pickup"
-url = "https://leetcode.com/problems/cherry-pickup/"

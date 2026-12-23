@@ -1,12 +1,14 @@
-# Sources (checked 2026-11-15):
 # Estimate from 5 candidate reports, four of them search snippets (low confidence); loops lean on resume, Java and SQL
-# - Aug 2022 location not shown senior report: https://leetcode.com/discuss/post/2461081/
-# - Glassdoor Fidelity software engineer reviews, Boston MA 2020 and senior two-pointer task (search snippets): https://static.glassdoor.com.mx/Interview/Fidelity-Investments-Software-Engineer-Interview-Questions-EI_IE2786.0,20_KO21,38_IP7.htm
-# - AmbitionBox software developer reviews, India (non-US) (search snippet): https://www.ambitionbox.com/interviews/fidelity-investments-interview-questions/software-developer
 title = "Fidelity Investments"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, stacks, and two pointers"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues"]
+checked = "2026-11-15"
+reports = [
+  "https://leetcode.com/discuss/post/2461081/", # Aug 2022 location not shown senior report
+  "https://static.glassdoor.com.mx/Interview/Fidelity-Investments-Software-Engineer-Interview-Questions-EI_IE2786.0,20_KO21,38_IP7.htm", # Glassdoor Fidelity software engineer reviews, Boston MA 2020 and senior two-pointer task (search snippets)
+  "https://www.ambitionbox.com/interviews/fidelity-investments-interview-questions/software-developer", # AmbitionBox software developer reviews, India (non-US) (search snippet)
+]
 
 [[entries]]
 title = "Best Time to Buy and Sell Stock"

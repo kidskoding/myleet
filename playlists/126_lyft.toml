@@ -1,11 +1,27 @@
-# Sources (checked 2026-11-15):
-# - Lyft Jointaro report (Nov 2025): https://www.jointaro.com/interviews/companies/lyft/experiences/software-engineer-new-york-new-york-november-13-2025-no-offer-neutral-d72fc653
-# - Lyft Jointaro Canada report (Oct 2025): https://www.jointaro.com/interviews/companies/lyft/experiences/software-engineer-canada-october-31-2025-no-offer-positive-210cbb9e
-# - Lyft Jointaro Canada report (Feb 2025): https://www.jointaro.com/interviews/companies/lyft/experiences/software-engineer-canada-february-20-2025-accepted-offer-positive-e4197577/
 title = "Lyft"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on heaps and sliding window"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "04_sliding_window", "03_stacks_and_queues", "08_heaps", "10_graphs", "07_trees"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/lyft/experiences/software-engineer-new-york-new-york-november-13-2025-no-offer-neutral-d72fc653", # Lyft Jointaro report (Nov 2025)
+  "https://www.jointaro.com/interviews/companies/lyft/experiences/software-engineer-canada-october-31-2025-no-offer-positive-210cbb9e", # Lyft Jointaro Canada report (Oct 2025)
+  "https://www.jointaro.com/interviews/companies/lyft/experiences/software-engineer-canada-february-20-2025-accepted-offer-positive-e4197577/", # Lyft Jointaro Canada report (Feb 2025)
+  "https://prachub.com/interview-experiences/lyft-software-engineer-interview-experience-new-coderpad-oa-then-a-hiring-hold", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/lyft-software-engineer-interview-with-a-long-loop-and-multiple-design-rounds-12254", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/lyft-software-engineer-interview-on-binary-search-sql-and-class-design-16545", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/lyft-software-engineer-interview-experience-wiki-crawler-design-and-a-talent-pool-rejection", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/lyft-senior-software-engineer-interview-experience-messenger-design-and-a-next-day-pass", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/lyft-senior-software-engineer-interview-with-three-onsite-rounds-26368", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/lyft-software-engineer-interview-on-strings-and-live-chat-design-6503", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/lyft-software-engineer-interview-with-a-proctored-sliding-window-task-6504", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/lyft-software-engineer-interview-experience-onsite-loop-with-a-paginated-fetch-design-and-a-job-scheduler", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/lyft-software-engineer-interview-with-a-late-2025-process-ending-in-a-final-round-12246", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/lyft-software-engineer-apprenticeship-program-interview-with-a-css-clock-challenge-23585", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/lyft-software-engineering-intern-byteboard-design-and-implementation-exercise-14751", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/lyft-intern-software-engineer-interview-experience-three-rounds-rejected-for-no-headcount-after-three-months", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/lyft-software-engineer-interview-with-coding-and-cs-fundamentals-1394", # Mar 2025, location not checked
+]
 
 [[entries]]
 title = "Minimum Window Substring"
@@ -14,6 +30,22 @@ url = "https://leetcode.com/problems/minimum-window-substring/"
 [[entries]]
 title = "Sliding Window Median"
 url = "https://leetcode.com/problems/sliding-window-median/"
+
+[[entries]]
+title = "Meeting Rooms II"
+url = "https://leetcode.com/problems/meeting-rooms-ii/"
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Read N Characters Given read4 II - Call Multiple Times"
+url = "https://leetcode.com/problems/read-n-characters-given-read4-ii-call-multiple-times/"
+
+[[entries]]
+title = "Car Pooling"
+url = "https://leetcode.com/problems/car-pooling/"
 
 [[entries]]
 title = "Course Schedule"
@@ -190,19 +222,3 @@ url = "https://leetcode.com/problems/sort-list/"
 [[entries]]
 title = "Maximal Square"
 url = "https://leetcode.com/problems/maximal-square/"
-
-[[entries]]
-title = "Word Ladder II"
-url = "https://leetcode.com/problems/word-ladder-ii/"
-
-[[entries]]
-title = "Detonate the Maximum Bombs"
-url = "https://leetcode.com/problems/detonate-the-maximum-bombs/"
-
-[[entries]]
-title = "Car Fleet"
-url = "https://leetcode.com/problems/car-fleet/"
-
-[[entries]]
-title = "Nim Game"
-url = "https://leetcode.com/problems/nim-game/"

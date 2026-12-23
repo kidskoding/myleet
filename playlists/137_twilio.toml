@@ -2,7 +2,15 @@ title = "Twilio"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on arrays, strings, parsing, stacks, and sliding window"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "04_sliding_window", "09_backtracking", "11_dp"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/twilio-software-engineering-internship-interview-with-hackerrank-and-a-magic-round-1986", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/twilio-senior-software-engineer-interview-with-a-three-hour-technical-assessment-1985", # Mar 2025, location not checked
+]
 
+[[entries]]
+title = "Ways to Make a Fair Array"
+url = "https://leetcode.com/problems/ways-to-make-a-fair-array/"
 
 [[entries]]
 title = "Minimize Result by Adding Parentheses to Expression"
@@ -111,10 +119,6 @@ url = "https://leetcode.com/problems/repeated-substring-pattern/"
 [[entries]]
 title = "Count Vowel Strings in Ranges"
 url = "https://leetcode.com/problems/count-vowel-strings-in-ranges/"
-
-[[entries]]
-title = "Ways to Make a Fair Array"
-url = "https://leetcode.com/problems/ways-to-make-a-fair-array/"
 
 [[entries]]
 title = "Word Break II"

@@ -1,11 +1,15 @@
-# Sources (checked 2026-11-15):
-# - Chime Jointaro report (May 2025): https://www.jointaro.com/interviews/companies/chime/experiences/software-engineer-united-states-may-1-2025-no-offer-positive-a36699c4
-# - Chime Jointaro senior report (Jan 2025): https://www.jointaro.com/interviews/companies/chime/experiences/senior-software-engineer-los-angeles-ca-january-1-2025-accepted-offer-positive-a5f46b74
-# - Chime PracHub report (2025): https://prachub.com/interview-experiences/chime-software-engineer-interview-experience-two-back-to-back-phone-screens-rejected-for-pipeline-fit
 title = "Chime"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on greedy, data-structure design, and simulation"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "10_graphs", "12_greedy_algorithms", "18_mixed_interview_practice"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/chime/experiences/software-engineer-united-states-may-1-2025-no-offer-positive-a36699c4", # Chime Jointaro report (May 2025)
+  "https://www.jointaro.com/interviews/companies/chime/experiences/senior-software-engineer-los-angeles-ca-january-1-2025-accepted-offer-positive-a5f46b74", # Chime Jointaro senior report (Jan 2025)
+  "https://prachub.com/interview-experiences/chime-software-engineer-interview-experience-two-back-to-back-phone-screens-rejected-for-pipeline-fit", # Chime PracHub report (2025)
+  "https://prachub.com/interview-experiences/chime-software-engineer-interview-with-a-two-player-topple-game-implementation-33656", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/chime-software-engineer-interview-basic-sql-without-window-functions-e4b3c47621", # Oct 2025, location not checked
+]
 
 [[entries]]
 title = "Design Browser History"

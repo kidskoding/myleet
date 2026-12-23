@@ -1,8 +1,44 @@
 title = "Applied Materials"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on arrays, strings, intervals, trees, and graphs"
+focus = "Live coding focuses on arrays, strings, and intervals"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "07_trees", "10_graphs", "11_dp"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/applied-materials-software-engineer-closest-to-zero-pair-problem-9196", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/applied-materials-software-engineer-interview-bit-sorting-and-matrix-rotation-4617", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/applied-materials-software-engineer-interview-on-string-permutations-and-prioritization-16859", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/applied-materials-software-engineer-technical-and-director-interviews-9197", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/applied-materials-software-engineer-written-algorithms-without-stl-9198", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/applied-materials-software-engineer-interview-on-image-processing-and-3d-pathfinding-19079", # Aug 2025, location not checked
+]
 
+[[entries]]
+title = "Reverse Linked List"
+url = "https://leetcode.com/problems/reverse-linked-list/"
+
+[[entries]]
+title = "Missing Number"
+url = "https://leetcode.com/problems/missing-number/"
+
+[[entries]]
+title = "Rotate Image"
+url = "https://leetcode.com/problems/rotate-image/"
+
+[[entries]]
+title = "Rotate Array"
+url = "https://leetcode.com/problems/rotate-array/"
+
+[[entries]]
+title = "Permutations"
+url = "https://leetcode.com/problems/permutations/"
+
+[[entries]]
+title = "Valid Anagram"
+url = "https://leetcode.com/problems/valid-anagram/"
+
+[[entries]]
+title = "Sort an Array"
+url = "https://leetcode.com/problems/sort-an-array/"
 
 [[entries]]
 title = "Minimum Equal Sum of Two Arrays After Replacing Zeros"
@@ -155,31 +191,3 @@ url = "https://leetcode.com/problems/car-pooling/"
 [[entries]]
 title = "Divide Intervals Into Minimum Number of Groups"
 url = "https://leetcode.com/problems/divide-intervals-into-minimum-number-of-groups/"
-
-[[entries]]
-title = "Number of Valid Move Combinations On Chessboard"
-url = "https://leetcode.com/problems/number-of-valid-move-combinations-on-chessboard/"
-
-[[entries]]
-title = "Simplify Path"
-url = "https://leetcode.com/problems/simplify-path/"
-
-[[entries]]
-title = "Sum of Subarray Ranges"
-url = "https://leetcode.com/problems/sum-of-subarray-ranges/"
-
-[[entries]]
-title = "Binary Tree Postorder Traversal"
-url = "https://leetcode.com/problems/binary-tree-postorder-traversal/"
-
-[[entries]]
-title = "Graph Valid Tree"
-url = "https://leetcode.com/problems/graph-valid-tree/"
-
-[[entries]]
-title = "Number of Connected Components in an Undirected Graph"
-url = "https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/"
-
-[[entries]]
-title = "Valid Arrangement of Pairs"
-url = "https://leetcode.com/problems/valid-arrangement-of-pairs/"

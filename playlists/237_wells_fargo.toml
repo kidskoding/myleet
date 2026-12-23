@@ -1,13 +1,15 @@
-# Sources (checked 2026-11-15):
 # Estimate from 6 candidate reports, four of them search snippets (low confidence); many technical rounds are Java and project talk
-# - Glassdoor Wells Fargo reviews, Dallas TX, Charlotte NC and non-US offices (search snippets; review pages not identified): https://static.glassdoor.at/Interview/Wells-Fargo-Developer-Interview-Questions-EI_IE8876.0,11_KO12,21_IP3.htm
-# - Sep 2025 India campus (non-US) report: https://leetcode.com/discuss/post/7160447/
-# - Sep 2025 location not shown SDE I report: https://leetcode.com/discuss/post/7145692/
-# - Jun 2026 location not shown senior report: https://leetcode.com/discuss/post/8331139/
 title = "Wells Fargo"
 group = "Fortune 500"
 focus = "Live coding focuses on dynamic programming, arrays, strings, graphs, and data-structure design"
 review_modules = ["01_arrays_and_hashing", "10_graphs", "11_dp", "17_advanced"]
+checked = "2026-11-15"
+reports = [
+  "https://static.glassdoor.at/Interview/Wells-Fargo-Developer-Interview-Questions-EI_IE8876.0,11_KO12,21_IP3.htm", # Glassdoor Wells Fargo reviews, Dallas TX, Charlotte NC and non-US offices (search snippets; review pages not identified)
+  "https://leetcode.com/discuss/post/7160447/", # Sep 2025 India campus (non-US) report
+  "https://leetcode.com/discuss/post/7145692/", # Sep 2025 location not shown SDE I report
+  "https://leetcode.com/discuss/post/8331139/", # Jun 2026 location not shown senior report
+]
 
 [[entries]]
 title = "Palindromic Substrings"

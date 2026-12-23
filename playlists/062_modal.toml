@@ -2,7 +2,7 @@ title = "Modal"
 group = "AI & Startups"
 focus = "Live coding focuses on data-structure design, intervals, and heaps"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "08_heaps", "13_intervals", "18_mixed_interview_practice"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Vowel Spellchecker"

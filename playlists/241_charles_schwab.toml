@@ -1,11 +1,19 @@
-# Sources (checked 2026-11-15):
 # Estimate from 4 candidate reports, all search snippets (low confidence); several loops had little or no live coding
 # - Glassdoor Charles Schwab reviews, Austin TX (Oct 2025) and Westlake TX (2021) (search snippets; review pages not identified)
-# - Interview Query Charles Schwab software engineer guide, candidate summaries (search snippet): https://www.interviewquery.com/interview-guides/charles-schwab-software-engineer
 title = "Charles Schwab"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, linked lists, and trees"
 review_modules = ["01_arrays_and_hashing", "06_linked_lists", "07_trees"]
+checked = "2026-12-23"
+reports = [
+  "https://www.interviewquery.com/interview-guides/charles-schwab-software-engineer", # Interview Query Charles Schwab software engineer guide, candidate summaries (search snippet)
+  "https://prachub.com/interview-experiences/charles-schwab-software-engineer-interview-with-a-30-minute-recruiter-screen-4959", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/charles-schwab-software-engineer-interview-oop-and-explaining-r-sum-fit-4415", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/charles-schwab-software-engineering-internship-interview-on-oop-and-frequency-counting-19688", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/charles-schwab-software-engineer-interview-with-a-conversational-format-8073", # Aug 2025, location not checked
+  "https://prachub.com/interview-experiences/charles-schwab-software-engineer-interview-with-the-hiring-team-8072", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/charles-schwab-software-engineer-interview-with-a-production-incident-and-retry-idempotency-39168", # Oct 2026, location not checked
+]
 
 [[entries]]
 title = "First Unique Character in a String"

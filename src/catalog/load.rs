@@ -65,6 +65,8 @@ struct PlaylistFile {
     focus: String,
     related: Vec<String>,
     related_note: String,
+    checked: String,
+    reports: Vec<String>,
     entries: Vec<EntryFile>,
 }
 
@@ -79,6 +81,18 @@ struct EntryFile {
 #[serde(default)]
 struct BankFile {
     title: String,
+}
+
+fn is_date(s: &str) -> bool {
+    let part = |r: std::ops::Range<usize>| s.get(r).and_then(|p| p.parse::<u8>().ok());
+    let shape = s.bytes().enumerate().all(|(i, b)| match i {
+        4 | 7 => b == b'-',
+        _ => b.is_ascii_digit(),
+    });
+    s.len() == 10
+        && shape
+        && part(5..7).is_some_and(|m| (1..=12).contains(&m))
+        && part(8..10).is_some_and(|d| (1..=31).contains(&d))
 }
 
 /// Every problem found while loading, one `path: message` line each.
@@ -402,6 +416,28 @@ impl Loader<'_> {
         }
     }
 
+    /// The reports a set is based on stay in its file; they are never exported to the site.
+    fn check_reports(&mut self, pf: &PlaylistFile, f: &Path) {
+        if pf.checked.is_empty() {
+            if !pf.reports.is_empty() {
+                self.report(f, "reports need the date they were checked");
+            }
+        } else if !is_date(&pf.checked) {
+            self.report(
+                f,
+                format_args!("checked {:?} is not a YYYY-MM-DD date", pf.checked),
+            );
+        }
+        for (i, url) in pf.reports.iter().enumerate() {
+            if !url.starts_with("https://") {
+                self.report(f, format_args!("report {url:?} is not an https link"));
+            }
+            if pf.reports[..i].contains(url) {
+                self.report(f, format_args!("report {url:?} is listed twice"));
+            }
+        }
+    }
+
     fn load_playlists(&mut self) {
         let mut by_slug: HashMap<String, usize> = HashMap::new();
         for p in &self.problems {
@@ -419,6 +455,7 @@ impl Loader<'_> {
                     continue;
                 }
             };
+            self.check_reports(&pf, &f);
             if !GROUPS.contains(&pf.group.as_str()) {
                 self.report(
                     &f,
@@ -671,6 +708,10 @@ mod tests {
             "related \"nowhere\" is not a company set",
             "related_note does not name \"Globex\"",
             "related and related_note go together",
+            "checked \"December 2026\" is not a YYYY-MM-DD date",
+            "report \"http://example.com/a\" is not an https link",
+            "report \"https://example.com/b\" is listed twice",
+            "reports need the date they were checked",
             "id \"Bad Id\" must be a lowercase slug",
             "has 2 choices, wants 3 or 4",
             "choice \"A\" is empty or repeated",

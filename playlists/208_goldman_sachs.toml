@@ -1,15 +1,17 @@
-# Sources (checked 2026-11-15):
 # Estimate from 6 candidate reports (medium confidence); the CoderPad screen and most Super Day technical rounds are live coding
-# - Feb 2025 New York NY associate report: https://leetcode.com/discuss/post/6408670/
-# - Sep 2024 location not shown CoderPad report: https://leetcode.com/discuss/post/5827455/
-# - Apr 2025 location not shown Super Day report: https://leetcode.com/discuss/post/6653312/
-# - 2025 Dallas TX associate report (search snippet): https://www.jointaro.com/interviews/companies/goldman-sachs/experiences/
-# - 2018 Irving TX senior report: https://www.jointaro.com/interviews/companies/goldman-sachs/experiences/senior-software-engineer-irving-tx-april-1-2018-no-offer-positive-19d310f5/
-# - 2018 Chicago IL report: https://www.jointaro.com/interviews/companies/goldman-sachs/experiences/software-engineer-chicago-il-july-24-2018-no-offer-neutral-c4c0c481/
 title = "Goldman Sachs"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, dynamic programming, and backtracking"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "11_dp", "09_backtracking"]
+checked = "2026-11-15"
+reports = [
+  "https://leetcode.com/discuss/post/6408670/", # Feb 2025 New York NY associate report
+  "https://leetcode.com/discuss/post/5827455/", # Sep 2024 location not shown CoderPad report
+  "https://leetcode.com/discuss/post/6653312/", # Apr 2025 location not shown Super Day report
+  "https://www.jointaro.com/interviews/companies/goldman-sachs/experiences/", # 2025 Dallas TX associate report (search snippet)
+  "https://www.jointaro.com/interviews/companies/goldman-sachs/experiences/senior-software-engineer-irving-tx-april-1-2018-no-offer-positive-19d310f5/", # 2018 Irving TX senior report
+  "https://www.jointaro.com/interviews/companies/goldman-sachs/experiences/software-engineer-chicago-il-july-24-2018-no-offer-neutral-c4c0c481/", # 2018 Chicago IL report
+]
 
 [[entries]]
 title = "High Five"

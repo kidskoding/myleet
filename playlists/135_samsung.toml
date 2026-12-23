@@ -1,11 +1,44 @@
-# Sources (checked 2026-11-15):
-# - Samsung Jointaro Hwaseong report (Oct 2025): https://www.jointaro.com/interviews/companies/samsung/experiences/software-engineer-hwaseong-october-4-2025-accepted-offer-positive-ce1cc710
-# - Samsung Jointaro Bengaluru report (Aug 2025): https://www.jointaro.com/interviews/companies/samsung/experiences/software-engineer-bengaluru-karnataka-august-1-2025-accepted-offer-positive-ec87a67d
-# - Samsung LeetCode Discuss report (2025): https://leetcode.com/discuss/interview-experience/6934872
 title = "Samsung"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on simulation, graphs, linked lists, and dynamic programming"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "04_sliding_window", "09_backtracking", "10_graphs"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/samsung/experiences/software-engineer-hwaseong-october-4-2025-accepted-offer-positive-ce1cc710", # Samsung Jointaro Hwaseong report (Oct 2025)
+  "https://www.jointaro.com/interviews/companies/samsung/experiences/software-engineer-bengaluru-karnataka-august-1-2025-accepted-offer-positive-ec87a67d", # Samsung Jointaro Bengaluru report (Aug 2025)
+  "https://leetcode.com/discuss/interview-experience/6934872", # Samsung LeetCode Discuss report (2025)
+  "https://prachub.com/interview-experiences/samsung-software-engineer-interview-on-sliding-windows-node-js-and-url-shortening-18556", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/samsung-electronics-software-engineer-interview-hackathon-invitation-and-three-rounds-7daf749a24", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/samsung-electronics-software-engineer-interview-with-offsite-coding-in-intellij-11590", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/samsung-embedded-software-engineer-interview-on-bit-manipulation-and-graphs-16248", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/samsung-electronics-software-engineer-interview-with-a-three-hour-assessment-6510", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/samsung-software-engineer-interview-with-a-four-hour-test-and-coding-on-paper-18557", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/samsung-electronics-software-engineer-interview-coding-optimization-and-overlapping-subproblems-4419", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/samsung-electronics-software-engineer-interview-through-on-campus-recruiting-23601", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/samsung-electronics-software-engineer-interview-beginning-with-a-team-introduction-2079", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/samsung-electronics-software-engineer-internship-interview-with-implementation-heavy-coding-questions-13277", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/samsung-software-engineer-interview-on-a-card-game-knapsack-problem-and-segment-trees-16231", # Dec 2024, location not checked
+]
+
+[[entries]]
+title = "Meeting Rooms II"
+url = "https://leetcode.com/problems/meeting-rooms-ii/"
+
+[[entries]]
+title = "Meeting Rooms"
+url = "https://leetcode.com/problems/meeting-rooms/"
+
+[[entries]]
+title = "Reverse Linked List"
+url = "https://leetcode.com/problems/reverse-linked-list/"
+
+[[entries]]
+title = "Remove Duplicates from Sorted List"
+url = "https://leetcode.com/problems/remove-duplicates-from-sorted-list/"
+
+[[entries]]
+title = "Lowest Common Ancestor of a Binary Tree"
+url = "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/"
 
 [[entries]]
 title = "Merge Two Sorted Lists"
@@ -186,23 +219,3 @@ url = "https://leetcode.com/problems/n-th-tribonacci-number/"
 [[entries]]
 title = "Longest Non-Decreasing Subarray After Replacing at Most One Element"
 url = "https://leetcode.com/problems/longest-non-decreasing-subarray-after-replacing-at-most-one-element/"
-
-[[entries]]
-title = "Flatten a Multilevel Doubly Linked List"
-url = "https://leetcode.com/problems/flatten-a-multilevel-doubly-linked-list/"
-
-[[entries]]
-title = "Burst Balloons"
-url = "https://leetcode.com/problems/burst-balloons/"
-
-[[entries]]
-title = "Maximize Total Tastiness of Purchased Fruits"
-url = "https://leetcode.com/problems/maximize-total-tastiness-of-purchased-fruits/"
-
-[[entries]]
-title = "Sentence Screen Fitting"
-url = "https://leetcode.com/problems/sentence-screen-fitting/"
-
-[[entries]]
-title = "Fibonacci Number"
-url = "https://leetcode.com/problems/fibonacci-number/"

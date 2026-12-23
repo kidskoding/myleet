@@ -1,11 +1,119 @@
-# Sources (checked 2026-11-15):
-# - Airbnb Jointaro report (Sep 2025): https://www.jointaro.com/interviews/companies/airbnb/experiences/software-engineer-united-states-september-1-2025-no-offer-negative-8231f149
-# - Airbnb Jointaro India report (Jul 2025): https://www.jointaro.com/interviews/companies/airbnb/experiences/software-engineer-india-july-1-2025-no-offer-negative-82b2946a
-# - Airbnb Jointaro senior report (Mar 2025): https://www.jointaro.com/interviews/companies/airbnb/experiences/senior-software-engineer-united-states-march-18-2025-no-offer-neutral-bbd1d629
 title = "Airbnb"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on graphs, dynamic programming, and binary search"
-review_modules = ["01_arrays_and_hashing", "09_backtracking", "10_graphs", "11_dp", "14_tries", "15_bit_manipulation"]
+focus = "Live coding focuses on data-structure design, arrays, strings, and graphs"
+review_modules = ["09_backtracking", "10_graphs", "01_arrays_and_hashing", "05_binary_search", "13_intervals", "06_linked_lists"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/airbnb/experiences/software-engineer-united-states-september-1-2025-no-offer-negative-8231f149", # Airbnb Jointaro report (Sep 2025)
+  "https://www.jointaro.com/interviews/companies/airbnb/experiences/software-engineer-india-july-1-2025-no-offer-negative-82b2946a", # Airbnb Jointaro India report (Jul 2025)
+  "https://www.jointaro.com/interviews/companies/airbnb/experiences/senior-software-engineer-united-states-march-18-2025-no-offer-neutral-bbd1d629", # Airbnb Jointaro senior report (Mar 2025)
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-interview-experience-codesignal-oa-with-a-four-level-work-hours-register", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-interview-experience-a-90-minute-codesignal-oa-with-a-four-level-workspace-system", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-interview-experience-codesignal-banking-system-oa-in-four-levels", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-interview-experience-banking-oa-snapshots-and-552-out-of-600", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-interview-dag-path-scoring-sql-and-java-a-values-round-and-an-offer", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-senior-software-engineer-interview-experience-failed-the-phone-screens-on-text-justification-and-a-sound-track-iterator", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-interview-experience-four-level-parcel-attribute-oa-410-600", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-interview-with-a-recruiter-call-and-hackerrank-22263", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-interview-experience-auto-sent-codesignal-oa-with-a-four-level-task-management-system", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-interview-experience-four-level-banking-system-oa-stuck-on-level-3-at-440-points", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-technical-screening-and-coding-question-10798", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-interview-experience-90-minute-four-level-oa-only-passed-two-levels", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-interview-experience-a-four-level-banking-system-online-assessment", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-screen-with-a-harder-coding-follow-up-6839", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-interview-experience-90-minute-online-assessment-four-level-bank-transfer-problem", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-interview-experience-a-recipe-management-oa-with-brutal-corner-cases", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-interview-experience-a-90-minute-oa-with-a-4-level-working-hours-register-problem", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-senior-software-engineer-screen-on-weighted-overlapping-intervals-16820", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-senior-software-engineer-interview-with-system-design-and-java-framework-rounds-23235", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-interview-with-an-additional-coding-round-6841", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-interview-that-took-five-weeks-6848", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-interview-experience-strong-start-onsite-set-up-to-fail", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-interview-experience-passed-onsite-and-core-value-now-waiting-on-team-match", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/airbnb-seniorplus-software-engineer-interview-experience-passed-every-round-then-the-role-was-filled", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-interview-on-string-encoding-and-open-ended-design-16503", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/airbnb-associate-software-engineer-interview-on-bitmask-dynamic-programming-18093", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/airbnb-frontend-software-engineer-interview-with-lost-coding-time-6850", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/airbnb-software-engineer-interview-experience-bq-then-a-tree-subsequence-coding-question", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/airbnb-seniorplus-software-engineer-interview-experience-a-whiteboard-ood-screen-with-a-difficult-interviewer", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/airbnb-senior-software-engineer-interview-experience-a-whiteboard-ood-round-where-even-checking-the-docs-had-to-be-documented", # Sep 2025, location not checked
+]
+
+[[entries]]
+title = "Simple Bank System"
+url = "https://leetcode.com/problems/simple-bank-system/"
+
+[[entries]]
+title = "Time Based Key-Value Store"
+url = "https://leetcode.com/problems/time-based-key-value-store/"
+
+[[entries]]
+title = "Text Justification"
+url = "https://leetcode.com/problems/text-justification/"
+
+[[entries]]
+title = "Design Task Manager"
+url = "https://leetcode.com/problems/design-task-manager/"
+
+[[entries]]
+title = "Design A Leaderboard"
+url = "https://leetcode.com/problems/design-a-leaderboard/"
+
+[[entries]]
+title = "Accounts Merge"
+url = "https://leetcode.com/problems/accounts-merge/"
+
+[[entries]]
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
+
+[[entries]]
+title = "Shortest Path in Binary Matrix"
+url = "https://leetcode.com/problems/shortest-path-in-binary-matrix/"
+
+[[entries]]
+title = "Longest Increasing Path in a Matrix"
+url = "https://leetcode.com/problems/longest-increasing-path-in-a-matrix/"
+
+[[entries]]
+title = "Maximum Profit in Job Scheduling"
+url = "https://leetcode.com/problems/maximum-profit-in-job-scheduling/"
+
+[[entries]]
+title = "Flatten 2D Vector"
+url = "https://leetcode.com/problems/flatten-2d-vector/"
+
+[[entries]]
+title = "Intersection of Two Linked Lists"
+url = "https://leetcode.com/problems/intersection-of-two-linked-lists/"
+
+[[entries]]
+title = "Nested List Weight Sum"
+url = "https://leetcode.com/problems/nested-list-weight-sum/"
+
+[[entries]]
+title = "Top K Frequent Elements"
+url = "https://leetcode.com/problems/top-k-frequent-elements/"
+
+[[entries]]
+title = "Range Sum Query - Mutable"
+url = "https://leetcode.com/problems/range-sum-query-mutable/"
+
+[[entries]]
+title = "Flatten Nested List Iterator"
+url = "https://leetcode.com/problems/flatten-nested-list-iterator/"
+
+[[entries]]
+title = "Design Authentication Manager"
+url = "https://leetcode.com/problems/design-authentication-manager/"
+
+[[entries]]
+title = "Insert Delete GetRandom O(1)"
+url = "https://leetcode.com/problems/insert-delete-getrandom-o1/"
+
+[[entries]]
+title = "Design In-Memory File System"
+url = "https://leetcode.com/problems/design-in-memory-file-system/"
 
 [[entries]]
 title = "Course Schedule II"
@@ -20,149 +128,33 @@ title = "Word Ladder"
 url = "https://leetcode.com/problems/word-ladder/"
 
 [[entries]]
-title = "Combination Sum II"
-url = "https://leetcode.com/problems/combination-sum-ii/"
-
-[[entries]]
-title = "Combination Sum III"
-url = "https://leetcode.com/problems/combination-sum-iii/"
-
-[[entries]]
-title = "Combinations"
-url = "https://leetcode.com/problems/combinations/"
-
-[[entries]]
-title = "Permutation Sequence"
-url = "https://leetcode.com/problems/permutation-sequence/"
-
-[[entries]]
-title = "Subsets II"
-url = "https://leetcode.com/problems/subsets-ii/"
-
-[[entries]]
-title = "Permutations II"
-url = "https://leetcode.com/problems/permutations-ii/"
-
-[[entries]]
-title = "Find the Index of the First Occurrence in a String"
-url = "https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/"
-
-[[entries]]
-title = "Letter Combinations of a Phone Number"
-url = "https://leetcode.com/problems/letter-combinations-of-a-phone-number/"
-
-[[entries]]
-title = "N-Queens II"
-url = "https://leetcode.com/problems/n-queens-ii/"
-
-[[entries]]
-title = "Letter Case Permutation"
-url = "https://leetcode.com/problems/letter-case-permutation/"
-
-[[entries]]
-title = "Letter Tile Possibilities"
-url = "https://leetcode.com/problems/letter-tile-possibilities/"
-
-[[entries]]
 title = "Palindrome Partitioning"
 url = "https://leetcode.com/problems/palindrome-partitioning/"
+
+[[entries]]
+title = "Combination Sum II"
+url = "https://leetcode.com/problems/combination-sum-ii/"
 
 [[entries]]
 title = "Sudoku Solver"
 url = "https://leetcode.com/problems/sudoku-solver/"
 
 [[entries]]
-title = "Partition to K Equal Sum Subsets"
-url = "https://leetcode.com/problems/partition-to-k-equal-sum-subsets/"
-
-[[entries]]
-title = "Matchsticks to Square"
-url = "https://leetcode.com/problems/matchsticks-to-square/"
-
-[[entries]]
-title = "Beautiful Arrangement"
-url = "https://leetcode.com/problems/beautiful-arrangement/"
-
-[[entries]]
-title = "Unique Paths III"
-url = "https://leetcode.com/problems/unique-paths-iii/"
-
-[[entries]]
-title = "Split a String Into the Max Number of Unique Substrings"
-url = "https://leetcode.com/problems/split-a-string-into-the-max-number-of-unique-substrings/"
-
-[[entries]]
-title = "Different Ways to Add Parentheses"
-url = "https://leetcode.com/problems/different-ways-to-add-parentheses/"
-
-[[entries]]
-title = "Fair Distribution of Cookies"
-url = "https://leetcode.com/problems/fair-distribution-of-cookies/"
-
-[[entries]]
-title = "Repeated Substring Pattern"
-url = "https://leetcode.com/problems/repeated-substring-pattern/"
+title = "Expression Add Operators"
+url = "https://leetcode.com/problems/expression-add-operators/"
 
 [[entries]]
 title = "Interleaving String"
 url = "https://leetcode.com/problems/interleaving-string/"
 
 [[entries]]
-title = "Expression Add Operators"
-url = "https://leetcode.com/problems/expression-add-operators/"
+title = "Letter Combinations of a Phone Number"
+url = "https://leetcode.com/problems/letter-combinations-of-a-phone-number/"
 
 [[entries]]
-title = "Flatten Nested List Iterator"
-url = "https://leetcode.com/problems/flatten-nested-list-iterator/"
+title = "Permutations II"
+url = "https://leetcode.com/problems/permutations-ii/"
 
 [[entries]]
-title = "Count Sorted Vowel Strings"
-url = "https://leetcode.com/problems/count-sorted-vowel-strings/"
-
-[[entries]]
-title = "Restore IP Addresses"
-url = "https://leetcode.com/problems/restore-ip-addresses/"
-
-[[entries]]
-title = "Remove Invalid Parentheses"
-url = "https://leetcode.com/problems/remove-invalid-parentheses/"
-
-[[entries]]
-title = "Permutations"
-url = "https://leetcode.com/problems/permutations/"
-
-[[entries]]
-title = "Sort an Array"
-url = "https://leetcode.com/problems/sort-an-array/"
-
-[[entries]]
-title = "Construct Quad Tree"
-url = "https://leetcode.com/problems/construct-quad-tree/"
-
-[[entries]]
-title = "Word Break II"
-url = "https://leetcode.com/problems/word-break-ii/"
-
-[[entries]]
-title = "Combination Sum"
-url = "https://leetcode.com/problems/combination-sum/"
-
-[[entries]]
-title = "Beautiful Array"
-url = "https://leetcode.com/problems/beautiful-array/"
-
-[[entries]]
-title = "Search Insert Position"
-url = "https://leetcode.com/problems/search-insert-position/"
-
-[[entries]]
-title = "Longest Common Subsequence"
-url = "https://leetcode.com/problems/longest-common-subsequence/"
-
-[[entries]]
-title = "Palindromic Substrings"
-url = "https://leetcode.com/problems/palindromic-substrings/"
-
-[[entries]]
-title = "Find in Mountain Array"
-url = "https://leetcode.com/problems/find-in-mountain-array/"
+title = "Partition to K Equal Sum Subsets"
+url = "https://leetcode.com/problems/partition-to-k-equal-sum-subsets/"

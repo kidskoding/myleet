@@ -2,7 +2,20 @@ title = "Akuna Capital"
 group = "Trading Firms"
 focus = "Live coding focuses on dynamic programming, arrays, and strings"
 review_modules = ["16_math_geometry", "11_dp", "08_heaps", "03_stacks_and_queues", "09_backtracking", "10_graphs"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/akuna-capital-software-engineer-interview-experience-hexadecimal-and-and-binary-tree-recursion", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/akuna-capital-software-engineer-interview-with-online-assessments-and-c-threading-11182", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/akuna-capital-software-engineer-hackerrank-oa-coding-rounds-and-final-day-76085515ca", # Jul 2025, location not checked
+]
 
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Maximum Depth of Binary Tree"
+url = "https://leetcode.com/problems/maximum-depth-of-binary-tree/"
 
 [[entries]]
 title = "Knight Probability in Chessboard"
@@ -175,11 +188,3 @@ url = "https://leetcode.com/problems/bricks-falling-when-hit/"
 [[entries]]
 title = "Generate Parentheses"
 url = "https://leetcode.com/problems/generate-parentheses/"
-
-[[entries]]
-title = "Ones and Zeroes"
-url = "https://leetcode.com/problems/ones-and-zeroes/"
-
-[[entries]]
-title = "Largest Color Value in a Directed Graph"
-url = "https://leetcode.com/problems/largest-color-value-in-a-directed-graph/"

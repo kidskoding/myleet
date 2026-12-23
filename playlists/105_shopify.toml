@@ -1,18 +1,59 @@
-# Sources (checked 2026-11-15):
-# - Shopify Jointaro report (Mar 2025): https://www.jointaro.com/interviews/companies/shopify/experiences/software-engineer-united-states-march-17-2025-no-offer-neutral-8859dfbf/
-# - Shopify Glassdoor senior report (Jun 2025): https://static.glassdoor.com.br/Interview/Shopify-Sr-Software-Engineer-Interview-Questions-EI_IE675933.0,7_KO8,28_IP2.htm
 title = "Shopify"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on data-structure design and tries"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "05_binary_search", "08_heaps", "12_greedy_algorithms", "14_tries"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/shopify/experiences/software-engineer-united-states-march-17-2025-no-offer-neutral-8859dfbf/", # Shopify Jointaro report (Mar 2025)
+  "https://static.glassdoor.com.br/Interview/Shopify-Sr-Software-Engineer-Interview-Questions-EI_IE675933.0,7_KO8,28_IP2.htm", # Shopify Glassdoor senior report (Jun 2025)
+  "https://prachub.com/interview-experiences/shopify-senior-software-engineer-interview-experience-a-75-minute-ai-assisted-roomba-build", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/shopify-software-engineer-interview-with-oop-pair-programming-27590", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/shopify-software-engineer-50-minute-assessment-and-ai-pair-programming-8794", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/shopify-software-engineer-interview-on-c-ruby-and-pair-programming-16285", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/shopify-software-engineer-pair-programming-interview-on-an-lru-cache-6338", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/shopify-software-engineer-pair-programming-with-an-object-oriented-design-task-6100", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/shopify-software-engineer-interview-with-pair-programming-ai-use-and-a-life-story-round-4a85cbe81c", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/shopify-software-engineer-interview-url-shortener-and-changing-requirements-3812", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/shopify-software-engineering-intern-interview-online-assessment-pair-programming-and-life-story-4605", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/shopify-software-engineer-interview-on-ai-assisted-autocomplete-pair-programming-6101", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/shopify-software-engineer-interview-with-webhooks-and-follow-up-design-questions-1970", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/shopify-software-engineer-interview-experience-an-onsite-design-round-that-never-quite-clicked", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/shopify-software-engineer-interview-on-technical-debt-and-separation-of-concerns-17019", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/shopify-seniorplus-software-engineer-interview-experience-building-a-tiny-url-shortener-with-ai-assisted-coding", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/shopify-software-engineer-interview-on-pair-programming-and-refactoring-16286", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/shopify-software-engineer-interview-experience-pair-programming-a-mars-rover-with-claude-code", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/shopify-software-engineer-interview-experience-a-pair-programming-round-that-turned-hostile-once-recording-stopped", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/shopify-senior-software-engineer-interview-with-a-life-story-round-1971", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/shopify-software-engineering-internship-assessment-on-github-hackerrank-and-reasoning-18946", # Feb 2025, location not checked
+]
 
 [[entries]]
 title = "LRU Cache"
 url = "https://leetcode.com/problems/lru-cache/"
 
 [[entries]]
+title = "Design In-Memory File System"
+url = "https://leetcode.com/problems/design-in-memory-file-system/"
+
+[[entries]]
+title = "Encode and Decode TinyURL"
+url = "https://leetcode.com/problems/encode-and-decode-tinyurl/"
+
+[[entries]]
+title = "Walking Robot Simulation"
+url = "https://leetcode.com/problems/walking-robot-simulation/"
+
+[[entries]]
+title = "Robot Bounded In Circle"
+url = "https://leetcode.com/problems/robot-bounded-in-circle/"
+
+[[entries]]
 title = "Design Search Autocomplete System"
 url = "https://leetcode.com/problems/design-search-autocomplete-system/"
+
+[[entries]]
+title = "Shortest Path in Binary Matrix"
+url = "https://leetcode.com/problems/shortest-path-in-binary-matrix/"
 
 [[entries]]
 title = "Design Circular Queue"
@@ -49,10 +90,6 @@ url = "https://leetcode.com/problems/two-city-scheduling/"
 [[entries]]
 title = "Boats to Save People"
 url = "https://leetcode.com/problems/boats-to-save-people/"
-
-[[entries]]
-title = "Design In-Memory File System"
-url = "https://leetcode.com/problems/design-in-memory-file-system/"
 
 [[entries]]
 title = "Apply Discount Every n Orders"
@@ -159,20 +196,12 @@ title = "Shopping Offers"
 url = "https://leetcode.com/problems/shopping-offers/"
 
 [[entries]]
-title = "Walking Robot Simulation"
-url = "https://leetcode.com/problems/walking-robot-simulation/"
-
-[[entries]]
 title = "Paint House"
 url = "https://leetcode.com/problems/paint-house/"
 
 [[entries]]
 title = "Jump Game IV"
 url = "https://leetcode.com/problems/jump-game-iv/"
-
-[[entries]]
-title = "Encode and Decode TinyURL"
-url = "https://leetcode.com/problems/encode-and-decode-tinyurl/"
 
 [[entries]]
 title = "Random Pick with Weight"
@@ -185,11 +214,3 @@ url = "https://leetcode.com/problems/implement-stack-using-queues/"
 [[entries]]
 title = "My Calendar II"
 url = "https://leetcode.com/problems/my-calendar-ii/"
-
-[[entries]]
-title = "Binary Subarrays With Sum"
-url = "https://leetcode.com/problems/binary-subarrays-with-sum/"
-
-[[entries]]
-title = "Kth Smallest Number in Multiplication Table"
-url = "https://leetcode.com/problems/kth-smallest-number-in-multiplication-table/"

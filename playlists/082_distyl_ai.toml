@@ -2,7 +2,7 @@ title = "Distyl AI"
 group = "AI & Startups"
 focus = "Live coding focuses on arrays, strings, stacks, graphs, and linked lists"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "10_graphs", "06_linked_lists", "18_mixed_interview_practice", "08_heaps"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Rotating the Box"

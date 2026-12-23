@@ -2,7 +2,10 @@ title = "Toyota (North America)"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, binary search, trees, and graphs"
 review_modules = ["01_arrays_and_hashing", "05_binary_search", "07_trees", "10_graphs", "11_dp"]
-
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/toyota-motor-corporation-sdet-interview-with-a-quick-turnaround-22366", # Apr 2026, location not checked
+]
 
 [[entries]]
 title = "Circular Permutation in Binary Representation"

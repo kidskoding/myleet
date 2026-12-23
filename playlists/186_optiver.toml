@@ -1,8 +1,54 @@
 title = "Optiver"
 group = "Trading Firms"
-focus = "Live coding focuses on arrays, strings, trees, and graphs"
+focus = "Live coding focuses on arrays, strings, and graphs"
 review_modules = ["16_math_geometry", "11_dp", "08_heaps", "03_stacks_and_queues", "09_backtracking", "10_graphs"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/optiver-new-grad-software-engineer-interview-experience-one-90-minute-firmware-overheat-controller-oa", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/optiver-intern-software-engineer-interview-experience-online-assessment-with-a-long-cpu-temperature-simulation-problem", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/optiver-software-engineer-interview-with-a-timed-hash-map-problem-and-reasoning-games-33641", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/optiver-software-engineer-interview-on-verilog-c-and-data-structure-trade-offs-18609", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/optiver-software-engineer-interview-with-a-three-hour-assessment-and-system-design-21074", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/optiver-software-engineer-online-assessment-before-an-interview-7561", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/optiver-software-engineer-online-assessment-and-code-design-9504", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/optiver-software-engineer-low-level-design-and-group-math-problem-8270", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/optiver-intern-software-engineer-interview-experience-a-90-minute-ood-state-machine-oa-on-cpu-core-cooling", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/optiver-software-engineer-interview-with-a-timed-hard-coding-assessment-21073", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/optiver-software-engineer-interview-on-aptitude-tests-and-object-oriented-design-469", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/optiver-fpga-engineer-interview-on-hackerrank-and-python-debugging-468", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/optiver-software-engineer-interview-on-circular-buffers-and-exchange-design-471", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/optiver-software-engineer-four-part-object-oriented-design-assessment-8272", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/optiver-software-engineer-assessment-arithmetic-and-queue-design-8273", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/optiver-software-engineer-sliding-window-newsfeed-coding-round-8278", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/optiver-software-engineer-technical-screen-on-design-trade-offs-8277", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/optiver-software-engineer-interview-experience-hackerrank-oa-news-subscription-system-design", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/optiver-software-engineer-hackerrank-hash-table-and-queue-assessment-8279", # Aug 2025, location not checked
+  "https://prachub.com/interview-experiences/optiver-software-engineer-interview-experience-a-brutal-four-section-oa-with-coding-pattern-finding-and-probability", # Aug 2025, location not checked
+  "https://prachub.com/interview-experiences/optiver-software-engineer-interview-experience-breaking-down-the-four-part-oa", # Aug 2025, location not checked
+  "https://prachub.com/interview-experiences/optiver-software-engineer-interview-difficult-oa-tcp-udp-fundamentals-and-an-order-book-lld-at-the-superday", # Jun 2025, location not checked
+  "https://prachub.com/interview-experiences/optiver-software-engineer-intern-interview-on-graphs-and-c-466", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/optiver-software-engineer-interview-on-heaps-binary-lifting-and-cs-fundamentals-472", # Mar 2025, location not checked
+]
 
+[[entries]]
+title = "Number of Orders in the Backlog"
+url = "https://leetcode.com/problems/number-of-orders-in-the-backlog/"
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Stock Price Fluctuation"
+url = "https://leetcode.com/problems/stock-price-fluctuation/"
+
+[[entries]]
+title = "Sliding Window Median"
+url = "https://leetcode.com/problems/sliding-window-median/"
+
+[[entries]]
+title = "Fibonacci Number"
+url = "https://leetcode.com/problems/fibonacci-number/"
 
 [[entries]]
 title = "Minimum Area Rectangle"
@@ -153,10 +199,6 @@ title = "Largest Color Value in a Directed Graph"
 url = "https://leetcode.com/problems/largest-color-value-in-a-directed-graph/"
 
 [[entries]]
-title = "Stock Price Fluctuation"
-url = "https://leetcode.com/problems/stock-price-fluctuation/"
-
-[[entries]]
 title = "Minimum Cost to Reach Destination in Time"
 url = "https://leetcode.com/problems/minimum-cost-to-reach-destination-in-time/"
 
@@ -167,19 +209,3 @@ url = "https://leetcode.com/problems/delete-and-earn/"
 [[entries]]
 title = "Combination Sum"
 url = "https://leetcode.com/problems/combination-sum/"
-
-[[entries]]
-title = "Longest Cycle in a Graph"
-url = "https://leetcode.com/problems/longest-cycle-in-a-graph/"
-
-[[entries]]
-title = "House Robber II"
-url = "https://leetcode.com/problems/house-robber-ii/"
-
-[[entries]]
-title = "Simplify Path"
-url = "https://leetcode.com/problems/simplify-path/"
-
-[[entries]]
-title = "Constrained Subsequence Sum"
-url = "https://leetcode.com/problems/constrained-subsequence-sum/"

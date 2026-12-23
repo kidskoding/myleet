@@ -1,8 +1,47 @@
 title = "Verkada"
 group = "AI & Startups"
-focus = "Live coding focuses on intervals, data-structure design, graphs, and parsing"
+focus = "Live coding focuses on intervals, data-structure design, and parsing"
 review_modules = ["03_stacks_and_queues", "08_heaps", "10_graphs", "13_intervals", "18_mixed_interview_practice"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/verkada-software-engineer-interview-experience-one-hour-phone-screen-on-distractor-string-matching", # Dec 2026, location not checked
+  "https://prachub.com/interview-experiences/verkada-software-engineer-interview-experience-ood-word-game-phone-screen-and-a-greedy-to-dp-pair-programming-round", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/verkada-embedded-software-engineer-new-grad-string-and-array-interviews-14661", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/verkada-software-engineer-interview-experience-phone-screen-coding-a-host-log-key-value-parser", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/verkada-software-engineer-interview-experience-technical-screen-on-finding-the-camera-super-admin", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/verkada-software-engineer-interview-experience-a-confusing-camera-logging-api-screen", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/verkada-software-engineer-interview-experience-real-time-voting-results-for-a-halftime-survey", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/verkada-software-engineer-interview-experience-motion-thresholds-across-multiple-cameras", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/verkada-software-engineer-interview-on-graphs-threading-and-socket-programming-17297", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/verkada-software-engineer-interview-experience-phone-screen-plus-a-four-round-onsite-no-feedback-after-two-weeks", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/verkada-software-engineer-interview-experience-two-coding-rounds-no-system-design", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/verkada-software-engineer-interview-experience-an-ambiguous-wordguess-coding-screen", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/verkada-software-engineer-hackerrank-and-whiteboard-interviews-14663", # Sep 2025, location not checked
+]
 
+[[entries]]
+title = "Interval List Intersections"
+url = "https://leetcode.com/problems/interval-list-intersections/"
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "LFU Cache"
+url = "https://leetcode.com/problems/lfu-cache/"
+
+[[entries]]
+title = "Valid Sudoku"
+url = "https://leetcode.com/problems/valid-sudoku/"
+
+[[entries]]
+title = "Bulls and Cows"
+url = "https://leetcode.com/problems/bulls-and-cows/"
+
+[[entries]]
+title = "Keys and Rooms"
+url = "https://leetcode.com/problems/keys-and-rooms/"
 
 [[entries]]
 title = "Smallest Missing Non-negative Integer After Operations"
@@ -167,27 +206,3 @@ url = "https://leetcode.com/problems/count-the-hidden-sequences/"
 [[entries]]
 title = "My Calendar III"
 url = "https://leetcode.com/problems/my-calendar-iii/"
-
-[[entries]]
-title = "Number of Unique XOR Triplets I"
-url = "https://leetcode.com/problems/number-of-unique-xor-triplets-i/"
-
-[[entries]]
-title = "Sort Integers by The Power Value"
-url = "https://leetcode.com/problems/sort-integers-by-the-power-value/"
-
-[[entries]]
-title = "Path With Minimum Effort"
-url = "https://leetcode.com/problems/path-with-minimum-effort/"
-
-[[entries]]
-title = "Summary Ranges"
-url = "https://leetcode.com/problems/summary-ranges/"
-
-[[entries]]
-title = "The Maze"
-url = "https://leetcode.com/problems/the-maze/"
-
-[[entries]]
-title = "Set Intersection Size At Least Two"
-url = "https://leetcode.com/problems/set-intersection-size-at-least-two/"

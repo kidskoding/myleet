@@ -1,14 +1,17 @@
-# Sources (checked 2026-11-15):
 # Estimate from 5 candidate reports, three of them search snippets (low confidence); SQL and design come up more often than algorithms
-# - Jun 2026 Bengaluru (non-US) SDE 2 report: https://leetcode.com/discuss/post/8327362/
-# - Nov 2025 location not shown senior lead report: https://prachub.com/interview-experiences/disney-seniorplus-lead-software-engineer-interview-experience-four-part-onsite-with-a-code-review-and-whiteboard-system-design
-# - Glassdoor Walt Disney Company review, Seattle WA, date not shown (search snippet): https://static.glassdoor.be/Interview/Walt-Disney-Company-Interview-E717-RVW1806931.htm
-# - Prepfully Disney software engineer questions (search snippet): https://prepfully.com/interview-questions/disney/software-engineer?page=2
-# - Interview Query Disney software engineer guide (search snippet): https://www.interviewquery.com/interview-guides/disney-software-engineer
 title = "Disney"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, and heaps"
 review_modules = ["01_arrays_and_hashing", "08_heaps", "02_two_pointers"]
+checked = "2026-12-23"
+reports = [
+  "https://leetcode.com/discuss/post/8327362/", # Jun 2026 Bengaluru (non-US) SDE 2 report
+  "https://prachub.com/interview-experiences/disney-seniorplus-lead-software-engineer-interview-experience-four-part-onsite-with-a-code-review-and-whiteboard-system-design", # Nov 2025 location not shown senior lead report
+  "https://static.glassdoor.be/Interview/Walt-Disney-Company-Interview-E717-RVW1806931.htm", # Glassdoor Walt Disney Company review, Seattle WA, date not shown (search snippet)
+  "https://prepfully.com/interview-questions/disney/software-engineer?page=2", # Prepfully Disney software engineer questions (search snippet)
+  "https://www.interviewquery.com/interview-guides/disney-software-engineer", # Interview Query Disney software engineer guide (search snippet)
+  "https://prachub.com/interview-experiences/disney-full-stack-engineer-interview-react-performance-rate-limiter-system-design-and-token-bucket-lld", # Oct 2026, location not checked
+]
 
 [[entries]]
 title = "Top K Frequent Words"

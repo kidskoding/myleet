@@ -1,0 +1,181 @@
+title = "Snowflake"
+group = "AI & Startups"
+focus = "Live coding focuses on heaps, intervals, and graphs"
+review_modules = ["10_graphs", "03_stacks_and_queues", "14_tries", "11_dp", "02_two_pointers", "06_linked_lists"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/snowflake-backend-engineer-interview-experience-ic1-min-stack-follow-ups-and-a-missed-second-round", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-experience-phone-screen-with-a-person-and-cake-array-problem-and-tinyurl-design", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-experience-two-one-hour-coding-rounds-tree-height-and-connect-four", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-senior-software-engineer-coding-and-design-rounds-14731", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-experience-two-phone-screens-dag-coding-and-a-control-plane-design", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-experience-tree-deletions-and-four-in-a-row-detection", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-experience-two-coding-rounds-and-four-problems", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-on-permission-inheritance-and-n-ary-trees-19087", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-experience-rate-limiter-in-coderpad-ran-out-of-time-before-the-distributed-follow-up", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-with-a-separate-ai-screen-6428", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-timed-algorithms-assessment-10896", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-mid-level-software-engineer-interview-experience-two-technical-rounds-set-card-game-follow-up-ran-out-of-time", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-experience-two-onsite-coding-rounds-rejected-over-a-tricky-input-assumption", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-experience-rate-limiter-and-n-ary-tree-rounds-no-dp-allowed", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-experience-onsite-coding-and-job-scheduler-system-design-no-offer", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-intern-software-engineer-interview-experience-two-back-to-back-coding-rounds-file-system-design-and-merge-binary-trees", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-experience-self-written-test-cases-in-the-screens-then-an-ic1-offer", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-experience-a-vague-distributed-tree-counting-design-problem", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-ic2-software-engineer-interview-on-tree-traversal-and-data-pipelines-275", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-on-delayed-feedback-search-and-bfs-276", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-experience-two-coding-phone-screens-and-a-quick-rejection", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-with-two-virtual-screens-7389", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-event-logs-out-of-order-data-and-design-3809", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-beginning-with-a-project-discussion-7391", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-assessment-with-three-difficult-problems-7392", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-with-quick-early-feedback-7387", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-experience-binary-search-on-error-logs-then-a-graph-bfs-dfs-follow-up", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-experience-a-trie-backtracking-bug-i-never-fixed", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-experience-a-quota-system-design-that-ran-out-of-time", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/snowflake-software-engineer-interview-on-kubernetes-and-cloud-access-controls-16364", # Jun 2025, location not checked
+]
+
+[[entries]]
+title = "Course Schedule II"
+url = "https://leetcode.com/problems/course-schedule-ii/"
+
+[[entries]]
+title = "Course Schedule"
+url = "https://leetcode.com/problems/course-schedule/"
+
+[[entries]]
+title = "Boundary of Binary Tree"
+url = "https://leetcode.com/problems/boundary-of-binary-tree/"
+
+[[entries]]
+title = "Min Stack"
+url = "https://leetcode.com/problems/min-stack/"
+
+[[entries]]
+title = "Throne Inheritance"
+url = "https://leetcode.com/problems/throne-inheritance/"
+
+[[entries]]
+title = "Design In-Memory File System"
+url = "https://leetcode.com/problems/design-in-memory-file-system/"
+
+[[entries]]
+title = "Campus Bikes"
+url = "https://leetcode.com/problems/campus-bikes/"
+
+[[entries]]
+title = "Logger Rate Limiter"
+url = "https://leetcode.com/problems/logger-rate-limiter/"
+
+[[entries]]
+title = "Word Search II"
+url = "https://leetcode.com/problems/word-search-ii/"
+
+[[entries]]
+title = "Regular Expression Matching"
+url = "https://leetcode.com/problems/regular-expression-matching/"
+
+[[entries]]
+title = "Trapping Rain Water"
+url = "https://leetcode.com/problems/trapping-rain-water/"
+
+[[entries]]
+title = "Merge k Sorted Lists"
+url = "https://leetcode.com/problems/merge-k-sorted-lists/"
+
+[[entries]]
+title = "Find All Anagrams in a String"
+url = "https://leetcode.com/problems/find-all-anagrams-in-a-string/"
+
+[[entries]]
+title = "Calculate Amount Paid in Taxes"
+url = "https://leetcode.com/problems/calculate-amount-paid-in-taxes/"
+
+[[entries]]
+title = "Insert Interval"
+url = "https://leetcode.com/problems/insert-interval/"
+
+[[entries]]
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
+
+[[entries]]
+title = "Maximum Number of Events That Can Be Attended II"
+url = "https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended-ii/"
+
+[[entries]]
+title = "Non-overlapping Intervals"
+url = "https://leetcode.com/problems/non-overlapping-intervals/"
+
+[[entries]]
+title = "Top K Frequent Elements"
+url = "https://leetcode.com/problems/top-k-frequent-elements/"
+
+[[entries]]
+title = "Last Stone Weight"
+url = "https://leetcode.com/problems/last-stone-weight/"
+
+[[entries]]
+title = "Kth Largest Element in an Array"
+url = "https://leetcode.com/problems/kth-largest-element-in-an-array/"
+
+[[entries]]
+title = "Find K Pairs with Smallest Sums"
+url = "https://leetcode.com/problems/find-k-pairs-with-smallest-sums/"
+
+[[entries]]
+title = "Find Critical and Pseudo-Critical Edges in Minimum Spanning Tree"
+url = "https://leetcode.com/problems/find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree/"
+
+[[entries]]
+title = "Minimum Cost to Connect Sticks"
+url = "https://leetcode.com/problems/minimum-cost-to-connect-sticks/"
+
+[[entries]]
+title = "Min Cost to Connect All Points"
+url = "https://leetcode.com/problems/min-cost-to-connect-all-points/"
+
+[[entries]]
+title = "Checking Existence of Edge Length Limited Paths"
+url = "https://leetcode.com/problems/checking-existence-of-edge-length-limited-paths/"
+
+[[entries]]
+title = "Connecting Cities With Minimum Cost"
+url = "https://leetcode.com/problems/connecting-cities-with-minimum-cost/"
+
+[[entries]]
+title = "Number of Provinces"
+url = "https://leetcode.com/problems/number-of-provinces/"
+
+[[entries]]
+title = "Climbing Stairs"
+url = "https://leetcode.com/problems/climbing-stairs/"
+
+[[entries]]
+title = "Minimum Height Trees"
+url = "https://leetcode.com/problems/minimum-height-trees/"
+
+[[entries]]
+title = "Remove Max Number of Edges to Keep Graph Fully Traversable"
+url = "https://leetcode.com/problems/remove-max-number-of-edges-to-keep-graph-fully-traversable/"
+
+[[entries]]
+title = "Clone Graph"
+url = "https://leetcode.com/problems/clone-graph/"
+
+[[entries]]
+title = "Coin Change II"
+url = "https://leetcode.com/problems/coin-change-ii/"
+
+[[entries]]
+title = "Longest Increasing Path in a Matrix"
+url = "https://leetcode.com/problems/longest-increasing-path-in-a-matrix/"
+
+[[entries]]
+title = "Partition Equal Subset Sum"
+url = "https://leetcode.com/problems/partition-equal-subset-sum/"
+
+[[entries]]
+title = "Target Sum"
+url = "https://leetcode.com/problems/target-sum/"

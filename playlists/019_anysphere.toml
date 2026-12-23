@@ -2,9 +2,25 @@ title = "Anysphere / Cursor"
 group = "AI & Startups"
 focus = "Live coding focuses on trees, graphs, arrays, strings, and data-structure design"
 review_modules = ["01_arrays_and_hashing", "07_trees", "10_graphs", "14_tries", "16_math_geometry", "17_advanced"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/cursor-software-engineer-interview-experience-60-minute-merkle-tree-phone-screen-finished-everything-and-still-rejected", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/cursor-software-engineer-interview-experience-a-merkle-tree-diff-problem-run-inside-a-real-repo", # Feb 2026, location not checked
+]
 related = ["spacex"]
 related_note = "SpaceX bought Cursor in 2026, so the SpaceX set is good practice too"
 
+[[entries]]
+title = "Find Duplicate Subtrees"
+url = "https://leetcode.com/problems/find-duplicate-subtrees/"
+
+[[entries]]
+title = "Same Tree"
+url = "https://leetcode.com/problems/same-tree/"
+
+[[entries]]
+title = "Delete Duplicate Folders in System"
+url = "https://leetcode.com/problems/delete-duplicate-folders-in-system/"
 
 [[entries]]
 title = "House Robber III"
@@ -173,15 +189,3 @@ url = "https://leetcode.com/problems/network-delay-time/"
 [[entries]]
 title = "Is Subsequence"
 url = "https://leetcode.com/problems/is-subsequence/"
-
-[[entries]]
-title = "Cheapest Flights Within K Stops"
-url = "https://leetcode.com/problems/cheapest-flights-within-k-stops/"
-
-[[entries]]
-title = "Validate Stack Sequences"
-url = "https://leetcode.com/problems/validate-stack-sequences/"
-
-[[entries]]
-title = "Remove All Adjacent Duplicates in String II"
-url = "https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string-ii/"

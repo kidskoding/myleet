@@ -2,7 +2,16 @@ title = "Scale AI"
 group = "AI & Startups"
 focus = "Live coding focuses on two pointers, heaps, and graphs"
 review_modules = ["02_two_pointers", "08_heaps", "10_graphs", "01_arrays_and_hashing", "16_math_geometry"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/scale-ai-software-engineer-interview-a-python-debugging-practical-and-an-ai-assisted-backend-round", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/scale-ai-backend-engineer-interview-experience-full-onsite-loop-with-a-claude-assisted-coding-round", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/scale-ai-software-engineer-interview-experience-impatient-interviewer-essay-length-question", # Sep 2025, location not checked
+]
 
+[[entries]]
+title = "Employee Free Time"
+url = "https://leetcode.com/problems/employee-free-time/"
 
 [[entries]]
 title = "Next Greater Element II"
@@ -179,7 +188,3 @@ url = "https://leetcode.com/problems/container-with-most-water/"
 [[entries]]
 title = "Rotting Oranges"
 url = "https://leetcode.com/problems/rotting-oranges/"
-
-[[entries]]
-title = "Reverse String"
-url = "https://leetcode.com/problems/reverse-string/"

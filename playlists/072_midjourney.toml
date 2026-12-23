@@ -2,7 +2,7 @@ title = "Midjourney"
 group = "AI & Startups"
 focus = "Live coding focuses on dynamic programming, graphs, and trees"
 review_modules = ["01_arrays_and_hashing", "16_math_geometry", "11_dp", "07_trees", "10_graphs", "08_heaps"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Average Waiting Time"

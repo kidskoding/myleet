@@ -1,14 +1,38 @@
-# Sources (checked 2026-11-15):
-# - Fortinet Jointaro Vancouver report (Nov 2025): https://www.jointaro.com/interviews/companies/fortinet/experiences/software-engineer-vancouver-british-columbia-november-13-2025-no-offer-positive-87a8832c
-# - Fortinet Glassdoor report (2025): https://www.glassdoor.ca/Interview/Fortinet-Interview-E23128-RVW99845578.htm
 title = "Fortinet"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on linked lists, binary search, and trees"
+focus = "Live coding focuses on arrays, strings, linked lists, and trees"
 review_modules = ["15_bit_manipulation", "01_arrays_and_hashing", "03_stacks_and_queues", "10_graphs", "14_tries", "16_math_geometry"]
+checked = "2026-12-23"
+reports = [
+  "https://www.jointaro.com/interviews/companies/fortinet/experiences/software-engineer-vancouver-british-columbia-november-13-2025-no-offer-positive-87a8832c", # Fortinet Jointaro Vancouver report (Nov 2025)
+  "https://www.glassdoor.ca/Interview/Fortinet-Interview-E23128-RVW99845578.htm", # Fortinet Glassdoor report (2025)
+  "https://prachub.com/interview-experiences/fortinet-software-engineer-interview-with-java-take-home-work-and-onsite-rounds-23435", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/fortinet-software-engineer-interview-with-whiteboard-design-and-an-ai-coding-round-18553", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/fortinet-junior-developer-interview-on-reversing-linked-list-groups-and-networking-17334", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/fortinet-senior-software-engineer-interview-with-python-sql-and-a-presentation-26371", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/fortinet-software-engineer-interview-with-a-three-engineer-c-panel-6449", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/fortinet-software-engineer-interview-on-substring-matching-and-tree-traversal-18554", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/fortinet-software-engineer-interview-with-a-two-and-a-half-hour-assessment-6416", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/fortinet-software-engineer-interview-with-two-three-hour-c-and-behavioral-sessions-17333", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/fortinet-software-engineer-interview-with-a-90-minute-test-on-c-and-sql-11675", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/fortinet-software-engineer-interview-on-networking-and-packet-streams-6414", # Apr 2025, location not checked
+]
+
+[[entries]]
+title = "Reverse Nodes in k-Group"
+url = "https://leetcode.com/problems/reverse-nodes-in-k-group/"
+
+[[entries]]
+title = "Invert Binary Tree"
+url = "https://leetcode.com/problems/invert-binary-tree/"
 
 [[entries]]
 title = "Delete Node in a Linked List"
 url = "https://leetcode.com/problems/delete-node-in-a-linked-list/"
+
+[[entries]]
+title = "Reverse String"
+url = "https://leetcode.com/problems/reverse-string/"
 
 [[entries]]
 title = "Number of 1 Bits"
@@ -141,15 +165,3 @@ url = "https://leetcode.com/problems/number-of-black-blocks/"
 [[entries]]
 title = "Counting Words With a Given Prefix"
 url = "https://leetcode.com/problems/counting-words-with-a-given-prefix/"
-
-[[entries]]
-title = "Number of Substrings With Fixed Ratio"
-url = "https://leetcode.com/problems/number-of-substrings-with-fixed-ratio/"
-
-[[entries]]
-title = "Total Hamming Distance"
-url = "https://leetcode.com/problems/total-hamming-distance/"
-
-[[entries]]
-title = "Find Minimum in Rotated Sorted Array II"
-url = "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array-ii/"

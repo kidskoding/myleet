@@ -1,10 +1,38 @@
-# Sources (checked 2026-11-15):
-# - Instacart Glassdoor reports (2025): https://www.glassdoor.sg/Interview/Instacart-Interview-E714486-RVW99406853.htm
-# - Instacart Glassdoor report (2025): https://www.glassdoor.co.uk/Interview/Instacart-Interview-E714486-RVW93550842.htm
 title = "Instacart"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on arrays, strings, trees, heaps, and graphs"
+focus = "Live coding focuses on arrays, strings, heaps, and graphs"
 review_modules = ["01_arrays_and_hashing", "04_sliding_window", "05_binary_search", "08_heaps", "10_graphs", "11_dp", "12_greedy_algorithms", "13_intervals", "17_advanced"]
+checked = "2026-12-23"
+reports = [
+  "https://www.glassdoor.sg/Interview/Instacart-Interview-E714486-RVW99406853.htm", # Instacart Glassdoor reports (2025)
+  "https://www.glassdoor.co.uk/Interview/Instacart-Interview-E714486-RVW93550842.htm", # Instacart Glassdoor report (2025)
+  "https://prachub.com/interview-experiences/instacart-software-engineer-interview-experience-four-round-virtual-onsite-shopping-cart-and-equations-coding", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/instacart-software-engineer-interview-experience-two-coding-rounds-system-design-on-inventory-waiting-on-results", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/instacart-senior-software-engineer-file-processing-and-performance-questions-34629", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/instacart-full-stack-engineer-interview-experience-a-90-minute-ai-assisted-oa-and-next-day-rejection", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/instacart-senior-l6-software-engineer-interview-experience-grocery-pricing-coding-inventory-system-design-and-a-20-minute-behavioral", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/instacart-software-engineer-interview-experience-ai-debugging-and-unclear-coding-assumptions", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/instacart-software-engineer-interview-experience-a-full-stack-codesignal-challenge-with-no-tests-to-check-my-work", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/instacart-senior-software-engineer-interview-experience-fast-coding-and-a-difficult-bar-raiser", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/instacart-software-engineer-interview-experience-library-oa-pricing-and-inventory-design", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/instacart-software-engineer-interview-experience-five-round-ai-online-assessment", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/instacart-software-engineer-interview-experience-a-single-codesignal-oa-question-with-five-escalating-follow-ups", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/instacart-software-engineer-interview-experience-hit-with-a-brand-new-question-failed-on-bq", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/instacart-senior-backend-engineer-interview-experience-a-5-part-oa-that-was-basically-vibe-coding-with-claude", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/instacart-software-engineer-interview-experience-waiting-on-team-match-after-the-exact-same-loop-as-last-year", # Sep 2025, location not checked
+]
+
+[[entries]]
+title = "Evaluate Division"
+url = "https://leetcode.com/problems/evaluate-division/"
+
+[[entries]]
+title = "Course Schedule II"
+url = "https://leetcode.com/problems/course-schedule-ii/"
+
+[[entries]]
+title = "Simple Bank System"
+url = "https://leetcode.com/problems/simple-bank-system/"
 
 [[entries]]
 title = "Super Ugly Number"
@@ -173,15 +201,3 @@ url = "https://leetcode.com/problems/find-the-length-of-the-longest-common-prefi
 [[entries]]
 title = "Valid Palindrome II"
 url = "https://leetcode.com/problems/valid-palindrome-ii/"
-
-[[entries]]
-title = "Simple Bank System"
-url = "https://leetcode.com/problems/simple-bank-system/"
-
-[[entries]]
-title = "Count Zero Request Servers"
-url = "https://leetcode.com/problems/count-zero-request-servers/"
-
-[[entries]]
-title = "Minimum Cost to Merge Stones"
-url = "https://leetcode.com/problems/minimum-cost-to-merge-stones/"

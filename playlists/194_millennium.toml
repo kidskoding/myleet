@@ -2,7 +2,25 @@ title = "Millennium"
 group = "Trading Firms"
 focus = "Live coding focuses on arrays, strings, dynamic programming, and graphs"
 review_modules = ["16_math_geometry", "11_dp", "08_heaps", "03_stacks_and_queues", "09_backtracking", "10_graphs"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/millennium-full-stack-engineer-interview-experience-three-java-snippets-in-45-minutes", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/millennium-ai-engineer-interview-with-an-ai-project-deep-dive-and-langgraph-questions-33002", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/millennium-software-engineer-interview-with-coding-and-complexity-analysis-14345", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/millennium-intern-software-engineer-interview-experience-cplusplus-concepts-after-earlier-tests", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/millennium-software-engineer-interview-starting-with-a-hiring-manager-screen-14346", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/millennium-software-engineer-interview-with-four-campus-interviews-14343", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/millennium-software-engineer-interview-with-five-rounds-across-time-zones-14350", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/millennium-software-engineer-interview-on-sql-joins-and-shortest-path-search-20594", # Dec 2025, location not checked
+]
 
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Valid Parentheses"
+url = "https://leetcode.com/problems/valid-parentheses/"
 
 [[entries]]
 title = "Count Sub Islands"
@@ -175,11 +193,3 @@ url = "https://leetcode.com/problems/rank-transform-of-a-matrix/"
 [[entries]]
 title = "Letter Tile Possibilities"
 url = "https://leetcode.com/problems/letter-tile-possibilities/"
-
-[[entries]]
-title = "Maximal Square"
-url = "https://leetcode.com/problems/maximal-square/"
-
-[[entries]]
-title = "Longest Duplicate Substring"
-url = "https://leetcode.com/problems/longest-duplicate-substring/"

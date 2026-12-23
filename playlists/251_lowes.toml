@@ -2,7 +2,7 @@ title = "Lowe's"
 group = "Fortune 500"
 focus = "Live coding focuses on dynamic programming, sliding window, stacks, and parsing"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "04_sliding_window", "08_heaps", "11_dp"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Minimum Operations to Make Array Values Equal to K"

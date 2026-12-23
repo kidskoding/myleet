@@ -1,12 +1,14 @@
-# Sources (checked 2026-11-15):
 # Estimate from 6 candidate reports, all search snippets except one (low confidence)
-# - Glassdoor Walmart reviews describing a directed-graph cycle question, US (search snippets): https://www.glassdoor.ca/Interview/Walmart-Software-Engineer-Interview-Questions-EI_IE715.0,7_KO8,25.htm
 # - Glassdoor Walmart Global Tech reviews, Sunnyvale CA 2025 (search snippets; review pages not identified)
-# - Jul 2026 Chennai (non-US) report: https://prachub.com/interview-experiences/walmart-global-tech-software-engineer-interview-java-design-and-a-virtual-onsite-df194eaa3a
 title = "Walmart"
 group = "Fortune 500"
 focus = "Live coding focuses on arrays, strings, graphs, sliding window, and dynamic programming"
 review_modules = ["01_arrays_and_hashing", "04_sliding_window", "10_graphs", "11_dp"]
+checked = "2026-11-15"
+reports = [
+  "https://www.glassdoor.ca/Interview/Walmart-Software-Engineer-Interview-Questions-EI_IE715.0,7_KO8,25.htm", # Glassdoor Walmart reviews describing a directed-graph cycle question, US (search snippets)
+  "https://prachub.com/interview-experiences/walmart-global-tech-software-engineer-interview-java-design-and-a-virtual-onsite-df194eaa3a", # Jul 2026 Chennai (non-US) report
+]
 
 [[entries]]
 title = "Course Schedule"

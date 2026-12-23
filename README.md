@@ -287,8 +287,8 @@ and a `solution.py`. Then run `myleet validate --lock` and `myleet check --solut
 ### Adding a company set
 
 Add `playlists/NNN_<slug>.toml` with `title`, `group`, a one-sentence `focus` about live coding rounds, and
-`review_modules`, then one `[[entries]]` table (`title`, `url`) per problem, most asked first. Start the file with a
-`# Sources (checked <date>):` comment listing the reports it is based on, United States first, and keep your
+`review_modules`, then one `[[entries]]` table (`title`, `url`) per problem, the ones reports name first. Set `checked` to
+the date you looked and `reports` to the links of the interview reports you used, United States first, and keep your
 research notes in `tools/playlists/research/<slug>.md`. Every entry should open on the site, so if a problem is
 missing from the curriculum, add it to `bank/` first. The `NNN_` prefix only sets display order; the slug after it
 is permanent. [AGENTS.md](AGENTS.md) has the full content and writing rules

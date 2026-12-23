@@ -1,10 +1,55 @@
-# Sources (checked 2026-11-15):
-# - Atlassian Glassdoor reports (2025): https://www.glassdoor.co.uk/Interview/Atlassian-Interview-E115699-RVW98851519.htm
-# - Atlassian Jointaro Australia report (Aug 2025): https://www.jointaro.com/interviews/companies/atlassian/experiences/software-engineer-australia-august-21-2025-declined-offer-positive-b1ff8f41
 title = "Atlassian"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on data-structure design at medium to hard difficulty"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "04_sliding_window", "03_stacks_and_queues", "08_heaps", "10_graphs", "07_trees"]
+checked = "2026-12-23"
+reports = [
+  "https://www.glassdoor.co.uk/Interview/Atlassian-Interview-E115699-RVW98851519.htm", # Atlassian Glassdoor reports (2025)
+  "https://www.jointaro.com/interviews/companies/atlassian/experiences/software-engineer-australia-august-21-2025-declined-offer-positive-b1ff8f41", # Atlassian Jointaro Australia report (Aug 2025)
+  "https://prachub.com/interview-experiences/atlassian-software-engineer-interview-with-an-ai-assisted-coding-round-37639", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/atlassian-senior-frontend-engineer-interview-experience-20-minutes-of-coding-10-of-system-design-rejected", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/atlassian-software-engineer-ii-interview-on-api-rate-limiting-tagging-and-sre-17728", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/atlassian-staff-software-engineer-interview-experience-music-player-design-and-product-discussions", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/atlassian-software-engineer-interview-experience-45-minute-phone-screen-with-rate-limiter-coding-and-system-design", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/atlassian-senior-software-engineer-interview-experience-shortest-unique-substrings-for-ui-shortcuts", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/atlassian-software-engineer-interview-with-six-rounds-and-no-offer-644", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/atlassian-software-engineer-interview-experience-passed-a-coding-round-id-seen-before-then-walked-away", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/atlassian-software-engineer-interview-with-several-timed-coding-tests-7357", # Dec 2025, location not checked
+  "https://prachub.com/interview-experiences/atlassian-software-engineer-interview-with-unexpected-final-feedback-7358", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/atlassian-software-engineer-interview-on-explaining-a-coding-solution-7360", # Oct 2025, location not checked
+  "https://prachub.com/interview-experiences/atlassian-software-engineer-interview-on-system-design-management-and-strategy-execution-18444", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/atlassian-frontend-developer-interview-with-a-three-part-assessment-21291", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/atlassian-software-engineer-interview-on-dynamic-programming-7365", # Jul 2025, location not checked
+  "https://prachub.com/interview-experiences/atlassian-software-engineer-interview-with-coding-design-and-behavior-7367", # Jun 2025, location not checked
+  "https://prachub.com/interview-experiences/atlassian-software-engineer-interview-with-a-browser-based-technical-round-7368", # May 2025, location not checked
+  "https://prachub.com/interview-experiences/atlassian-software-engineering-internship-interview-with-live-array-coding-19046", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/atlassian-senior-software-engineer-interview-with-rate-limiter-and-voting-system-design-650", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/atlassian-software-engineer-interview-with-a-recruiter-screen-and-harder-algorithm-questions-647", # Mar 2025, location not checked
+]
+
+[[entries]]
+title = "Logger Rate Limiter"
+url = "https://leetcode.com/problems/logger-rate-limiter/"
+
+[[entries]]
+title = "Design Hit Counter"
+url = "https://leetcode.com/problems/design-hit-counter/"
+
+[[entries]]
+title = "Design Snake Game"
+url = "https://leetcode.com/problems/design-snake-game/"
+
+[[entries]]
+title = "Rank Teams by Votes"
+url = "https://leetcode.com/problems/rank-teams-by-votes/"
+
+[[entries]]
+title = "Shortest Uncommon Substring in an Array"
+url = "https://leetcode.com/problems/shortest-uncommon-substring-in-an-array/"
+
+[[entries]]
+title = "Valid Anagram"
+url = "https://leetcode.com/problems/valid-anagram/"
 
 [[entries]]
 title = "Multiply Strings"
@@ -107,10 +152,6 @@ title = "First Missing Positive"
 url = "https://leetcode.com/problems/first-missing-positive/"
 
 [[entries]]
-title = "Rank Teams by Votes"
-url = "https://leetcode.com/problems/rank-teams-by-votes/"
-
-[[entries]]
 title = "Stock Price Fluctuation"
 url = "https://leetcode.com/problems/stock-price-fluctuation/"
 
@@ -121,10 +162,6 @@ url = "https://leetcode.com/problems/high-access-employees/"
 [[entries]]
 title = "Minimum Difficulty of a Job Schedule"
 url = "https://leetcode.com/problems/minimum-difficulty-of-a-job-schedule/"
-
-[[entries]]
-title = "Design Snake Game"
-url = "https://leetcode.com/problems/design-snake-game/"
 
 [[entries]]
 title = "Maximum 69 Number"
@@ -189,19 +226,3 @@ url = "https://leetcode.com/problems/find-k-pairs-with-smallest-sums/"
 [[entries]]
 title = "Pairs of Songs With Total Durations Divisible by 60"
 url = "https://leetcode.com/problems/pairs-of-songs-with-total-durations-divisible-by-60/"
-
-[[entries]]
-title = "Longest Palindrome"
-url = "https://leetcode.com/problems/longest-palindrome/"
-
-[[entries]]
-title = "Generate Parentheses"
-url = "https://leetcode.com/problems/generate-parentheses/"
-
-[[entries]]
-title = "Sentence Similarity II"
-url = "https://leetcode.com/problems/sentence-similarity-ii/"
-
-[[entries]]
-title = "Minimum Cost to Convert String II"
-url = "https://leetcode.com/problems/minimum-cost-to-convert-string-ii/"

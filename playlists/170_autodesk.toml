@@ -1,18 +1,80 @@
-# Sources (checked 2026-11-15):
-# - Autodesk LeetCode Discuss Bengaluru report (Nov 2025): https://leetcode.com/discuss/interview-experience/7386726
-# - Autodesk Glassdoor intern report (Feb 2025): https://www.glassdoor.es/Interview/Autodesk-Intern-Software-Engineer-Interview-Questions-EI_IE1155.0,8_KO9,33_IP2.htm
 title = "Autodesk"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on intervals and trees"
-review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "05_binary_search", "10_graphs", "16_math_geometry"]
+focus = "Live coding focuses on arrays, strings, linked lists, and trees"
+review_modules = ["02_two_pointers", "04_sliding_window", "06_linked_lists", "08_heaps", "03_stacks_and_queues", "16_math_geometry"]
+checked = "2026-12-23"
+reports = [
+  "https://leetcode.com/discuss/interview-experience/7386726", # Autodesk LeetCode Discuss Bengaluru report (Nov 2025)
+  "https://www.glassdoor.es/Interview/Autodesk-Intern-Software-Engineer-Interview-Questions-EI_IE1155.0,8_KO9,33_IP2.htm", # Autodesk Glassdoor intern report (Feb 2025)
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-on-smart-pointers-and-aws-site-migration-17018", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-with-a-banking-system-coding-exercise-and-two-dsa-problems-29933", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-screening-coding-and-final-round-10562", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-with-evolving-card-network-rules-8139", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-full-stack-development-and-agentic-ai-deep-dives-2b4d8a8681", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-longest-substring-dsa-screen-5cdd2aa47b", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-hiring-conversation-on-projects-and-ai-use-4580", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-starting-with-a-recruiter-call-7222", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-starting-with-recruiter-fit-questions-8126", # Jun 2026, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-with-two-coding-rounds-and-engineering-fundamentals-901", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-with-c-project-design-and-six-interviews-903", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-on-solid-cucumber-and-bubble-sort-20972", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-with-four-coding-problems-on-scaler-27558", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-with-a-coding-edge-case-7221", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-internship-interview-starting-with-an-online-coding-assessment-12657", # Jan 2026, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-with-secret-santa-coding-and-a-ticket-booking-design-30454", # Sep 2025, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-with-an-online-assessment-8145", # Aug 2025, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-across-backend-engineering-topics-8130", # Jul 2025, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-with-a-surprise-system-design-exercise-8129", # Jun 2025, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-with-a-file-sharing-design-prompt-8127", # May 2025, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-with-a-one-hour-codesignal-assessment-894", # Feb 2025, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-with-spring-boot-threads-and-system-design-899", # Feb 2025, location not checked
+  "https://prachub.com/interview-experiences/autodesk-software-engineer-interview-with-four-coding-problems-in-one-hour-905", # Feb 2025, location not checked
+  "https://prachub.com/interview-experiences/autodesk-senior-software-engineer-interview-starting-with-a-recruiter-call-about-senior-engineering-expectations-12691", # Dec 2024, location not checked
+]
+
+[[entries]]
+title = "Longest Substring Without Repeating Characters"
+url = "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+
+[[entries]]
+title = "Middle of the Linked List"
+url = "https://leetcode.com/problems/middle-of-the-linked-list/"
+
+[[entries]]
+title = "Kth Largest Element in an Array"
+url = "https://leetcode.com/problems/kth-largest-element-in-an-array/"
 
 [[entries]]
 title = "Valid Parentheses"
 url = "https://leetcode.com/problems/valid-parentheses/"
 
 [[entries]]
+title = "Rectangle Overlap"
+url = "https://leetcode.com/problems/rectangle-overlap/"
+
+[[entries]]
+title = "Course Schedule"
+url = "https://leetcode.com/problems/course-schedule/"
+
+[[entries]]
+title = "Valid Palindrome"
+url = "https://leetcode.com/problems/valid-palindrome/"
+
+[[entries]]
+title = "Reverse String"
+url = "https://leetcode.com/problems/reverse-string/"
+
+[[entries]]
+title = "Find the Duplicate Number"
+url = "https://leetcode.com/problems/find-the-duplicate-number/"
+
+[[entries]]
 title = "Merge Intervals"
 url = "https://leetcode.com/problems/merge-intervals/"
+
+[[entries]]
+title = "Fibonacci Number"
+url = "https://leetcode.com/problems/fibonacci-number/"
 
 [[entries]]
 title = "Lowest Common Ancestor of a Binary Tree"
@@ -169,39 +231,3 @@ url = "https://leetcode.com/problems/find-k-th-smallest-pair-distance/"
 [[entries]]
 title = "Partitioning Into Minimum Number Of Deci-Binary Numbers"
 url = "https://leetcode.com/problems/partitioning-into-minimum-number-of-deci-binary-numbers/"
-
-[[entries]]
-title = "Range Sum Query 2D - Mutable"
-url = "https://leetcode.com/problems/range-sum-query-2d-mutable/"
-
-[[entries]]
-title = "Repeated String Match"
-url = "https://leetcode.com/problems/repeated-string-match/"
-
-[[entries]]
-title = "Maximize Subarrays After Removing One Conflicting Pair"
-url = "https://leetcode.com/problems/maximize-subarrays-after-removing-one-conflicting-pair/"
-
-[[entries]]
-title = "Number of Ways to Build House of Cards"
-url = "https://leetcode.com/problems/number-of-ways-to-build-house-of-cards/"
-
-[[entries]]
-title = "Remove Adjacent Almost-Equal Characters"
-url = "https://leetcode.com/problems/remove-adjacent-almost-equal-characters/"
-
-[[entries]]
-title = "Faulty Keyboard"
-url = "https://leetcode.com/problems/faulty-keyboard/"
-
-[[entries]]
-title = "Bulb Switcher"
-url = "https://leetcode.com/problems/bulb-switcher/"
-
-[[entries]]
-title = "Count Alternating Subarrays"
-url = "https://leetcode.com/problems/count-alternating-subarrays/"
-
-[[entries]]
-title = "Corporate Flight Bookings"
-url = "https://leetcode.com/problems/corporate-flight-bookings/"

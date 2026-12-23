@@ -2,7 +2,20 @@ title = "Decagon"
 group = "AI & Startups"
 focus = "Live coding focuses on parsing, arrays, strings, stacks, and tries"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "14_tries", "06_linked_lists", "18_mixed_interview_practice", "05_binary_search"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/decagon-software-engineer-interview-experience-rejected-after-the-onsite-culture-screen", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/decagon-software-engineer-interview-experience-shopping-cart-versioning-then-rejected-on-tic-tac-toe", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/decagon-software-engineer-interview-experience-csat-tracker-question-on-the-phone-screen", # Apr 2026, location not checked
+]
 
+[[entries]]
+title = "Design Hit Counter"
+url = "https://leetcode.com/problems/design-hit-counter/"
+
+[[entries]]
+title = "Design Browser History"
+url = "https://leetcode.com/problems/design-browser-history/"
 
 [[entries]]
 title = "Array With Elements Not Equal to Average of Neighbors"
@@ -131,11 +144,3 @@ url = "https://leetcode.com/problems/second-minimum-node-in-a-binary-tree/"
 [[entries]]
 title = "Zigzag Conversion"
 url = "https://leetcode.com/problems/zigzag-conversion/"
-
-[[entries]]
-title = "Expressive Words"
-url = "https://leetcode.com/problems/expressive-words/"
-
-[[entries]]
-title = "Maximum Number of Events That Can Be Attended II"
-url = "https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended-ii/"

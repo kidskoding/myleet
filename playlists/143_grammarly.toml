@@ -1,8 +1,28 @@
 title = "Grammarly"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on arrays, strings, stacks, intervals, and linked lists"
+focus = "Live coding focuses on arrays, strings, intervals, and linked lists"
 review_modules = ["03_stacks_and_queues", "05_binary_search", "09_backtracking", "11_dp", "13_intervals"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/grammarly-software-engineer-technical-screen-cs-fundamentals-backend-and-project-walkthrough-257f6c26e9", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/grammarly-software-engineer-interview-experience-an-onsite-interviewer-who-kept-turning-his-camera-on-and-off", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/grammarly-software-engineer-interview-experience-an-ai-chat-spreadsheet-design-question-and-a-brutal-45-minute-merge-problem", # Feb 2026, location not checked
+  "https://prachub.com/interview-experiences/grammarly-software-engineer-interview-and-the-limits-on-remote-work-2509", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/grammarly-software-engineer-interview-with-coding-tradeoffs-and-complexity-2510", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/grammarly-software-engineer-interview-on-strings-concurrency-and-thread-safety-19166", # Dec 2024, location not checked
+]
 
+[[entries]]
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
+
+[[entries]]
+title = "Time Based Key-Value Store"
+url = "https://leetcode.com/problems/time-based-key-value-store/"
+
+[[entries]]
+title = "Logger Rate Limiter"
+url = "https://leetcode.com/problems/logger-rate-limiter/"
 
 [[entries]]
 title = "Magnetic Force Between Two Balls"
@@ -171,15 +191,3 @@ url = "https://leetcode.com/problems/remove-covered-intervals/"
 [[entries]]
 title = "Defanging an IP Address"
 url = "https://leetcode.com/problems/defanging-an-ip-address/"
-
-[[entries]]
-title = "Insert Interval"
-url = "https://leetcode.com/problems/insert-interval/"
-
-[[entries]]
-title = "Validate Stack Sequences"
-url = "https://leetcode.com/problems/validate-stack-sequences/"
-
-[[entries]]
-title = "Shortest Path in Binary Matrix"
-url = "https://leetcode.com/problems/shortest-path-in-binary-matrix/"

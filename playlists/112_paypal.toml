@@ -1,11 +1,69 @@
-# Sources (checked 2026-11-15):
-# - PayPal LeetCode Discuss SDE3 report (2025): https://leetcode.com/discuss/interview-experience/7374048
-# - PayPal Jointaro San Jose report (Sep 2025): https://www.jointaro.com/interviews/companies/paypal/experiences/software-engineer-san-jose-ca-september-20-2025-no-offer-neutral-fa6e5966
-# - PayPal 1point3acres senior report (2025): https://www.1point3acres.com/interview/post/7488459
 title = "PayPal"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on heaps, binary search, stacks, arrays, and strings"
-review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "05_binary_search", "10_graphs", "11_dp", "12_greedy_algorithms", "15_bit_manipulation"]
+focus = "Live coding focuses on binary search, stacks, arrays, and strings"
+review_modules = ["10_graphs", "02_two_pointers", "11_dp", "01_arrays_and_hashing", "13_intervals", "12_greedy_algorithms"]
+checked = "2026-12-23"
+reports = [
+  "https://leetcode.com/discuss/interview-experience/7374048", # PayPal LeetCode Discuss SDE3 report (2025)
+  "https://www.jointaro.com/interviews/companies/paypal/experiences/software-engineer-san-jose-ca-september-20-2025-no-offer-neutral-fa6e5966", # PayPal Jointaro San Jose report (Sep 2025)
+  "https://www.1point3acres.com/interview/post/7488459", # PayPal 1point3acres senior report (2025)
+  "https://prachub.com/interview-experiences/paypal-software-engineer-interview-experience-three-oa-questions-on-heaps-limits-and-prices", # Nov 2026, location not checked
+  "https://prachub.com/interview-experiences/paypal-software-engineer-interview-with-a-90-minute-coding-interview-and-chat-design-846", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/paypal-software-engineer-interview-with-hackerrank-after-a-recruiter-call-843", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/paypal-software-engineer-interview-with-hackerrank-and-java-oop-845", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/paypal-senior-android-developer-interview-with-repeated-rescheduling-13612", # Apr 2026, location not checked
+  "https://prachub.com/interview-experiences/paypal-software-engineer-interview-with-java-debugging-and-object-oriented-design-847", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/paypal-software-engineer-interview-with-react-lru-cache-and-system-design-848", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/paypal-junior-full-stack-developer-interview-on-two-sum-and-stack-problems-19620", # Apr 2025, location not checked
+  "https://prachub.com/interview-experiences/paypal-software-engineer-interview-with-live-coding-over-four-weeks-851", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/paypal-software-engineer-interview-with-recruiter-follow-up-and-three-technical-rounds-850", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/paypal-software-engineer-intern-interview-starting-with-hackerrank-fundamentals-13572", # Mar 2025, location not checked
+  "https://prachub.com/interview-experiences/paypal-software-engineer-interview-with-coderpad-and-technical-breadth-852", # Feb 2025, location not checked
+  "https://prachub.com/interview-experiences/paypal-software-engineer-interview-with-matrix-and-interval-problems-841", # Feb 2025, location not checked
+  "https://prachub.com/interview-experiences/paypal-software-engineer-interview-with-a-campus-assessment-and-stack-coding-839", # Jan 2025, location not checked
+  "https://prachub.com/interview-experiences/paypal-java-backend-developer-interview-on-string-decoding-kafka-and-backtracking-18236", # Dec 2024, location not checked
+  "https://prachub.com/interview-experiences/paypal-software-engineer-2-interview-on-coin-change-and-distributed-systems-18237", # Dec 2024, location not checked
+]
+
+[[entries]]
+title = "Number of Islands"
+url = "https://leetcode.com/problems/number-of-islands/"
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Trapping Rain Water"
+url = "https://leetcode.com/problems/trapping-rain-water/"
+
+[[entries]]
+title = "Coin Change"
+url = "https://leetcode.com/problems/coin-change/"
+
+[[entries]]
+title = "Valid Anagram"
+url = "https://leetcode.com/problems/valid-anagram/"
+
+[[entries]]
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
+
+[[entries]]
+title = "Minimum Cost to Connect Sticks"
+url = "https://leetcode.com/problems/minimum-cost-to-connect-sticks/"
+
+[[entries]]
+title = "Middle of the Linked List"
+url = "https://leetcode.com/problems/middle-of-the-linked-list/"
+
+[[entries]]
+title = "Validate Binary Search Tree"
+url = "https://leetcode.com/problems/validate-binary-search-tree/"
+
+[[entries]]
+title = "Pacific Atlantic Water Flow"
+url = "https://leetcode.com/problems/pacific-atlantic-water-flow/"
 
 [[entries]]
 title = "Kth Largest Element in an Array"
@@ -166,43 +224,3 @@ url = "https://leetcode.com/problems/coin-change-ii/"
 [[entries]]
 title = "Minimum Number of Operations to Make Arrays Similar"
 url = "https://leetcode.com/problems/minimum-number-of-operations-to-make-arrays-similar/"
-
-[[entries]]
-title = "Pythagorean Distance Nodes in a Tree"
-url = "https://leetcode.com/problems/pythagorean-distance-nodes-in-a-tree/"
-
-[[entries]]
-title = "Zigzag Conversion"
-url = "https://leetcode.com/problems/zigzag-conversion/"
-
-[[entries]]
-title = "Minimum Operations to Make Columns Strictly Increasing"
-url = "https://leetcode.com/problems/minimum-operations-to-make-columns-strictly-increasing/"
-
-[[entries]]
-title = "Smallest Greater Multiple Made of Two Digits"
-url = "https://leetcode.com/problems/smallest-greater-multiple-made-of-two-digits/"
-
-[[entries]]
-title = "Maximum Number of Integers to Choose From a Range II"
-url = "https://leetcode.com/problems/maximum-number-of-integers-to-choose-from-a-range-ii/"
-
-[[entries]]
-title = "Word Abbreviation"
-url = "https://leetcode.com/problems/word-abbreviation/"
-
-[[entries]]
-title = "Maximum Number of Integers to Choose From a Range I"
-url = "https://leetcode.com/problems/maximum-number-of-integers-to-choose-from-a-range-i/"
-
-[[entries]]
-title = "Minimum Non-Zero Product of the Array Elements"
-url = "https://leetcode.com/problems/minimum-non-zero-product-of-the-array-elements/"
-
-[[entries]]
-title = "Find Smallest Letter Greater Than Target"
-url = "https://leetcode.com/problems/find-smallest-letter-greater-than-target/"
-
-[[entries]]
-title = "K Closest Points to Origin"
-url = "https://leetcode.com/problems/k-closest-points-to-origin/"

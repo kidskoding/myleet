@@ -2,7 +2,7 @@ title = "Shield AI"
 group = "AI & Startups"
 focus = "Live coding focuses on graphs and backtracking"
 review_modules = ["10_graphs", "08_heaps", "16_math_geometry", "09_backtracking", "11_dp", "05_binary_search"]
-
+checked = "2026-12-23"
 
 [[entries]]
 title = "Smallest Subtree with all the Deepest Nodes"

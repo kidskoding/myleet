@@ -2,7 +2,38 @@ title = "Mercor"
 group = "AI & Startups"
 focus = "Live coding focuses on arrays, strings, heaps, intervals, and graphs"
 review_modules = ["01_arrays_and_hashing", "08_heaps", "13_intervals", "10_graphs", "05_binary_search", "03_stacks_and_queues"]
+checked = "2026-12-23"
+reports = [
+  "https://prachub.com/interview-experiences/mercor-software-engineer-interview-experience-technical-screen-with-bloom-filter-and-payment-idempotency-debugging", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/mercor-software-engineer-interview-experience-no-coding-technical-screen-with-code-reading-questions-did-not-pass", # Oct 2026, location not checked
+  "https://prachub.com/interview-experiences/mercor-software-engineer-interview-with-job-scheduling-design-and-cache-debugging-35660", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/mercor-software-engineer-interview-experience-30-minute-rapid-fire-technical-screen-rejected-after-three-questions", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/mercor-software-engineer-interview-experience-applied-ai-tech-screen-with-an-async-refund-debugging-question-and-rapid-fire-llm-questions", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/mercor-software-engineer-interview-experience-a-rushed-30-minute-screen-on-sorting-probability-and-a-cache-race-condition", # Sep 2026, location not checked
+  "https://prachub.com/interview-experiences/mercor-software-engineer-interview-experience-25-minute-screen-sorting-complexity-and-cache-review-rejected", # Aug 2026, location not checked
+  "https://prachub.com/interview-experiences/mercor-software-engineer-interview-five-minute-interview-with-bfs-and-two-pointer-questions-63918b4bcf", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/mercor-software-engineer-interview-canceled-before-three-algorithm-prompts-could-be-answered-1b8fd0865e", # Jul 2026, location not checked
+  "https://prachub.com/interview-experiences/mercor-software-engineer-interview-experience-half-hour-online-round-of-code-review-and-design-questions", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/mercor-software-engineer-interview-experience-a-product-focused-recruiter-screen-then-sorting-theory-and-a-concurrency-code-review", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/mercor-software-engineer-interview-30-minute-data-structures-and-algorithms-screen-6a7b30c451", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/mercor-software-engineer-interview-with-a-five-hour-virtual-super-day-e06d217033", # May 2026, location not checked
+  "https://prachub.com/interview-experiences/mercor-software-engineer-ai-interview-on-javascript-promises-and-go-16384", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/mercor-software-engineer-interview-on-async-code-and-candidate-platform-design-16383", # Mar 2026, location not checked
+  "https://prachub.com/interview-experiences/mercor-software-engineer-interview-on-candidate-search-and-rag-16400", # Nov 2025, location not checked
+  "https://prachub.com/interview-experiences/mercor-software-engineer-interview-with-ai-retakes-and-a-batching-take-home-16382", # Sep 2025, location not checked
+]
 
+[[entries]]
+title = "Sort an Array"
+url = "https://leetcode.com/problems/sort-an-array/"
+
+[[entries]]
+title = "Permutations"
+url = "https://leetcode.com/problems/permutations/"
+
+[[entries]]
+title = "Network Delay Time"
+url = "https://leetcode.com/problems/network-delay-time/"
 
 [[entries]]
 title = "Shortest Word Distance III"
@@ -127,15 +158,3 @@ url = "https://leetcode.com/problems/01-matrix/"
 [[entries]]
 title = "Walls and Gates"
 url = "https://leetcode.com/problems/walls-and-gates/"
-
-[[entries]]
-title = "One Edit Distance"
-url = "https://leetcode.com/problems/one-edit-distance/"
-
-[[entries]]
-title = "Compare Version Numbers"
-url = "https://leetcode.com/problems/compare-version-numbers/"
-
-[[entries]]
-title = "Valid Number"
-url = "https://leetcode.com/problems/valid-number/"
