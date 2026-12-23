@@ -1,0 +1,131 @@
+---
+// The five things myleet does, as pictures. Each tile jumps to its FeatureDetail section.
+const TILES = [
+  { id: "import", hue: "08", title: "Import your LeetCode history", text: "Start from the problems you've already solved on LeetCode" },
+  { id: "weak-patterns", hue: "09", title: "Improve your weak patterns", text: "Find what trips you up, then drill it" },
+  { id: "prep", hue: "01", title: "Follow a personalized prep plan", text: "Get a plan that fits your goals and free hours" },
+  { id: "mocks", hue: "05", title: "Practice mock interviews", text: "Solve on one clock, with no hints" },
+  { id: "dashboard", hue: "07", title: "Track your progress on a dashboard", text: "See what to do today and how far you've come" },
+];
+const DAYS = Array.from({ length: 15 }, (_, i) => ({ x: 37 + (i % 5) * 18, y: 40 + Math.floor(i / 5) * 16 }));
+const PLANNED = [0, 1, 3, 5, 7, 8, 11];
+---
+
+<section class="tiles" aria-label="What myleet does">
+  <ul>
+    {
+      TILES.map((t) => (
+        <li data-hue={t.hue}>
+          <a href={`#${t.id}`}>
+            <span class="pic">
+              <svg viewBox="0 0 160 100" aria-hidden="true">
+                {t.id === "import" && (
+                  <Fragment>
+                    <rect class="card" x="8" y="14" width="58" height="72" rx="8" />
+                    {[32, 50, 68].map((y) => (
+                      <Fragment>
+                        <path class="ln ok" d={`M18 ${y}l4 4 7-8`} />
+                        <path class="ln soft" d={`M38 ${y}h18`} />
+                      </Fragment>
+                    ))}
+                    <path class="ln" d="M76 50h18m-7-7 7 7-7 7" />
+                    <path class="ln" d="M106 76 124 54 144 28" />
+                    <circle class="dot" cx="106" cy="76" r="7" />
+                    <circle class="dot" cx="124" cy="54" r="7" />
+                    <circle class="dot full" cx="144" cy="28" r="8" />
+                  </Fragment>
+                )}
+                {t.id === "weak-patterns" && (
+                  <Fragment>
+                    {[[18, 34], [46, 24], [102, 30], [130, 18]].map(([x, y]) => (
+                      <rect class="col" x={x} y={y} width="16" height={86 - (y ?? 0)} rx="4" />
+                    ))}
+                    <rect class="goal" x="74" y="22" width="16" height="64" rx="4" />
+                    <rect class="col weak" x="74" y="64" width="16" height="22" rx="4" />
+                    <path class="ln" d="M82 55V34m-6 6 6-6 6 6" />
+                    <path class="ln soft" d="M10 92h140" />
+                  </Fragment>
+                )}
+                {t.id === "prep" && (
+                  <Fragment>
+                    <rect class="card" x="26" y="12" width="108" height="78" rx="8" />
+                    <path class="ln" d="M26 32h108M50 6v12M110 6v12" />
+                    {DAYS.map((d, i) => <rect class:list={["day", PLANNED.includes(i) && "on"]} x={d.x} y={d.y} width="13" height="11" rx="3" />)}
+                    <circle class="dot full" cx="124" cy="78" r="16" />
+                    <path class="ln tick" d="m117 78 5 5 9-10" />
+                  </Fragment>
+                )}
+                {t.id === "mocks" && (
+                  <Fragment>
+                    <circle class="card" cx="52" cy="52" r="36" />
+                    <path class="wedge" d="M52 52V24a28 28 0 1 1-28 28Z" />
+                    <path class="ln" d="M52 52V30M52 52h14M46 8h12" />
+                    <rect class="card" x="102" y="20" width="50" height="26" rx="6" />
+                    <path class="ln ok" d="m110 33 4 4 8-8" />
+                    <path class="ln soft" d="M130 33h13" />
+                    <rect class="card" x="102" y="56" width="50" height="26" rx="6" />
+                    <path class="ln soft" d="M112 69h31" />
+                  </Fragment>
+                )}
+                {t.id === "dashboard" && (
+                  <Fragment>
+                    <rect class="card" x="14" y="10" width="132" height="80" rx="8" />
+                    <path class="ln soft" d="M26 26h28M26 40h42M26 54h34" />
+                    <path class="ln" d="M84 54 98 42l14 5 20-23" />
+                    <circle class="dot full" cx="132" cy="24" r="5" />
+                    {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <rect class:list={["day", ![1, 4].includes(i) && "on"]} x={26 + i * 14} y="68" width="10" height="10" rx="2.5" />)}
+                  </Fragment>
+                )}
+              </svg>
+            </span>
+            <span class="words">
+              <strong>{t.title}</strong>
+              <span>{t.text}</span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .tiles { padding-top: var(--space-12); }
+  ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4); }
+  li { grid-column: span 2; }
+  li:nth-child(-n + 2) { grid-column: span 3; }
+  a { height: 100%; display: flex; flex-direction: column; overflow: hidden; color: inherit; text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); transition: border-color var(--dur-hover) var(--ease-out), transform var(--dur-hover) var(--ease-out); }
+  a:hover { border-color: var(--mod-ink); transform: translateY(var(--lift)); }
+  .pic { display: grid; place-items: center; padding: var(--space-5); background: var(--mod-soft); }
+  .pic svg { height: 128px; max-width: 100%; }
+  .words { padding: var(--space-4) var(--space-5) var(--space-5); display: grid; gap: var(--space-1); }
+  .words strong { font-size: var(--text-md); font-weight: 650; letter-spacing: var(--track-head); line-height: var(--leading-snug); }
+  .words span { color: var(--ink-2); }
+
+  svg * { stroke-linecap: round; stroke-linejoin: round; }
+  .card { fill: var(--surface); stroke: var(--mod-ink); stroke-width: 2.5; }
+  .ln { fill: none; stroke: var(--mod-ink); stroke-width: 3; }
+  .ln.soft { stroke: color-mix(in srgb, var(--mod-ink) 40%, var(--surface)); }
+  .ln.ok { stroke: var(--pass); }
+  .ln.tick { stroke: var(--surface); }
+  .dot { fill: var(--surface); stroke: var(--mod-ink); stroke-width: 3; }
+  .dot.full, .col { fill: var(--mod-ink); }
+  .col { opacity: 0.45; }
+  .col.weak { opacity: 1; }
+  .goal { fill: var(--surface); stroke: var(--mod-ink); stroke-width: 2; stroke-dasharray: 4 4; }
+  .day { fill: color-mix(in srgb, var(--mod) 20%, var(--surface)); }
+  .day.on { fill: var(--mod-ink); }
+  .wedge { fill: color-mix(in srgb, var(--mod) 38%, var(--surface)); }
+
+  @media (max-width: 760px) {
+    .tiles { padding-top: var(--space-8); }
+    ul { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+    li, li:nth-child(-n + 2) { grid-column: auto; }
+    a { flex-direction: row; }
+    .pic { flex: none; width: 116px; padding: var(--space-3); }
+    .pic svg { width: 100%; height: auto; }
+    .words { align-content: center; padding: var(--space-3) var(--space-4); }
+    .words strong { font-size: var(--text-base); }
+    .words span { font-size: var(--text-sm); }
+  }
+</style>
