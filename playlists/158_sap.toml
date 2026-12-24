@@ -1,7 +1,7 @@
 title = "SAP"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on arrays, strings, and linked lists"
-review_modules = ["01_arrays_and_hashing", "06_linked_lists", "02_two_pointers", "17_advanced"]
+review_modules = ["06_linked_lists", "02_two_pointers", "01_arrays_and_hashing", "05_binary_search", "17_advanced", "09_backtracking"]
 checked = "2026-12-23"
 reports = [
   "https://www.jointaro.com/interviews/companies/sap/experiences/software-development-engineer-sde-october-10-2025-no-offer-neutral-6268eb26", # SAP Jointaro report (Oct 2025)
@@ -76,8 +76,8 @@ title = "Count Increasing Quadruplets"
 url = "https://leetcode.com/problems/count-increasing-quadruplets/"
 
 [[entries]]
-title = "Construct Binary Tree from Preorder and Postorder Traversal"
-url = "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-postorder-traversal/"
+title = "Reverse Linked List"
+url = "https://leetcode.com/problems/reverse-linked-list/"
 
 [[entries]]
 title = "Most Popular Video Creator"
@@ -152,8 +152,8 @@ title = "Candy"
 url = "https://leetcode.com/problems/candy/"
 
 [[entries]]
-title = "Find Bottom Left Tree Value"
-url = "https://leetcode.com/problems/find-bottom-left-tree-value/"
+title = "Valid Palindrome"
+url = "https://leetcode.com/problems/valid-palindrome/"
 
 [[entries]]
 title = "Get Equal Substrings Within Budget"

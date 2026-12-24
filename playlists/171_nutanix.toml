@@ -1,7 +1,7 @@
 title = "Nutanix"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on linked lists, stacks, and data-structure design"
-review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "10_graphs", "06_linked_lists", "07_trees", "08_heaps"]
+focus = "Live coding focuses on stacks, graphs, arrays, and heaps"
+review_modules = ["03_stacks_and_queues", "01_arrays_and_hashing", "10_graphs", "08_heaps", "17_advanced", "06_linked_lists"]
 checked = "2026-12-23"
 reports = [
   "https://www.glassdoor.com/Interview/Nutanix-Interview-E429159-RVW104060899.htm", # Nutanix Glassdoor report (2025)
@@ -57,16 +57,16 @@ title = "Top K Frequent Elements"
 url = "https://leetcode.com/problems/top-k-frequent-elements/"
 
 [[entries]]
-title = "Swap Nodes in Pairs"
-url = "https://leetcode.com/problems/swap-nodes-in-pairs/"
+title = "Design Circular Deque"
+url = "https://leetcode.com/problems/design-circular-deque/"
 
 [[entries]]
 title = "Implement Queue using Stacks"
 url = "https://leetcode.com/problems/implement-queue-using-stacks/"
 
 [[entries]]
-title = "Merge Two Sorted Lists"
-url = "https://leetcode.com/problems/merge-two-sorted-lists/"
+title = "Kth Largest Element in a Stream"
+url = "https://leetcode.com/problems/kth-largest-element-in-a-stream/"
 
 [[entries]]
 title = "Find the Closest Marked Node"
@@ -77,8 +77,8 @@ title = "Number of Restricted Paths From First to Last Node"
 url = "https://leetcode.com/problems/number-of-restricted-paths-from-first-to-last-node/"
 
 [[entries]]
-title = "Number of Ways to Arrive at Destination"
-url = "https://leetcode.com/problems/number-of-ways-to-arrive-at-destination/"
+title = "Binary Tree Vertical Order Traversal"
+url = "https://leetcode.com/problems/binary-tree-vertical-order-traversal/"
 
 [[entries]]
 title = "Create Maximum Number"
@@ -169,12 +169,12 @@ title = "Max Stack"
 url = "https://leetcode.com/problems/max-stack/"
 
 [[entries]]
-title = "Reverse Nodes in Even Length Groups"
-url = "https://leetcode.com/problems/reverse-nodes-in-even-length-groups/"
+title = "Number of Islands"
+url = "https://leetcode.com/problems/number-of-islands/"
 
 [[entries]]
-title = "Remove Duplicates from Sorted List II"
-url = "https://leetcode.com/problems/remove-duplicates-from-sorted-list-ii/"
+title = "Course Schedule"
+url = "https://leetcode.com/problems/course-schedule/"
 
 [[entries]]
 title = "Minimum Rounds to Complete All Tasks"
@@ -197,8 +197,8 @@ title = "Monotone Increasing Digits"
 url = "https://leetcode.com/problems/monotone-increasing-digits/"
 
 [[entries]]
-title = "Sort an Array"
-url = "https://leetcode.com/problems/sort-an-array/"
+title = "Find Median from Data Stream"
+url = "https://leetcode.com/problems/find-median-from-data-stream/"
 
 [[entries]]
 title = "Subarrays Distinct Element Sum of Squares II"

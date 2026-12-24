@@ -1,7 +1,7 @@
 title = "DoorDash"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on trees, heaps, arrays, and strings at medium to hard difficulty"
-review_modules = ["10_graphs", "01_arrays_and_hashing", "05_binary_search", "13_intervals", "03_stacks_and_queues"]
+focus = "Live coding focuses on graphs, heaps, and intervals"
+review_modules = ["10_graphs", "08_heaps", "13_intervals", "03_stacks_and_queues", "01_arrays_and_hashing", "05_binary_search"]
 checked = "2026-12-23"
 reports = [
   "https://www.jointaro.com/interviews/companies/doordash/experiences/software-engineer-united-states-august-1-2025-no-offer-positive-c088a985/", # DoorDash Jointaro report (Aug 2025)
@@ -80,8 +80,8 @@ title = "K Closest Points to Origin"
 url = "https://leetcode.com/problems/k-closest-points-to-origin/"
 
 [[entries]]
-title = "Binary Tree Maximum Path Sum"
-url = "https://leetcode.com/problems/binary-tree-maximum-path-sum/"
+title = "Maximum Profit in Job Scheduling"
+url = "https://leetcode.com/problems/maximum-profit-in-job-scheduling/"
 
 [[entries]]
 title = "Top K Frequent Words"
@@ -172,21 +172,21 @@ title = "Max Area of Island"
 url = "https://leetcode.com/problems/max-area-of-island/"
 
 [[entries]]
-title = "Binary Tree Right Side View"
-url = "https://leetcode.com/problems/binary-tree-right-side-view/"
+title = "Meeting Rooms II"
+url = "https://leetcode.com/problems/meeting-rooms-ii/"
 
 [[entries]]
 title = "Redundant Connection II"
 url = "https://leetcode.com/problems/redundant-connection-ii/"
 
 [[entries]]
-title = "Lowest Common Ancestor of a Binary Tree"
-url = "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/"
+title = "Course Schedule II"
+url = "https://leetcode.com/problems/course-schedule-ii/"
 
 [[entries]]
 title = "Flood Fill"
 url = "https://leetcode.com/problems/flood-fill/"
 
 [[entries]]
-title = "All Nodes Distance K in Binary Tree"
-url = "https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/"
+title = "Time Based Key-Value Store"
+url = "https://leetcode.com/problems/time-based-key-value-store/"

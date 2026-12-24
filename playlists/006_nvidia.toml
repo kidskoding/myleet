@@ -1,7 +1,7 @@
 title = "NVIDIA"
 group = "Big Tech"
 focus = "Live coding focuses on linked lists, arrays, strings, and data-structure design"
-review_modules = ["06_linked_lists", "01_arrays_and_hashing", "04_sliding_window", "15_bit_manipulation", "11_dp"]
+review_modules = ["01_arrays_and_hashing", "06_linked_lists", "11_dp", "10_graphs", "04_sliding_window", "08_heaps"]
 checked = "2026-12-23"
 reports = [
   "https://www.glassdoor.sg/Interview/NVIDIA-Interview-E7633-RVW95887427.htm", # Glassdoor NVIDIA report (2025)
@@ -108,20 +108,20 @@ title = "Maximal Square"
 url = "https://leetcode.com/problems/maximal-square/"
 
 [[entries]]
-title = "Satisfiability of Equality Equations"
-url = "https://leetcode.com/problems/satisfiability-of-equality-equations/"
+title = "Design Circular Queue"
+url = "https://leetcode.com/problems/design-circular-queue/"
 
 [[entries]]
-title = "Smallest String With Swaps"
-url = "https://leetcode.com/problems/smallest-string-with-swaps/"
+title = "Kth Largest Element in a Stream"
+url = "https://leetcode.com/problems/kth-largest-element-in-a-stream/"
 
 [[entries]]
-title = "Most Stones Removed with Same Row or Column"
-url = "https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/"
+title = "Copy List with Random Pointer"
+url = "https://leetcode.com/problems/copy-list-with-random-pointer/"
 
 [[entries]]
-title = "Number of Islands II"
-url = "https://leetcode.com/problems/number-of-islands-ii/"
+title = "String to Integer (atoi)"
+url = "https://leetcode.com/problems/string-to-integer-atoi/"
 
 [[entries]]
 title = "Range Sum Query 2D - Immutable"
@@ -152,8 +152,8 @@ title = "Surrounded Regions"
 url = "https://leetcode.com/problems/surrounded-regions/"
 
 [[entries]]
-title = "Path With Minimum Effort"
-url = "https://leetcode.com/problems/path-with-minimum-effort/"
+title = "Rotate Image"
+url = "https://leetcode.com/problems/rotate-image/"
 
 [[entries]]
 title = "Employee Importance"

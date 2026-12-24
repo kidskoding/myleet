@@ -1,7 +1,7 @@
 title = "Airbnb"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on data-structure design, arrays, strings, and graphs"
-review_modules = ["09_backtracking", "10_graphs", "01_arrays_and_hashing", "05_binary_search", "13_intervals", "06_linked_lists"]
+review_modules = ["10_graphs", "01_arrays_and_hashing", "08_heaps", "05_binary_search", "13_intervals", "06_linked_lists"]
 checked = "2026-12-23"
 reports = [
   "https://www.jointaro.com/interviews/companies/airbnb/experiences/software-engineer-united-states-september-1-2025-no-offer-negative-8231f149", # Airbnb Jointaro report (Sep 2025)
@@ -128,32 +128,32 @@ title = "Word Ladder"
 url = "https://leetcode.com/problems/word-ladder/"
 
 [[entries]]
-title = "Palindrome Partitioning"
-url = "https://leetcode.com/problems/palindrome-partitioning/"
+title = "Snapshot Array"
+url = "https://leetcode.com/problems/snapshot-array/"
 
 [[entries]]
-title = "Combination Sum II"
-url = "https://leetcode.com/problems/combination-sum-ii/"
+title = "Encode and Decode Strings"
+url = "https://leetcode.com/problems/encode-and-decode-strings/"
 
 [[entries]]
-title = "Sudoku Solver"
-url = "https://leetcode.com/problems/sudoku-solver/"
+title = "Parallel Courses III"
+url = "https://leetcode.com/problems/parallel-courses-iii/"
 
 [[entries]]
-title = "Expression Add Operators"
-url = "https://leetcode.com/problems/expression-add-operators/"
+title = "Meeting Rooms II"
+url = "https://leetcode.com/problems/meeting-rooms-ii/"
 
 [[entries]]
 title = "Interleaving String"
 url = "https://leetcode.com/problems/interleaving-string/"
 
 [[entries]]
-title = "Letter Combinations of a Phone Number"
-url = "https://leetcode.com/problems/letter-combinations-of-a-phone-number/"
+title = "Top K Frequent Words"
+url = "https://leetcode.com/problems/top-k-frequent-words/"
 
 [[entries]]
-title = "Permutations II"
-url = "https://leetcode.com/problems/permutations-ii/"
+title = "Subtree of Another Tree"
+url = "https://leetcode.com/problems/subtree-of-another-tree/"
 
 [[entries]]
 title = "Partition to K Equal Sum Subsets"

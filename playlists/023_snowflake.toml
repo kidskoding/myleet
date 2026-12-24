@@ -1,7 +1,7 @@
 title = "Snowflake"
 group = "AI & Startups"
-focus = "Live coding focuses on heaps, intervals, and graphs"
-review_modules = ["10_graphs", "03_stacks_and_queues", "14_tries", "11_dp", "02_two_pointers", "06_linked_lists"]
+focus = "Live coding focuses on graphs, trees, and data-structure design"
+review_modules = ["10_graphs", "11_dp", "07_trees", "13_intervals", "12_greedy_algorithms", "03_stacks_and_queues"]
 checked = "2026-12-23"
 reports = [
   "https://prachub.com/interview-experiences/snowflake-backend-engineer-interview-experience-ic1-min-stack-follow-ups-and-a-missed-second-round", # Nov 2026, location not checked
@@ -113,40 +113,40 @@ title = "Top K Frequent Elements"
 url = "https://leetcode.com/problems/top-k-frequent-elements/"
 
 [[entries]]
-title = "Last Stone Weight"
-url = "https://leetcode.com/problems/last-stone-weight/"
+title = "Maximum Depth of Binary Tree"
+url = "https://leetcode.com/problems/maximum-depth-of-binary-tree/"
 
 [[entries]]
 title = "Kth Largest Element in an Array"
 url = "https://leetcode.com/problems/kth-largest-element-in-an-array/"
 
 [[entries]]
-title = "Find K Pairs with Smallest Sums"
-url = "https://leetcode.com/problems/find-k-pairs-with-smallest-sums/"
+title = "Binary Tree Right Side View"
+url = "https://leetcode.com/problems/binary-tree-right-side-view/"
 
 [[entries]]
-title = "Find Critical and Pseudo-Critical Edges in Minimum Spanning Tree"
-url = "https://leetcode.com/problems/find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree/"
+title = "Delete Nodes And Return Forest"
+url = "https://leetcode.com/problems/delete-nodes-and-return-forest/"
 
 [[entries]]
 title = "Minimum Cost to Connect Sticks"
 url = "https://leetcode.com/problems/minimum-cost-to-connect-sticks/"
 
 [[entries]]
-title = "Min Cost to Connect All Points"
-url = "https://leetcode.com/problems/min-cost-to-connect-all-points/"
+title = "Maximum Depth of N-ary Tree"
+url = "https://leetcode.com/problems/maximum-depth-of-n-ary-tree/"
 
 [[entries]]
-title = "Checking Existence of Edge Length Limited Paths"
-url = "https://leetcode.com/problems/checking-existence-of-edge-length-limited-paths/"
+title = "Web Crawler"
+url = "https://leetcode.com/problems/web-crawler/"
 
 [[entries]]
-title = "Connecting Cities With Minimum Cost"
-url = "https://leetcode.com/problems/connecting-cities-with-minimum-cost/"
+title = "All Ancestors of a Node in a Directed Acyclic Graph"
+url = "https://leetcode.com/problems/all-ancestors-of-a-node-in-a-directed-acyclic-graph/"
 
 [[entries]]
-title = "Number of Provinces"
-url = "https://leetcode.com/problems/number-of-provinces/"
+title = "Design Tic-Tac-Toe"
+url = "https://leetcode.com/problems/design-tic-tac-toe/"
 
 [[entries]]
 title = "Climbing Stairs"
@@ -157,16 +157,16 @@ title = "Minimum Height Trees"
 url = "https://leetcode.com/problems/minimum-height-trees/"
 
 [[entries]]
-title = "Remove Max Number of Edges to Keep Graph Fully Traversable"
-url = "https://leetcode.com/problems/remove-max-number-of-edges-to-keep-graph-fully-traversable/"
+title = "Shortest Distance to a Character"
+url = "https://leetcode.com/problems/shortest-distance-to-a-character/"
 
 [[entries]]
 title = "Clone Graph"
 url = "https://leetcode.com/problems/clone-graph/"
 
 [[entries]]
-title = "Coin Change II"
-url = "https://leetcode.com/problems/coin-change-ii/"
+title = "Subtree of Another Tree"
+url = "https://leetcode.com/problems/subtree-of-another-tree/"
 
 [[entries]]
 title = "Longest Increasing Path in a Matrix"

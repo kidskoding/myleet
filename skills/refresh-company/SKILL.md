@@ -71,6 +71,10 @@ level.
 - **Filler can quietly make a list too easy.** A bulk rebuild once cut Databricks from 8 hard
   problems to 2. Match the difficulty the reports describe, and otherwise keep the old share of
   hard problems.
+- **Old problems can put a wrong topic on the page.** The company page names the three topics with
+  the most problems, counting filler. Airbnb's page said "backtracking" because of six old problems
+  no report supported. After `just export`, read the page's first sentence. With 8 or more
+  reported problems, swap out filler until it names only topics the reports mention.
 - **Start with PracHub's page index, it's free.** `https://prachub.com/sitemap-experiences.xml`
   lists every write-up, with the company and role in the URL. Pick this company's software
   pages from it before spending searches.

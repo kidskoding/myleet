@@ -1,7 +1,7 @@
 title = "Cisco"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on arrays, strings, linked lists, and trees"
-review_modules = ["06_linked_lists", "04_sliding_window", "03_stacks_and_queues", "07_trees", "01_arrays_and_hashing", "10_graphs"]
+review_modules = ["10_graphs", "01_arrays_and_hashing", "06_linked_lists", "07_trees", "04_sliding_window", "03_stacks_and_queues"]
 checked = "2026-12-23"
 reports = [
   "https://www.jointaro.com/interviews/companies/cisco/experiences/software-engineerinternship-san-jose-ca-june-24-2025-no-offer-positive-bd800f95", # Cisco Jointaro intern report (Jun 2025)
@@ -82,12 +82,12 @@ title = "Two Sum"
 url = "https://leetcode.com/problems/two-sum/"
 
 [[entries]]
-title = "Network Delay Time"
-url = "https://leetcode.com/problems/network-delay-time/"
+title = "Merge Two Sorted Lists"
+url = "https://leetcode.com/problems/merge-two-sorted-lists/"
 
 [[entries]]
-title = "Cheapest Flights Within K Stops"
-url = "https://leetcode.com/problems/cheapest-flights-within-k-stops/"
+title = "Min Stack"
+url = "https://leetcode.com/problems/min-stack/"
 
 [[entries]]
 title = "Clone Graph"
@@ -106,8 +106,8 @@ title = "Course Schedule II"
 url = "https://leetcode.com/problems/course-schedule-ii/"
 
 [[entries]]
-title = "Evaluate Division"
-url = "https://leetcode.com/problems/evaluate-division/"
+title = "String to Integer (atoi)"
+url = "https://leetcode.com/problems/string-to-integer-atoi/"
 
 [[entries]]
 title = "Alien Dictionary"
@@ -118,12 +118,12 @@ title = "Accounts Merge"
 url = "https://leetcode.com/problems/accounts-merge/"
 
 [[entries]]
-title = "Find the City With the Smallest Number of Neighbors at a Threshold Distance"
-url = "https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/"
+title = "Remove Nth Node From End of List"
+url = "https://leetcode.com/problems/remove-nth-node-from-end-of-list/"
 
 [[entries]]
-title = "Path With Minimum Effort"
-url = "https://leetcode.com/problems/path-with-minimum-effort/"
+title = "Product of Array Except Self"
+url = "https://leetcode.com/problems/product-of-array-except-self/"
 
 [[entries]]
 title = "Word Ladder"

@@ -1,7 +1,7 @@
 title = "MongoDB"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on arrays, strings, and data-structure design"
-review_modules = ["03_stacks_and_queues", "05_binary_search", "01_arrays_and_hashing"]
+review_modules = ["07_trees", "01_arrays_and_hashing", "17_advanced", "05_binary_search", "03_stacks_and_queues", "14_tries"]
 checked = "2026-12-23"
 reports = [
   "https://www.jointaro.com/interviews/companies/mongodb/experiences/software-engineer-new-york-ny-july-1-2025-no-offer-neutral-0cd8e470", # MongoDB Jointaro New York report (Jul 2025)
@@ -62,8 +62,8 @@ title = "Design File System"
 url = "https://leetcode.com/problems/design-file-system/"
 
 [[entries]]
-title = "Number of Matching Subsequences"
-url = "https://leetcode.com/problems/number-of-matching-subsequences/"
+title = "Valid Anagram"
+url = "https://leetcode.com/problems/valid-anagram/"
 
 [[entries]]
 title = "Implement Trie (Prefix Tree)"
@@ -94,8 +94,8 @@ title = "First Unique Number"
 url = "https://leetcode.com/problems/first-unique-number/"
 
 [[entries]]
-title = "Concatenated Words"
-url = "https://leetcode.com/problems/concatenated-words/"
+title = "Two Sum"
+url = "https://leetcode.com/problems/two-sum/"
 
 [[entries]]
 title = "Print Binary Tree"
@@ -106,8 +106,8 @@ title = "Range Sum Query 2D - Mutable"
 url = "https://leetcode.com/problems/range-sum-query-2d-mutable/"
 
 [[entries]]
-title = "Longest Common Suffix Queries"
-url = "https://leetcode.com/problems/longest-common-suffix-queries/"
+title = "Encode and Decode Strings"
+url = "https://leetcode.com/problems/encode-and-decode-strings/"
 
 [[entries]]
 title = "Smallest Range II"

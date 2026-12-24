@@ -1,7 +1,7 @@
 title = "Snap"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on linked lists, graphs, and backtracking at medium to hard difficulty"
-review_modules = ["17_advanced", "14_tries", "06_linked_lists", "10_graphs", "02_two_pointers", "15_bit_manipulation"]
+focus = "Live coding focuses on graphs, arrays, strings, and data-structure design"
+review_modules = ["10_graphs", "01_arrays_and_hashing", "08_heaps", "04_sliding_window", "14_tries", "06_linked_lists"]
 checked = "2026-12-23"
 reports = [
   "https://www.jointaro.com/interviews/companies/snap/experiences/software-engineer-los-angeles-ca-march-1-2025-no-offer-neutral-e3675af1", # Snap Jointaro LA report (Mar 2025)
@@ -97,12 +97,12 @@ title = "Snapshot Array"
 url = "https://leetcode.com/problems/snapshot-array/"
 
 [[entries]]
-title = "Maximum Number of Robots Within Budget"
-url = "https://leetcode.com/problems/maximum-number-of-robots-within-budget/"
+title = "Ransom Note"
+url = "https://leetcode.com/problems/ransom-note/"
 
 [[entries]]
-title = "Daily Temperatures"
-url = "https://leetcode.com/problems/daily-temperatures/"
+title = "Longest Substring Without Repeating Characters"
+url = "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
 
 [[entries]]
 title = "Insert Delete GetRandom O(1)"
@@ -153,8 +153,8 @@ title = "Flood Fill"
 url = "https://leetcode.com/problems/flood-fill/"
 
 [[entries]]
-title = "Binary Tree Right Side View"
-url = "https://leetcode.com/problems/binary-tree-right-side-view/"
+title = "Time Based Key-Value Store"
+url = "https://leetcode.com/problems/time-based-key-value-store/"
 
 [[entries]]
 title = "Word Search"
@@ -165,8 +165,8 @@ title = "Subsets"
 url = "https://leetcode.com/problems/subsets/"
 
 [[entries]]
-title = "Triangle"
-url = "https://leetcode.com/problems/triangle/"
+title = "Minimum Window Substring"
+url = "https://leetcode.com/problems/minimum-window-substring/"
 
 [[entries]]
 title = "Longest Increasing Subsequence"
@@ -189,8 +189,8 @@ title = "Random Pick with Weight"
 url = "https://leetcode.com/problems/random-pick-with-weight/"
 
 [[entries]]
-title = "Ternary Expression Parser"
-url = "https://leetcode.com/problems/ternary-expression-parser/"
+title = "Minimum Size Subarray Sum"
+url = "https://leetcode.com/problems/minimum-size-subarray-sum/"
 
 [[entries]]
 title = "Sliding Window Median"
@@ -205,8 +205,8 @@ title = "Design Log Storage System"
 url = "https://leetcode.com/problems/design-log-storage-system/"
 
 [[entries]]
-title = "Recover a Tree From Preorder Traversal"
-url = "https://leetcode.com/problems/recover-a-tree-from-preorder-traversal/"
+title = "Design Hit Counter"
+url = "https://leetcode.com/problems/design-hit-counter/"
 
 [[entries]]
 title = "One Edit Distance"

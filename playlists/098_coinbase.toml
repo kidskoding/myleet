@@ -1,7 +1,7 @@
 title = "Coinbase"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on data-structure design and graphs"
-review_modules = ["05_binary_search", "03_stacks_and_queues", "08_heaps", "04_sliding_window", "01_arrays_and_hashing", "06_linked_lists"]
+focus = "Live coding focuses on data-structure design, arrays, strings, and graphs"
+review_modules = ["01_arrays_and_hashing", "10_graphs", "08_heaps", "11_dp", "03_stacks_and_queues", "04_sliding_window"]
 checked = "2026-12-23"
 reports = [
   "https://www.jointaro.com/interviews/companies/coinbase/experiences/software-engineer-brazil-march-1-2025-no-offer-positive-0f280168/", # Coinbase Jointaro Brazil report (Mar 2025)
@@ -109,16 +109,16 @@ title = "Best Time to Buy and Sell Stock with Cooldown"
 url = "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/"
 
 [[entries]]
-title = "Maximal Rectangle"
-url = "https://leetcode.com/problems/maximal-rectangle/"
+title = "Simple Bank System"
+url = "https://leetcode.com/problems/simple-bank-system/"
 
 [[entries]]
 title = "Coin Change"
 url = "https://leetcode.com/problems/coin-change/"
 
 [[entries]]
-title = "Coin Change II"
-url = "https://leetcode.com/problems/coin-change-ii/"
+title = "Design In-Memory File System"
+url = "https://leetcode.com/problems/design-in-memory-file-system/"
 
 [[entries]]
 title = "Insert Delete GetRandom O(1)"
@@ -129,28 +129,28 @@ title = "House Robber"
 url = "https://leetcode.com/problems/house-robber/"
 
 [[entries]]
-title = "Unique Paths"
-url = "https://leetcode.com/problems/unique-paths/"
+title = "Design Snake Game"
+url = "https://leetcode.com/problems/design-snake-game/"
 
 [[entries]]
-title = "Burst Balloons"
-url = "https://leetcode.com/problems/burst-balloons/"
+title = "Course Schedule II"
+url = "https://leetcode.com/problems/course-schedule-ii/"
 
 [[entries]]
-title = "Cheapest Flights Within K Stops"
-url = "https://leetcode.com/problems/cheapest-flights-within-k-stops/"
+title = "Course Schedule"
+url = "https://leetcode.com/problems/course-schedule/"
 
 [[entries]]
-title = "Network Delay Time"
-url = "https://leetcode.com/problems/network-delay-time/"
+title = "All Ancestors of a Node in a Directed Acyclic Graph"
+url = "https://leetcode.com/problems/all-ancestors-of-a-node-in-a-directed-acyclic-graph/"
 
 [[entries]]
 title = "Path with Maximum Probability"
 url = "https://leetcode.com/problems/path-with-maximum-probability/"
 
 [[entries]]
-title = "Regular Expression Matching"
-url = "https://leetcode.com/problems/regular-expression-matching/"
+title = "Basic Calculator"
+url = "https://leetcode.com/problems/basic-calculator/"
 
 [[entries]]
 title = "Design Twitter"
@@ -173,8 +173,8 @@ title = "Set Matrix Zeroes"
 url = "https://leetcode.com/problems/set-matrix-zeroes/"
 
 [[entries]]
-title = "Palindrome Partitioning II"
-url = "https://leetcode.com/problems/palindrome-partitioning-ii/"
+title = "Top K Frequent Elements"
+url = "https://leetcode.com/problems/top-k-frequent-elements/"
 
 [[entries]]
 title = "Product of Array Except Self"
@@ -185,8 +185,8 @@ title = "Pow(x, n)"
 url = "https://leetcode.com/problems/powx-n/"
 
 [[entries]]
-title = "Minimum Cost to Merge Stones"
-url = "https://leetcode.com/problems/minimum-cost-to-merge-stones/"
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
 
 [[entries]]
 title = "Integer to Roman"

@@ -1,7 +1,7 @@
 title = "Palo Alto Networks"
 group = "Consumer and Business Tech"
 focus = "Live coding focuses on arrays, strings, and sorting"
-review_modules = ["17_advanced", "13_intervals", "01_arrays_and_hashing", "04_sliding_window", "03_stacks_and_queues", "07_trees"]
+review_modules = ["01_arrays_and_hashing", "10_graphs", "13_intervals", "03_stacks_and_queues", "06_linked_lists", "07_trees"]
 checked = "2026-12-23"
 reports = [
   "https://www.jointaro.com/interviews/companies/palo-alto-networks/experiences/software-engineer-new-grad-santa-clara-ca-september-11-2025-accepted-offer-positive-a9979bbb", # Palo Alto Networks Jointaro new grad report (Sep 2025)
@@ -71,28 +71,28 @@ title = "Number of Islands"
 url = "https://leetcode.com/problems/number-of-islands/"
 
 [[entries]]
-title = "Sum of Two Integers"
-url = "https://leetcode.com/problems/sum-of-two-integers/"
+title = "Sort Colors"
+url = "https://leetcode.com/problems/sort-colors/"
 
 [[entries]]
-title = "Single Number II"
-url = "https://leetcode.com/problems/single-number-ii/"
+title = "Min Stack"
+url = "https://leetcode.com/problems/min-stack/"
 
 [[entries]]
-title = "Minimum Flips to Make a OR b Equal to c"
-url = "https://leetcode.com/problems/minimum-flips-to-make-a-or-b-equal-to-c/"
+title = "Product of Array Except Self"
+url = "https://leetcode.com/problems/product-of-array-except-self/"
 
 [[entries]]
 title = "Amount of New Area Painted Each Day"
 url = "https://leetcode.com/problems/amount-of-new-area-painted-each-day/"
 
 [[entries]]
-title = "Gray Code"
-url = "https://leetcode.com/problems/gray-code/"
+title = "Word Ladder"
+url = "https://leetcode.com/problems/word-ladder/"
 
 [[entries]]
-title = "Complement of Base 10 Integer"
-url = "https://leetcode.com/problems/complement-of-base-10-integer/"
+title = "Encode and Decode Strings"
+url = "https://leetcode.com/problems/encode-and-decode-strings/"
 
 [[entries]]
 title = "Integer to Roman"
@@ -123,16 +123,16 @@ title = "Set Intersection Size At Least Two"
 url = "https://leetcode.com/problems/set-intersection-size-at-least-two/"
 
 [[entries]]
-title = "Camelcase Matching"
-url = "https://leetcode.com/problems/camelcase-matching/"
+title = "Valid Anagram"
+url = "https://leetcode.com/problems/valid-anagram/"
 
 [[entries]]
-title = "Implement Trie II (Prefix Tree)"
-url = "https://leetcode.com/problems/implement-trie-ii-prefix-tree/"
+title = "Valid Parentheses"
+url = "https://leetcode.com/problems/valid-parentheses/"
 
 [[entries]]
-title = "Power of Four"
-url = "https://leetcode.com/problems/power-of-four/"
+title = "Daily Temperatures"
+url = "https://leetcode.com/problems/daily-temperatures/"
 
 [[entries]]
 title = "Search Suggestions System"
@@ -143,8 +143,8 @@ title = "Design Add and Search Words Data Structure"
 url = "https://leetcode.com/problems/design-add-and-search-words-data-structure/"
 
 [[entries]]
-title = "Prefix and Suffix Search"
-url = "https://leetcode.com/problems/prefix-and-suffix-search/"
+title = "Two Sum"
+url = "https://leetcode.com/problems/two-sum/"
 
 [[entries]]
 title = "Describe the Painting"
@@ -167,8 +167,8 @@ title = "Number of Connected Components in an Undirected Graph"
 url = "https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/"
 
 [[entries]]
-title = "Word Squares"
-url = "https://leetcode.com/problems/word-squares/"
+title = "Course Schedule"
+url = "https://leetcode.com/problems/course-schedule/"
 
 [[entries]]
 title = "Find the Longest Equal Subarray"
@@ -183,16 +183,16 @@ title = "Advantage Shuffle"
 url = "https://leetcode.com/problems/advantage-shuffle/"
 
 [[entries]]
-title = "Concatenated Words"
-url = "https://leetcode.com/problems/concatenated-words/"
+title = "Longest Common Prefix"
+url = "https://leetcode.com/problems/longest-common-prefix/"
 
 [[entries]]
 title = "Design Twitter"
 url = "https://leetcode.com/problems/design-twitter/"
 
 [[entries]]
-title = "Count Prefix and Suffix Pairs I"
-url = "https://leetcode.com/problems/count-prefix-and-suffix-pairs-i/"
+title = "Top K Frequent Elements"
+url = "https://leetcode.com/problems/top-k-frequent-elements/"
 
 [[entries]]
 title = "Maximum Length of a Concatenated String with Unique Characters"
