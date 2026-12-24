@@ -28,7 +28,7 @@ const gid = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
     <div class="head">
       <div>
         <h1>Companies</h1>
-        <p data-company-intro>Practice LeetCode problems on the topics {atLeast}+ companies commonly test</p>
+        <p data-company-intro>Practice LeetCode problems on the topics {atLeast}+ companies commonly test. Choose a company to see the topics its interviews lean on most, and the problems to practice for them</p>
       </div>
       <label class="find"><Fragment set:html={icon("search").value} /><input type="search" aria-label="Find a company" placeholder="Find a company" data-find autocomplete="off" /><kbd>/</kbd></label>
     </div>
