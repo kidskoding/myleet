@@ -2,7 +2,7 @@
 // techniques the set leans on. Pure, so it is unit-tested without a DOM.
 import { attempts, finishOf, type Ev } from "./attempts";
 import { isDue, pstatus } from "./learn";
-import type { Catalog, Playlist, Skill, State } from "./types";
+import type { Catalog, Interview, Playlist, Skill, State } from "./types";
 
 export type EntryState = "ready" | "climbing" | "started" | "unseen" | "untracked";
 
@@ -15,6 +15,18 @@ export function entryState(st: State | undefined, lastClean: boolean): Exclude<E
   if (s === "mastered") return "ready";
   if (s === "climbing") return lastClean ? "ready" : "climbing";
   return s;
+}
+
+/** The next interview with each company, soonest first; one with no company named has no set to show. */
+export function upcomingByCompany(list: Interview[], today: string): (Interview & { company: string })[] {
+  const seen = new Set<string>();
+  return [...list]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .filter((iv): iv is Interview & { company: string } => {
+      if (!iv.company || iv.date < today || seen.has(iv.company)) return false;
+      seen.add(iv.company);
+      return true;
+    });
 }
 
 /** Problems whose latest finished attempt (practice, drill or interview) was clean. */

@@ -32,6 +32,10 @@ const gid = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
       <label class="find"><Fragment set:html={icon("search").value} /><input type="search" aria-label="Find a company" placeholder="Find a company" data-find autocomplete="off" /><kbd>/</kbd></label>
     </div>
 
+    <section class="pinned when-in" aria-labelledby="iv" data-interviews hidden>
+      <div class="section-head"><h2 id="iv">Your upcoming interviews</h2><a class="btn btn-secondary btn-sm" href={ROUTES.goals}><Fragment set:html={icon("target").value} />Edit goals</a></div>
+      <ul class="panel pin-list" data-interview-list></ul>
+    </section>
     <section class="pinned when-in" aria-labelledby="pn" data-pinned hidden>
       <div class="section-head"><h2 id="pn">Your dream companies</h2><a class="btn btn-secondary btn-sm" href={ROUTES.goals}><Fragment set:html={icon("target").value} />Edit goals</a></div>
       <ul class="panel pin-list" data-pin-list></ul>

@@ -6,6 +6,8 @@
 .cos .find:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 
 .cos .pinned { margin-top: var(--space-8); }
+/* "Edit goals" shows once, on whichever section comes first */
+.cos .pinned:not([hidden]) ~ .pinned .section-head .btn { display: none; }
 .cos .pin-empty { margin-top: var(--space-8); color: var(--ink-2); font-size: var(--text-sm); }
 .cos .pin-list { list-style: none; padding: var(--space-1); }
 .cos .pin { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.3fr) 150px; gap: var(--space-6); align-items: center; padding: var(--space-4); text-decoration: none; border-radius: var(--radius-sm); }

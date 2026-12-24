@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseEvents } from "./attempts";
-import { dropShared, entryState, focusOrder, lastCleanSet, leans, leanText, perDay, readiness, topicReadiness, type Lean } from "./companies";
+import { dropShared, entryState, focusOrder, lastCleanSet, leans, leanText, perDay, readiness, topicReadiness, upcomingByCompany, type Lean } from "./companies";
 import type { Catalog, Playlist, Skill, State } from "./types";
 
 const st = (p: Partial<State>): State => ({
@@ -118,6 +118,21 @@ describe("topicReadiness", () => {
     expect(topicReadiness(set, cat, [], { graphs: 25 })).toEqual({ ready: 1, total: 1 });
     expect(topicReadiness(set, cat, [sk("bfs", "new", 0), sk("topo", "new", 0)], { graphs: 25 })).toEqual({ ready: 1, total: 1 });
     expect(topicReadiness(set, cat, [sk("bfs", "new", 0), sk("topo", "new", 0)], { graphs: 24 })).toEqual({ ready: 0, total: 1 });
+  });
+});
+
+describe("upcomingByCompany", () => {
+  it("lists each company's next interview, soonest first, without past or unnamed ones", () => {
+    const ivs = [
+      { date: "2026-01-20", company: "meta" },
+      { date: "2026-01-11", company: "google" },
+      { date: "2026-01-04", company: "airbnb" },
+      { date: "2026-01-02", company: "stripe" },
+      { date: "2026-01-06", company: null },
+      { date: "2026-01-15", company: "airbnb" },
+    ];
+    expect(upcomingByCompany(ivs, "2026-01-04").map((i) => `${i.company} ${i.date}`)).toEqual(["airbnb 2026-01-04", "google 2026-01-11", "meta 2026-01-20"]);
+    expect(upcomingByCompany(ivs, "2026-02-01")).toEqual([]);
   });
 });
 

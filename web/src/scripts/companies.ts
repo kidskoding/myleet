@@ -4,7 +4,7 @@ import { setRow, SET_FOLD } from "../components/companies/rows";
 import { parseEvents } from "../lib/attempts";
 import { companySlug, loadCatalog, type LoadedCatalog } from "../lib/catalog";
 import { companyLogo } from "../lib/company-logos";
-import { dropShared, entryState, FOCUS_TEXT, focusNext, focusOrder, lastCleanSet, leans, perDay, readiness, topicReadiness, type Readiness } from "../lib/companies";
+import { dropShared, entryState, FOCUS_TEXT, focusNext, focusOrder, lastCleanSet, leans, perDay, readiness, topicReadiness, upcomingByCompany, type Readiness } from "../lib/companies";
 import { sentenceCase } from "../lib/display";
 import { isDue, statusTag } from "../lib/learn";
 import { daysUntil, shortDate } from "../lib/plan";
@@ -74,28 +74,17 @@ function nextEntry(c: Ctx, p: Playlist): string | null {
   return focusNext(p, c.cat.catalog, focusOf(c, p), (id) => entryState(c.states[id], c.clean.has(id)) === "ready");
 }
 
-function renderPinned(c: Ctx): void {
-  const list = pins().map((s) => bySlug(c, s)).filter((p): p is Playlist => !!p);
-  const sec = $("[data-pinned]");
-  const empty = $("[data-pin-empty]");
-  if (sec) sec.hidden = list.length === 0;
-  if (empty) empty.hidden = list.length > 0;
-  const interviews = readPrefs().plan.interviews;
-  const shown = list.slice(0, 5);
-  render(
-    $("[data-pin-list]"),
-    html`${shown.map((p) => {
-      const r = readiness(p, c.cat.catalog, c.states, c.clean, c.now);
-      const tp = topicsOf(c, p);
-      const next = nextEntry(c, p);
-      const nm = next ? c.cat.byId.get(next) : undefined;
-      const mod = nm ? c.cat.catalog.modules[nm.module] : undefined;
-      const top = nm && mod ? focusOf(c, p).find((f) => f.module === mod.id && f.technique === mod.techniques[nm.technique]?.id) : undefined;
-      // Each company shows its own interview's countdown, and nothing without a date.
-      const date = interviews.find((iv) => iv.company === companySlug(p.id) && daysUntil(iv.date) >= 0)?.date;
-      const left = date ? daysUntil(date) : null;
-      const end = left !== null ? tag("outline", left === 0 ? "Interview today" : `Interview in ${plural(left, "day")}`, { dot: false }) : html`<span></span>`;
-      return html`<li><a class="pin" href="${ROUTES.companies}/${companySlug(p.id)}">
+/** One of the learner's companies: readiness, the next problem, and the interview countdown if it has one. */
+function pinRow(c: Ctx, p: Playlist, date?: string): SafeHtml {
+  const r = readiness(p, c.cat.catalog, c.states, c.clean, c.now);
+  const tp = topicsOf(c, p);
+  const next = nextEntry(c, p);
+  const nm = next ? c.cat.byId.get(next) : undefined;
+  const mod = nm ? c.cat.catalog.modules[nm.module] : undefined;
+  const top = nm && mod ? focusOf(c, p).find((f) => f.module === mod.id && f.technique === mod.techniques[nm.technique]?.id) : undefined;
+  const left = date ? daysUntil(date) : 0;
+  const end = date ? tag("outline", left === 0 ? "Today" : left === 1 ? "Tomorrow" : `${shortDate(date)}, in ${plural(left, "day")}`, { dot: false }) : html`<span></span>`;
+  return html`<li><a class="pin" href="${ROUTES.companies}/${companySlug(p.id)}">
         <div><div class="name">${companyLogo(companySlug(p.id), "", p.title)}<span>${p.title}</span></div><div class="grp">${p.group}, ${plural(p.entries.length, "problem")}</div></div>
         <div class="ready">${
           tp.total
@@ -106,8 +95,25 @@ function renderPinned(c: Ctx): void {
         }</div>
         <div class="next">${next ? html`Next for you<strong>${c.cat.byId.get(next)?.title ?? next}</strong>${top ? html`<small>${sentenceCase(top.title)}, ${FOCUS_TEXT[top.tag].toLowerCase()}</small>` : ""}` : "Every problem is ready"}</div>
         ${end}</a></li>`;
-    })}${list.length > 5 ? html`<li class="pin-more">and ${list.length - 5} more</li>` : ""}`,
-  );
+}
+
+function renderPinned(c: Ctx): void {
+  const fill = (section: string, list: string, rows: { p: Playlist; date?: string }[]) => {
+    const sec = $(section);
+    if (sec) sec.hidden = rows.length === 0;
+    render($(list), html`${rows.slice(0, 5).map((x) => pinRow(c, x.p, x.date))}${rows.length > 5 ? html`<li class="pin-more">and ${rows.length - 5} more</li>` : ""}`);
+  };
+  const interviews = upcomingByCompany(readPrefs().plan.interviews, localDay()).flatMap(({ company, date }) => {
+    const p = bySlug(c, company);
+    return p ? [{ p, date }] : [];
+  });
+  // A dream company with an interview coming up shows once, under its interview.
+  const dreams = pins().flatMap((s) => {
+    const p = bySlug(c, s);
+    return p && !interviews.some((iv) => iv.p === p) ? [{ p }] : [];
+  });
+  fill("[data-interviews]", "[data-interview-list]", interviews);
+  fill("[data-pinned]", "[data-pin-list]", dreams);
 }
 
 function renderBars(c: Ctx): void {
