@@ -59,15 +59,11 @@ const columns: { title: string; links: { href: string; label: string; external?:
         </nav>
       ))
     }
-    <div class="site-foot-base">
-      <span>Free and open source under MIT</span>
-      <span>Colors by <a href="https://catppuccin.com" rel="noopener">Catppuccin</a></span>
-    </div>
   </div>
 </footer>
 
 <style is:global>
-  .site-foot { border-top: 1px solid var(--line); padding: var(--space-16) 0 var(--space-10); font-size: var(--text-sm); color: var(--ink-3); }
+  .site-foot { border-top: 1px solid var(--line); padding: var(--space-16) 0; font-size: var(--text-sm); color: var(--ink-3); }
   .site-foot-in {
     max-width: var(--content-max); margin: 0 auto; padding: 0 var(--gutter);
     display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: var(--space-10) var(--space-8);
@@ -80,11 +76,6 @@ const columns: { title: string; links: { href: string; label: string; external?:
   .site-foot-col ul { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-3); }
   .site-foot a { color: var(--ink-3); text-decoration: none; border-radius: var(--radius-xs); transition: color var(--dur-fast) var(--ease-out); }
   .site-foot a:hover { color: var(--ink); }
-  .site-foot-base {
-    grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6);
-    padding-top: var(--space-6); border-top: 1px solid var(--line); font-size: var(--text-xs);
-  }
-  .site-foot-base a { color: var(--ink-2); }
   @media (max-width: 900px) {
     .site-foot-in { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .site-foot-brand { grid-column: 1 / -1; }
