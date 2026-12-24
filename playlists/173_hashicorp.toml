@@ -4,6 +4,7 @@ focus = "Live coding focuses on graphs, data-structure design, arrays, and strin
 review_modules = ["10_graphs", "17_advanced", "01_arrays_and_hashing", "07_trees", "03_stacks_and_queues"]
 checked = "2026-12-23"
 reports = [
+  "https://www.jointaro.com/interviews/companies/hashicorp/experiences/senior-software-engineer-austin-texas-august-27-2026-declined-offer-positive-119dc585", # Aug 2026, Austin
   "https://prachub.com/interview-experiences/hashicorp-senior-software-engineer-interview-with-codesignal-and-design-rounds-5213", # Mar 2025, location not checked
   "https://prachub.com/interview-experiences/hashicorp-software-engineer-interview-on-codesignal-and-delivery-tradeoffs-5212", # Mar 2025, location not checked
   "https://prachub.com/interview-experiences/hashicorp-software-engineer-virtual-onsite-with-two-coding-and-two-design-interviews-5211", # Mar 2025, location not checked
@@ -15,6 +16,10 @@ related_note = "IBM bought HashiCorp in 2025, so the IBM set is good practice to
 [[entries]]
 title = "Find the Index of the First Occurrence in a String"
 url = "https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/"
+
+[[entries]]
+title = "Snapshot Array"
+url = "https://leetcode.com/problems/snapshot-array/"
 
 [[entries]]
 title = "Count Number of Texts"
@@ -171,10 +176,6 @@ url = "https://leetcode.com/problems/remove-adjacent-almost-equal-characters/"
 [[entries]]
 title = "Rank Transform of a Matrix"
 url = "https://leetcode.com/problems/rank-transform-of-a-matrix/"
-
-[[entries]]
-title = "Rotated Digits"
-url = "https://leetcode.com/problems/rotated-digits/"
 
 [[entries]]
 title = "Sort the Jumbled Numbers"

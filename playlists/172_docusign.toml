@@ -1,9 +1,10 @@
 title = "DocuSign"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on arrays and strings"
-review_modules = ["01_arrays_and_hashing", "02_two_pointers", "04_sliding_window", "03_stacks_and_queues", "08_heaps", "10_graphs", "07_trees"]
+focus = "Live coding focuses on arrays, strings, and dynamic programming"
+review_modules = ["01_arrays_and_hashing", "02_two_pointers", "04_sliding_window", "03_stacks_and_queues", "08_heaps", "11_dp"]
 checked = "2026-12-23"
 reports = [
+  "https://leetcode.com/discuss/interview-experience/6294868/Docusign-P4-offer/", # Jan 2025, interviewed Dec 2024, location not shown
   "https://prachub.com/interview-experiences/docusign-software-engineer-senior-role-screening-and-withdrawal-9553", # Aug 2026, location not checked
   "https://prachub.com/interview-experiences/docusign-software-engineer-interview-with-three-technical-rounds-over-a-month-25833", # Jul 2026, location not checked
   "https://prachub.com/interview-experiences/docusign-senior-software-engineer-interview-a-coding-round-soon-after-the-recruiter-screen-13699", # Jun 2026, location not checked
@@ -40,6 +41,18 @@ title = "Two Sum"
 url = "https://leetcode.com/problems/two-sum/"
 
 [[entries]]
+title = "House Robber II"
+url = "https://leetcode.com/problems/house-robber-ii/"
+
+[[entries]]
+title = "House Robber III"
+url = "https://leetcode.com/problems/house-robber-iii/"
+
+[[entries]]
+title = "Spiral Matrix IV"
+url = "https://leetcode.com/problems/spiral-matrix-iv/"
+
+[[entries]]
 title = "Longest Balanced Subarray I"
 url = "https://leetcode.com/problems/longest-balanced-subarray-i/"
 
@@ -58,10 +71,6 @@ url = "https://leetcode.com/problems/find-all-possible-stable-binary-arrays-ii/"
 [[entries]]
 title = "Minimum Length of String After Operations"
 url = "https://leetcode.com/problems/minimum-length-of-string-after-operations/"
-
-[[entries]]
-title = "K-th Symbol in Grammar"
-url = "https://leetcode.com/problems/k-th-symbol-in-grammar/"
 
 [[entries]]
 title = "Rotate List"
@@ -160,10 +169,6 @@ title = "Calculate Score After Performing Instructions"
 url = "https://leetcode.com/problems/calculate-score-after-performing-instructions/"
 
 [[entries]]
-title = "Nim Game"
-url = "https://leetcode.com/problems/nim-game/"
-
-[[entries]]
 title = "Count Good Meals"
 url = "https://leetcode.com/problems/count-good-meals/"
 
@@ -198,10 +203,6 @@ url = "https://leetcode.com/problems/find-occurrences-of-an-element-in-an-array/
 [[entries]]
 title = "Find the Length of the Longest Common Prefix"
 url = "https://leetcode.com/problems/find-the-length-of-the-longest-common-prefix/"
-
-[[entries]]
-title = "Add Strings"
-url = "https://leetcode.com/problems/add-strings/"
 
 [[entries]]
 title = "Finding the Users Active Minutes"

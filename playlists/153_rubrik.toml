@@ -1,9 +1,14 @@
 title = "Rubrik"
 group = "Consumer and Business Tech"
-focus = "Live coding focuses on graphs and data-structure design at medium to hard difficulty"
-review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues", "13_intervals", "18_mixed_interview_practice"]
+focus = "Live coding focuses on data-structure design and graphs at medium to hard difficulty"
+review_modules = ["10_graphs", "03_stacks_and_queues", "05_binary_search", "07_trees", "14_tries"]
 checked = "2026-12-23"
 reports = [
+  "https://leetcode.com/discuss/post/7947916/rubrik-interview-experience-by-anonymous-5r6c/", # Apr 2026, India
+  "https://leetcode.com/discuss/post/7699062/rubrik-g6-bangalore-rejected-by-anony", # Mar 2026, Bangalore
+  "https://www.jointaro.com/interviews/companies/rubrik/experiences/frontend-developer-intern-palo-alto-california-february-1-2026-no-offer-negative-258e5255", # Feb 2026, Palo Alto
+  "https://leetcode.com/discuss/interview-experience/6730864/", # May 2025, location not shown
+  "https://leetcode.com/discuss/interview-experience/6608208/", # Apr 2025, location not shown
   "https://leetcode.com/discuss/interview-experience/6794886", # Rubrik LeetCode Discuss G5 report (2025)
   "https://www.jointaro.com/interviews/companies/rubrik/experiences/software-engineer-santa-clara-california-november-1-2025-no-offer-neutral-51f48bc0", # Rubrik Jointaro Santa Clara report (Nov 2025)
   "https://www.jointaro.com/interviews/companies/rubrik/experiences/software-engineer-october-16-2025-no-offer-neutral-47ccdcfd", # Rubrik Jointaro report (Oct 2025)
@@ -22,6 +27,30 @@ title = "Put Marbles in Bags"
 url = "https://leetcode.com/problems/put-marbles-in-bags/"
 
 [[entries]]
+title = "Snapshot Array"
+url = "https://leetcode.com/problems/snapshot-array/"
+
+[[entries]]
+title = "Design Bounded Blocking Queue"
+url = "https://leetcode.com/problems/design-bounded-blocking-queue/"
+
+[[entries]]
+title = "Count of Smaller Numbers After Self"
+url = "https://leetcode.com/problems/count-of-smaller-numbers-after-self/"
+
+[[entries]]
+title = "Contains Duplicate III"
+url = "https://leetcode.com/problems/contains-duplicate-iii/"
+
+[[entries]]
+title = "Design a Text Editor"
+url = "https://leetcode.com/problems/design-a-text-editor/"
+
+[[entries]]
+title = "Count Lattice Points Inside a Circle"
+url = "https://leetcode.com/problems/count-lattice-points-inside-a-circle/"
+
+[[entries]]
 title = "Course Schedule II"
 url = "https://leetcode.com/problems/course-schedule-ii/"
 
@@ -36,18 +65,6 @@ url = "https://leetcode.com/problems/count-zero-request-servers/"
 [[entries]]
 title = "Maximum Points After Enemy Battles"
 url = "https://leetcode.com/problems/maximum-points-after-enemy-battles/"
-
-[[entries]]
-title = "Count Lattice Points Inside a Circle"
-url = "https://leetcode.com/problems/count-lattice-points-inside-a-circle/"
-
-[[entries]]
-title = "Find X Value of Array I"
-url = "https://leetcode.com/problems/find-x-value-of-array-i/"
-
-[[entries]]
-title = "Maximize Subarray Sum After Removing All Occurrences of One Element"
-url = "https://leetcode.com/problems/maximize-subarray-sum-after-removing-all-occurrences-of-one-element/"
 
 [[entries]]
 title = "Find Longest Special Substring That Occurs Thrice II"
@@ -90,10 +107,6 @@ title = "Add Digits"
 url = "https://leetcode.com/problems/add-digits/"
 
 [[entries]]
-title = "Paint Fence"
-url = "https://leetcode.com/problems/paint-fence/"
-
-[[entries]]
 title = "Maximum Total Importance of Roads"
 url = "https://leetcode.com/problems/maximum-total-importance-of-roads/"
 
@@ -120,10 +133,6 @@ url = "https://leetcode.com/problems/convert-integer-to-the-sum-of-two-no-zero-i
 [[entries]]
 title = "Mice and Cheese"
 url = "https://leetcode.com/problems/mice-and-cheese/"
-
-[[entries]]
-title = "Find the Sum of Subsequence Powers"
-url = "https://leetcode.com/problems/find-the-sum-of-subsequence-powers/"
 
 [[entries]]
 title = "Minimize Length of Array Using Operations"
@@ -196,10 +205,6 @@ url = "https://leetcode.com/problems/monotone-increasing-digits/"
 [[entries]]
 title = "Most Profit Assigning Work"
 url = "https://leetcode.com/problems/most-profit-assigning-work/"
-
-[[entries]]
-title = "Scramble String"
-url = "https://leetcode.com/problems/scramble-string/"
 
 [[entries]]
 title = "Reduce Array Size to The Half"

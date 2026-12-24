@@ -1,6 +1,6 @@
 # netflix live coding research
 
-**Status: insufficient** (fewer than 5 reports with onsite or live-coding problems). Focus left as is.
+**Status: updated 2026-12-23.** Five or more reports now name live-coding problems. The table counts the reports checked on 2026-11-15.
 
 Counts from reports checked 2026-11-15. Each problem is counted once, in one topic.
 
@@ -20,6 +20,13 @@ Counts from reports checked 2026-11-15. Each problem is counted once, in one top
 - https://prachub.com/interview-experiences/netflix-software-engineer-interview-experience-two-phone-screens-then-a-week-of-silence-before-rejection (Aug 2025, location not shown)
 - https://prachub.com/interview-experiences/netflix-software-engineer-interview-experience-an-open-book-coding-screen-that-still-ended-in-rejection (Jun 2026, see note)
 
+## Reports added 2026-12-23
+
+- https://www.jointaro.com/interviews/companies/netflix/experiences/software-engineer-january-15-2026-accepted-offer-positive-fac30a00 (Jan 2026, location not shown): Merge Intervals, Design In-Memory File System, Serialize and Deserialize Binary Tree
+- https://leetcode.com/discuss/post/7654072/interview-question-asked-for-netflix-scr-pnr5/ (Mar 2026, remote): Minimum Time to Complete Trips
+
+Not used: https://leetcode.com/discuss/post/7421643 (Dec 2025, Poland) is a frontend screen about JavaScript functions.
+
 ## Conclusion
 
-Only 3 distinct reports named problems (all technical screens), and the Jointaro reports showed no problems, so the focus is unchanged.
+The focus is now data-structure design, intervals, and heaps. Greedy was dropped because no report mentions it.

@@ -4,6 +4,7 @@ focus = "Live coding focuses on graphs, heaps, binary search, and tries"
 review_modules = ["03_stacks_and_queues", "08_heaps", "10_graphs", "16_math_geometry", "18_mixed_interview_practice"]
 checked = "2026-12-23"
 reports = [
+  "https://leetcode.com/discuss/interview-question/6487496/Glean-or-New-Grad-Interview-Full-Loop-Experience/", # Mar 2025, location not shown
   "https://prachub.com/interview-experiences/glean-software-engineer-interview-experience-phone-screen-on-chess-bishop-move-validation", # Nov 2026, location not checked
   "https://prachub.com/interview-experiences/glean-software-engineer-interview-with-coderpad-and-an-optimization-follow-up-2935", # May 2026, location not checked
   "https://prachub.com/interview-experiences/glean-ca-software-engineer-practical-coding-and-system-design-onsite-8c885c22da", # Mar 2026, location not checked
@@ -13,6 +14,18 @@ reports = [
 [[entries]]
 title = "All Paths From Source to Target"
 url = "https://leetcode.com/problems/all-paths-from-source-to-target/"
+
+[[entries]]
+title = "Kth Largest Element in an Array"
+url = "https://leetcode.com/problems/kth-largest-element-in-an-array/"
+
+[[entries]]
+title = "Shortest Unsorted Continuous Subarray"
+url = "https://leetcode.com/problems/shortest-unsorted-continuous-subarray/"
+
+[[entries]]
+title = "Shortest Distance from All Buildings"
+url = "https://leetcode.com/problems/shortest-distance-from-all-buildings/"
 
 [[entries]]
 title = "Matchsticks to Square"
@@ -25,10 +38,6 @@ url = "https://leetcode.com/problems/maximum-subarray-sum-with-one-deletion/"
 [[entries]]
 title = "Construct Binary Search Tree from Preorder Traversal"
 url = "https://leetcode.com/problems/construct-binary-search-tree-from-preorder-traversal/"
-
-[[entries]]
-title = "Shortest Distance from All Buildings"
-url = "https://leetcode.com/problems/shortest-distance-from-all-buildings/"
 
 [[entries]]
 title = "Convert Sorted List to Binary Search Tree"
@@ -107,10 +116,6 @@ title = "Prefix and Suffix Search"
 url = "https://leetcode.com/problems/prefix-and-suffix-search/"
 
 [[entries]]
-title = "Maximum Number of Alloys"
-url = "https://leetcode.com/problems/maximum-number-of-alloys/"
-
-[[entries]]
 title = "Sentence Similarity II"
 url = "https://leetcode.com/problems/sentence-similarity-ii/"
 
@@ -121,10 +126,6 @@ url = "https://leetcode.com/problems/shortest-word-distance/"
 [[entries]]
 title = "Maximum Number of Integers to Choose From a Range II"
 url = "https://leetcode.com/problems/maximum-number-of-integers-to-choose-from-a-range-ii/"
-
-[[entries]]
-title = "Maximum Side Length of a Square with Sum Less than or Equal to Threshold"
-url = "https://leetcode.com/problems/maximum-side-length-of-a-square-with-sum-less-than-or-equal-to-threshold/"
 
 [[entries]]
 title = "Divide Chocolate"

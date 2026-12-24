@@ -4,6 +4,8 @@ focus = "Live coding focuses on data-structure design at medium to hard difficul
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "04_sliding_window", "03_stacks_and_queues", "08_heaps", "10_graphs", "07_trees"]
 checked = "2026-12-23"
 reports = [
+  "https://leetcode.com/discuss/post/8293408/atlassian-interview-experience-p50p40-by-21ky/", # May 2026, location not shown
+  "https://leetcode.com/discuss/post/7495920/atlassian-interview-experience-p40-5-yoe-4epp/", # Jan 2026, location not shown
   "https://www.glassdoor.co.uk/Interview/Atlassian-Interview-E115699-RVW98851519.htm", # Atlassian Glassdoor reports (2025)
   "https://www.jointaro.com/interviews/companies/atlassian/experiences/software-engineer-australia-august-21-2025-declined-offer-positive-b1ff8f41", # Atlassian Jointaro Australia report (Aug 2025)
   "https://prachub.com/interview-experiences/atlassian-software-engineer-interview-with-an-ai-assisted-coding-round-37639", # Nov 2026, location not checked
@@ -50,6 +52,18 @@ url = "https://leetcode.com/problems/shortest-uncommon-substring-in-an-array/"
 [[entries]]
 title = "Valid Anagram"
 url = "https://leetcode.com/problems/valid-anagram/"
+
+[[entries]]
+title = "Merge Intervals"
+url = "https://leetcode.com/problems/merge-intervals/"
+
+[[entries]]
+title = "Meeting Rooms II"
+url = "https://leetcode.com/problems/meeting-rooms-ii/"
+
+[[entries]]
+title = "Design Add and Search Words Data Structure"
+url = "https://leetcode.com/problems/design-add-and-search-words-data-structure/"
 
 [[entries]]
 title = "Multiply Strings"
@@ -124,16 +138,8 @@ title = "Valid Parenthesis String"
 url = "https://leetcode.com/problems/valid-parenthesis-string/"
 
 [[entries]]
-title = "Best Time to Buy and Sell Stock IV"
-url = "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/"
-
-[[entries]]
 title = "The Maze II"
 url = "https://leetcode.com/problems/the-maze-ii/"
-
-[[entries]]
-title = "Stone Game II"
-url = "https://leetcode.com/problems/stone-game-ii/"
 
 [[entries]]
 title = "Majority Element"
@@ -158,10 +164,6 @@ url = "https://leetcode.com/problems/stock-price-fluctuation/"
 [[entries]]
 title = "High-Access Employees"
 url = "https://leetcode.com/problems/high-access-employees/"
-
-[[entries]]
-title = "Minimum Difficulty of a Job Schedule"
-url = "https://leetcode.com/problems/minimum-difficulty-of-a-job-schedule/"
 
 [[entries]]
 title = "Maximum 69 Number"

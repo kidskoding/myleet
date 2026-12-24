@@ -4,6 +4,7 @@ focus = "Live coding focuses on arrays, strings, data-structure design, and slid
 review_modules = ["01_arrays_and_hashing", "04_sliding_window", "15_bit_manipulation", "05_binary_search", "10_graphs"]
 checked = "2026-12-23"
 reports = [
+  "https://leetcode.com/discuss/interview-experience/7349209/", # Nov 2025, London
   "https://www.jointaro.com/interviews/companies/crowdstrike/experiences/software-engineer-israel-april-11-2025-no-offer-neutral-e0c9022f", # CrowdStrike Jointaro Israel report (Apr 2025)
   "https://www.jointaro.com/interviews/companies/crowdstrike/experiences/senior-software-engineer-united-states-march-3-2025-no-offer-neutral-0d70dc27", # CrowdStrike Jointaro senior report (Mar 2025)
   "https://prachub.com/interview-experiences/crowdstrike-software-engineer-interview-on-project-architecture-and-concurrency-7439", # Aug 2026, location not checked

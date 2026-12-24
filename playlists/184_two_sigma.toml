@@ -4,6 +4,8 @@ focus = "Live coding focuses on arrays, strings, dynamic programming, and graphs
 review_modules = ["16_math_geometry", "11_dp", "08_heaps", "03_stacks_and_queues", "09_backtracking", "10_graphs"]
 checked = "2026-12-23"
 reports = [
+  "https://www.jointaro.com/interviews/companies/two-sigma/experiences/software-engineer-internship-october-25-2026-no-offer-positive-2b99d4c8", # Oct 2026, location not shown
+  "https://www.jointaro.com/interviews/companies/two-sigma/experiences/software-engineer-internship-october-6-2026-no-offer-positive-00ca52d9", # Oct 2026, location not shown
   "https://prachub.com/interview-experiences/two-sigma-software-engineer-interview-experience-failed-the-ood-phone-screen-with-all-my-test-cases-passing", # Nov 2026, location not checked
   "https://prachub.com/interview-experiences/two-sigma-sre-devops-engineer-interview-with-a-dfs-optimization-problem-30326", # Oct 2026, location not checked
   "https://prachub.com/interview-experiences/two-sigma-software-engineer-interview-on-graphs-and-merging-sorted-lists-16217", # Aug 2026, location not checked
@@ -36,6 +38,14 @@ url = "https://leetcode.com/problems/encode-and-decode-strings/"
 [[entries]]
 title = "Maximize Amount After Two Days of Conversions"
 url = "https://leetcode.com/problems/maximize-amount-after-two-days-of-conversions/"
+
+[[entries]]
+title = "Design Memory Allocator"
+url = "https://leetcode.com/problems/design-memory-allocator/"
+
+[[entries]]
+title = "Shortest Path Visiting All Nodes"
+url = "https://leetcode.com/problems/shortest-path-visiting-all-nodes/"
 
 [[entries]]
 title = "Number of Islands"
@@ -98,10 +108,6 @@ title = "Top K Frequent Elements"
 url = "https://leetcode.com/problems/top-k-frequent-elements/"
 
 [[entries]]
-title = "Trapping Rain Water II"
-url = "https://leetcode.com/problems/trapping-rain-water-ii/"
-
-[[entries]]
 title = "Combination Sum IV"
 url = "https://leetcode.com/problems/combination-sum-iv/"
 
@@ -144,10 +150,6 @@ url = "https://leetcode.com/problems/water-and-jug-problem/"
 [[entries]]
 title = "Nim Game"
 url = "https://leetcode.com/problems/nim-game/"
-
-[[entries]]
-title = "Task Scheduler"
-url = "https://leetcode.com/problems/task-scheduler/"
 
 [[entries]]
 title = "Expression Add Operators"

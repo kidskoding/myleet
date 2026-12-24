@@ -4,6 +4,8 @@ focus = "Live coding focuses on arrays, strings, dynamic programming, and graphs
 review_modules = ["16_math_geometry", "11_dp", "08_heaps", "03_stacks_and_queues", "09_backtracking", "10_graphs"]
 checked = "2026-12-23"
 reports = [
+  "https://leetcode.com/discuss/post/7423863", # Dec 2025, location not shown
+  "https://www.glassdoor.com/Interview/Millennium-Software-Engineer-Interview-Questions-EI_IE850344.0,10_KO11,28.htm", # Glassdoor reviews, London, Aug 2026
   "https://prachub.com/interview-experiences/millennium-full-stack-engineer-interview-experience-three-java-snippets-in-45-minutes", # Nov 2026, location not checked
   "https://prachub.com/interview-experiences/millennium-ai-engineer-interview-with-an-ai-project-deep-dive-and-langgraph-questions-33002", # Jul 2026, location not checked
   "https://prachub.com/interview-experiences/millennium-software-engineer-interview-with-coding-and-complexity-analysis-14345", # Jun 2026, location not checked
@@ -21,6 +23,22 @@ url = "https://leetcode.com/problems/lru-cache/"
 [[entries]]
 title = "Valid Parentheses"
 url = "https://leetcode.com/problems/valid-parentheses/"
+
+[[entries]]
+title = "Trapping Rain Water"
+url = "https://leetcode.com/problems/trapping-rain-water/"
+
+[[entries]]
+title = "Container With Most Water"
+url = "https://leetcode.com/problems/container-with-most-water/"
+
+[[entries]]
+title = "Subarray Sums Divisible by K"
+url = "https://leetcode.com/problems/subarray-sums-divisible-by-k/"
+
+[[entries]]
+title = "Longest Palindrome"
+url = "https://leetcode.com/problems/longest-palindrome/"
 
 [[entries]]
 title = "Count Sub Islands"
@@ -63,10 +81,6 @@ title = "Game of Life"
 url = "https://leetcode.com/problems/game-of-life/"
 
 [[entries]]
-title = "Sort Characters By Frequency"
-url = "https://leetcode.com/problems/sort-characters-by-frequency/"
-
-[[entries]]
 title = "Minimum Runes to Add to Cast Spell"
 url = "https://leetcode.com/problems/minimum-runes-to-add-to-cast-spell/"
 
@@ -77,10 +91,6 @@ url = "https://leetcode.com/problems/contiguous-array/"
 [[entries]]
 title = "Minimum Time to Visit a Cell In a Grid"
 url = "https://leetcode.com/problems/minimum-time-to-visit-a-cell-in-a-grid/"
-
-[[entries]]
-title = "Super Ugly Number"
-url = "https://leetcode.com/problems/super-ugly-number/"
 
 [[entries]]
 title = "Array Nesting"
@@ -105,10 +115,6 @@ url = "https://leetcode.com/problems/largest-1-bordered-square/"
 [[entries]]
 title = "Length of the Longest Subsequence That Sums to Target"
 url = "https://leetcode.com/problems/length-of-the-longest-subsequence-that-sums-to-target/"
-
-[[entries]]
-title = "Swim in Rising Water"
-url = "https://leetcode.com/problems/swim-in-rising-water/"
 
 [[entries]]
 title = "Longest Arithmetic Subsequence"
@@ -157,10 +163,6 @@ url = "https://leetcode.com/problems/number-of-ways-to-reach-destination-in-the-
 [[entries]]
 title = "Daily Temperatures"
 url = "https://leetcode.com/problems/daily-temperatures/"
-
-[[entries]]
-title = "Single-Threaded CPU"
-url = "https://leetcode.com/problems/single-threaded-cpu/"
 
 [[entries]]
 title = "Minimum Moves to Reach Target with Rotations"

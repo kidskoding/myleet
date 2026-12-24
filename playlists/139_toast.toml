@@ -4,6 +4,8 @@ focus = "Live coding focuses on arrays, strings, and two pointers"
 review_modules = ["01_arrays_and_hashing", "02_two_pointers", "03_stacks_and_queues", "12_greedy_algorithms", "13_intervals"]
 checked = "2026-12-23"
 reports = [
+  "https://www.jointaro.com/interviews/companies/toast/experiences/staff-software-engineer-india-april-1-2026-no-offer-negative-a4c082ed", # Apr 2026, India
+  "https://leetcode.com/discuss/interview-experience/6640734/", # Apr 2025, location not shown
   "https://prachub.com/interview-experiences/toast-software-engineer-interview-experience-coding-screen-four-round-virtual-onsite-rejected", # Sep 2026, location not checked
   "https://prachub.com/interview-experiences/toast-software-engineer-interview-with-a-restaurant-system-coding-task-6471", # Jul 2026, location not checked
   "https://prachub.com/interview-experiences/toast-software-engineer-interview-on-stock-profit-and-troubleshooting-18893", # Jun 2026, location not checked
@@ -17,6 +19,14 @@ reports = [
 [[entries]]
 title = "Best Time to Buy and Sell Stock"
 url = "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/"
+
+[[entries]]
+title = "Maximum Subarray"
+url = "https://leetcode.com/problems/maximum-subarray/"
+
+[[entries]]
+title = "Design a Food Rating System"
+url = "https://leetcode.com/problems/design-a-food-rating-system/"
 
 [[entries]]
 title = "Two City Scheduling"
@@ -139,20 +149,12 @@ title = "Apply Discount Every n Orders"
 url = "https://leetcode.com/problems/apply-discount-every-n-orders/"
 
 [[entries]]
-title = "Design a Food Rating System"
-url = "https://leetcode.com/problems/design-a-food-rating-system/"
-
-[[entries]]
 title = "Reverse String"
 url = "https://leetcode.com/problems/reverse-string/"
 
 [[entries]]
 title = "Seat Reservation Manager"
 url = "https://leetcode.com/problems/seat-reservation-manager/"
-
-[[entries]]
-title = "Design an Array Statistics Tracker"
-url = "https://leetcode.com/problems/design-an-array-statistics-tracker/"
 
 [[entries]]
 title = "Swap Adjacent in LR String"

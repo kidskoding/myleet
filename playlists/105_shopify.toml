@@ -4,6 +4,8 @@ focus = "Live coding focuses on data-structure design and tries"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "05_binary_search", "08_heaps", "12_greedy_algorithms", "14_tries"]
 checked = "2026-12-23"
 reports = [
+  "https://www.jointaro.com/interviews/companies/shopify/experiences/senior-software-engineer-may-7-2026-declined-offer-negative-5a56be11", # May 2026, location not shown
+  "https://www.glassdoor.com/Interview/Shopify-Software-Engineer-Interview-Questions-EI_IE675933.0,7_KO8,25.htm", # Glassdoor reviews, Jun 2026
   "https://www.jointaro.com/interviews/companies/shopify/experiences/software-engineer-united-states-march-17-2025-no-offer-neutral-8859dfbf/", # Shopify Jointaro report (Mar 2025)
   "https://static.glassdoor.com.br/Interview/Shopify-Sr-Software-Engineer-Interview-Questions-EI_IE675933.0,7_KO8,28_IP2.htm", # Shopify Glassdoor senior report (Jun 2025)
   "https://prachub.com/interview-experiences/shopify-senior-software-engineer-interview-experience-a-75-minute-ai-assisted-roomba-build", # Nov 2026, location not checked

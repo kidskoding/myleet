@@ -4,6 +4,7 @@ focus = "Live coding focuses on dynamic programming, trees, arrays, and strings 
 review_modules = ["03_stacks_and_queues", "01_arrays_and_hashing", "10_graphs", "07_trees", "14_tries", "05_binary_search"]
 checked = "2026-12-23"
 reports = [
+  "https://www.jointaro.com/interviews/companies/zscaler/experiences/senior-staff-backend-engineer-ramat-gan-tel-aviv-district-october-1-2026-no-offer-positive-57930807", # Oct 2026, Ramat Gan, Israel
   "https://www.glassdoor.co.in/Interview/Zscaler-Interview-E359434-RVW77788919.htm", # Zscaler Glassdoor reports (2025)
   "https://prachub.com/interview-experiences/zscaler-associate-software-engineer-networking-and-linked-list-implementation-14734", # Jan 2026, location not checked
   "https://prachub.com/interview-experiences/zscaler-software-engineer-interview-on-priority-queues-and-cyclic-sorting-16959", # Dec 2025, location not checked

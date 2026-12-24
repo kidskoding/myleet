@@ -1,9 +1,11 @@
 title = "Netflix"
 group = "Big Tech"
-focus = "Live coding focuses on data-structure design, intervals, and greedy"
-review_modules = ["01_arrays_and_hashing", "06_linked_lists", "08_heaps", "10_graphs", "13_intervals", "17_advanced"]
+focus = "Live coding focuses on data-structure design, intervals, and heaps"
+review_modules = ["13_intervals", "08_heaps", "04_sliding_window", "06_linked_lists", "10_graphs"]
 checked = "2026-12-23"
 reports = [
+  "https://www.jointaro.com/interviews/companies/netflix/experiences/software-engineer-january-15-2026-accepted-offer-positive-fac30a00", # Jan 2026, location not shown
+  "https://leetcode.com/discuss/post/7654072/interview-question-asked-for-netflix-scr-pnr5/", # Mar 2026, remote
   "https://www.jointaro.com/interviews/companies/netflix/experiences/software-engineer-internship-los-gatos-california-november-11-2025-no-offer-positive-d09e5ef6", # Jointaro Netflix report (Nov 2025)
   "https://prachub.com/interview-experiences/netflix-senior-software-engineer-interview-experience-phone-screen-on-a-key-value-store-with-ttl-rejected", # Oct 2026, location not checked
   "https://prachub.com/interview-experiences/netflix-software-engineer-interview-experience-data-platform-loop-rejected-after-the-final-system-design-round", # Sep 2026, location not checked
@@ -46,12 +48,24 @@ title = "Network Delay Time"
 url = "https://leetcode.com/problems/network-delay-time/"
 
 [[entries]]
-title = "LRU Cache"
-url = "https://leetcode.com/problems/lru-cache/"
+title = "Design In-Memory File System"
+url = "https://leetcode.com/problems/design-in-memory-file-system/"
+
+[[entries]]
+title = "Serialize and Deserialize Binary Tree"
+url = "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/"
+
+[[entries]]
+title = "Minimum Time to Complete Trips"
+url = "https://leetcode.com/problems/minimum-time-to-complete-trips/"
 
 [[entries]]
 title = "Merge Intervals"
 url = "https://leetcode.com/problems/merge-intervals/"
+
+[[entries]]
+title = "LRU Cache"
+url = "https://leetcode.com/problems/lru-cache/"
 
 [[entries]]
 title = "Task Scheduler"
@@ -66,12 +80,12 @@ title = "Design Twitter"
 url = "https://leetcode.com/problems/design-twitter/"
 
 [[entries]]
-title = "Satisfiability of Equality Equations"
-url = "https://leetcode.com/problems/satisfiability-of-equality-equations/"
+title = "Longest Repeating Character Replacement"
+url = "https://leetcode.com/problems/longest-repeating-character-replacement/"
 
 [[entries]]
-title = "Smallest String With Swaps"
-url = "https://leetcode.com/problems/smallest-string-with-swaps/"
+title = "Max Consecutive Ones III"
+url = "https://leetcode.com/problems/max-consecutive-ones-iii/"
 
 [[entries]]
 title = "Most Stones Removed with Same Row or Column"
@@ -114,24 +128,12 @@ title = "Minimum Cost to Connect Sticks"
 url = "https://leetcode.com/problems/minimum-cost-to-connect-sticks/"
 
 [[entries]]
-title = "Wiggle Subsequence"
-url = "https://leetcode.com/problems/wiggle-subsequence/"
-
-[[entries]]
 title = "Best Time to Buy and Sell Stock II"
 url = "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/"
 
 [[entries]]
 title = "Gas Station"
 url = "https://leetcode.com/problems/gas-station/"
-
-[[entries]]
-title = "Jump Game IV"
-url = "https://leetcode.com/problems/jump-game-iv/"
-
-[[entries]]
-title = "Candy"
-url = "https://leetcode.com/problems/candy/"
 
 [[entries]]
 title = "Stock Price Fluctuation"

@@ -4,6 +4,7 @@ focus = "Live coding focuses on graphs, data-structure design, intervals, arrays
 review_modules = ["01_arrays_and_hashing", "04_sliding_window", "03_stacks_and_queues", "07_trees", "08_heaps", "09_backtracking", "10_graphs", "11_dp", "13_intervals", "14_tries", "17_advanced"]
 checked = "2026-12-23"
 reports = [
+  "https://www.jointaro.com/interviews/companies/airtable/experiences/software-engineer-new-grad-san-francisco-california-august-27-2026-no-offer-positive-bac69f35", # Aug 2026, San Francisco
   "https://prachub.com/interview-experiences/airtable-staff-software-engineer-interview-experience-undo-redo-design-round-plus-a-hyperagent-take-home", # Jul 2026, location not checked
   "https://prachub.com/interview-experiences/airtable-software-engineer-interview-with-a-sharp-system-design-ramp-c53f9b8678", # May 2026, location not checked
   "https://prachub.com/interview-experiences/airtable-software-engineer-interview-spreadsheet-style-workflow-screen-a8cb5b344b", # Apr 2026, location not checked
@@ -14,6 +15,14 @@ reports = [
 [[entries]]
 title = "Design Browser History"
 url = "https://leetcode.com/problems/design-browser-history/"
+
+[[entries]]
+title = "Course Schedule II"
+url = "https://leetcode.com/problems/course-schedule-ii/"
+
+[[entries]]
+title = "My Calendar I"
+url = "https://leetcode.com/problems/my-calendar-i/"
 
 [[entries]]
 title = "Minimum Number of Steps to Make Two Strings Anagram"
@@ -56,10 +65,6 @@ title = "Minimum Cost to Convert String II"
 url = "https://leetcode.com/problems/minimum-cost-to-convert-string-ii/"
 
 [[entries]]
-title = "Minimum Factorization"
-url = "https://leetcode.com/problems/minimum-factorization/"
-
-[[entries]]
 title = "Minimum Time to Visit All Houses"
 url = "https://leetcode.com/problems/minimum-time-to-visit-all-houses/"
 
@@ -70,10 +75,6 @@ url = "https://leetcode.com/problems/k-th-smallest-in-lexicographical-order/"
 [[entries]]
 title = "Non-decreasing Array"
 url = "https://leetcode.com/problems/non-decreasing-array/"
-
-[[entries]]
-title = "Number of Adjacent Elements With the Same Color"
-url = "https://leetcode.com/problems/number-of-adjacent-elements-with-the-same-color/"
 
 [[entries]]
 title = "Number of Distinct Substrings in a String"

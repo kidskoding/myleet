@@ -355,3 +355,49 @@ Software and quant developer reports only; trader and researcher interviews are 
 | IMC Trading                  | 0     | 1             | 45                   |
 
 Left alone, no usable report: Belvedere Trading, Bridgewater Associates, Chicago Trading Company, Five Rings, Headlands Technologies, Jump Trading, Old Mission, Tower Research Capital, Virtu Financial.
+
+## Second search for 65 companies with little evidence, 2026-12-23
+
+These 65 lists had 7 or fewer reported problems and a page naming a topic no report mentions. PracHub was already read, so this search covered Taro, LeetCode Discuss, Glassdoor, 1point3acres, and Blind. Every report below was read by hand. Links are in each playlist's `reports`.
+
+"Closest match" means the candidate described the question and the list uses the nearest LeetCode problem. Each added problem replaced one filler problem, except where it was already on the list.
+
+| Company              | Named by the candidate                                                                                               | Closest match                                                                                         |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Netflix              | Merge Intervals, Design In-Memory File System, Serialize and Deserialize Binary Tree, Minimum Time to Complete Trips |                                                                                                       |
+| DocuSign             | House Robber II, House Robber III, Spiral Matrix IV                                                                  |                                                                                                       |
+| Rubrik               | Snapshot Array, Count Lattice Points Inside a Circle, Design Bounded Blocking Queue                                  | Count of Smaller Numbers After Self, Contains Duplicate III, Design a Text Editor, Course Schedule II |
+| D. E. Shaw           | Count Complete Tree Nodes, Reorganize String, Binary Tree Cameras                                                    | Reverse Pairs, Path With Minimum Effort, Removing Minimum Number of Magic Beans, Remove K Digits      |
+| Atlassian            | Merge Intervals                                                                                                      | Meeting Rooms II, Design Add and Search Words Data Structure                                          |
+| Millennium           | Trapping Rain Water, Container With Most Water, Subarray Sums Divisible by K                                         | Longest Palindrome                                                                                    |
+| Two Sigma            | Design Memory Allocator                                                                                              | Shortest Path Visiting All Nodes                                                                      |
+| Hudson River Trading |                                                                                                                      | Time Based Key-Value Store, Design Memory Allocator, Design Hit Counter                               |
+| Glean                | Shortest Distance from All Buildings                                                                                 | Kth Largest Element in an Array, Shortest Unsorted Continuous Subarray                                |
+| Cloudflare           | Design Hit Counter                                                                                                   | Apple Redistribution into Boxes                                                                       |
+| ADP                  | Sort an Array, Binary Search                                                                                         | Design Linked List                                                                                    |
+| Airtable             |                                                                                                                      | Course Schedule II, My Calendar I                                                                     |
+| Dropbox              | Merge Intervals                                                                                                      |                                                                                                       |
+| AMD                  | Design Circular Queue                                                                                                |                                                                                                       |
+| HashiCorp            |                                                                                                                      | Snapshot Array                                                                                        |
+| Toast                |                                                                                                                      | Maximum Subarray, Design a Food Rating System                                                         |
+| CrowdStrike          | Number of Islands                                                                                                    |                                                                                                       |
+| xAI                  | Design In-Memory File System                                                                                         |                                                                                                       |
+| Shopify              | LRU Cache                                                                                                            | Design Search Autocomplete System                                                                     |
+| Zscaler              | LRU Cache                                                                                                            |                                                                                                       |
+| Duolingo             |                                                                                                                      | Number of Islands                                                                                     |
+
+D. E. Shaw's May 2025 post describes interviews from September to November 2024.
+
+### Pages rejected in the second search
+
+- Scale AI, https://leetcode.com/discuss/interview-experience/7399008/: the author sells interview help and links to their own site.
+- SoFi, Taro, Jul 2026: the text advertises PracHub and may repeat a report already counted.
+- Squarepoint, LeetCode Discuss, 13 Dec 2024: older than two years.
+- Jane Street, https://leetcode.com/discuss/post/7701675/jane-street-data-engineer-hongkong-re, and a CrowdStrike report: data engineer roles.
+- Online assessments only: Hudson River Trading (London), Plaid, Akuna, Twitch.
+- xAI, https://leetcode.com/discuss/interview-experience/7255293/: a frontend interview tagged as Tesla.
+- Twilio, https://leetcode.com/discuss/post/8192893: an async task scheduler, with no LeetCode problem close enough.
+- Point72, https://leetcode.com/discuss/post/7701688/point72-software-engineer-bangalore-r: no coding was asked.
+- 1point3acres pages for Lyft, Ramp, Retool, Point72, and Millennium need a login, so they name no questions.
+
+The other 44 companies had no new page that names a live-coding problem, so their lists are unchanged.

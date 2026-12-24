@@ -4,6 +4,7 @@ focus = "Live coding focuses on data-structure design, bit manipulation, and tri
 review_modules = ["15_bit_manipulation", "14_tries", "13_intervals", "01_arrays_and_hashing", "17_advanced"]
 checked = "2026-12-23"
 reports = [
+  "https://leetcode.com/discuss/post/6796944/cloudflare-software-engineer-interview-o-yju9/", # May 2025, location not shown
   "https://www.jointaro.com/interviews/companies/cloudflare/experiences/software-engineer-london-england-january-1-2025-no-offer-positive-965712ca", # Cloudflare Jointaro London report (Jan 2025)
   "https://www.jointaro.com/interviews/companies/cloudflare/experiences/software-engineer-intern-united-states-november-1-2025-no-offer-positive-7f5a5a91", # Cloudflare Jointaro intern report (Nov 2025)
   "https://prachub.com/interview-experiences/cloudflare-inc-software-engineer-interview-with-coding-debugging-and-several-later-stages-2840", # May 2026, location not checked
@@ -17,6 +18,14 @@ reports = [
 [[entries]]
 title = "LRU Cache"
 url = "https://leetcode.com/problems/lru-cache/"
+
+[[entries]]
+title = "Design Hit Counter"
+url = "https://leetcode.com/problems/design-hit-counter/"
+
+[[entries]]
+title = "Apple Redistribution into Boxes"
+url = "https://leetcode.com/problems/apple-redistribution-into-boxes/"
 
 [[entries]]
 title = "Time Based Key-Value Store"
@@ -151,10 +160,6 @@ title = "Is Graph Bipartite?"
 url = "https://leetcode.com/problems/is-graph-bipartite/"
 
 [[entries]]
-title = "Index Pairs of a String"
-url = "https://leetcode.com/problems/index-pairs-of-a-string/"
-
-[[entries]]
 title = "Maximum Number of Events That Can Be Attended"
 url = "https://leetcode.com/problems/maximum-number-of-events-that-can-be-attended/"
 
@@ -193,10 +198,6 @@ url = "https://leetcode.com/problems/counting-words-with-a-given-prefix/"
 [[entries]]
 title = "Map of Highest Peak"
 url = "https://leetcode.com/problems/map-of-highest-peak/"
-
-[[entries]]
-title = "Camelcase Matching"
-url = "https://leetcode.com/problems/camelcase-matching/"
 
 [[entries]]
 title = "Longest Duplicate Substring"

@@ -1,9 +1,13 @@
 title = "D. E. Shaw"
 group = "Trading Firms"
 focus = "Live coding focuses on arrays, strings, dynamic programming, and graphs"
-review_modules = ["16_math_geometry", "11_dp", "08_heaps", "03_stacks_and_queues", "09_backtracking", "10_graphs"]
+review_modules = ["11_dp", "10_graphs", "07_trees", "08_heaps", "03_stacks_and_queues", "09_backtracking"]
 checked = "2026-12-23"
 reports = [
+  "https://www.jointaro.com/interviews/companies/de-shaw/experiences/swe-intern-pilani-rajasthan-august-17-2026-no-offer-neutral-e4ec53e2", # Aug 2026, Pilani, India
+  "https://leetcode.com/discuss/post/8327339", # Jun 2026, Gurgaon
+  "https://leetcode.com/discuss/post/7699072/de-shaw-smts-bangalore-rejected-by-anony-91kc/", # Mar 2026, Bangalore
+  "https://leetcode.com/discuss/post/6754544/de-shaw-interview-experience-member-tech-0oa7/", # May 2025, interviewed Sep to Nov 2024, India
   "https://prachub.com/interview-experiences/de-shaw-intern-software-engineer-interview-experience-online-technical-screen-with-a-greedy-proof-and-house-robber", # Sep 2026, location not checked
   "https://prachub.com/interview-experiences/d-e-shaw-system-developer-interview-experience-linux-questions-and-python-file-parsing", # Aug 2026, location not checked
   "https://prachub.com/interview-experiences/d-e-shaw-ml-engineer-interview-after-an-introduction-from-a-specialist-recruiter-2172", # May 2026, location not checked
@@ -26,6 +30,34 @@ url = "https://leetcode.com/problems/house-robber-iii/"
 [[entries]]
 title = "Merge Sorted Array"
 url = "https://leetcode.com/problems/merge-sorted-array/"
+
+[[entries]]
+title = "Count Complete Tree Nodes"
+url = "https://leetcode.com/problems/count-complete-tree-nodes/"
+
+[[entries]]
+title = "Reorganize String"
+url = "https://leetcode.com/problems/reorganize-string/"
+
+[[entries]]
+title = "Binary Tree Cameras"
+url = "https://leetcode.com/problems/binary-tree-cameras/"
+
+[[entries]]
+title = "Reverse Pairs"
+url = "https://leetcode.com/problems/reverse-pairs/"
+
+[[entries]]
+title = "Path With Minimum Effort"
+url = "https://leetcode.com/problems/path-with-minimum-effort/"
+
+[[entries]]
+title = "Removing Minimum Number of Magic Beans"
+url = "https://leetcode.com/problems/removing-minimum-number-of-magic-beans/"
+
+[[entries]]
+title = "Remove K Digits"
+url = "https://leetcode.com/problems/remove-k-digits/"
 
 [[entries]]
 title = "Interleaving String"
@@ -64,10 +96,6 @@ title = "Ways to Make a Fair Array"
 url = "https://leetcode.com/problems/ways-to-make-a-fair-array/"
 
 [[entries]]
-title = "Factorial Trailing Zeroes"
-url = "https://leetcode.com/problems/factorial-trailing-zeroes/"
-
-[[entries]]
 title = "All O`one Data Structure"
 url = "https://leetcode.com/problems/all-oone-data-structure/"
 
@@ -92,14 +120,6 @@ title = "Count Subtrees With Max Distance Between Cities"
 url = "https://leetcode.com/problems/count-subtrees-with-max-distance-between-cities/"
 
 [[entries]]
-title = "Fraction to Recurring Decimal"
-url = "https://leetcode.com/problems/fraction-to-recurring-decimal/"
-
-[[entries]]
-title = "Integer to Roman"
-url = "https://leetcode.com/problems/integer-to-roman/"
-
-[[entries]]
 title = "Burst Balloons"
 url = "https://leetcode.com/problems/burst-balloons/"
 
@@ -108,16 +128,8 @@ title = "Find K Pairs with Smallest Sums"
 url = "https://leetcode.com/problems/find-k-pairs-with-smallest-sums/"
 
 [[entries]]
-title = "Design Twitter"
-url = "https://leetcode.com/problems/design-twitter/"
-
-[[entries]]
 title = "Create Maximum Number"
 url = "https://leetcode.com/problems/create-maximum-number/"
-
-[[entries]]
-title = "Least Number of Unique Integers after K Removals"
-url = "https://leetcode.com/problems/least-number-of-unique-integers-after-k-removals/"
 
 [[entries]]
 title = "Daily Temperatures"
@@ -132,20 +144,12 @@ title = "Connecting Cities With Minimum Cost"
 url = "https://leetcode.com/problems/connecting-cities-with-minimum-cost/"
 
 [[entries]]
-title = "Minimum Area Rectangle"
-url = "https://leetcode.com/problems/minimum-area-rectangle/"
-
-[[entries]]
 title = "Design Browser History"
 url = "https://leetcode.com/problems/design-browser-history/"
 
 [[entries]]
 title = "Minimum Cost to Hire K Workers"
 url = "https://leetcode.com/problems/minimum-cost-to-hire-k-workers/"
-
-[[entries]]
-title = "Maximum Product After K Increments"
-url = "https://leetcode.com/problems/maximum-product-after-k-increments/"
 
 [[entries]]
 title = "Number of Squareful Arrays"

@@ -4,6 +4,7 @@ focus = "Live coding focuses on arrays, strings, data-structure design, and grap
 review_modules = ["15_bit_manipulation", "01_arrays_and_hashing", "02_two_pointers", "06_linked_lists", "08_heaps", "13_intervals"]
 checked = "2026-12-23"
 reports = [
+  "https://leetcode.com/discuss/post/7569749", # Feb 2026, Bangalore
   "https://www.jointaro.com/interviews/companies/amd/experiences/software-engineer-bengaluru-september-1-2025-no-offer-positive-822b4f62", # AMD Jointaro Bengaluru report (Sep 2025)
   "https://www.jointaro.com/interviews/companies/amd/experiences/software-engineer-india-september-7-2025-no-offer-neutral-489680e5", # AMD Jointaro India report (Sep 2025)
   "https://www.jointaro.com/interviews/companies/amd/experiences/senior-software-engineer-united-kingdom-june-1-2025-no-offer-neutral-62ed14af", # AMD Jointaro UK senior report (Jun 2025)
@@ -38,6 +39,10 @@ url = "https://leetcode.com/problems/transpose-matrix/"
 [[entries]]
 title = "Design Linked List"
 url = "https://leetcode.com/problems/design-linked-list/"
+
+[[entries]]
+title = "Design Circular Queue"
+url = "https://leetcode.com/problems/design-circular-queue/"
 
 [[entries]]
 title = "Shortest Path in Binary Matrix"
@@ -102,10 +107,6 @@ url = "https://leetcode.com/problems/matrix-block-sum/"
 [[entries]]
 title = "Odd Even Linked List"
 url = "https://leetcode.com/problems/odd-even-linked-list/"
-
-[[entries]]
-title = "Complement of Base 10 Integer"
-url = "https://leetcode.com/problems/complement-of-base-10-integer/"
 
 [[entries]]
 title = "Add Two Numbers"

@@ -4,6 +4,7 @@ focus = "Live coding focuses on arrays, strings, and graphs"
 review_modules = ["01_arrays_and_hashing", "11_dp", "09_backtracking", "14_tries", "12_greedy_algorithms", "10_graphs"]
 checked = "2026-12-23"
 reports = [
+  "https://www.jointaro.com/interviews/companies/duolingo/experiences/software-engineer-internship-new-york-new-york-november-1-2026-no-offer-neutral-62777248", # Nov 2026, New York
   "https://www.jointaro.com/interviews/companies/duolingo/experiences/software-engineer-pittsburgh-pa-september-10-2025-no-offer-neutral-8ede2ca2", # Duolingo Jointaro report (Sep 2025)
   "https://www.jointaro.com/interviews/companies/duolingo/experiences/software-engineer-internship-pittsburgh-pennsylvania-october-1-2025-accepted-offer-positive-1e790f29", # Duolingo Jointaro intern report (Oct 2025)
   "https://prachub.com/interview-experiences/duolingo-software-engineer-interview-experience-75-minute-pair-programming-on-a-nested-translation-codebase", # Nov 2026, location not checked

@@ -4,6 +4,7 @@ focus = "Live coding focuses on data-structure design and simulation"
 review_modules = ["01_arrays_and_hashing", "03_stacks_and_queues", "08_heaps", "13_intervals", "18_mixed_interview_practice"]
 checked = "2026-12-23"
 reports = [
+  "https://www.glassdoor.com/Interview/xAI-Software-Engineer-Interview-Questions-EI_IE10404667.0,3_KO4,21.htm", # Glassdoor reviews, Dec 2025
   "https://www.jointaro.com/interviews/companies/xai/experiences/software-engineer-japan-may-29-2025-no-offer-neutral-6f33a8bf", # Jointaro xAI report (May 2025)
   "https://www.jointaro.com/interviews/companies/xai/experiences/software-engineer-united-states-september-26-2025-no-offer-neutral-f9d20572", # Jointaro xAI report (Sep 2025)
   "https://prachub.com/interview-experiences/xai-software-engineer-interview-on-url-shortening-ttl-and-concurrency-18370", # Sep 2026, location not checked
