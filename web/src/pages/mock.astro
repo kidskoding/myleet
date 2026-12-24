@@ -4,8 +4,6 @@ import Icon from "../components/Icon.astro";
 import Base from "../layouts/Base.astro";
 import { buildCatalog } from "../lib/build-catalog";
 import { listedCompany } from "../lib/catalog";
-import { companyLogo } from "../lib/company-logos";
-import { companySlug } from "../lib/catalog";
 
 const playlists = buildCatalog().playlists.filter(listedCompany);
 const svg = (s: string, size = 16) => s.replace("<svg", `<svg class="icon" width="${size}" height="${size}" aria-hidden="true"`);
@@ -33,9 +31,9 @@ const svg = (s: string, size = 16) => s.replace("<svg", `<svg class="icon" width
               <label class="opt"><input type="radio" name="src" value="mixed" checked /><strong>Mixed</strong><span>Techniques you've started, weighted to what's due soonest</span></label>
               <div class="opt company-option" data-company-picker>
                 <label class="company-choice"><input type="radio" name="src" value="company" /><strong>Company sets</strong><span>Mix problems from up to 3 companies</span></label>
-                <input type="hidden" name="company" value={playlists[0]?.id ?? ""} data-company />
+                <input type="hidden" name="company" value="" data-company />
                 <button class="company-trigger" type="button" data-company-open aria-haspopup="dialog" aria-controls="company-picker-dialog">
-                  <span data-company-selected><Fragment set:html={companyLogo(companySlug(playlists[0]?.id ?? "google")).value} />{playlists[0]?.title ?? "Choose a company"}</span>
+                  <span data-company-selected>Choose companies</span>
                   <Fragment set:html={svg(Search)} />
                 </button>
               </div>

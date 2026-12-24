@@ -11,6 +11,7 @@ import {
   pickCompany,
   pickCompanies,
   companySelection,
+  defaultCompanies,
   pickWeak,
   problemResult,
   readHistory,
@@ -173,6 +174,17 @@ describe("multi-company mocks", () => {
     const r = newRound({ problems: ["a"], secs: 60, source: "company", company: companies[0] ?? null, companies, now: 9 });
     writeRound(r);
     expect(readRound()?.companies).toEqual(companies);
+  });
+});
+
+describe("defaultCompanies", () => {
+  const interviews = [{ date: "2026-01-11", company: "google" }, { date: "2026-01-04", company: "airbnb" }];
+  const companies = ["meta", "apple", "uber", "stripe"];
+  it("starts with the next interview, then the dream companies, then nothing", () => {
+    expect(defaultCompanies({ interviews, companies }, "2026-01-01")).toEqual(["airbnb"]);
+    expect(defaultCompanies({ interviews, companies: [] }, "2026-01-05")).toEqual(["google"]);
+    expect(defaultCompanies({ interviews, companies }, "2026-02-01")).toEqual(["meta", "apple", "uber"]);
+    expect(defaultCompanies({ interviews: [], companies: [] }, "2026-01-01")).toEqual([]);
   });
 });
 

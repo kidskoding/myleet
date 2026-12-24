@@ -2,6 +2,8 @@
 // result records. The workspace (`/p/<id>?mode=interview`) never records `passed` or
 // `gave_up` in a round; the round owns the outcome (components/workspace/README.md).
 import type { Ev } from "./attempts";
+import { upcomingByCompany } from "./companies";
+import type { Plan } from "./prefs";
 import type { Catalog, EventKind, Mode, State } from "./types";
 
 /** Mirrors `WorkspaceReport` in components/workspace/mount.ts. */
@@ -215,6 +217,12 @@ export function pickCompany(c: Catalog, playlistId: string, states: Record<strin
 }
 
 export const MAX_MOCK_COMPANIES = 3;
+
+/** The companies the setup starts with: the next interview's, else the dream companies, else none. */
+export function defaultCompanies(plan: Pick<Plan, "interviews" | "companies">, today: string): string[] {
+  const next = upcomingByCompany(plan.interviews, today)[0];
+  return next ? [next.company] : plan.companies.slice(0, MAX_MOCK_COMPANIES);
+}
 
 export function companySelection(value: string): string[] {
   if (!value) return [];

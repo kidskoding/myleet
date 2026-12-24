@@ -14,6 +14,7 @@ import {
   outcomeLines,
   pickCompanies,
   companySelection,
+  defaultCompanies,
   pickWeak,
   problemResult,
   readHistory,
@@ -32,11 +33,11 @@ import {
   type Source,
   type WorkspaceReport,
 } from "../lib/mock";
-import { nextInterview, readPrefs } from "../lib/prefs";
+import { readPrefs } from "../lib/prefs";
 import { appendEvent, readEvents } from "../lib/progress";
 import { selfCheckLinks } from "../lib/learn-links";
 import { noteHref, problemHref } from "../lib/routes";
-import { recordStats } from "../lib/streak";
+import { localDay, recordStats } from "../lib/streak";
 import { loadTrainer, type TrainerApi } from "../lib/trainer";
 import type { InterviewRules } from "../lib/types";
 import { plural } from "../lib/ui/bits";
@@ -116,6 +117,7 @@ const SOURCE_NAME: Record<Source, string> = { mixed: "Mixed", company: "Company 
 
 /** Picks a round, or explains why the choice can't make one. */
 function pick(c: Ctx, n: number, source: Source, seed: number): { ids: string[]; err: string | null } {
+  if (source === "company" && !setupCompanies().length) return { ids: [], err: "Choose at least one company, or draw from another source" };
   const states = c.t.states(c.events);
   let ids: string[] = [];
   try {
@@ -166,15 +168,14 @@ function paintSetup(c: Ctx): void {
   if (std) std.textContent = String(Math.round(c.rules.round_secs / 60));
 
   const q = new URLSearchParams(location.search).get("company");
-  const slug = q ?? nextInterview(readPrefs().plan.interviews)?.company ?? readPrefs().plan.companies[0];
-  const pl = slug ? c.cat.catalog.playlists.find((p) => companySlug(p.id) === slug) : undefined;
+  const slugs = q ? [q] : defaultCompanies(readPrefs().plan, localDay());
+  const ids = slugs.flatMap((slug) => c.cat.catalog.playlists.filter((p) => companySlug(p.id) === slug).map((p) => p.id));
   const sel = $<HTMLInputElement>("[data-company]");
-  if (sel && pl) {
-    const slugs = q ? [q] : readPrefs().plan.companies.slice(0, 3);
-    sel.value = JSON.stringify(slugs.flatMap((slug) => c.cat.catalog.playlists.filter((p) => companySlug(p.id) === slug).map((p) => p.id)));
+  if (sel && ids.length) {
+    sel.value = JSON.stringify(ids);
     sel.dispatchEvent(new Event("change"));
   }
-  if (q && pl) {
+  if (q && ids.length) {
     const r = document.querySelector<HTMLInputElement>('[data-setup] input[value="company"]');
     if (r) r.checked = true;
   }
